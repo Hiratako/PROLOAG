@@ -249,7 +249,10 @@ def load_json_safe(path: Path, default: Any) -> Any:
     return default if raw is None else data
 
 
-def save_json_safe(path: Path, data: Any, *, expected_revision: Any = _UNSET) -> None:
+def save_json_safe(
+    path: Path, data: Any, *, expected_revision: Any = _UNSET, keep_generation: bool = True,
+) -> None:
+    # Operation journals already contain the before-images needed for recovery.
     # Serialize before touching any file, including lock and backup files.
     encoded = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False).encode("utf-8")
     canonical = json.dumps(json.loads(encoded, object_pairs_hook=_unique_pairs),
@@ -279,13 +282,13 @@ def save_json_safe(path: Path, data: Any, *, expected_revision: Any = _UNSET) ->
             return
         temporary = None
         try:
-            with tempfile.NamedTemporaryFile(mode="wb", prefix=f".{path.name}.save-", suffix=".tmp",
+            with tempfile.NamedTemporaryFile(mode="wb", prefix=".save-", suffix=".tmp",
                                              dir=path.parent, delete=False) as handle:
                 temporary = Path(handle.name)
                 handle.write(encoded)
                 handle.flush()
                 os.fsync(handle.fileno())
-            if raw is not None:
+            if keep_generation and raw is not None:
                 _save_generation(path, raw)
             os.replace(temporary, path)
             temporary = None
@@ -302,8 +305,17 @@ def _save_generation(path: Path, raw: bytes) -> None:
         folder = path.parent / "backups" / "auto_save" / path.name
     else:
         folder = PROJECT_ROOT / "backups" / "auto_save" / relative.parent / relative.name
-    ensure_dir(folder)
     name = f"{datetime.now():%Y%m%d_%H%M%S_%f}_{uuid4().hex}.json"
+    # Only the backup I/O needs this spelling. Keep revision and lock paths
+    # canonical, and keep the existing backup directory and file names.
+    folder_name = str(folder)
+    if (os.name == "nt" and not folder_name.startswith("\\\\?\\")
+            and len(str(folder / name).encode("utf-16-le", "surrogatepass")) // 2 >= 260):
+        folder = Path(
+            "\\\\?\\UNC\\" + folder_name[2:] if folder_name.startswith("\\\\")
+            else "\\\\?\\" + folder_name
+        )
+    ensure_dir(folder)
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(mode="wb", prefix=".generation-", suffix=".tmp",

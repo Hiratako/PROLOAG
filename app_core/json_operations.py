@@ -216,19 +216,22 @@ class JsonOperation:
                        "kind": self.kind, "created_at": _now(), "status": "prepared", "documents": documents}
             if self._request_fingerprint is not None:
                 journal["request_fingerprint"] = self._request_fingerprint
-            store.save_json_safe(journal_path, journal, expected_revision=store.observed_json_revision(journal_path))
+            store.save_json_safe(
+                journal_path, journal, expected_revision=store.observed_json_revision(journal_path),
+                keep_generation=False,
+            )
             commit_token = store._committing_operation.set(self)
             try:
                 for document in documents:
                     store.save_json_safe(_record_path(self.root, document["path"]), document["after"], expected_revision=document["revision"])
                 self._check_inventories(after=True)
                 journal.update(status="committed", committed_at=_now())
-                store.save_json_safe(journal_path, journal)
+                store.save_json_safe(journal_path, journal, keep_generation=False)
             except Exception as exc:
                 try:
                     _rollback(self.root, documents)
                     journal.update(status="rolled_back", rolled_back_at=_now())
-                    store.save_json_safe(journal_path, journal)
+                    store.save_json_safe(journal_path, journal, keep_generation=False)
                 except Exception:
                     raise store.JsonStoreError("保存が中断されました。入力は保持しています。サイドバーの保存操作の復旧を確認してください。") from exc
                 raise store.JsonStoreError("保存できなかったため変更前へ戻しました。入力は保持しています。内容を確認して再試行してください。") from exc
@@ -346,4 +349,4 @@ def rollback_json_operation(operation_id: str, root: Path | None = None) -> None
                 locks.enter_context(store.json_transaction(_record_path(root, relative)))
             _rollback(root, documents)
             journal.update(status="rolled_back", rolled_back_at=_now())
-            store.save_json_safe(path, journal)
+            store.save_json_safe(path, journal, keep_generation=False)

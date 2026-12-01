@@ -55,6 +55,39 @@ class JsonOperationTests(unittest.TestCase):
         self.assertEqual(len(operation.changed_files), 2)
         self.assertEqual(pending_json_operations(self.root), [])
 
+    def test_only_records_get_generation_backups_during_commit(self):
+        before = self.a.read_bytes()
+        with self.operation():
+            store.save_json_safe(self.a, {"value": "saved"})
+        generations = self.root / "backups/auto_save"
+        record_backups = list((generations / self.a.relative_to(self.root)).glob("*.json"))
+        self.assertEqual([path.read_bytes() for path in record_backups], [before])
+        self.assertFalse((generations / "backups/json_operations").exists())
+
+    @unittest.skipUnless(os.name == "nt", "Windows backup path length")
+    def test_long_windows_save_preserves_record_generation(self):
+        parent = self.root.resolve()
+        folder = parent / "deep".ljust(170 - len(str(parent)) - 1, "x")
+        target = folder / self.a.relative_to(self.root)
+        self.write(target, {"value": "before"})
+        before = target.read_bytes()
+        generations = folder / "backups/auto_save" / target.relative_to(folder)
+        extended = Path("\\\\?\\" + str(generations))
+
+        def remove_generation_files():
+            for entry in extended.glob("*.json"):
+                entry.unlink()
+
+        self.addCleanup(remove_generation_files)
+        with patch.object(store, "PROJECT_ROOT", folder):
+            with atomic_json_operation(root=folder, kind="test_save"):
+                store.save_json_safe(target, {"value": "saved"})
+        backup, = extended.glob("*.json")
+        self.assertGreaterEqual(len(str(backup)) - 4, 260)
+        self.assertEqual(backup.read_bytes(), before)
+        self.assertEqual(store.load_json_safe(target, {})["value"], "saved")
+        self.assertFalse(pending_json_operations(folder))
+
     def test_committed_retry_requires_same_request_fingerprint(self):
         with self.operation(request_fingerprint="1" * 64):
             store.save_json_safe(self.a, {"value": "saved"})
@@ -214,6 +247,7 @@ class JsonOperationTests(unittest.TestCase):
         rollback_json_operation(self.operation_id, self.root)
         self.assertEqual(self.a.read_bytes(), before)
         self.assertFalse(pending_json_operations(self.root))
+        self.assertFalse((self.root / "backups/auto_save/backups/json_operations").exists())
 
     def test_recovery_does_not_erase_a_later_edit(self):
         with self.assertRaises(SimulatedCrash):

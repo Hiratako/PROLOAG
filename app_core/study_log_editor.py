@@ -684,20 +684,20 @@ def commit_session_change(plan: dict[str, Any], root: Path | None = None) -> dic
             journal_path = _journal_directory(root) / operation_id / "transaction.json"
             journal = {"operation_id": operation_id, "status": "prepared", "kind": plan["kind"],
                        "session_id": plan["session_id"], "created_at": _now(), "documents": documents}
-            save_json_safe(journal_path, journal, expected_revision=None)
+            save_json_safe(journal_path, journal, expected_revision=None, keep_generation=False)
             try:
                 for document in documents:
                     save_json_safe(_path(root, document["path"], writable=True), document["after"], expected_revision=document["revision"])
                 _check_inventories(plan, root, after_write=True)
                 journal["status"] = "committed"
                 journal["committed_at"] = _now()
-                save_json_safe(journal_path, journal)
+                save_json_safe(journal_path, journal, keep_generation=False)
             except Exception as exc:
                 try:
                     _rollback_documents(documents, root)
                     journal["status"] = "rolled_back"
                     journal["rolled_back_at"] = _now()
-                    save_json_safe(journal_path, journal)
+                    save_json_safe(journal_path, journal, keep_generation=False)
                 except Exception:
                     # The durable 'prepared' journal is sufficient even when a
                     # disk error prevents recording a more specific state.
@@ -725,4 +725,4 @@ def rollback_pending_session_change(operation_id: str, root: Path | None = None)
             _rollback_documents(documents, root)
             journal["status"] = "rolled_back"
             journal["rolled_back_at"] = _now()
-            save_json_safe(path, journal)
+            save_json_safe(path, journal, keep_generation=False)

@@ -678,6 +678,17 @@ class StudyLogEditorTests(unittest.TestCase):
         self.assertEqual(pending[0]["session_id"], self.session_id)
         return before, pending[0]["operation_id"]
 
+    def test_only_records_get_generation_backups_during_edit(self) -> None:
+        path = self.seed([self.session()])
+        before = path.read_bytes()
+        plan = self.prepare_edit({"memo": "synthetic revised"})
+        study_log_editor.commit_session_change(plan, root=self.root)
+        generations = self.root / "backups/auto_save"
+        record_backups = list((generations / path.relative_to(self.root)).glob("*.json"))
+        self.assertEqual([backup.read_bytes() for backup in record_backups], [before])
+        self.assertFalse((generations / "backups/study_log_edits").exists())
+        self.assertEqual(self.row()["memo"], "synthetic revised")
+
     def test_interrupted_commit_requires_explicit_rollback_and_keeps_read_queries_read_only(self) -> None:
         before, operation_id = self.interrupt_delete()
         self.assertNotEqual(self.live_snapshot(), before)
@@ -689,6 +700,7 @@ class StudyLogEditorTests(unittest.TestCase):
         study_log_editor.rollback_pending_session_change(operation_id, root=self.root)
         self.assertEqual(self.live_snapshot(), before)
         self.assertEqual(study_log_editor.pending_session_changes(root=self.root), [])
+        self.assertFalse((self.root / "backups/auto_save/backups/study_log_edits").exists())
 
     def test_pending_operation_blocks_other_commits_without_mutation(self) -> None:
         self.seed([self.session()])
