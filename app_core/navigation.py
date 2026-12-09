@@ -17,6 +17,7 @@ NAV_GROUPS = [
             {"title": "今日の記録・計画", "path": "pages/09_今日の学習プラン.py"},
             {"title": "学習ロードマップ", "path": "pages/19_学習ロードマップ.py"},
             {"title": "秒給カウンター", "path": "pages/01_時は金なり｜秒給カウンター.py"},
+            {"title": "ただの時計ページ", "path": "pages/24_時計.py"},
             {"title": "勉強ログ", "path": "pages/02_勉強ログ.py"},
             {"title": "可視化ダッシュボード", "path": "pages/03_可視化_ダッシュボード.py"},
             {"title": "学習パフォーマンス・条件分析", "path": "pages/17_学習パフォーマンス・条件分析.py"},

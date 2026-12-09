@@ -11,6 +11,7 @@ from unittest.mock import patch
 from app_core import exercise_service as exercise
 from app_core import health_service as health
 from app_core import life_health_service as life
+from app_core import rough_study_service as rough
 
 
 class HealthReadEfficiencyTests(unittest.TestCase):
@@ -196,6 +197,29 @@ class HealthReadEfficiencyTests(unittest.TestCase):
         self.assertAlmostEqual(life.calculate_life_health_kpis(rows)["total_study_sec"], 5611.2)
         self.assertEqual(rows[1]["task_completion_rate"], None)
         self.assertEqual(rows, life.build_life_health_dashboard_summary(self.end, self.start))
+
+    def test_wellness_range_totals_include_date_only_durations_once(self):
+        records = [
+            {"study_date": "2026-08-31", "duration_sec": 3600},
+            {"study_date": "2026-09-01", "duration_sec": 27000},
+            {"study_date": "2026-09-02", "duration_sec": None},
+            {"study_date": "2026-09-03", "duration_sec": 300},
+        ]
+        for summary in (
+            health.build_health_summary, health.build_health_study_joined_summary,
+            exercise.build_exercise_summary, life.build_life_health_dashboard_summary,
+        ):
+            with self.subTest(summary=summary.__name__), patch.object(
+                rough, "load_rough_study_records", return_value=records,
+            ) as loads:
+                self.reads.clear()
+                rows = summary(self.end, self.start)
+                self.assertEqual([row["study_duration_sec"] for row in rows], [30690.5, 1800, 420.7])
+                self.assertEqual([row["study_hours"] for row in rows], [8.525, 0.5, 0.117])
+                self.assert_daily_read_count("study", 1)
+                loads.assert_called_once_with(self.root)
+                if "study_session_count" in rows[0]:
+                    self.assertEqual([row["study_session_count"] for row in rows], [3, 2, 2])
 
     def test_explicit_empty_exercise_inputs_avoid_all_reads(self):
         rows = exercise.build_exercise_summary(

@@ -15,7 +15,7 @@ from app_core.master_snapshot import MasterSnapshot
 from app_core.roadmap_service import CLASS_KEYS, load_roadmap, parse_day, roadmap_path
 from app_core.roadmap_view import build_canvas_rows, build_capacity_strip, period_bounds, shift_anchor
 
-MODES = ["学習工程", "試験・節目", "日別タスクとの連携", "日程の調整", "学習可能時間・配分", "AI計画の取り込み"]
+MODES = ["学習工程", "試験・節目", "日別タスクとの連携", "日程の調整", "学習可能時間・配分", "AI計画の取り込み", "日程の一括管理"]
 
 
 def _request_mode(scope, mode):
@@ -182,7 +182,7 @@ def render_workspace(root: Path, actuals: dict, scope: str):
     if scope + "mode" not in st.session_state:
         st.session_state[scope + "mode"] = st.session_state.get(scope + "mode_memory", MODES[0])
     with st.container(key="roadmap_toolbar"):
-        actions = st.columns([1.1, 1.1, 1.3, 1, 1.2])
+        actions = st.columns([1.1, 1.1, 1.3, 1, 1, 1.2])
         if actions[0].button("工程を追加", type="primary", disabled=pending, key=scope + "new_item"):
             open_editor(scope, "items")
         if actions[1].button("試験・節目を追加", disabled=pending, key=scope + "new_milestone"):
@@ -191,7 +191,9 @@ def render_workspace(root: Path, actuals: dict, scope: str):
             st.session_state[scope + "mode"] = "AI計画の取り込み"
         if actions[3].button("一括調整", disabled=pending, key=scope + "open_schedule"):
             st.session_state[scope + "mode"] = "日程の調整"
-        if actions[4].button("実績・計画を更新", key=scope + "refresh"):
+        if actions[4].button("一括管理", disabled=pending, key=scope + "open_bulk"):
+            st.session_state[scope + "mode"] = "日程の一括管理"
+        if actions[5].button("実績・計画を更新", key=scope + "refresh"):
             st.session_state.pop(scope + "workload_cache", None)
             st.session_state.pop(scope + "canvas_notice", None)
             st.rerun()
@@ -203,6 +205,10 @@ def render_workspace(root: Path, actuals: dict, scope: str):
     if mode == "AI計画の取り込み":
         from app_core.roadmap_import_ui import render_import
         render_import(root, scope + "import_")
+        return
+    if mode == "日程の一括管理":
+        from app_core.roadmap_bulk_ui import render_bulk_schedule
+        render_bulk_schedule(root, data, scope)
         return
     if mode == "日別タスクとの連携":
         _allocation(root, data, actuals, scope)

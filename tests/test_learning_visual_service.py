@@ -70,6 +70,23 @@ class LearningVisualServiceTests(unittest.TestCase):
         self.assertEqual(node["last_day"], "2026-10-03")
         self.assertEqual(node["history"][1]["duration_sec"], 33000)
 
+    def test_date_only_and_timed_records_contribute_to_the_same_daily_subject_total(self) -> None:
+        untimed = session(study_date="2026-10-01", duration_sec=27000)
+        for key in ("session_id", "start_at", "end_at"):
+            del untimed[key]
+        payload = self.build([
+            session(),
+            untimed,
+            {**untimed, "study_date": "2026-09-30"},
+            {**untimed, "subject_id": "s2"},
+        ], filters={"subject_id": "s1"})
+        self.assertEqual(payload["total_sec"], 30600)
+        self.assertEqual(payload["total_sessions"], 2)
+        node, = payload["nodes"]
+        self.assertEqual(node["daily"], [30600, 0, 0])
+        date_only, = [row for row in node["history"] if row["duration_sec"] == 27000]
+        self.assertEqual((date_only["day"], date_only["start_at"], date_only["end_at"]), ("2026-10-01", "", ""))
+
     def test_reverse_period_is_normalized_with_inclusive_boundaries(self) -> None:
         records = [session(start_at=f"2026-10-{day:02d}") for day in (1, 2, 3, 4)]
         payload = self.build(records, start=date(2026, 10, 3), end=date(2026, 10, 1))

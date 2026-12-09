@@ -33,6 +33,20 @@ def session_start_at(session: dict[str, Any]) -> datetime | None:
         return None
 
 
+def study_day_for_session(session: dict[str, Any]) -> date | None:
+    """Use the local start date or fall back to the dated legacy log file."""
+    started = session_start_at(session)
+    if started is not None:
+        return started.date()
+    source = session.get("source_file")
+    if isinstance(source, (str, Path)):
+        try:
+            return datetime.strptime(Path(source).stem, "%Y%m%d").date()
+        except ValueError:
+            pass
+    return None
+
+
 def session_duration_sec(session: dict[str, Any]) -> float:
     return max(_num(session.get("duration_sec")), 0.0)
 

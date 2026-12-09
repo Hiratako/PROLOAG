@@ -112,8 +112,20 @@ $RuntimeDir = Join-Path $ReleaseDir 'runtime\\python311'
             "app_core/user_guide_ui.py", "app_core/google_guide_ui.py",
             "app_core/export_ui.py", "app_core/reference_snapshot.py",
         )
-        for name in new_features:
+        clock_assets = (
+            "prolog_ui/clock/clock.css",
+            "prolog_ui/clock/clock.html",
+            "prolog_ui/clock/clock.js",
+            "prolog_ui/clock/assets/london-day.webp",
+            "prolog_ui/clock/assets/london.webp",
+            "prolog_ui/clock/assets/room.webp",
+            "prolog_ui/clock/assets/room-mint.webp",
+            "prolog_ui/clock/assets/room-lavender.webp",
+            "prolog_ui/clock/assets/room-cream.webp",
+        )
+        for name in (*new_features, "prolog_ui/clock_page.py", *clock_assets):
             self.write(name)
+        self.write("prolog_ui/clock/assets/unlisted.webp", "FAKE_SECRET_MUST_NOT_SHIP")
         for name in ("app_core/private.json", "app_core/.env", "prolog_ui/secret.txt", "pages/record.json",
                      "pages/__pycache__/sample.pyc", ".streamlit/secrets.toml", ".streamlit/credentials.json"):
             self.write(name, "FAKE_SECRET_MUST_NOT_SHIP")
@@ -135,6 +147,7 @@ $RuntimeDir = Join-Path $ReleaseDir 'runtime\\python311'
         files = {path.relative_to(app).as_posix() for path in app.rglob("*") if path.is_file()}
         self.assertTrue(set(required).issubset(files))
         self.assertTrue(set(new_features).issubset(files))
+        self.assertEqual({name for name in files if name.startswith("prolog_ui/clock/")}, set(clock_assets))
         self.assertIn("app_core/nested/service.py", files)
         self.assertTrue({"requirements-google.txt", "docs/google-sheets-setup.md",
                          "docs/google-docs-reports.md",

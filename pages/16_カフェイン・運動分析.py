@@ -335,18 +335,27 @@ def build_dashboard_frame(
     study_cache: dict[date, list[dict[str, Any]]] | None = None,
     caffeine_missing_as_zero: bool = False,
 ) -> pd.DataFrame:
+    from app_core.rough_study_service import load_rough_study_seconds_by_date
     from app_core.study_category_service import load_study_category_catalog
+
     category_catalog = load_study_category_catalog(ROOT)
     start_date, end_date, targets = analysis_context_window(start_date, end_date)
     observed_through = as_of_date or app_today()
     diaries = diary_cache if diary_cache is not None else {}
     studies, study_recorded = load_study_context(targets, observed_through)
+    rough_totals = (
+        load_rough_study_seconds_by_date(ROOT, start=targets[0], end=min(targets[-1], observed_through))
+        if targets and targets[0] <= observed_through else {}
+    )
     profiles = {str(item["substance_id"]): item for item in load_substance_profiles(include_inactive=True)}
     if study_cache is not None:
         study_cache.update(studies)
     rows = [load_daily_row(
         target, observed=target <= observed_through,
-        study=summarize_study_records(studies[target], recorded=target in study_recorded, category_catalog=category_catalog),
+        study=summarize_study_records(
+            studies[target], recorded=target in study_recorded, category_catalog=category_catalog,
+            rough_duration_sec=rough_totals.get(target),
+        ),
         diary_cache=diaries, profiles=profiles,
     ) for target in targets]
     df = pd.DataFrame(rows)

@@ -8,7 +8,6 @@ import re
 from pathlib import Path
 from uuid import UUID, uuid4
 
-from app_core.analysis_dates import parse_analysis_date
 from app_core.json_store import (
     JsonConflictError,
     JsonReadError,
@@ -17,7 +16,7 @@ from app_core.json_store import (
     resolved_json_path,
     save_json_safe,
 )
-from app_core.study_log_service import load_all_study_sessions, session_duration_sec
+from app_core.study_log_service import load_all_study_sessions, session_duration_sec, study_day_for_session
 
 
 MAX_PERIOD_DAYS = 366
@@ -71,6 +70,21 @@ def load_rough_study_records(root: Path) -> list[dict]:
         for batch in load_rough_study_batches(root)
         for row in batch["rows"]
     ]
+
+
+def load_rough_study_seconds_by_date(
+    root: Path, *, start: date | None = None, end: date | None = None,
+) -> dict[date, int]:
+    """Sum recorded durations by study date, with inclusive optional bounds."""
+    totals: dict[date, int] = {}
+    for row in load_rough_study_records(root):
+        duration = row["duration_sec"]
+        if duration is None:
+            continue
+        day = date.fromisoformat(row["study_date"])
+        if (start is None or day >= start) and (end is None or day <= end):
+            totals[day] = totals.get(day, 0) + duration
+    return totals
 
 
 def _iso_date(value: object, label: str) -> date:
@@ -308,16 +322,6 @@ def delete_rough_study_batch(
         save_json_safe(path, data)
 
 
-def _timed_study_day(row: dict) -> date | None:
-    day = parse_analysis_date(row.get("start_at"))
-    if day is not None:
-        return day
-    try:
-        return datetime.strptime(Path(row.get("source_file") or "").stem, "%Y%m%d").date()
-    except ValueError:
-        return None
-
-
 def get_existing_study_days(
     root: Path, start: date, end: date, *, exclude_batch_id: str | None = None,
 ) -> dict[date, dict[str, int | float]]:
@@ -331,7 +335,7 @@ def get_existing_study_days(
         return days.setdefault(day, {"timed_seconds": 0, "rough_seconds": 0, "timed_count": 0, "rough_count": 0})
 
     for row in load_all_study_sessions(root):
-        day = _timed_study_day(row)
+        day = study_day_for_session(row)
         if day is not None and start <= day <= end:
             totals(day)["timed_seconds"] += session_duration_sec(row)
             totals(day)["timed_count"] += 1

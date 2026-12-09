@@ -7,7 +7,11 @@ from typing import Any
 
 from config import DAILY_PLANS_DIR, FLASHCARDS_PATH, HEALTH_LOGS_DIR, NOTES_DATA_DIR, STUDY_LOGS_DIR
 from app_core.json_store import _UNSET, json_transaction_for, load_json_safe, observed_json_revision, save_json_safe
+from app_core.rough_study_service import load_rough_study_seconds_by_date
 from app_core.study_record_reader import unpack_study_document
+
+
+ALCOHOL_YESTERDAY_CHOICES = ("", "なし", "あり")
 
 
 def _parse_date(value: date | datetime | str | None = None) -> date:
@@ -76,6 +80,7 @@ def default_health_log(target: date | datetime | str | None = None) -> dict[str,
             "stress": 3,
             "focus_score": 3,
             "mood_score": 3,
+            "alcohol_yesterday": "",
             "memo": "",
         },
         "created_at": timestamp,
@@ -102,6 +107,8 @@ def normalize_health_log(data: Any, target: date | datetime | str | None = None)
     base["sleep"]["nap_minutes"] = int(max(0, _num(base["sleep"].get("nap_minutes"))))
     for key in ("physical_score", "fatigue", "stress", "focus_score", "mood_score"):
         base["condition"][key] = int(min(5, max(1, _num(base["condition"].get(key)) or 3)))
+    if base["condition"]["alcohol_yesterday"] not in ALCOHOL_YESTERDAY_CHOICES:
+        base["condition"]["alcohol_yesterday"] = ""
     base["condition"]["memo"] = str(base["condition"].get("memo") or "")
     base["created_at"] = data.get("created_at") or base["created_at"]
     base["updated_at"] = data.get("updated_at") or base["created_at"]
@@ -120,6 +127,11 @@ def save_health_log(target: date | datetime | str | None, data: dict[str, Any], 
         expected_revision = observed_json_revision(get_health_log_path(target_date))
     existing = load_health_log(target_date) if get_health_log_path(target_date).exists() else default_health_log(target_date)
     payload = normalize_health_log({**existing, **data}, target_date)
+    # Other health forms do not include this daily condition. An explicit empty
+    # selection from the daily form still clears the stored value.
+    condition = data.get("condition")
+    if not isinstance(condition, dict) or "alcohol_yesterday" not in condition:
+        payload["condition"]["alcohol_yesterday"] = existing["condition"]["alcohol_yesterday"]
     payload["date"] = target_date.isoformat()
     payload["created_at"] = existing.get("created_at") or _now_text()
     payload["updated_at"] = _now_text()
@@ -151,14 +163,13 @@ def _study_log_path(target: date) -> Path:
 
 
 def _study_duration_sec(target: date) -> float:
-    data = load_json_safe(_study_log_path(target), [])
-    return sum(_num(item.get("duration_sec")) for _, item in unpack_study_document(data).records)
+    return _study_summary(target)["study_duration_sec"]
 
 
-def _study_summary(target: date) -> dict[str, Any]:
+def _study_summary(target: date, *, rough_seconds: int = 0) -> dict[str, Any]:
     data = load_json_safe(_study_log_path(target), [])
     sessions = [item for _, item in unpack_study_document(data).records]
-    duration_sec = sum(_num(item.get("duration_sec")) for item in sessions)
+    duration_sec = sum(_num(item.get("duration_sec")) for item in sessions) + rough_seconds
     return {
         "study_duration_sec": duration_sec,
         "study_hours": round(duration_sec / 3600, 3),
@@ -167,8 +178,10 @@ def _study_summary(target: date) -> dict[str, Any]:
 
 
 def build_study_summary_by_date(start_date: date, end_date: date) -> dict[str, dict[str, Any]]:
-    """Read each day's study log once for summaries built in the same rerun."""
-    return {target.isoformat(): _study_summary(target) for target in _date_range(start_date, end_date)}
+    """Read each day's study log and the date-only records once per range."""
+    targets = _date_range(start_date, end_date)
+    rough_totals = load_rough_study_seconds_by_date(STUDY_LOGS_DIR.parent, start=targets[0], end=targets[-1])
+    return {target.isoformat(): _study_summary(target, rough_seconds=rough_totals.get(target, 0)) for target in targets}
 
 
 def _daily_plan_path(target: date) -> Path:
@@ -265,8 +278,11 @@ def build_health_summary(
     """Build daily rows; a supplied study snapshot treats missing days as zero."""
     end_date = end_date or app_today()
     start_date = start_date or (end_date - timedelta(days=30))
+    targets = _date_range(start_date, end_date)
+    rough_totals = (load_rough_study_seconds_by_date(STUDY_LOGS_DIR.parent, start=targets[0], end=targets[-1])
+                    if study_summaries is None else {})
     rows: list[dict[str, Any]] = []
-    for target in _date_range(start_date, end_date):
+    for target in targets:
         has_health_log = get_health_log_path(target).exists()
         if health_logs_by_date is not None and target.isoformat() in health_logs_by_date:
             log = health_logs_by_date[target.isoformat()]
@@ -277,7 +293,7 @@ def build_health_summary(
         study_sec = (
             _num(study_summaries.get(target.isoformat(), {}).get("study_duration_sec"))
             if study_summaries is not None
-            else _study_duration_sec(target)
+            else _study_duration_sec(target) + rough_totals.get(target, 0)
         )
         rows.append(
             {

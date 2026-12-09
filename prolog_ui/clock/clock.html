@@ -1,0 +1,85 @@
+<section class="clock-studio" data-theme="simple" data-london="day" data-room="rose" data-display="analog" data-seconds="off">
+  <div class="clock-stage" aria-label="時計">
+    <div class="clock-scene" aria-hidden="true"></div>
+    <div class="clock-time" aria-hidden="true">
+      <div class="clock-face">
+        <div class="clock-ticks"></div>
+        <div class="clock-numerals"></div>
+        <span class="clock-hand clock-hour"></span>
+        <span class="clock-hand clock-minute"></span>
+        <span class="clock-hand clock-second"></span>
+        <span class="clock-hub"></span>
+      </div>
+      <span class="clock-digital"></span>
+    </div>
+    <time class="clock-sr-only"></time>
+    <div class="clock-drawer" id="proloag-clock-theme-drawer" role="region" aria-label="テーマ設定" hidden>
+      <div class="clock-themes" role="group" aria-label="時計のテーマ">
+        <button class="clock-theme" type="button" data-choice-theme="simple" aria-pressed="true">
+          <span class="clock-thumbnail" aria-hidden="true"></span>
+          <span>シンプル</span>
+        </button>
+        <button class="clock-theme" type="button" data-choice-theme="london" aria-pressed="false">
+          <span class="clock-thumbnail" aria-hidden="true"></span>
+          <span>ロンドンの時計塔</span>
+        </button>
+        <button class="clock-theme" type="button" data-choice-theme="room" aria-pressed="false">
+          <span class="clock-thumbnail" aria-hidden="true"></span>
+          <span>窓辺の小さな部屋</span>
+        </button>
+      </div>
+      <div class="clock-london-options" role="group" aria-label="ロンドンの背景" hidden>
+        <button class="clock-london-option" type="button" data-choice-london="day" aria-pressed="true">
+          昼のロンドン
+        </button>
+        <button class="clock-london-option" type="button" data-choice-london="fog" aria-pressed="false">
+          霧のロンドン
+        </button>
+      </div>
+      <div class="clock-palettes" role="group" aria-label="部屋のテーマカラー" hidden>
+        <button class="clock-palette" type="button" data-choice-room="rose" aria-pressed="true">
+          <span class="clock-swatch" aria-hidden="true"></span><span>ローズ</span>
+        </button>
+        <button class="clock-palette" type="button" data-choice-room="mint" aria-pressed="false">
+          <span class="clock-swatch" aria-hidden="true"></span><span>ミント</span>
+        </button>
+        <button class="clock-palette" type="button" data-choice-room="lavender" aria-pressed="false">
+          <span class="clock-swatch" aria-hidden="true"></span><span>ラベンダー</span>
+        </button>
+        <button class="clock-palette" type="button" data-choice-room="cream" aria-pressed="false">
+          <span class="clock-swatch" aria-hidden="true"></span><span>クリーム</span>
+        </button>
+      </div>
+    </div>
+    <div class="clock-controls" role="group" aria-label="時計の表示設定">
+      <button class="clock-control" type="button" data-action="themes" aria-controls="proloag-clock-theme-drawer" aria-expanded="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3"/>
+          <circle cx="9" cy="9" r="1.5"/>
+          <path d="m4 16 5-4 4 3 3-4 4 4"/>
+        </svg>
+        <span>テーマ</span>
+      </button>
+      <button class="clock-control" type="button" data-action="display" aria-label="デジタル表示" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="6" width="18" height="12" rx="3"/>
+          <path d="M7 10v4m5-4v.1m0 3.8v.1m4-4v4"/>
+        </svg>
+        <span>表示</span>
+      </button>
+      <button class="clock-control" type="button" data-action="seconds" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="7.5"/>
+          <path d="M9 2.5h6M12 6v-2m0 6v3l2 2"/>
+        </svg>
+        <span>秒針</span>
+      </button>
+      <button class="clock-control" type="button" data-action="fullscreen" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+        </svg>
+        <span>全画面</span>
+      </button>
+    </div>
+  </div>
+</section>

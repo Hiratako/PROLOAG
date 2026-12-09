@@ -272,6 +272,17 @@ function Copy-AppFiles {
         }
     }
 
+    $clockAssets = @(
+        'clock/clock.css'
+        'clock/clock.html'
+        'clock/clock.js'
+        'clock/assets/london-day.webp'
+        'clock/assets/london.webp'
+        'clock/assets/room.webp'
+        'clock/assets/room-mint.webp'
+        'clock/assets/room-lavender.webp'
+        'clock/assets/room-cream.webp'
+    )
     foreach ($dir in @("pages", "app_core", "prolog_ui")) {
         $source = Join-Path $ProjectRoot $dir
         if (-not (Test-Path -LiteralPath $source -PathType Container)) {
@@ -281,9 +292,11 @@ function Copy-AppFiles {
         if ($entries | Where-Object { $_.Attributes -band [System.IO.FileAttributes]::ReparsePoint }) {
             throw "App source directories cannot contain junctions or symlinks: $source"
         }
-        # Ship code and the shared stylesheet, never JSON, credentials, or caches.
-        foreach ($entry in $entries | Where-Object { -not $_.PSIsContainer -and ($_.Extension -eq '.py' -or ($dir -eq 'prolog_ui' -and $_.Name -eq 'styles.css')) }) {
+        # Ship code and explicitly listed UI assets.
+        foreach ($entry in $entries | Where-Object { -not $_.PSIsContainer }) {
             $relative = $entry.FullName.Substring($source.Length).TrimStart('\', '/')
+            $isUiAsset = $dir -eq 'prolog_ui' -and ($relative -eq 'styles.css' -or $clockAssets -contains $relative.Replace('\', '/'))
+            if ($entry.Extension -ne '.py' -and -not $isUiAsset) { continue }
             $destination = Join-Path (Join-Path $AppDir $dir) $relative
             Assert-PathWithin -Path $destination -AllowedRoot $AppDir
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination) | Out-Null
@@ -296,6 +309,14 @@ function Copy-AppFiles {
     foreach ($required in @('app_core\startup_launcher.py', 'app_core\navigation.py', 'app_core\countdown_service.py', 'app_core\personalization_ui.py', 'prolog_ui\styles.css')) {
         if (-not (Test-Path -LiteralPath (Join-Path $AppDir $required) -PathType Leaf)) {
             throw "Required app asset was not copied: $required"
+        }
+    }
+    $uiDir = Join-Path $AppDir 'prolog_ui'
+    if (Test-Path -LiteralPath (Join-Path $uiDir 'clock_page.py') -PathType Leaf) {
+        foreach ($asset in $clockAssets) {
+            if (-not (Test-Path -LiteralPath (Join-Path $uiDir $asset) -PathType Leaf)) {
+                throw "Required clock asset was not copied: $asset"
+            }
         }
     }
 }

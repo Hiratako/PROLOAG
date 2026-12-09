@@ -15,6 +15,7 @@ from app_core import json_store
 from app_core.google_share_service import payload_hash
 from app_core.google_share_snapshot import build_share_snapshot
 from app_core.json_operations import operation_guard
+from app_core.rough_study_service import load_rough_study_seconds_by_date
 from config import PROJECT_ROOT
 
 
@@ -117,14 +118,25 @@ def build_consultation_report(root: Path, end_date: date, kind: str = "weekly", 
     with operation_guard(root):
         snapshot = build_share_snapshot(root, start, end_date, include_details=include_study_memo,
                                         include_content=include_study_memo, generated_at=generated_at)
+        tables = snapshot["tables"]
+        overview = dict(tables["overview"][1:])
+        rough_totals = load_rough_study_seconds_by_date(
+            root, start=date.fromisoformat(overview["前期間開始"]), end=end_date,
+        )
         context = load_learning_context(root) if selected else {"materials": {}}
         materials = {row["material_id"]: row for row in list_materials(root)} if selected else {}
         for identifier in selected:
             if identifier not in materials:
                 raise ReportError("選択した教材が削除されています。共有する教材を選び直してください。")
         context = deepcopy(context)
-    tables = snapshot["tables"]
-    overview = dict(tables["overview"][1:])
+    current_seconds = overview["総学習時間（秒）"] + sum(seconds for day, seconds in rough_totals.items() if day >= start)
+    previous_seconds = overview["前期間総学習時間（秒）"] + sum(seconds for day, seconds in rough_totals.items() if day < start)
+    daily = _rows(tables["daily_summary"])
+    for row in daily:
+        rough_seconds = rough_totals.get(date.fromisoformat(row["日付"]), 0)
+        row["学習時間（秒）"] += rough_seconds
+        row["学習記録あり"] = bool(row["学習セッションあり"] or rough_seconds)
+    counts = {**snapshot["counts"], "study_days": sum(row["学習記録あり"] for row in daily)}
     title = f"PROLOAG {label}学習レポート"
     lines = [title, f"対象期間: {start.isoformat()} ～ {end_date.isoformat()}",
              f"学習データID: {snapshot['snapshot_id']}", ""]
@@ -136,23 +148,23 @@ def build_consultation_report(root: Path, end_date: date, kind: str = "weekly", 
 
     section("実績（記録された事実）")
     lines.extend([
-        f"総学習時間: {_hours(overview['総学習時間（秒）'])}",
-        f"学習記録: {snapshot['counts']['study_sessions']} 件 / 記録のある日: {snapshot['counts']['study_days']} 日",
+        f"総学習時間: {_hours(current_seconds)}",
+        f"学習セッション: {counts['study_sessions']} 件 / 記録のある日: {counts['study_days']} 日",
         f"比較期間: {overview['前期間開始']} ～ {overview['前期間終了']}",
-        f"比較期間の総学習時間: {_hours(overview['前期間総学習時間（秒）'])}",
-        f"前期間との差: {overview['前期間との差（秒）'] / 3600:+.2f} 時間", "",
+        f"比較期間の総学習時間: {_hours(previous_seconds)}",
+        f"前期間との差: {(current_seconds - previous_seconds) / 3600:+.2f} 時間", "",
     ])
-    for key, caption, name_column in (("subjects", "科目別の学習時間", "科目"),
-                                      ("materials", "教材別の学習時間", "教材")):
+    for key, caption, name_column in (("subjects", "学習セッションの科目別時間", "科目"),
+                                      ("materials", "学習セッションの教材別時間", "教材")):
         section(caption)
         entries = sorted(_rows(tables[key]), key=lambda row: (-row["学習時間（秒）"], str(row[name_column])))
         lines.extend([f"・{row[name_column]} [{row[name_column + 'ID'] or '未設定'}]: {_hours(row['学習時間（秒）'])} / {row['セッション数']} 件"
-                      for row in entries] or ["この期間の記録はありません。"])
+                      for row in entries] or ["この期間の学習セッションはありません。"])
         lines.append("")
     section("日別実績（新しい順）")
-    for row in _rows(tables["daily_summary"]):
-        lines.append(f"・{row['日付']}: {_hours(row['学習時間（秒）'])} / {row['セッション数']} 件"
-                     if row["学習セッションあり"] else f"・{row['日付']}: 記録なし（未学習とは断定しません）")
+    for row in daily:
+        lines.append(f"・{row['日付']}: {_hours(row['学習時間（秒）'])} / セッション {row['セッション数']} 件"
+                     if row["学習記録あり"] else f"・{row['日付']}: 学習時間の記録なし（未学習とは断定しません）")
     lines.append("")
     if include_study_memo:
         section("学習メモ（本人の記録・新しい順）")
@@ -205,7 +217,7 @@ def build_consultation_report(root: Path, end_date: date, kind: str = "weekly", 
         raise ReportError("レポートが大きすぎます。学習メモや共有教材を減らしてください。")
     return {"schema_version": 1, "kind": kind, "snapshot_id": identifier,
             "source_snapshot_id": snapshot["snapshot_id"], "generated_at": generated,
-            "title": title, "text": text, "period": snapshot["period"], "counts": snapshot["counts"],
+            "title": title, "text": text, "period": snapshot["period"], "counts": counts,
             "options": options, "heading_lines": headings}
 
 

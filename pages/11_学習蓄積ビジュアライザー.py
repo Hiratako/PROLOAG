@@ -127,8 +127,7 @@ def aggregate_for_unit(df: pd.DataFrame, unit: str) -> pd.DataFrame:
         "card_count",
         "reminder_count",
     ]
-    if "rough_count" in work and work["rough_count"].any():
-        numeric_cols += [key for key in ("rough_duration_sec", "rough_count", "rough_unknown_count") if key in work]
+    numeric_cols += [key for key in ("rough_duration_sec", "rough_count", "rough_unknown_count") if key in work]
     grouped = work.set_index("date").resample(freq, closed="left", label="left")[numeric_cols].sum().reset_index()
     grouped["total_hours"] = grouped["total_duration_sec"] / 3600
     return grouped
@@ -172,7 +171,7 @@ def build_category_io_summary(
         }
     )
     for session in sessions if sessions is not None else load_all_study_sessions(ROOT):
-        day = parse_day(session.get("start_at") or session.get("end_at"))
+        day = parse_day(session.get("study_date") or session.get("start_at") or session.get("end_at"))
         if not day or not (start <= day <= end) or not matches_master_filters(session, filters):
             continue
         duration_sec = float(session.get("duration_sec", 0) or 0)
@@ -183,7 +182,8 @@ def build_category_io_summary(
         io_type = normalize_io_type(session_condition_value(session, "io_type"))
         row = rows[category]
         row["category"] = category
-        row["session_count"] += 1
+        if not session.get("study_date"):
+            row["session_count"] += 1
         if io_type == IO_INPUT:
             row["input_sec"] += duration_sec
         elif io_type == IO_OUTPUT:
@@ -379,10 +379,9 @@ def render_subject_growth(subject_rows: list[dict[str, Any]]) -> None:
         return
     df = pd.DataFrame(subject_rows)
     extra_columns = []
-    if "rough_count" in df and df["rough_count"].sum():
-        df["ざっくり時間"] = df["rough_duration_sec"].map(format_duration)
+    if "rough_unknown_count" in df and df["rough_unknown_count"].sum():
         df["時間未記録"] = df["rough_unknown_count"]
-        extra_columns = ["ざっくり時間", "時間未記録"]
+        extra_columns = ["時間未記録"]
     display = df.rename(
         columns={
             "subject_name": "科目",
@@ -584,8 +583,14 @@ streaks = calculate_learning_streaks(daily_rows)
 subject_rows = build_subject_growth_summary(start_date, end_date, filters, snapshot=learning_data, master=master)
 month_rows = build_monthly_forest_data(today.year, today.month, filters, snapshot=learning_data)
 from app_core.study_category_service import load_study_category_catalog, study_category_aliases
-category_io_rows = build_category_io_summary(start_date, end_date, filters, sessions=learning_data.activity_sessions,
-    category_aliases=study_category_aliases(load_study_category_catalog(ROOT)))
+study_entries = [
+    *learning_data.activity_sessions,
+    *(row for row in learning_data.rough_records if row["duration_sec"] is not None),
+]
+category_io_rows = build_category_io_summary(
+    start_date, end_date, filters, sessions=study_entries,
+    category_aliases=study_category_aliases(load_study_category_catalog(ROOT)),
+)
 
 total_duration = int(daily_df["total_duration_sec"].sum()) if not daily_df.empty else 0
 total_money = float(daily_df["total_money"].sum()) if not daily_df.empty else 0
@@ -598,12 +603,9 @@ st.subheader("主要KPI")
 kpi_rows = [st.columns(4), st.columns(4)]
 with kpi_rows[0][0]:
     duration_caption = "対象期間の学習実績"
-    if not daily_df.empty and daily_df["rough_count"].sum():
-        rough_seconds = int(daily_df["rough_duration_sec"].sum())
-        unknown_count = int(daily_df["rough_unknown_count"].sum())
-        duration_caption = f"通常 {format_duration(total_duration - rough_seconds)} / ざっくり {format_duration(rough_seconds)}"
-        if unknown_count:
-            duration_caption += f" / 時間未記録 {unknown_count}件"
+    unknown_count = int(daily_df["rough_unknown_count"].sum()) if not daily_df.empty else 0
+    if unknown_count:
+        duration_caption += f"（時間未記録 {unknown_count}件）"
     ab.metric_block("期間内の総勉強時間", format_duration(total_duration), duration_caption)
 with kpi_rows[0][1]:
     ab.metric_block("期間内の総換算金額", format_yen(total_money), "勉強時間の価値換算")
@@ -645,7 +647,7 @@ with st.expander("ヒートマップ補助データ", expanded=False):
 st.subheader("学習アトラス")
 st.caption("学習銀河・学習の航跡・クリスタル標本を切り替えて、科目・教材・単元の蓄積を探索できます。対象期間はサイドバーの表示条件に従います。")
 visual_payload = build_learning_visual_payload(
-    learning_data.activity_sessions,
+    study_entries,
     master,
     start_date,
     end_date,

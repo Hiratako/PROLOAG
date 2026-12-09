@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from app_core import json_store, study_log_service
+from app_core.timer_study_summary import add_study_seconds, timed_study_groups
 import data_utils
 
 
@@ -151,6 +152,11 @@ class TimerAdjustmentTests(unittest.TestCase):
             "link_session_to_plan_task": Mock(),
         }
         exec(self.page_code, self.scope)
+        self.scope["_rough_study_groups"] = lambda: {}
+        self.scope["render_daily_study_total"] = Mock(return_value=None)
+        self.scope["render_subject_breakdown"] = Mock()
+        self.scope["timed_study_groups"] = timed_study_groups
+        self.scope["add_study_seconds"] = add_study_seconds
         self.scope["init_state"]()
         self.scope["init_timer_settings"]({"timer": {"hourly_rate": 3600}})
         patcher = patch.object(json_store, "PROJECT_ROOT", self.root)
@@ -208,6 +214,47 @@ class TimerAdjustmentTests(unittest.TestCase):
         self.assertFalse(self.state.running)
         self.assertEqual(self.elapsed(), 0)
         return saved
+
+    def test_alcohol_default_follows_saved_current_day_health(self) -> None:
+        read_health = Mock(return_value={})
+        self.scope["get_daily_health"] = read_health
+        initialize = self.scope["init_daily_condition_defaults"]
+
+        self.assertEqual(initialize(), (None, self.target, False))
+        self.assertEqual(self.state.condition_alcohol, "")
+        read_health.assert_called_once_with(self.target)
+
+        read_health.return_value = {"condition": {"alcohol_yesterday": "なし"}}
+        self.assertEqual(initialize(), (None, self.target, True))
+        self.assertEqual(self.state.condition_alcohol, "なし")
+        read_health.return_value = {"condition": {"alcohol_yesterday": "あり"}}
+        self.assertEqual(initialize(), (None, self.target, True))
+        self.assertEqual(self.state.condition_alcohol, "あり")
+
+    def test_alcohol_override_for_ongoing_session_survives_midnight_and_widget_cleanup(self) -> None:
+        first_day = self.target
+        new_day = first_day + timedelta(days=1)
+        values = {first_day: "あり", new_day: "なし"}
+        self.scope["get_daily_health"] = lambda day: {"condition": {"alcohol_yesterday": values[day]}}
+        initialize = self.scope["init_daily_condition_defaults"]
+        self.start_and_run()
+        self.assertEqual(initialize(), (None, first_day, True))
+        self.assertEqual(self.state.condition_alcohol, "あり")
+
+        self.target = new_day
+        self.assertEqual(initialize(), (None, first_day, True))
+        self.assertEqual(self.state.condition_alcohol, "あり")
+        self.state.condition_alcohol = ""
+        self.scope["remember_alcohol_override"](first_day)
+        del self.state["condition_alcohol"]
+        self.click("一時停止")
+        self.click("リセット")
+        self.assertEqual(initialize(), (None, first_day, False))
+        self.assertEqual(self.state.condition_alcohol, "")
+
+        self.click("破棄する", pending=True)
+        self.assertEqual(initialize(), (None, new_day, True))
+        self.assertEqual(self.state.condition_alcohol, "なし")
 
     def test_running_minus_then_pause_and_save(self) -> None:
         self.start_and_run()

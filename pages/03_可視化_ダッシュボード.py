@@ -164,27 +164,6 @@ def add_rough_study_records(timed: pd.DataFrame, records: list[dict[str, Any]]) 
     return combined
 
 
-def add_rough_daily_breakdown(daily: pd.DataFrame, records: pd.DataFrame) -> pd.DataFrame:
-    is_rough = records["is_rough_study"]
-    seconds = records["duration_sec"]
-    rough_daily = records.assign(
-        calendar_date=pd.to_datetime(records["date"]),
-        rough_duration_sec=seconds.where(is_rough, 0),
-        rough_records=is_rough,
-        unknown_rough_records=is_rough & seconds.isna(),
-    ).groupby("calendar_date").agg(
-        rough_duration_sec=("rough_duration_sec", "sum"),
-        rough_records=("rough_records", "sum"),
-        unknown_rough_records=("unknown_rough_records", "sum"),
-    )
-    daily = daily.join(rough_daily, on="date")
-    daily["rough_duration_sec"] = daily["rough_duration_sec"].fillna(0)
-    for key in ("rough_records", "unknown_rough_records"):
-        daily[key] = daily[key].fillna(0).astype(int)
-    daily["timed_duration_sec"] = daily["duration_sec"] - daily["rough_duration_sec"]
-    return daily
-
-
 def to_csv_bytes(df: pd.DataFrame) -> bytes:
     return df.to_csv(index=False).encode("utf-8-sig")
 
@@ -461,15 +440,12 @@ show_rough = bool(rough_records) and filtered["is_rough_study"].any()
 daily = build_calendar_study_totals(
     filtered, start_date, end_date, moving_average_days=ma_days,
 )
-if show_rough:
-    daily = add_rough_daily_breakdown(daily, filtered)
-
 calendar_days = max((end_date - start_date).days + 1, 1)
 calendar_index = pd.date_range(start_date, end_date, freq="D")
 weekday_days = int((calendar_index.weekday < 5).sum())
 weekend_days = int((calendar_index.weekday >= 5).sum())
 active_days = filtered["date"].nunique()
-time_record_days = filtered.loc[filtered["duration_sec"].notna(), "date"].nunique() if show_rough else active_days
+time_record_days = filtered.loc[filtered["duration_sec"].notna(), "date"].nunique()
 total_seconds = filtered["duration_sec"].sum()
 total_hours = total_seconds / 3600
 total_money = filtered["money"].sum()
@@ -478,11 +454,9 @@ weekend_hours = filtered.loc[filtered["weekday_num"] >= 5, "duration_sec"].sum()
 
 st.subheader("KPIサマリ")
 duration_caption = "対象期間の合計"
-if show_rough:
-    normal = sec_to_hms(daily["timed_duration_sec"].sum())
-    rough = sec_to_hms(daily["rough_duration_sec"].sum())
-    unknown = daily["unknown_rough_records"].sum()
-    duration_caption = f"通常 {normal} ＋ ざっくり {rough}（時間未記録 {unknown}件）"
+unknown = filtered["duration_sec"].isna().sum()
+if unknown:
+    duration_caption += f"（時間未記録 {unknown}件）"
 cols = st.columns(4)
 with cols[0]:
     ab.metric_block("総勉強時間", sec_to_hms(total_seconds) if time_record_days else "未記録", duration_caption)
@@ -493,7 +467,7 @@ with cols[2]:
     ab.metric_block("稼働日数", f"{active_days}日", "学習記録がある日")
 with cols[3]:
     average = f"{total_hours / time_record_days:.2f}h" if time_record_days else "未記録"
-    ab.metric_block("1稼働日平均", average, "学習時間が記録された日の平均" if show_rough else "実績日の平均")
+    ab.metric_block("1稼働日平均", average, "学習時間が記録された日の平均")
 
 cols = st.columns(4)
 with cols[0]:
@@ -514,8 +488,6 @@ configure_plot_theme(ab.is_dark_theme())
 
 st.subheader("日別勉強時間")
 st.caption("移動平均は暦日単位です。学習記録のない日は集計上0として扱います。")
-if show_rough:
-    st.caption("グラフは入力済みの学習時間を表示します。ざっくり記録の時間も含みます。")
 fig, ax = plt.subplots(figsize=(11, 4))
 study_values = daily["study_hours"].to_numpy(dtype=float)
 highlight_indices = sorted({len(daily) - 1, int(study_values.argmax())})

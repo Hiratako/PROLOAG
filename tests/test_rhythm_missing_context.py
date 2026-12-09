@@ -19,6 +19,7 @@ from app_core.caffeine_timing_service import build_session_timing_frame, parse_r
 from app_core.daily_analysis_service import analysis_context_window
 from app_core.json_store import load_json_safe
 from app_core.performance_analysis_service import _exercise_summary, _health_summary, _plan_summary, factor_groups, summarize_study_records, load_study_analysis_context, build_daily_feature_frame, caffeine_daily_measurement
+from app_core.rough_study_service import save_rough_study_batch
 from app_core.study_log_service import get_study_log_path
 from app_core.study_record_reader import unpack_study_document
 
@@ -121,6 +122,42 @@ class RhythmMissingContextTests(unittest.TestCase):
         self.assertTrue(pd.isna(row["night_study_hours"]))
         other = build_daily_feature_frame(self.target, self.target, self.root, as_of_date=date(2026, 1, 10)).iloc[0]
         self.assertEqual(other["study_hours"], row["study_hours"])
+
+    def test_known_rough_hours_enter_both_daily_totals_without_creating_timed_observations(self):
+        content_only = self.target - timedelta(days=2)
+        rough_only = self.target - timedelta(days=1)
+        future = self.target + timedelta(days=1)
+        self.write("study_logs", self.target, [
+            {"start_at": f"{self.target}T20:00", "duration_sec": 3600, "condition": {"io_type": "output", "effort": 4}},
+        ])
+        self.write("daily_plans", self.target, {"target_total_minutes": 180})
+        save_rough_study_batch(
+            self.root, kind="period", operation_id="6" * 32,
+            period={"start_date": content_only.isoformat(), "end_date": future.isoformat(), "average_minutes": 90},
+            rows=[
+                {"study_date": content_only, "memo": "content without time"},
+                {"study_date": rough_only, "duration_sec": 5400},
+                {"study_date": self.target, "duration_sec": 5400},
+                {"study_date": future, "duration_sec": 5400},
+            ],
+        )
+        study_cache = {}
+        rhythm = self.frame(content_only, future, as_of_date=self.target, study_cache=study_cache)
+        performance = build_daily_feature_frame(content_only, future, self.root, as_of_date=self.target)
+        pd.testing.assert_series_equal(rhythm["study_hours"], performance["study_hours"])
+        self.assertTrue(pd.isna(rhythm.iloc[0]["study_hours"]))
+        self.assertTrue(rhythm.iloc[1]["study_recorded"])
+        self.assertEqual(rhythm.iloc[1]["study_hours"], 1.5)
+        for column in ("night_study_hours", "output_hours", "avg_effort"):
+            self.assertTrue(pd.isna(rhythm.iloc[1][column]), column)
+        self.assertEqual(study_cache[rough_only], [])
+        self.assertEqual(rhythm.iloc[2]["study_hours"], 2.5)
+        self.assertEqual(rhythm.iloc[2]["night_study_hours"], 1.0)
+        self.assertEqual(rhythm.iloc[2]["output_hours"], 1.0)
+        self.assertEqual(rhythm.iloc[2]["avg_effort"], 4.0)
+        self.assertEqual(rhythm.iloc[2]["study_session_count"], 1)
+        self.assertAlmostEqual(performance.iloc[2]["plan_execution_rate"], 100 * 2.5 / 3)
+        self.assertTrue(pd.isna(rhythm.iloc[3]["study_hours"]))
 
     def test_missing_or_invalid_caffeine_field_is_not_explicit_zero(self):
         for payload in ({}, {"caffeine_mg": None}, {"caffeine_mg": ""}, {"caffeine_mg": "invalid"}):

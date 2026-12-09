@@ -19,6 +19,7 @@ from app_core.daily_analysis_service import analysis_context_window
 from app_core.diary_service import LEGACY_CAFFEINE_PROFILE, normalize_caffeine_records
 from app_core.substance_service import normalize_substance_records
 from app_core.json_store import load_json_safe, record_json_files
+from app_core.rough_study_service import load_rough_study_seconds_by_date
 from app_core.study_record_reader import unpack_study_document
 from app_core.study_category_service import (load_study_category_catalog, default_category_catalog,
     study_category_names, resolve_study_category, other_category_name)
@@ -112,6 +113,7 @@ def available_date_bounds(root: Path | None = None) -> tuple[date | None, date |
         if not directory.exists():
             continue
         dates.extend(parsed for path in record_json_files(directory) if (parsed := _parse_file_date(path)))
+    dates.extend(load_rough_study_seconds_by_date(base))
     return (min(dates), max(dates)) if dates else (None, None)
 
 
@@ -154,26 +156,32 @@ def load_study_analysis_context(
     return by_date, recorded
 
 
-def summarize_study_records(sessions: list[dict[str, Any]], *, recorded: bool, category_catalog: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Summarize raw observations without filling absent measurements with zero."""
+def summarize_study_records(
+    sessions: list[dict[str, Any]], *, recorded: bool,
+    category_catalog: dict[str, Any] | None = None,
+    rough_duration_sec: int | None = None,
+) -> dict[str, Any]:
+    """Summarize known durations and preserve missing timed measurements."""
     category_catalog = default_category_catalog() if category_catalog is None else category_catalog
     other = other_category_name(category_catalog)
     categories = tuple(dict.fromkeys((*study_category_names(category_catalog, include_inactive=True), other)))
-    if not recorded:
+    has_rough_duration = rough_duration_sec is not None
+    if not recorded or (not sessions and has_rough_duration):
+        rough_hours = rough_duration_sec / 3600 if has_rough_duration else np.nan
         return {
-            "study_recorded": False,
-            "study_hours": np.nan,
-            "study_session_count": np.nan,
+            "study_recorded": has_rough_duration,
+            "study_hours": rough_hours,
+            "study_session_count": 0 if recorded else np.nan,
             "night_study_hours": np.nan,
             "avg_effort": np.nan,
             "input_hours": np.nan,
             "output_hours": np.nan,
-            "unset_io_hours": np.nan,
+            "unset_io_hours": rough_hours,
             "output_ratio": np.nan,
             **{f"study_category_{category}_hours": np.nan for category in categories},
         }
 
-    duration_sec = 0.0
+    durations: list[float] = []
     night_sec = 0.0
     efforts: list[float] = []
     input_sec = 0.0
@@ -184,7 +192,7 @@ def summarize_study_records(sessions: list[dict[str, Any]], *, recorded: bool, c
     for session in sessions:
         duration = _number(session.get("duration_sec"))
         duration = max(duration, 0.0) if not np.isnan(duration) else np.nan
-        duration_sec += duration
+        durations.append(duration)
         start_at = parse_analysis_datetime(session.get("start_at"))
         if start_at and start_at.hour >= 18:
             night_sec += duration
@@ -210,6 +218,11 @@ def summarize_study_records(sessions: list[dict[str, Any]], *, recorded: bool, c
             output_sec += duration / 2
         else:
             unset_io_sec += duration
+
+    duration_sec = sum(durations)
+    if rough_duration_sec is not None:
+        duration_sec = sum(duration for duration in durations if np.isfinite(duration)) + rough_duration_sec
+        unset_io_sec += rough_duration_sec
 
     io_total = input_sec + output_sec
     return {
@@ -396,6 +409,10 @@ def build_daily_feature_frame(
     start_date, end_date, targets = analysis_context_window(start_date, end_date, lookback_days=28, lookahead_days=1)
     observed_through = as_of_date or app_today()
     studies, study_recorded = load_study_analysis_context(base, targets, observed_through)
+    rough_seconds = (
+        load_rough_study_seconds_by_date(base, start=targets[0], end=min(targets[-1], observed_through))
+        if targets[0] <= observed_through else {}
+    )
     rows: list[dict[str, Any]] = []
     for target in targets:
         observed = target <= observed_through
@@ -404,7 +421,10 @@ def build_daily_feature_frame(
             "weekday": target.weekday(),
             "is_weekend": target.weekday() >= 5,
         }
-        row.update(summarize_study_records(studies[target], recorded=target in study_recorded, category_catalog=category_catalog))
+        row.update(summarize_study_records(
+            studies[target], recorded=target in study_recorded,
+            category_catalog=category_catalog, rough_duration_sec=rough_seconds.get(target),
+        ))
         row.update(_plan_summary(_daily_path(base, "daily_plans", target), observed=observed))
         row.update(_diary_summary(_daily_path(base, "diary_entries", target), observed=observed, missing_as_zero=caffeine_missing_as_zero))
         row.update(_health_summary(_daily_path(base, "health_logs", target), observed=observed))

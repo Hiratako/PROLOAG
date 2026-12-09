@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from collections import Counter
 from datetime import date, datetime
 from app_core.app_clock import app_today
 from pathlib import Path
@@ -9,11 +10,16 @@ from typing import Any
 import streamlit as st
 
 import prolog_ui.components as ab
-from app_core.health_service import get_health_log_path, load_health_log
+from app_core.health_service import ALCOHOL_YESTERDAY_CHOICES, get_health_log_path, load_health_log
 from app_core.master_snapshot import MasterSnapshot
+from app_core.rough_study_service import rough_study_path
 from app_core.json_store import record_json_files
 from app_core.settings_service import load_user_settings
 from app_core.study_log_service import append_study_session, calculate_session_money_with_daily_total, reserved_study_session_ids
+from app_core.timer_study_summary import (
+    StudyGroups, add_study_seconds, load_rough_study_groups, planned_study_groups,
+    study_group, subject_study_seconds, timed_study_groups,
+)
 from config import STUDY_LOGS_DIR
 from master_ui import render_master_quick_add
 from app_core.study_category_service import study_category_options
@@ -93,18 +99,35 @@ def load_sessions(path: Path) -> list[dict[str, Any]]:
     return load_study_sessions_file(path)
 
 
-def load_day_totals(target: date, *, sessions: list[dict[str, Any]] | None = None) -> tuple[float, float, int]:
+@st.cache_data(show_spinner=False, max_entries=4)
+def _cached_rough_study_groups(root: Path, signature: tuple[int, int, int]) -> dict[date, StudyGroups]:
+    return load_rough_study_groups(root)
+
+
+def _rough_study_groups() -> dict[date, StudyGroups]:
+    try:
+        info = rough_study_path(ROOT).stat()
+        # The one-second display only re-parses the saved batch after a change.
+        return _cached_rough_study_groups(ROOT, (info.st_mtime_ns, info.st_size, info.st_ino))
+    except FileNotFoundError:
+        return {}
+    except (ValueError, OSError) as exc:
+        st.warning(f"ざっくり記録を読み込めませんでした。{exc}")
+        return {}
+
+
+def load_day_totals(target: date, *, sessions: list[dict[str, Any]] | None = None) -> tuple[StudyGroups, float]:
     if sessions is None:
         sessions = load_sessions(study_log_path(target))
-    total_sec = sum(float(item.get("duration_sec", 0) or 0) for item in sessions if isinstance(item, dict))
     total_money = sum(float(item.get("money", 0) or 0) for item in sessions if isinstance(item, dict))
-    return total_sec, total_money, len(sessions)
+    return timed_study_groups(sessions, _rough_study_groups().get(target, {})), total_money
 
 
-def get_daily_sleep_hours(target: date) -> float | None:
-    if not get_health_log_path(target).exists():
-        return None
-    health = load_health_log(target)
+def get_daily_health(target: date) -> dict[str, Any]:
+    return load_health_log(target) if get_health_log_path(target).exists() else {}
+
+
+def get_daily_sleep_hours(health: dict[str, Any]) -> float | None:
     try:
         minutes = float(health.get("sleep", {}).get("sleep_duration_min", 0) or 0)
     except (TypeError, ValueError):
@@ -122,7 +145,7 @@ def load_all_totals() -> tuple[float, float]:
             if isinstance(item, dict):
                 total_sec += float(item.get("duration_sec", 0) or 0)
                 total_money += float(item.get("money", 0) or 0)
-    return total_sec, total_money
+    return total_sec + sum(sum(groups.values()) for groups in _rough_study_groups().values()), total_money
 
 
 def ensure_session_id(session: dict[str, Any]) -> None:
@@ -216,6 +239,7 @@ def init_state() -> None:
         "selected_plan_task_date": "",
         "condition_sleep_hours_source_date": None,
         "condition_sleep_hours_source_value": None,
+        "condition_alcohol_session_day": None,
     }
     for key, value in defaults.items():
         st.session_state.setdefault(key, value)
@@ -236,9 +260,11 @@ def init_timer_settings(settings: dict[str, Any]) -> None:
         st.session_state.setdefault(key, value)
 
 
-def init_daily_condition_defaults() -> float | None:
-    today_key = app_today().isoformat()
-    source_value = get_daily_sleep_hours(app_today())
+def init_daily_condition_defaults() -> tuple[float | None, date, bool]:
+    today = app_today()
+    today_key = today.isoformat()
+    health = get_daily_health(today)
+    source_value = get_daily_sleep_hours(health)
     previous_source_value = st.session_state.get("condition_sleep_hours_source_value")
     should_apply = (
         st.session_state.get("condition_sleep_hours_source_date") != today_key
@@ -251,7 +277,26 @@ def init_daily_condition_defaults() -> float | None:
         st.session_state.setdefault("condition_sleep_hours", 7.0)
     st.session_state.condition_sleep_hours_source_date = today_key
     st.session_state.condition_sleep_hours_source_value = source_value
-    return source_value
+
+    # Use the date of an ongoing or unsaved session even when midnight passes.
+    if st.session_state.start_at is not None or st.session_state.pending_session:
+        alcohol_day = st.session_state.condition_alcohol_session_day or today
+        st.session_state.condition_alcohol_session_day = alcohol_day
+    else:
+        alcohol_day = today
+        st.session_state.condition_alcohol_session_day = None
+    alcohol_health = health if alcohol_day == today else get_daily_health(alcohol_day)
+    default_alcohol = alcohol_health.get("condition", {}).get("alcohol_yesterday", "")
+    override_day, override = st.session_state.get("condition_alcohol_override", (None, ""))
+    uses_default = override_day != alcohol_day
+    selection = default_alcohol if uses_default else override
+    if st.session_state.get("condition_alcohol") != selection:
+        st.session_state.condition_alcohol = selection
+    return source_value, alcohol_day, bool(default_alcohol and uses_default)
+
+
+def remember_alcohol_override(target: date) -> None:
+    st.session_state.condition_alcohol_override = (target, st.session_state.condition_alcohol)
 
 
 def current_elapsed() -> float:
@@ -330,6 +375,80 @@ def adjust_elapsed(delta: int) -> None:
         freeze_pending()
 
 
+def summary_project_labels(context: dict[str, Any], groups: StudyGroups) -> dict[str | None, str]:
+    names = context.get("projects", {})
+    identifiers = dict.fromkeys([*context.get("active_projects", []), *(project for project, _ in groups if project)])
+    labels = {key: names.get(key, "未登録のプロジェクト") for key in identifiers}
+    duplicates = Counter([*labels.values(), "全プロジェクト", "プロジェクト未設定"])
+    return {
+        None: "全プロジェクト",
+        **{key: f"{name} [{key}]" if duplicates[name] > 1 else name for key, name in labels.items()},
+        "": "プロジェクト未設定",
+    }
+
+
+def remember_summary_option(widget_key: str, setting_key: str) -> None:
+    st.session_state[setting_key] = st.session_state[widget_key]
+
+
+def render_daily_study_total(
+    saved: StudyGroups, current: StudyGroups, live_group: tuple[str, str], elapsed: int,
+    context: dict[str, Any],
+) -> str | None:
+    labels = summary_project_labels(context, current)
+    preferred = st.session_state.get("timer_summary_project_choice")
+    if preferred not in labels:
+        preferred = None
+    if st.session_state.get("timer_display_project") not in labels:
+        st.session_state.pop("timer_display_project", None)
+    metric_slot = st.container()
+    project_id = st.selectbox(
+        "表示するプロジェクト", list(labels), index=list(labels).index(preferred), format_func=labels.__getitem__,
+        key="timer_display_project", on_change=remember_summary_option,
+        args=("timer_display_project", "timer_summary_project_choice"),
+        help="今日の累計と科目別内訳の表示範囲を切り替えます。",
+    )
+    selected_total = sum(subject_study_seconds(current, project_id).values())
+    saved_total = sum(subject_study_seconds(saved, project_id).values())
+    caption = [f"保存済み {sec_to_hms(saved_total)}"]
+    if project_id is not None:
+        caption.append(f"全プロジェクト {sec_to_hms(sum(current.values()))}")
+    if elapsed > 0 and (project_id is None or live_group[0] == project_id):
+        caption.append("計測中・一時停止分を含む")
+    with metric_slot:
+        ab.metric_block("今日の累計勉強時間", sec_to_hms(selected_total), " / ".join(caption))
+    return project_id
+
+
+def render_subject_breakdown(
+    groups: StudyGroups, project_id: str | None, target: date, context: dict[str, Any],
+) -> None:
+    if not st.toggle(
+        "科目別の内訳を表示", value=st.session_state.get("timer_summary_show_subjects", False),
+        key="timer_show_subject_breakdown", on_change=remember_summary_option,
+        args=("timer_show_subject_breakdown", "timer_summary_show_subjects"),
+    ):
+        return
+    planned = context.get("planned") if target == context.get("plan_day") else None
+    totals = subject_study_seconds(groups, project_id, planned)
+    if not totals:
+        st.caption("この範囲には勉強時間の記録がありません。")
+        return
+    subjects = context.get("subjects", {})
+    names = {key: subjects.get(key, "未登録の科目") if key else "科目未設定" for key in totals}
+    duplicates = Counter(names.values())
+    names = {key: f"{name} [{key}]" if key and duplicates[name] > 1 else name for key, name in names.items()}
+    total = sum(totals.values())
+    rows = [
+        {"科目": names[key], "勉強時間": sec_to_hms(seconds), "割合": seconds / total if total else 0.0}
+        for key, seconds in sorted(totals.items(), key=lambda item: (-item[1], names[item[0]], item[0]))
+    ]
+    st.dataframe(
+        rows, hide_index=True, width="stretch",
+        column_config={"割合": st.column_config.ProgressColumn("割合", min_value=0, max_value=1, format="percent")},
+    )
+
+
 def render_realtime() -> None:
     elapsed = int(current_elapsed())
     start_at = st.session_state.start_at or datetime.combine(app_today(), datetime.now().time())
@@ -347,8 +466,12 @@ def render_realtime() -> None:
     current_money = round(current_money)
     normal_money = round(normal_money)
     overtime_money = round(overtime_money)
-    saved_sec, saved_money, session_count = load_day_totals(start_at.date(), sessions=saved_sessions)
-    today_total_sec = saved_sec + elapsed
+    saved_groups, saved_money = load_day_totals(start_at.date(), sessions=saved_sessions)
+    context = st.session_state.get("timer_daily_summary", {})
+    live_group = context.get("live_group", ("", ""))
+    current_groups = saved_groups.copy()
+    add_study_seconds(current_groups, live_group, elapsed)
+    today_total_sec = sum(current_groups.values())
     today_total_money = saved_money + current_money
     goal_sec = max(int(st.session_state.goal_minutes) * 60, 1)
     progress = min(today_total_sec / goal_sec, 1.0)
@@ -368,12 +491,13 @@ def render_realtime() -> None:
     with cols[0]:
         ab.metric_block("現在セッション", sec_to_hms(elapsed), "画面上の計測時間")
     with cols[1]:
-        ab.metric_block("今日の累計勉強時間", sec_to_hms(today_total_sec), f"保存済み {sec_to_hms(saved_sec)} / {session_count}件")
+        selected_project = render_daily_study_total(saved_groups, current_groups, live_group, elapsed, context)
     with cols[2]:
         ab.metric_block("現在セッション換算", yen(current_money), f"通常 {yen(normal_money)} / 残業 {yen(overtime_money)}")
     with cols[3]:
         ab.metric_block("今日の換算金額", yen(today_total_money), f"目標達成率 {progress * 100:.1f}%")
     st.progress(progress)
+    render_subject_breakdown(current_groups, selected_project, start_at.date(), context)
 
 
 @st.fragment(run_every="1s")
@@ -419,16 +543,21 @@ def render_timer_settings() -> None:
             st.toggle("インタリービング警報を有効化", key="interleaving_enabled")
 
 
-def render_plan_task_selection() -> dict[str, Any]:
+def render_plan_task_selection(
+    *, today: date | None = None, today_plan: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Retain the selected task's owning day through midnight and reruns."""
-    today = app_today()
+    today = today or app_today()
     current_id = st.session_state.get("selected_plan_task_id", "")
     pending = st.session_state.get("pending_session") or {}
     owner = st.session_state.get("selected_plan_task_date") or pending.get("linked_task_date") or today.isoformat()
     task_options = {"選択しない": ("", "")}
     task_records = {}
     for owner_day in dict.fromkeys([today.isoformat()] + ([owner] if current_id else [])):
-        plan = load_daily_plan(ROOT, date.fromisoformat(owner_day))
+        if today_plan is not None and owner_day == today.isoformat():
+            plan = today_plan
+        else:
+            plan = load_daily_plan(ROOT, date.fromisoformat(owner_day))
         for task in plan.get("tasks", []):
             task_id = task.get("task_id", "")
             if not task_id or (owner_day != today.isoformat() and task_id != current_id):
@@ -451,10 +580,12 @@ def render_plan_task_selection() -> dict[str, Any]:
     return task_records.get((selected_id, selected_day), {})
 
 
-def render_session_context(snapshot: MasterSnapshot) -> tuple[dict[str, Any], dict[str, str], dict[str, Any]]:
-    daily_sleep = init_daily_condition_defaults()
+def render_session_context(
+    snapshot: MasterSnapshot, today: date, today_plan: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, str], dict[str, Any]]:
+    daily_sleep, alcohol_day, alcohol_from_hub = init_daily_condition_defaults()
     with st.expander("このセッションの記録内容", expanded=True):
-        selected_task = render_plan_task_selection()
+        selected_task = render_plan_task_selection(today=today, today_plan=today_plan)
         if selected_task:
             names = snapshot.names(selected_task)
             st.caption(f"分類: {names['project_name']} / {names['subject_name']} / {names['material_name']} / {names['unit_name']}")
@@ -473,7 +604,12 @@ def render_session_context(snapshot: MasterSnapshot) -> tuple[dict[str, Any], di
             c3.caption("睡眠・体調ログから初期入力")
         else:
             c3.caption("睡眠・体調ログ未記録時は手入力")
-        alcohol_yesterday = c4.selectbox("前日の飲酒", ["", "なし", "あり"], key="condition_alcohol")
+        alcohol_yesterday = c4.selectbox(
+            "前日の飲酒", ALCOHOL_YESTERDAY_CHOICES, key="condition_alcohol",
+            on_change=remember_alcohol_override, args=(alcohol_day,),
+        )
+        if alcohol_from_hub:
+            c4.caption("今日の記録・計画から初期入力")
         c5, c6, c7 = st.columns(3)
         mood = c5.selectbox("気分", ["", "1", "2", "3", "4", "5"], key="condition_mood")
         category = c6.selectbox("勉強カテゴリ", study_category_options(ROOT, current=str(st.session_state.get("condition_category") or "")), key="condition_category")
@@ -518,7 +654,9 @@ def start_timer() -> None:
         return
     st.session_state.running = True
     st.session_state.start_perf = time.perf_counter()
-    st.session_state.start_at = st.session_state.start_at or datetime.now()
+    if st.session_state.start_at is None:
+        st.session_state.start_at = datetime.now()
+        st.session_state.condition_alcohol_session_day = app_today()
     advance_timer_control_revision()
 
 
@@ -658,6 +796,7 @@ def render_pending_save(master_values: dict[str, str], condition: dict[str, Any]
             st.session_state.accumulated_sec = 0.0
             st.session_state.display_adjust_sec = 0
             st.session_state.start_at = None
+            st.session_state.pop("condition_alcohol_override", None)
             st.session_state.last_saved_path = str(saved_path)
             advance_timer_control_revision()
             ab.queue_success("セッションを保存しました。")
@@ -671,6 +810,7 @@ def render_pending_save(master_values: dict[str, str], condition: dict[str, Any]
             st.session_state.accumulated_sec = 0.0
             st.session_state.display_adjust_sec = 0
             st.session_state.start_at = None
+            st.session_state.pop("condition_alcohol_override", None)
             advance_timer_control_revision()
             st.rerun()
 
@@ -683,7 +823,18 @@ def render_session_entry() -> None:
     # Settings share this fragment so pending money updates immediately too.
     render_timer_settings()
     snapshot = MasterSnapshot.load(ROOT)
-    _selected_task, master_values, condition = render_session_context(snapshot)
+    today = app_today()
+    plan = load_daily_plan(ROOT, today)
+    _selected_task, master_values, condition = render_session_context(snapshot, today, plan)
+    subjects = snapshot.data["subjects"]
+    st.session_state["timer_daily_summary"] = {
+        "projects": {item["project_id"]: item["name"] for item in snapshot.data["projects"]},
+        "active_projects": [item["project_id"] for item in snapshot.active("projects")],
+        "subjects": {item["subject_id"]: item["name"] for item in subjects},
+        "plan_day": today,
+        "planned": planned_study_groups(plan, subjects),
+        "live_group": study_group(master_values),
+    }
     render_pending_save(master_values, condition)
 
 
@@ -696,19 +847,20 @@ init_timer_settings(USER_SETTINGS)
 ab.inject_css(settings=USER_SETTINGS)
 sidebar_settings = ab.sidemenu("勉強セッション中の計測と記録を行います。", settings=USER_SETTINGS)
 
-total_sec, total_money = load_all_totals()
 with st.sidebar:
     st.subheader("学習サマリー")
+    total_sec, total_money = load_all_totals()
     st.metric("全期間の総勉強時間", sec_to_hms(total_sec))
     st.metric("全期間の総換算金額", yen(total_money))
     ab.sidebar_page_link("pages/09_今日の学習プラン.py", label="今日の記録・計画を開く", settings=sidebar_settings)
 
 ab.topbar("秒給カウンター", "勉強セッション中の時間、価値換算、分類、コンディションを記録します。")
 
-ticking_realtime()
-
+realtime_panel = st.container()
 render_controls()
 render_session_entry()
+with realtime_panel:
+    ticking_realtime()
 
 with st.expander("利用上の注意", expanded=False):
     st.write("一時停止またはリセット後、未保存セッションとして保存・破棄を選択できます。保存するまでは勉強ログには反映されません。")

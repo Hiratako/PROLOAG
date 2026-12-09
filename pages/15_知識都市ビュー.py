@@ -11,9 +11,11 @@ import streamlit as st
 
 import prolog_ui.components as ab
 from app_core.flashcard_service import load_flashcards
+from app_core.json_store import JsonStoreError
 from app_core.master_snapshot import MasterSnapshot
 from app_core.note_service import load_all_notes
 from app_core.reminder_service import load_reminders
+from app_core.rough_study_service import load_rough_study_records
 from app_core.study_log_service import load_all_study_sessions
 from config import PROJECT_ROOT
 
@@ -121,6 +123,7 @@ def build_city_rows(
     end_date: date,
     *,
     master_snapshot: MasterSnapshot | None = None,
+    rough_records: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     rows: dict[tuple[str, str, str, str], dict[str, Any]] = {}
 
@@ -142,6 +145,16 @@ def build_city_rows(
         row["money"] += safe_int(session.get("money"))
         row["session_count"] += 1
         if not row["last_study_date"] or day > row["last_study_date"]:
+            row["last_study_date"] = day
+
+    for record in rough_records or []:
+        day = parse_day(record.get("study_date"))
+        duration = record.get("duration_sec")
+        if duration is None or day is None or not start_date <= day <= end_date or not apply_record_filter(record, filters):
+            continue
+        row = row_for(row_key(record))
+        row["duration_sec"] += duration
+        if row["last_study_date"] is None or day > row["last_study_date"]:
             row["last_study_date"] = day
 
     for note in notes:
@@ -549,16 +562,22 @@ ab.sidemenu("学習データを都市として俯瞰します。", settings=PAGE
 ab.topbar("知識都市ビュー", "学習時間、ノート、カード、復習予定がつくる知識の街を眺めます。")
 
 sessions = load_all_study_sessions(PROJECT_ROOT)
+try:
+    rough_records = load_rough_study_records(PROJECT_ROOT)
+except JsonStoreError as exc:
+    st.warning(f"ざっくり記録を読み込めませんでした。{exc}")
+    rough_records = []
 notes = load_all_notes(PROJECT_ROOT)
 cards = load_flashcards(PROJECT_ROOT)
 reminders = load_reminders(PROJECT_ROOT)
 master_snapshot = MasterSnapshot.load(PROJECT_ROOT)
 
-dated_sessions = [parse_day(session.get("start_at") or session.get("end_at")) for session in sessions]
-dated_sessions = [day for day in dated_sessions if day]
+study_dates = [parse_day(session.get("start_at") or session.get("end_at")) for session in sessions]
+study_dates.extend(parse_day(record["study_date"]) for record in rough_records if record["duration_sec"] is not None)
+study_dates = [day for day in study_dates if day is not None]
 today = app_today()
-default_start = min(dated_sessions) if dated_sessions else today - timedelta(days=180)
-default_end = max(dated_sessions) if dated_sessions else today
+default_start = min(study_dates) if study_dates else today - timedelta(days=180)
+default_end = max(study_dates) if study_dates else today
 
 with st.sidebar:
     st.markdown("### 表示条件")
@@ -585,7 +604,10 @@ filters = {
     "project_id": selected_project_id,
     "subject_id": selected_subject_id,
 }
-rows = build_city_rows(sessions, notes, cards, reminders, filters, start_date, end_date, master_snapshot=master_snapshot)
+rows = build_city_rows(
+    sessions, notes, cards, reminders, filters, start_date, end_date,
+    master_snapshot=master_snapshot, rough_records=rough_records,
+)
 rows = [row for row in rows if row["hours"] >= min_hours or row["knowledge_assets"] > 0]
 
 total_sec = sum(row["duration_sec"] for row in rows)

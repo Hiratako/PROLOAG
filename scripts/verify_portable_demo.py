@@ -30,6 +30,17 @@ import zipfile
 
 TOP_PYTHON = ("main.py", "config.py", "data_utils.py", "master_ui.py")
 CODE_FOLDERS = ("app_core", "prolog_ui", "pages")
+CLOCK_ASSETS = (
+    "prolog_ui/clock/clock.css",
+    "prolog_ui/clock/clock.html",
+    "prolog_ui/clock/clock.js",
+    "prolog_ui/clock/assets/london-day.webp",
+    "prolog_ui/clock/assets/london.webp",
+    "prolog_ui/clock/assets/room.webp",
+    "prolog_ui/clock/assets/room-mint.webp",
+    "prolog_ui/clock/assets/room-lavender.webp",
+    "prolog_ui/clock/assets/room-cream.webp",
+)
 PUBLIC_SUPPORT_FILES = (
     "requirements.txt", "requirements-google.txt", "requirements-recording.txt",
     "docs/google-sheets-setup.md", "docs/google-docs-reports.md",
@@ -118,6 +129,8 @@ def verify_sources(source: Path, app: Path) -> dict[str, str]:
             if path.is_file() and path.suffix in {".py", ".css"}:
                 expected[path.relative_to(source).as_posix()] = path
     expected.update({name: source / name for name in PUBLIC_SUPPORT_FILES})
+    if (source / "prolog_ui/clock_page.py").is_file():
+        expected.update({name: source / name for name in CLOCK_ASSETS})
     actual_python = {path.relative_to(app).as_posix() for path in app.rglob("*.py") if path.is_file()}
     expected_python = {name for name in expected if name.endswith(".py")}
     if actual_python != expected_python:

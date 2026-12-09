@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 import tempfile
 import unittest
@@ -67,15 +67,14 @@ class RoadmapUITests(unittest.TestCase):
         select = next(w for w in app.selectbox if w.label == "編集する工程")
         select.set_value(item["id"]).run()
         self.assertFalse(app.exception)
-        next(w for w in app.date_input if w.label == "終了予定日").set_value(
-            date(2026, 12, 1)
-        )
+        new_end_date = date.fromisoformat(item["end_date"]) + timedelta(days=7)
+        next(w for w in app.date_input if w.label == "終了予定日").set_value(new_end_date)
         self.button(app, "変更内容を確認").click().run()
         self.button(app, "この内容で保存").click().run()
         self.assertFalse(app.exception)
         changed = load_roadmap(self.root)["items"][0]
         self.assertEqual(changed["baseline_end_date"], item["end_date"])
-        self.assertEqual(changed["end_date"], "2026-12-01")
+        self.assertEqual(changed["end_date"], new_end_date.isoformat())
 
     def test_invalid_progress_preserves_pending_input(self):
         app = self.app()

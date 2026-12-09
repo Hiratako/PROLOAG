@@ -364,24 +364,24 @@ def annotate_study_durations(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def render_study_duration_rollups(frame: pd.DataFrame) -> None:
-    week_start = frame["date"].map(
-        lambda day: day - timedelta(days=day.weekday()) if pd.notna(day) else None,
-    )
-    with st.expander("週別・科目別の学習時間"):
+    dated = frame.dropna(subset=["date"])
+    if dated.empty:
+        return
+    week_start = dated["date"].map(lambda day: day - timedelta(days=day.weekday()))
+    month_start = dated["date"].map(lambda day: day.replace(day=1))
+    with st.expander("週別・月別・科目別の学習時間"):
         for title, data, keys, labels in (
-            ("週別", frame.assign(week_start=week_start), ["week_start"], ["週の開始日"]),
-            ("科目別", frame, ["project_name", "subject_name"], ["プロジェクト", "科目"]),
+            ("週別", dated.assign(week_start=week_start), ["week_start"], ["週の開始日"]),
+            ("月別", dated.assign(month_start=month_start), ["month_start"], ["月の開始日"]),
+            ("科目別", dated, ["project_name", "subject_name"], ["プロジェクト", "科目"]),
         ):
             st.markdown(f"**{title}**")
             table = data.groupby(keys, as_index=False).agg(
-                timed=("timed_duration_sec", "sum"),
-                rough=("rough_duration_sec", "sum"),
                 total=("duration_sec", lambda values: values.sum(min_count=1)),
-                unknown=("unknown_rough_records", "sum"),
+                unknown=("duration_sec", lambda values: values.isna().sum()),
             )
-            for key in ("timed", "rough", "total"):
-                table[key] = table[key].map(sec_to_hms)
-            table.columns = [*labels, "通常記録", "ざっくり記録", "合計", "時間未記録の件数"]
+            table["total"] = table["total"].map(sec_to_hms)
+            table.columns = [*labels, "総勉強時間", "時間未記録の件数"]
             st.dataframe(table, width="stretch", hide_index=True)
 
 
@@ -599,14 +599,10 @@ else:
         summary.loc[~timed_days, "総換算金額"] = "対象外"
     display_summary = summary[["date", "総勉強時間", "総換算金額", "sessions", "project_name", "subject_name", "material_name", "unit_name", "memo"]].rename(columns={"date": "日付", "sessions": "セッション数", "project_name": "プロジェクト", "subject_name": "科目", "material_name": "教材", "unit_name": "単元", "memo": "勉強内容"})
     if show_rough:
-        display_summary.insert(2, "通常記録", summary["timed_duration_sec"].map(sec_to_hms))
-        display_summary.insert(3, "ざっくり記録", summary["rough_duration_sec"].map(sec_to_hms))
-        display_summary.insert(4, "時間未記録の件数", summary["unknown_rough_records"])
-        st.caption("総勉強時間は入力済みの時間を合算します。換算金額は通常記録のみです。")
+        display_summary.insert(2, "時間未記録の件数", summary["unknown_rough_records"])
     st.dataframe(display_summary, width="stretch", hide_index=True)
     st.download_button("日別サマリCSV", to_csv_bytes(summary), "daily_study_summary.csv", "text/csv", on_click="ignore")
-    if show_rough:
-        render_study_duration_rollups(summaries)
+    render_study_duration_rollups(filtered)
 
     st.subheader("セッション一覧")
     detail = filtered[["date", "duration_hms", "money_display", "project_name", "subject_name", "material_name", "unit_name", "memo", "related_task", "related_notes", "start_at", "end_at", "hourly_rate", "source_file"]].rename(

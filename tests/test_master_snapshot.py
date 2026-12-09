@@ -127,6 +127,26 @@ class KnowledgeCityReadEfficiencyTests(unittest.TestCase):
         })
         self.assertEqual((sessions, notes, cards, reminders), before)
 
+    def test_rough_study_hours_use_the_same_date_and_subject_filters(self) -> None:
+        build = city_functions()["build_city_rows"]
+        classification = {"project_id": "p", "subject_id": "s", "material_id": "m", "unit_id": "u"}
+        sessions = [{**classification, "start_at": "2026-09-01T10:00:00", "duration_sec": 60, "money": 50}]
+        rough_records = [
+            {**classification, "study_date": "2026-09-02", "duration_sec": 5400},
+            {**classification, "study_date": "2026-09-03", "duration_sec": 999},
+            {**classification, "study_date": "2026-09-02", "duration_sec": None},
+            {**classification, "subject_id": "excluded", "study_date": "2026-09-02", "duration_sec": 999},
+        ]
+        rows = build(
+            sessions, [], [], [], {"subject_id": "s"}, date(2026, 9, 1), date(2026, 9, 2),
+            master_snapshot=MasterSnapshot(master_fixture()), rough_records=rough_records,
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["duration_sec"], 5460)
+        self.assertEqual(rows[0]["last_study_date"], date(2026, 9, 2))
+        self.assertEqual(rows[0]["money"], 50)
+        self.assertEqual(rows[0]["session_count"], 1)
+
     def test_legacy_call_loads_once_and_empty_records_do_not_load(self) -> None:
         build = city_functions()["build_city_rows"]
         snapshot = MasterSnapshot(master_fixture())

@@ -162,11 +162,10 @@ def build_learning_visual_payload(
     """Return JSON-safe totals, daily series and bounded details for all units.
 
     Every valid zero-duration session is retained. Negative, non-finite or
-    nonnumeric durations are excluded and counted; timestamps follow the same
-    local-date interpretation as other analysis pages. Exclusion counts apply
-    after classification filters, and duration checks after the date range.
-    An invalid start timestamp is not replaced with an unrelated end timestamp:
-    the established ``start_at or end_at`` analysis rule is retained.
+    nonnumeric durations are excluded and counted. Date-only records use their
+    saved study date. Timestamps use the local-date interpretation of other
+    analysis pages, with the start timestamp taking priority. Exclusion counts
+    apply after classification filters, and duration checks after the date range.
 
     All classification nodes are returned, with no top-N reduction. History and
     note previews alone are bounded, with their full counts kept separately.
@@ -197,7 +196,7 @@ def build_learning_visual_payload(
             continue
         if not _matches_filters(session, selected_filters):
             continue
-        day = parse_analysis_date(session.get("start_at") or session.get("end_at"))
+        day = parse_analysis_date(session.get("study_date") or session.get("start_at") or session.get("end_at"))
         if day is None:
             excluded["invalid_date"] += 1
             continue

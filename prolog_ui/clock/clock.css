@@ -1,0 +1,497 @@
+.clock-studio {
+  --focus: #ffdc9b;
+  --room-color: #cf8c81;
+  --room-palette-image: var(--room-image);
+  font-family: "Yu Gothic UI", "Hiragino Sans", system-ui, sans-serif;
+  color: #faf7ef;
+}
+
+.clock-studio *, .clock-studio *::before, .clock-studio *::after {
+  box-sizing: border-box;
+}
+
+.clock-studio [hidden] {
+  display: none !important;
+}
+
+.clock-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.clock-stage {
+  --scene-width: max(100cqw, 177.68cqh);
+  --scene-height: max(56.28cqw, 100cqh);
+  position: relative;
+  container-type: size;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(505px, 74vh, 760px);
+  height: clamp(505px, 74dvh, 760px);
+  overflow: hidden;
+  border: 1px solid #3b3934;
+  border-radius: 18px;
+  background: #222321;
+  box-shadow: 0 18px 50px #14131318;
+}
+
+.clock-scene {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--scene-width);
+  height: var(--scene-height);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at 49% 37%, #41413a 0%, #2b2c28 47%, #20211f 78%);
+  background-size: 100% 100%;
+}
+
+.clock-stage::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, #0c0d0c47, transparent 22%);
+  content: "";
+}
+
+/* Each scene's clock face is measured against its source image. */
+[data-theme="london"] {
+  --london-background-color: #a9cbe8;
+  --london-background-image: var(--london-day-image);
+  --london-dial-x: -.0024;
+  --london-dial-y: -.052;
+  --london-dial-width: .167;
+}
+
+[data-theme="london"][data-london="fog"] {
+  --london-background-color: #344754;
+  --london-background-image: var(--london-image);
+  --london-dial-x: -.0015;
+  --london-dial-y: -.066;
+  --london-dial-width: .204;
+}
+
+[data-theme="london"] .clock-scene {
+  background-color: var(--london-background-color);
+  background-image: var(--london-background-image);
+}
+
+[data-theme="room"] .clock-scene {
+  background-color: var(--room-color);
+  background-image: var(--room-palette-image);
+}
+
+[data-room="mint"] {
+  --room-color: #a1a487;
+  --room-palette-image: var(--room-mint-image, var(--room-image));
+}
+
+[data-room="lavender"] {
+  --room-color: #b299aa;
+  --room-palette-image: var(--room-lavender-image, var(--room-image));
+}
+
+[data-room="cream"] {
+  --room-color: #dfc09a;
+  --room-palette-image: var(--room-cream-image, var(--room-image));
+}
+
+.clock-time {
+  position: absolute;
+  z-index: 2;
+  top: 46%;
+  left: 50%;
+  width: min(64cqh, 71cqw, 455px);
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+
+[data-theme="london"] .clock-time {
+  top: calc(50% + var(--scene-height) * var(--london-dial-y));
+  left: calc(50% + var(--scene-width) * var(--london-dial-x));
+  width: calc(var(--scene-width) * var(--london-dial-width));
+}
+
+[data-theme="room"] .clock-time {
+  top: calc(50% - var(--scene-height) * .075);
+  width: min(calc(var(--scene-width) * .195), 71cqw);
+}
+
+[data-theme="simple"][data-display="digital"] .clock-time {
+  width: 94%;
+}
+
+.clock-face {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1.45cqw solid #191a18;
+  border-radius: 50%;
+  background: radial-gradient(circle at 43% 35%, #faf2de 0%, #eee2c8 70%, #ddcdb2 100%);
+  box-shadow: 0 0 0 1px #57554b, 0 15px 32px #0d0e0d95,
+    inset 0 0 0 1px #fff2, inset 0 2px 18px #453a2a5c;
+  color: #242320;
+}
+
+[data-theme="london"] .clock-face {
+  border: 0;
+  background: radial-gradient(circle, transparent 58%, #60361024 100%);
+  box-shadow: inset 0 0 0 .42cqw #6d3d2580;
+  color: #322219;
+}
+
+[data-theme="london"][data-london="day"] .clock-face {
+  background: transparent;
+  box-shadow: none;
+  color: #25201a;
+}
+
+[data-theme="room"] .clock-face {
+  border: .7cqw solid #976541;
+  background:
+    radial-gradient(circle, #faf1df 0%, #f4e7cb 64.8%, transparent 65%),
+    repeating-radial-gradient(ellipse at 30% 42%, #a36d46 0%, #dbae7d 1%, #bd8759 2%, #e9c199 3.1%, #b37b50 4.7%);
+  box-shadow: 5px 12px 23px #4e251953, inset 0 0 0 1px #f9d8a6a0;
+}
+
+.clock-ticks, .clock-numerals, .clock-tick {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.clock-tick {
+  transform: rotate(var(--angle));
+}
+
+.clock-tick::before {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  width: max(1px, .35cqw);
+  height: 2.3%;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: .66;
+  transform: translateX(-50%);
+  content: "";
+}
+
+.clock-tick[data-major]::before {
+  width: max(1.5px, .83cqw);
+  height: 5.2%;
+  opacity: .98;
+}
+
+.clock-tick[data-quarter]::before {
+  width: max(2px, 1.08cqw);
+}
+
+[data-theme="room"] .clock-tick::before {
+  top: 11%;
+}
+
+[data-theme="london"] .clock-tick::before {
+  top: 2.7%;
+  height: 1.9%;
+}
+
+[data-theme="london"] .clock-tick[data-major]::before {
+  height: 3.2%;
+}
+
+.clock-numerals {
+  display: none;
+}
+
+[data-theme="london"] .clock-numerals {
+  display: block;
+}
+
+.clock-numeral {
+  position: absolute;
+  top: var(--orbital-y);
+  left: var(--orbital-x);
+  font: 700 9cqw / 1 Georgia, "Times New Roman", serif;
+  letter-spacing: -.055em;
+  color: inherit;
+  text-shadow: 0 .35cqw #fcd184;
+  transform: translate(-50%, -50%);
+}
+
+.clock-hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 1.7cqw;
+  height: 37%;
+  border-radius: 99px;
+  background: currentColor;
+  box-shadow: .3cqw .3cqw .44cqw #1b120922;
+  transform: translateX(-50%) rotate(var(--angle, 0deg));
+  transform-origin: center bottom;
+}
+
+.clock-hour {
+  width: 2.45cqw;
+  height: 27%;
+}
+
+.clock-second {
+  width: max(1px, .58cqw);
+  height: 41%;
+  background: #a5493e;
+}
+
+.clock-studio[data-seconds="off"] .clock-second {
+  display: none;
+}
+
+[data-theme="london"] .clock-hour, [data-theme="london"] .clock-minute {
+  width: 4.4cqw;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 83% 27%, 64% 38%, 65% 78%, 86% 93%, 57% 100%,
+    43% 100%, 14% 93%, 35% 78%, 36% 38%, 17% 27%);
+}
+
+[data-theme="london"] .clock-hour {
+  height: 26.5%;
+}
+
+[data-theme="london"] .clock-minute {
+  height: 42%;
+}
+
+.clock-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4.4cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 40% 35%, #50503d, currentColor 75%);
+  box-shadow: 0 0 0 .25cqw #0c0c0b37;
+}
+
+[data-theme="london"] .clock-hub {
+  background: radial-gradient(circle at 40% 35%, #d39c53, #6c441e 74%);
+}
+
+.clock-digital {
+  display: none;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(2.8rem, min(20cqw, 29cqh), 15.5rem);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  line-height: .95;
+  letter-spacing: -.07em;
+  text-align: center;
+  white-space: nowrap;
+  color: #f7eedb;
+  text-shadow: 0 4px 28px #15141277;
+}
+
+[data-theme="simple"][data-display="digital"] .clock-face {
+  display: none;
+}
+
+[data-theme="simple"][data-display="digital"] .clock-digital {
+  display: block;
+}
+
+.clock-controls, .clock-drawer {
+  position: absolute;
+  z-index: 5;
+  right: clamp(10px, 2.2cqw, 30px);
+  border: 1px solid #f7efe938;
+  border-radius: 15px;
+  background: #171915ef;
+  color: #fffaf1;
+  box-shadow: 0 9px 26px #090a096c;
+}
+
+.clock-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px;
+  bottom: clamp(10px, 2.2cqw, 25px);
+  padding: 4px;
+}
+
+.clock-control, .clock-theme, .clock-palette, .clock-london-option {
+  font: inherit;
+  color: inherit;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.clock-control {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: transparent;
+  border-radius: 10px;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.clock-control svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.clock-control:hover, .clock-control[aria-pressed="true"], .clock-control[aria-expanded="true"] {
+  background: #ffffff1f;
+}
+
+.clock-control:focus-visible, .clock-theme:focus-visible,
+.clock-palette:focus-visible, .clock-london-option:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.clock-drawer {
+  bottom: calc(clamp(10px, 2.2cqw, 25px) + 55px);
+  width: min(415px, calc(100cqw - 20px));
+  padding: 12px;
+}
+
+.clock-themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.clock-theme {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 4px 4px 7px;
+  border-radius: 10px;
+  background: #f8f0e913;
+  font-size: .75rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.clock-thumbnail {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.65;
+  border-radius: 6px;
+  background: radial-gradient(circle, #f5e9d1 0% 28%, #181916 29% 30%, transparent 31%),
+    linear-gradient(135deg, #4b4a40, #262823);
+}
+
+[data-choice-theme="london"] .clock-thumbnail {
+  background: var(--london-day-image) center / cover #a9cbe8;
+}
+
+[data-choice-theme="room"] .clock-thumbnail {
+  background: var(--room-image) center / cover #c58a7b;
+}
+
+:is(.clock-theme, .clock-palette, .clock-london-option):is(:hover, [aria-pressed="true"]) {
+  border-color: #edcc92;
+  background: #b68c4b28;
+}
+
+.clock-palettes, .clock-london-options {
+  display: grid;
+  gap: 5px;
+  margin-top: 11px;
+}
+
+.clock-palettes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.clock-london-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.clock-palette, .clock-london-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 3px;
+  background: transparent;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: .72rem;
+}
+
+.clock-swatch {
+  display: inline-block;
+  flex: none;
+  width: .8rem;
+  height: .8rem;
+  border-radius: 50%;
+  background: #d39489;
+  box-shadow: 0 0 0 1px #fff7;
+}
+
+[data-choice-room="mint"] .clock-swatch { background: #a6c8ae; }
+[data-choice-room="lavender"] .clock-swatch { background: #c6b6de; }
+[data-choice-room="cream"] .clock-swatch { background: #e9d5ac; }
+
+.clock-stage:fullscreen, .clock-stage.is-expanded {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.clock-stage.is-expanded {
+  position: fixed;
+  z-index: 2147483000;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+@container (max-width: 370px) {
+  .clock-control { padding-inline: 6px; font-size: .7rem; gap: 4px; }
+  .clock-control svg { width: 13px; height: 13px; }
+  .clock-drawer { padding: 9px; }
+  .clock-theme, .clock-palette, .clock-london-option { font-size: .63rem; }
+  .clock-swatch { width: .65rem; height: .65rem; }
+}
+
+@media (max-width: 650px) {
+  .clock-stage {
+    height: clamp(365px, 67vh, 600px);
+    height: clamp(365px, 67dvh, 600px);
+    border-radius: 12px;
+  }
+
+  [data-theme="london"] .clock-stage {
+    height: min(max(365px, 67dvh), 231vw);
+  }
+
+  .clock-stage:fullscreen, .clock-stage.is-expanded {
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+@container (max-aspect-ratio: 2/5) {
+  [data-theme="london"] .clock-scene, [data-theme="london"] .clock-time {
+    --scene-width: 232cqw;
+    --scene-height: calc(var(--scene-width) / 1.7768);
+  }
+}

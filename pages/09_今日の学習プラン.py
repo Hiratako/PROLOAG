@@ -22,9 +22,13 @@ from app_core.exercise_service import (
     get_exercise_log_path,
     load_exercise_log,
 )
-from app_core.health_service import calculate_sleep_duration_minutes, get_health_log_path, load_health_log
+from app_core.health_service import (
+    ALCOHOL_YESTERDAY_CHOICES, calculate_sleep_duration_minutes, get_health_log_path, load_health_log,
+)
 from app_core.settings_service import load_user_settings, should_show_task_metrics
 from app_core.master_snapshot import MasterSnapshot
+from app_core.rough_study_service import load_rough_study_seconds_by_date
+from app_core.study_log_service import session_duration_sec, study_day_for_session
 from master_ui import render_master_quick_add
 from data_utils import (
     daily_plan_path,
@@ -363,6 +367,15 @@ def render_daily_quick_log(target: date, *, settings: dict[str, Any] | None = No
             focus_score = c12.slider("集中しやすさ", 1, 5, int(condition.get("focus_score", 3)), key=f"{widget_prefix}_focus")
             physical_score = c13.slider("体調スコア", 1, 5, int(condition.get("physical_score", 3)), key=f"{widget_prefix}_physical")
 
+            alcohol_yesterday = st.selectbox(
+                "前日の飲酒",
+                ALCOHOL_YESTERDAY_CHOICES,
+                index=ALCOHOL_YESTERDAY_CHOICES.index(condition.get("alcohol_yesterday", "")),
+                format_func=lambda choice: choice or "未記録",
+                key=f"{widget_prefix}_alcohol_yesterday",
+                help="この日の秒給カウンターの初期値に使います。",
+            )
+
             st.markdown("##### 運動")
             type_options = {
                 "ランニング": "running",
@@ -434,6 +447,7 @@ def render_daily_quick_log(target: date, *, settings: dict[str, Any] | None = No
                         "stress": int(stress),
                         "focus_score": int(focus_score),
                         "mood_score": int(condition.get("mood_score", 3)),
+                        "alcohol_yesterday": alcohol_yesterday,
                         "memo": str(condition.get("memo", "")),
                     },
                 }
@@ -839,12 +853,15 @@ render_countdown(user_settings, target_date)
 
 total_planned = sum(int(task.get("planned_minutes", 0) or 0) for task in plan.get("tasks", []))
 target_minutes = int(plan.get("target_total_minutes", 0) or 0)
-target_date_text = target_date.isoformat()
 actual_seconds = sum(
-    int(float(session.get("duration_sec", 0) or 0))
-    for session in all_sessions
-    if str(session.get("start_at") or "")[:10] == target_date_text
+    session_duration_sec(session) for session in all_sessions if study_day_for_session(session) == target_date
 )
+try:
+    rough_seconds = load_rough_study_seconds_by_date(ROOT, start=target_date, end=target_date)
+except (ValueError, OSError) as exc:
+    st.warning(f"ざっくり記録を読み込めませんでした。{exc}")
+else:
+    actual_seconds += rough_seconds.get(target_date, 0)
 time_achievement = actual_seconds / (target_minutes * 60) if target_minutes else 0
 task_count = len(plan.get("tasks", []))
 done_task_count = sum(1 for task in plan.get("tasks", []) if task.get("status") == "done")

@@ -12,6 +12,7 @@ from app_core import consultation_report_service as service
 from app_core import json_store
 from app_core.google_share_snapshot import ShareSnapshotError
 from app_core.google_sheets_client import GoogleShareError
+from app_core.rough_study_service import save_rough_study_batch
 
 
 class FakeDocs:
@@ -103,6 +104,30 @@ class ConsultationReportTests(unittest.TestCase):
         self.assertLess(report["text"].index("・2026-09-16:"), report["text"].index("・2026-09-10:"))
         self.assertIn("未学習とは断定しません", report["text"])
         self.assertEqual(before, {str(p): (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.rglob("*.json")})
+
+    def test_report_adds_date_only_period_and_daily_totals_to_same_share_view(self):
+        prior = self.build(include_study_memo=True)
+        save_rough_study_batch(
+            self.root, kind="period", operation_id="a" * 32,
+            period={"start_date": "2026-09-02", "end_date": "2026-09-17", "average_minutes": 30},
+            rows=[{"study_date": f"2026-09-{day:02}", "duration_sec": duration,
+                   "subject_id": "ROUGH_SUBJECT_ID", "material_id": "m2", "memo": "ROUGH_PRIVATE_MEMO"}
+                  for day, duration in ((2, 3600), (9, 9000), (13, None), (14, 1800), (16, 27000), (17, 3600))],
+        )
+        report = self.build(include_study_memo=True)
+        self.assertEqual(report["source_snapshot_id"], prior["source_snapshot_id"])
+        self.assertNotEqual(report["snapshot_id"], prior["snapshot_id"])
+        self.assertEqual(report["counts"], {"study_sessions": 2, "study_days": 3})
+        text = report["text"]
+        self.assertIn("総学習時間: 9.50 時間（34200 秒）", text)
+        self.assertIn("比較期間の総学習時間: 5.50 時間（19800 秒）", text)
+        self.assertIn("前期間との差: +4.00 時間", text)
+        self.assertIn("・2026-09-14: 0.50 時間（1800 秒） / セッション 0 件", text)
+        self.assertIn("・2026-09-13: 学習時間の記録なし", text)
+        self.assertIn("・2026-09-16: 8.50 時間（30600 秒） / セッション 1 件", text)
+        for private in ("ROUGH_SUBJECT_ID", "ROUGH_PRIVATE_MEMO", "非共有教材"):
+            self.assertNotIn(private, text)
+        self.assertEqual(self.client.writes, [])
 
     def test_daily_is_one_day_and_compares_previous_day(self):
         report = self.build("daily")

@@ -251,9 +251,17 @@ def build(root: Path, args: argparse.Namespace) -> dict[str, object]:
             verifier = "verify_portable_light.py" if kind == "normal" else "verify_portable_demo.py"
             run([str(python), "-B", str(root / "scripts" / verifier), "--target", str(package), "--source", str(root)], cwd=root, environment=environment)
         packages[kind] = package
+    from verify_portable_demo import CLOCK_ASSETS
+
     code = {}
     for kind, package in packages.items():
-        code[kind] = {p.relative_to(package / "app").as_posix(): digest(p) for p in safe_files(package / "app") if p.suffix == ".py" or p.name == "styles.css"}
+        app = package / "app"
+        code[kind] = {
+            path.relative_to(app).as_posix(): digest(path)
+            for path in safe_files(app)
+            if path.suffix == ".py" or path.name == "styles.css"
+            or path.relative_to(app).as_posix() in CLOCK_ASSETS
+        }
     if len(code) == 2 and code["normal"] != code["demo"]:
         raise ValueError("Normal and Demo application code differs")
     provenance = git_provenance(root)

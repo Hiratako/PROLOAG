@@ -8,6 +8,7 @@ from typing import Any
 from config import EXERCISE_LOGS_DIR, STUDY_LOGS_DIR
 from app_core.ids import generate_daily_sequence_id
 from app_core.json_store import _UNSET, json_transaction_for, load_json_safe, observed_json_revision, save_json_safe
+from app_core.rough_study_service import load_rough_study_seconds_by_date
 from app_core.study_record_reader import unpack_study_document
 
 
@@ -331,8 +332,11 @@ def build_exercise_summary(
     for record in exercise_records:
         day = str(record.get("date") or "")[:10]
         records_by_date.setdefault(day, []).append(record)
+    targets = _date_range(start_date, end_date)
+    rough_totals = (load_rough_study_seconds_by_date(STUDY_LOGS_DIR.parent, start=targets[0], end=targets[-1])
+                    if study_duration_by_date is None else {})
     rows: list[dict[str, Any]] = []
-    for target in _date_range(start_date, end_date):
+    for target in targets:
         records = records_by_date.get(target.isoformat(), [])
         duration_min = int(sum(_num(item.get("duration_min")) for item in records))
         distance_km = round(sum(_num(item.get("distance_km")) for item in records), 3)
@@ -341,7 +345,7 @@ def build_exercise_summary(
         study_sec = (
             _num(study_duration_by_date.get(target.isoformat()))
             if study_duration_by_date is not None
-            else _study_duration_sec(target)
+            else _study_duration_sec(target) + rough_totals.get(target, 0)
         )
         rows.append(
             {
