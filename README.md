@@ -2,7 +2,7 @@
 
 学習計画・時間計測・ノート・復習と、生活記録まで試せる個人開発アプリのWeb Demoです。
 
-**[Web体験版を開く](https://proloag-demo.streamlit.app/)** · [ソースコード（GitHub）](https://github.com/Hiratako/PROLOAG) · [Windows版ダウンロード（preview.5）](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.5)
+**[Web体験版を開く](https://proloag-demo.streamlit.app/)** · [ソースコード（GitHub）](https://github.com/Hiratako/PROLOAG) · [Windows版 v1.0（通常版・Demo版）](https://github.com/Hiratako/PROLOAG/releases/tag/v1.0)
 
 このブランチは `codex/web-demo` です。ローカル版の公開用ソースは `main` にあります。独自の[利用条件](LICENSE)でソース公開しています。利用・複製・改変・無料再配布は可能ですが、ソフトウェアまたは利用権への対価を伴う提供は禁止します。
 
