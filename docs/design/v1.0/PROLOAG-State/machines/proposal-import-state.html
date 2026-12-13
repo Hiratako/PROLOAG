@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提案取込のプレビュー | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/administration.html">起動・外部連携・復旧</a></nav><header class="intro"><h1>提案取込のプレビュー</h1><p>回答から候補を取り出し、重複を照合して提案箱に登録する。</p><span class="count-line">3 状態 · 5 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>session_state の &lt;prefix&gt;_import_preview と settings/consultation_inbox.json</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-97">データエクスポート</a><a href="../screens.html#screen-09">今日の記録・計画</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="input">取込元を入力</option><option value="preview">取込候補</option><option value="registered">提案箱に登録</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 365" width="940" height="365" aria-label="提案取込のプレビューの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="input" data-to="preview" data-types="user"
+      aria-label="01 候補を確認" class="graph-edge normal"><title>01 候補を確認</title>
+      <path class="hit" d="M 245.5 181.53446076582233 Q 397.60185500494106 179.9116949249552 531.9999999999998 134.59416606984004"/><path class="curve" d="M 245.5 181.53446076582233 Q 397.60185500494106 179.9116949249552 531.9999999999998 134.59416606984004" marker-end="url(#arrow-normal)"/>
+      <rect x="368.1759275024705" y="158.9880041713932" width="50" height="20" rx="6"/><text class="edge-num" x="393.1759275024705" y="172.9880041713932">01</text></a><a href="#t-02" data-graph-edge data-from="input" data-to="input" data-types="blocked"
+      aria-label="02 候補作成に失敗" class="graph-edge blocked"><title>02 候補作成に失敗</title>
+      <path class="hit" d="M 123 210.5 C 96 274.5 214 274.5 187 210.5"/><path class="curve" d="M 123 210.5 C 96 274.5 214 274.5 187 210.5" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="249.5" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="263.5">02</text></a><a href="#t-03" data-graph-edge data-from="preview" data-to="input" data-types="user"
+      aria-label="03 取込モードの変更" class="graph-edge normal"><title>03 取込モードの変更</title>
+      <path class="hit" d="M 536.9999999999998 103.35818938411707 Q 384.8981449950587 104.9809552249842 250.5 150.29848408009934"/><path class="curve" d="M 536.9999999999998 103.35818938411707 Q 384.8981449950587 104.9809552249842 250.5 150.29848408009934" marker-end="url(#arrow-normal)"/>
+      <rect x="364.3240724975293" y="105.9046459785462" width="50" height="20" rx="6"/><text class="edge-num" x="389.3240724975293" y="119.9046459785462">03</text></a><a href="#t-04" data-graph-edge data-from="preview" data-to="registered" data-types="user"
+      aria-label="04 提案箱へ保存" class="graph-edge normal"><title>04 提案箱へ保存</title>
+      <path class="hit" d="M 627.4999999999999 130.39265014993939 Q 627.5 182.49999999999994 627.5000000000001 229.60734985006053"/><path class="curve" d="M 627.4999999999999 130.39265014993939 Q 627.5 182.49999999999994 627.5000000000001 229.60734985006053" marker-end="url(#arrow-normal)"/>
+      <rect x="602.5" y="171.24999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="627.5" y="185.24999999999994">04</text></a><a href="#t-05" data-graph-edge data-from="preview" data-to="preview" data-types="blocked"
+      aria-label="05 別の変更が先に保存される" class="graph-edge blocked"><title>05 別の変更が先に保存される</title>
+      <path class="hit" d="M 595.4999999999998 74.39265014993939 C 568.4999999999998 10.392650149939385 686.4999999999998 10.392650149939385 659.4999999999998 74.39265014993939"/><path class="curve" d="M 595.4999999999998 74.39265014993939 C 568.4999999999998 10.392650149939385 686.4999999999998 10.392650149939385 659.4999999999998 74.39265014993939" marker-end="url(#arrow-blocked)"/>
+      <rect x="602.4999999999998" y="15.392650149939385" width="50" height="20" rx="6"/><text class="edge-num" x="627.4999999999998" y="29.392650149939385">05</text></a></g><g class="graph-nodes"><a href="#s-input" data-graph-node data-state="input" class="graph-node g-session" aria-label="取込元を入力 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="154.5" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="180.5"><tspan x="155" dy="0">取込元を入力</tspan></text>
+      <text class="node-kind" x="155" y="201.5">画面・ブラウザー</text></a><a href="#s-preview" data-graph-node data-state="preview" class="graph-node g-session" aria-label="取込候補 画面・ブラウザー">
+      <rect class="node-box" x="536.9999999999998" y="74.39265014993939" width="181" height="56" rx="11"/>
+      <text class="node-title" x="627.4999999999998" y="100.39265014993939"><tspan x="627.4999999999998" dy="0">取込候補</tspan></text>
+      <text class="node-kind" x="627.4999999999998" y="121.39265014993939">画面・ブラウザー</text></a><a href="#s-registered" data-graph-node data-state="registered" class="graph-node g-stored" aria-label="提案箱に登録 保存値">
+      <rect class="node-box" x="537.0000000000002" y="234.60734985006053" width="181" height="56" rx="11"/>
+      <text class="node-title" x="627.5000000000002" y="260.60734985006053"><tspan x="627.5000000000002" dy="0">提案箱に登録</tspan></text>
+      <text class="node-kind" x="627.5000000000002" y="281.60734985006053">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="input" data-to="preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 候補を確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-input">取込元を入力</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">取込候補</a></td>
+      <td>入力形式と提案内容の検査が通る</td><td>取込候補をセッションへ保持</td><td class="refs"><code>app_core/consultation_proposal_ui.py:164</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></div></td></tr><tr id="t-02" data-transition data-from="input" data-to="input" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 候補作成に失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-input">取込元を入力</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-input">取込元を入力</a></td>
+      <td>入力が不正、または読み取りに失敗</td><td>診断を表示</td><td class="refs"><code>app_core/consultation_proposal_ui.py:145</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></div></td></tr><tr id="t-03" data-transition data-from="preview" data-to="input" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 取込モードの変更<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-preview">取込候補</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-input">取込元を入力</a></td>
+      <td>プレビューと現在のモードが異なる</td><td>古いプレビューを解除</td><td class="refs"><code>app_core/consultation_proposal_ui.py:128</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></div></td></tr><tr id="t-04" data-transition data-from="preview" data-to="registered" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 提案箱へ保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-preview">取込候補</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-registered">提案箱に登録</a></td>
+      <td>版が一致し、提案ID等の検査が通る</td><td>新規提案を pending で保存。重複を数える</td><td class="refs"><code>app_core/consultation_proposal_ui.py:173</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></div></td></tr><tr id="t-05" data-transition data-from="preview" data-to="preview" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 別の変更が先に保存される<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-preview">取込候補</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">取込候補</a></td>
+      <td>提案箱の版が変わる</td><td>版競合を表示し採用への反映を抑止</td><td class="refs"><code>app_core/consultation_proposal_service.py:89</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-input" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>input</code></span></div><h3>取込元を入力</h3><p>貼り付け・取込モードで外部回答を準備。</p></article><article id="s-preview" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>preview</code></span></div><h3>取込候補</h3><p>検査済みの候補、正規化した内容、プレビューの識別情報を保持。</p></article><article id="s-registered" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>registered</code></span></div><h3>提案箱に登録</h3><p>提案IDで記録された未確認の提案と、既存重複の照合結果。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-proposal">相談提案箱の提案</a> <span class="loc"><code>settings/consultation_inbox.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/export-output-mode.html">エクスポート画面の操作モード</a><a href="../machines/proposal-status.html">提案箱の確認・採用・取消</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/consultation_proposal_ui.py:123</code></li><li><code>app_core/consultation_proposal_ui.py:145</code></li><li><code>app_core/consultation_proposal_ui.py:167</code></li><li><code>app_core/consultation_proposal_service.py:89</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

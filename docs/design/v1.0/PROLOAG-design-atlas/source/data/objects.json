@@ -1,0 +1,126 @@
+{
+  "id": "objects",
+  "title": "UML オブジェクト図",
+  "tag": "UML・具体例",
+  "summary": "ある時点のインスタンスと値を示します。図中の記事・操作IDは架空です。",
+  "scenes": [
+    {
+      "id": "example",
+      "title": "架空の記事の音声を1形式だけ用意した時点",
+      "summary": "PlanResultに記事が入り、同じ記事の版の状態に音声形式ごとの記録が残ります。",
+      "refs": [
+        "app_core/article_english.py:55",
+        "app_core/article_english.py:72",
+        "app_core/article_english.py:277",
+        "app_core/article_english.py:288",
+        "app_core/article_english_worker.py:416"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 610,
+      "nodes": [
+        {
+          "id": "schedule",
+          "title": "samplePlan : PlanResult",
+          "kind": "object",
+          "x": 42,
+          "y": 151,
+          "w": 294,
+          "h": 190,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "using_cached = False",
+            "articles = [sampleArticle]"
+          ],
+          "kicker": "架空の値"
+        },
+        {
+          "id": "sample",
+          "title": "sampleArticle : Article",
+          "kind": "object",
+          "x": 450,
+          "y": 116,
+          "w": 301,
+          "h": 228,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "article_id = ABC123",
+            "title = サンプル記事",
+            "scope = 本文の最初の区間",
+            "revision(抜粋) = ‹版の例›"
+          ],
+          "kicker": "架空の値"
+        },
+        {
+          "id": "state",
+          "title": "savedState : dict",
+          "kind": "object",
+          "x": 860,
+          "y": 151,
+          "w": 296,
+          "h": 190,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "modes[\"brief\"].stage = \"ready\"",
+            "modes[\"brief\"].task_id = ‹例›"
+          ],
+          "kicker": "state.json の例"
+        },
+        {
+          "id": "library",
+          "title": "library : ArticleLibrary",
+          "kind": "object",
+          "x": 450,
+          "y": 419,
+          "w": 301,
+          "h": 140,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "base = PC側の例",
+            "folder(sampleArticle, ‹版›)"
+          ],
+          "kicker": "ライブラリの値"
+        }
+      ],
+      "edges": [
+        {
+          "id": "schedule-sample",
+          "from": "schedule",
+          "to": "sample",
+          "label": "articles[0]",
+          "kind": "association"
+        },
+        {
+          "id": "library-sample",
+          "from": "library",
+          "to": "sample",
+          "label": "引数 article",
+          "kind": "dependency",
+          "ports": "TB"
+        },
+        {
+          "id": "library-state",
+          "from": "library",
+          "to": "state",
+          "label": "その版の状態を読む",
+          "kind": "dependency",
+          "ports": "RL"
+        }
+      ],
+      "notes": [
+        {
+          "title": "形式別の状態",
+          "text": "この例は概要の音声です。詳細・議論はそれぞれ別の形式として同じ版に保存できます。"
+        }
+      ]
+    }
+  ]
+}

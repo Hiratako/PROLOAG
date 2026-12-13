@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PROLOAG現行ローカル版の機能・画面をER図、データフロー図、状態遷移図でたどる設計図ポータル。">
+<title>PROLOAG 設計図ポータル</title>
+<style>
+:root {
+  color-scheme: light;
+  --ground: #f6f6f0;
+  --white: #fff;
+  --ink: #202c28;
+  --muted: #4c6259;
+  --dark: #16352c;
+  --deep: #0f2a23;
+  --green: #1e604a;
+  --mint: #e3f3e9;
+  --rule: #d3dfd6;
+  --frame: 1268px;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  line-height: 1.65;
+}
+h1, h2, h3, h4, p, ol, ul, dl, dd { margin-block: 0; }
+h1, h2, h3, h4 { color: inherit; }
+a { color: var(--green); text-underline-offset: .24em; }
+a:hover { color: #123c2f; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid #237d5c;
+  outline-offset: 4px;
+}
+[hidden] { display: none !important; }
+.frame { width: min(calc(100% - 64px), var(--frame)); margin-inline: auto; }
+.skip { position: absolute; z-index: 1; left: 10px; top: -100px; background: white; padding: .5rem 1rem; }
+.skip:focus { top: 10px; }
+.masthead { background: var(--white); border-bottom: 1px solid var(--rule); }
+.mast-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; padding-block: .72rem; }
+.brand { display: inline-flex; gap: .57rem; align-items: center; color: var(--ink); text-decoration: none; font-size: .94rem; }
+.brand strong { letter-spacing: .105em; }
+.brand span:last-child { color: var(--muted); margin-left: .15rem; font-size: .83rem; }
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: var(--dark);
+}
+.brand-mark::before {
+  content: "";
+  width: 13px;
+  height: 10px;
+  border-block: 2px solid #d9f2e2;
+  border-left: 2px solid #d9f2e2;
+  transform: skewY(-10deg);
+}
+.masthead nav { display: flex; align-items: center; flex-wrap: wrap; gap: .24rem; }
+.masthead nav a { padding: .35rem .58rem; color: var(--muted); font-size: .88rem; text-decoration: none; border-radius: 6px; }
+.masthead nav a:hover { background: #e9f3ec; color: var(--green); text-decoration: underline; }
+main { padding-bottom: 4rem; }
+.hero {
+  border-radius: 20px;
+  margin: 1.55rem 0 0;
+  padding: clamp(1.4rem, 4.2vw, 3.4rem);
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(230px,.75fr);
+  gap: 1.25rem 2.85rem;
+  align-items: end;
+  color: #f6fff7;
+  background: var(--dark);
+}
+.hero h1 { font-size: clamp(2.15rem, 5vw, 5.15rem); line-height: 1.08; letter-spacing: -.033em; font-weight: 720; }
+.hero .version { display: block; color: #c3dfd0; font-size: .85rem; margin-bottom: .6rem; }
+.hero .lede { color: #e0eee6; font-size: clamp(.96rem,1.35vw,1.13rem); margin-top: 1rem; max-width: 35em; }
+.hero-links { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: 1.25rem; }
+.hero-links a { color: #f3fff5; border: 1px solid #83a899; border-radius: 7px; padding: .48rem .74rem; font-size: .84rem; text-decoration: none; }
+.hero-links a:hover { background: #285443; }
+.hero-links a:first-child { color: #183c2e; background: #d8efe2; border-color: #d8efe2; font-weight: 680; }
+.hero-links a:first-child:hover { background: #c7e9d6; }
+.hero a:focus-visible { outline-color: #ecba75; }
+.hero-data { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1.2rem; row-gap: .95rem; }
+.hero-data div { display: flex; flex-direction: column-reverse; border-top: 1px solid #719688; padding-top: .52rem; }
+.hero-data dt { color: #d1e8db; font-size: .85rem; }
+.hero-data dd { line-height: 1.15; font-size: clamp(1.35rem,3.1vw,2.65rem); font-weight: 630; font-variant-numeric: tabular-nums; }
+.hero-data dd span { font-size: .81rem; margin-left: .2rem; color: #d1e8db; }
+.section { margin-block: clamp(2.6rem,6vw,5rem) 0; }
+.section-head { margin-bottom: 1.12rem; }
+.section-head h2 { color: var(--dark); font-size: clamp(1.45rem,3.2vw,2.4rem); letter-spacing: -.022em; line-height: 1.25; font-weight: 710; }
+.section-head p { color: var(--muted); margin-top: .35rem; }
+.map {
+  display: grid;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+.lane { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 1rem; align-items: center; padding: .75rem 1rem .75rem 1.2rem; }
+.lane + .lane { border-top: 1px solid #e4ece6; }
+.lane h3 { color: var(--dark); font-size: .94rem; line-height: 1.35; padding-left: .72rem; border-left: 3px solid var(--line); }
+.lane.learning { --line: #408169; --tint: #eaf5ef; --edge: #9bbbac; }
+.lane.knowledge { --line: #785e9c; --tint: #f4effa; --edge: #beacd2; }
+.lane.life { --line: #a06430; --tint: #faf0e5; --edge: #d7b79b; }
+.lane.audio { --line: #496e9c; --tint: #ebf1f9; --edge: #a5b9d2; }
+.lane.article { --line: #86723a; --tint: #f8f3e5; --edge: #c9ba92; }
+.lane-nodes { display: grid; grid-template-columns: repeat(var(--steps),minmax(0,1fr)); column-gap: 1.65rem; list-style: none; padding: 0; }
+.lane-nodes li { position: relative; min-width: 0; }
+.lane-nodes a {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: .47rem .62rem;
+  background: var(--tint);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  text-decoration: none;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+.lane-nodes a:hover { border-color: var(--line); box-shadow: inset 0 -2px 0 var(--line); }
+.lane-nodes a strong { font-size: .94rem; }
+.lane-nodes a span { color: var(--muted); font-size: .79rem; margin-top: .16rem; }
+.lane-nodes li:not(:last-child)::after {
+  position: absolute;
+  right: -1.31rem;
+  top: 50%;
+  width: 14px;
+  border-top: 1.5px solid var(--line);
+  content: "";
+}
+.lane-nodes li:not(:last-child)::before {
+  position: absolute;
+  z-index: 1;
+  right: -1.32rem;
+  top: calc(50% - 3px);
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-top: 1.5px solid var(--line);
+  border-right: 1.5px solid var(--line);
+  transform: rotate(45deg);
+}
+.crosslinks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .62rem 1rem; margin-top: .72rem; }
+.crosslinks a { display: flex; flex-direction: column; padding: .63rem .82rem; border: 1px solid var(--rule); border-radius: 8px; background: #f0f6ef; text-decoration: none; line-height: 1.4; }
+.crosslinks a:hover { text-decoration: underline; background: #e3f2e7; }
+.crosslinks a strong { font-size: .91rem; }
+.crosslinks a span { margin-top: .15rem; font-size: .78rem; color: var(--muted); }
+.workflow-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.workflow {
+  padding: 1.1rem 1.2rem;
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.workflow:target, .screen-row:target { outline: 3px solid #4e9a75; outline-offset: 2px; }
+.workflow .area { color: var(--muted); font-size: .78rem; }
+.workflow h3 { font-size: clamp(1.07rem,1.9vw,1.44rem); line-height: 1.3; margin: .19rem 0 .48rem; letter-spacing: -.01em; }
+.workflow > p { font-size: .91rem; }
+.route {
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: .35rem 1.18rem;
+  padding: 0;
+  margin-block: .77rem;
+}
+.route li {
+  position: relative;
+  padding: .25rem .44rem;
+  border: 1px solid #cfdfd3;
+  background: #f0f7f2;
+  border-radius: 5px;
+  font-size: .76rem;
+  color: #2f5444;
+  line-height: 1.5;
+}
+.route li:not(:last-child)::after {
+  content: "→";
+  color: var(--green);
+  position: absolute;
+  inset-inline-end: -1rem;
+  top: .22rem;
+}
+.workflow .guard {
+  font-size: .85rem;
+  color: #3d5249;
+  background: #f8f7ed;
+  border-left: 3px solid #a17e32;
+  padding: .52rem .68rem;
+  margin-bottom: .85rem;
+}
+.diagram-paths { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; margin-top: auto; }
+.diagram-paths a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: .23rem;
+  padding: .44rem .51rem;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.diagram-paths a:hover { background: #eef6ee; }
+.diagram-paths strong { font-size: .76rem; color: var(--green); }
+.diagram-paths span { font-size: .82rem; color: var(--ink); overflow-wrap: anywhere; }
+.screen-chips, .extra-links { display: flex; flex-wrap: wrap; gap: .28rem .45rem; align-items: baseline; }
+.screen-chips { margin-top: .65rem; }
+.screen-chips span { font-size: .77rem; color: var(--muted); }
+.screen-chips a, .extra-links a { font-size: .79rem; }
+.workflow details { margin-top: .65rem; color: var(--muted); font-size: .82rem; }
+.workflow details summary { cursor: pointer; color: var(--green); }
+.workflow details[open] summary { margin-bottom: .4rem; }
+.extra-links + .extra-links { margin-top: .2rem; }
+.extra-links strong { font-weight: 610; flex: 0 0 5.5em; }
+.search {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: .55rem .77rem;
+  padding: .67rem .83rem;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  margin-bottom: .7rem;
+}
+.search label { display: grid; gap: .15rem; color: var(--muted); font-size: .82rem; }
+.search label:first-child { flex: 1 1 min(270px,100%); }
+.search input, .search select, .search button {
+  min-height: 38px;
+  max-width: 100%;
+  min-width: 0;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #adbcaf;
+  border-radius: 6px;
+  font: inherit;
+  font-size: .87rem;
+  padding: .36rem .55rem;
+}
+.search button { cursor: pointer; background: #e8f4eb; }
+.search button:hover { background: #dceddf; }
+.search output { color: var(--muted); font-size: .79rem; padding: .35rem .2rem; min-width: 7.4em; }
+.empty { padding: .75rem 1rem; background: var(--white); border: 1px solid var(--rule); border-radius: 8px; }
+.screen-section + .screen-section { margin-top: .88rem; }
+.screen-section h3 { color: var(--dark); font-size: .96rem; margin: 0 0 .32rem .16rem; }
+.screen-list { list-style: none; padding: 0; background: white; border: 1px solid var(--rule); border-radius: 9px; }
+.screen-row { display: grid; grid-template-columns: minmax(200px,1fr) minmax(0,1.28fr) auto; gap: .48rem 1rem; padding: .63rem .84rem; align-items: baseline; }
+.screen-row + .screen-row { border-top: 1px solid #e1ebe3; }
+.screen-name { display: flex; gap: .48rem; align-items: baseline; line-height: 1.38; }
+.screen-name h4 { font-size: .94rem; }
+.screen-code { margin-right: .09rem; flex: 0 0 auto; display: inline-block; font-variant-numeric: tabular-nums; color: #35624e; font-size: .73rem; background: #edf5ee; border-radius: 4px; padding: .15rem .29rem; }
+.screen-row p { color: var(--muted); font-size: .83rem; line-height: 1.42; }
+.screen-links { display: flex; flex-wrap: wrap; gap: .23rem .34rem; }
+.screen-links a { font-size: .78rem; line-height: 1.35; padding: .23rem .41rem; border: 1px solid #cadbcf; background: #f5f9f5; border-radius: 5px; text-decoration: none; }
+.screen-links a:hover { text-decoration: underline; background: var(--mint); }
+.diagram-stack { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem; }
+.diagram-card { border: 1px solid var(--rule); border-radius: 13px; background: white; padding: .92rem 1.05rem; }
+.diagram-card .discipline { font-size: .79rem; color: var(--muted); }
+.diagram-card h3 { margin: .25rem 0 .42rem; font-size: 1.19rem; }
+.diagram-card p { color: var(--muted); font-size: .89rem; margin-bottom: .7rem; }
+.diagram-card ul, .secondary-diagrams .reference-list { margin: 0; padding-left: 1.12rem; font-size: .87rem; }
+.diagram-card li + li, .secondary-diagrams li + li { margin-top: .28rem; }
+.secondary-diagrams { margin-top: .72rem; background: #edf4ed; border: 1px solid var(--rule); border-radius: 9px; padding: .8rem 1rem; }
+.secondary-diagrams h3 { font-size: .98rem; margin-bottom: .28rem; }
+.secondary-diagrams p { color: var(--muted); font-size: .86rem; }
+.secondary-diagrams .reference-list { display: flex; flex-wrap: wrap; column-gap: 1.9rem; margin-top: .4rem; }
+.secondary-diagrams li + li { margin-top: 0; }
+.site-foot { border-top: 1px solid var(--rule); color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .42rem .9rem; padding: .78rem 0 1.3rem; font-size: .83rem; }
+
+@media (max-width: 925px) {
+  .frame { width: calc(100% - 38px); }
+  .hero { gap: 1rem 1.15rem; }
+  .lane { grid-template-columns: 107px minmax(0,1fr); gap: .62rem; }
+  .lane-nodes { column-gap: 1.35rem; }
+  .lane-nodes li:not(:last-child)::before, .lane-nodes li:not(:last-child)::after { right: -1.14rem; }
+  .screen-row { grid-template-columns: minmax(145px,1fr) minmax(0,1.25fr) auto; gap: .5rem .6rem; }
+}
+@media (max-width: 685px) {
+  .frame { width: calc(100% - 28px); }
+  .mast-inner { padding-block: .54rem; gap: .35rem; }
+  .masthead nav a { padding-inline: .37rem; font-size: .80rem; }
+  .hero { grid-template-columns: 1fr; margin-top: .85rem; }
+  .hero-data { grid-template-columns: repeat(4,minmax(0,1fr)); gap: .45rem; }
+  .hero-data dd { font-size: 1.35rem; }
+  .hero-data dt { font-size: .69rem; }
+  .hero-data dd span { display: block; margin-left: 0; font-size: .68rem; }
+  .lane { grid-template-columns: 1fr; padding: .75rem .85rem; }
+  .lane-nodes a { padding: .43rem .4rem; }
+  .lane-nodes a strong { font-size: .83rem; }
+  .lane-nodes a span { font-size: .72rem; }
+  .workflow-grid, .diagram-stack { grid-template-columns: 1fr; }
+  .screen-row { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: .39rem .59rem; }
+  .screen-name, .screen-links { grid-column: 1 / -1; }
+  .screen-row p { grid-column: 1 / -1; }
+  .crosslinks { grid-template-columns: 1fr; }
+}
+@media (max-width: 410px) {
+  .lane-nodes { grid-template-columns: 1fr; row-gap: .75rem; }
+  .lane-nodes a { min-height: 50px; padding-inline: .62rem; }
+  .lane-nodes li:not(:last-child)::after {
+    width: auto;
+    height: .60rem;
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: -.66rem;
+    border: 0;
+    border-left: 1.5px solid var(--line);
+  }
+  .lane-nodes li:not(:last-child)::before {
+    right: auto;
+    left: calc(50% - 2px);
+    top: auto;
+    bottom: -.65rem;
+    transform: rotate(135deg);
+  }
+}
+@media print {
+  .masthead nav, .hero-links, .search, .site-foot { display: none; }
+  .hero { background: white; color: var(--ink); border: 1px solid var(--rule); }
+  .hero :is(.version,.lede,dt,dd span) { color: var(--muted); }
+  .frame { width: 100%; }
+  :is(.workflow,.screen-section,.diagram-card,.lane) { break-inside: avoid; }
+}
+
+</style></head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<header class="masthead"><div class="frame mast-inner">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><strong>PROLOAG</strong><span>設計図ポータル</span></a>
+  <nav aria-label="設計図ポータル">
+    <a href="#overview">全体図</a><a href="#workflows">機能</a><a href="#screens">画面</a><a href="#diagram-types">図の種類</a>
+  </nav>
+</div></header>
+<main class="frame" id="main">
+  <header class="hero">
+    <div><span class="version">v1.0 · Windowsローカル版</span>
+      <h1>PROLOAG<br>設計図ポータル</h1>
+      <p class="lede">学習・生活の記録から、復習、分析、音声、外部共有まで。画面や操作を起点に、保存先と処理のつながりをたどれます。</p>
+      <div class="hero-links"><a href="#workflows">代表操作を追う</a><a href="#screens">画面を探す</a></div>
+    </div>
+    <dl class="hero-data">
+      <div><dt>画面の対応</dt><dd>31<span>＋ホーム</span></dd></div>
+      <div><dt>ERのデータ単位</dt><dd>158</dd></div>
+      <div><dt>DFDの操作別図</dt><dd>92</dd></div>
+      <div><dt>状態の詳細図</dt><dd>105</dd></div>
+    </dl>
+  </header>
+  <section class="section" id="overview" aria-labelledby="overview-heading">
+    <header class="section-head"><h2 id="overview-heading">機能の全体図</h2><p>学習と生活の記録が、復習・分析・音声・共有につながる経路です。各項目から関連する図へ移動できます。</p></header>
+    <div class="map">
+    <section class="lane learning"><h3>学習管理</h3><ol class="lane-nodes" style="--steps:4">
+      <li><a href="#work-plan-to-task"><strong>計画・タスク</strong><span>工程を日ごとに配分</span></a></li>
+<li><a href="#work-timer-save"><strong>計測・入力</strong><span>タイマー／手入力</span></a></li>
+<li><a href="../PROLOAG-DFD/flows/study-log-list-and-export.html"><strong>勉強ログ</strong><span>記録と分類IDを保存</span></a></li>
+<li><a href="#work-google-share"><strong>集計・共有</strong><span>推移を見る／外部へ出す</span></a></li>
+    </ol></section>
+    <section class="lane knowledge"><h3>知識と復習</h3><ol class="lane-nodes" style="--steps:3">
+      <li><a href="../PROLOAG-DFD/flows/note-linked-create.html"><strong>ノート・知識ベース</strong><span>学習の内容や参照を残す</span></a></li>
+<li><a href="../PROLOAG-State/machines/flashcard-practice.html"><strong>記憶カード</strong><span>出題して解答を確認</span></a></li>
+<li><a href="#work-review-cycle"><strong>復習予定</strong><span>履歴から次回を更新</span></a></li>
+    </ol></section>
+    <section class="lane life"><h3>生活と健康</h3><ol class="lane-nodes" style="--steps:3">
+      <li><a href="#work-life-analysis"><strong>日記・健康・運動・服薬</strong><span>日別や時刻付きの記録</span></a></li>
+<li><a href="../PROLOAG-ER/dictionary.html#e-condition-frame"><strong>学習条件との照合</strong><span>欠測や日付をそろえる</span></a></li>
+<li><a href="../PROLOAG-State/machines/performance-evidence.html"><strong>コンディション分析</strong><span>比較可能な範囲を表示</span></a></li>
+    </ol></section>
+    <section class="lane audio"><h3>録音・文字起こし</h3><ol class="lane-nodes" style="--steps:3">
+      <li><a href="#work-recording-to-text"><strong>PC・ブラウザー録音</strong><span>原音と録音情報を保持</span></a></li>
+<li><a href="../PROLOAG-DFD/flows/memo-transcription.html"><strong>文字起こし</strong><span>音声を区間ごとに処理</span></a></li>
+<li><a href="../PROLOAG-State/machines/memo-edit-and-txt.html"><strong>メモ・TXT</strong><span>原文と編集本文を分ける</span></a></li>
+    </ol></section>
+    <section class="lane article"><h3>記事で英語</h3><ol class="lane-nodes" style="--steps:3">
+      <li><a href="#work-article-to-audio"><strong>Markdown読書計画</strong><span>テンプレート・AI向け指示書</span></a></li>
+<li><a href="../PROLOAG-State/machines/article-remote-task.html"><strong>NotebookLM</strong><span>形式ごとの音声を生成</span></a></li>
+<li><a href="../PROLOAG-DFD/flows/article-copy-repair.html"><strong>音声を保存・再生</strong><span>PCへ保存し指定先へコピー</span></a></li>
+    </ol></section></div>
+    <div class="crosslinks">
+    <a href="../PROLOAG-State/machines/study-task-status.html"><strong>計測の確定で日別タスクを進める</strong><span>対象が未着手の場合に進行中へ更新</span></a>
+    <a href="../PROLOAG-DFD/flows/study-classification-display.html"><strong>科目・教材の並びと分類ID</strong><span>所属ごとの名前順と、学習記録の参照</span></a>
+    <a href="#work-recover-save"><strong>中断した保存から復旧する</strong><span>保存台帳とファイルの版を照合</span></a></div>
+  </section>
+  <section class="section" id="workflows" aria-labelledby="workflows-heading">
+    <header class="section-head"><h2 id="workflows-heading">機能から探す</h2><p>同じ操作を、保存先とID、データの流れ、操作できる条件の三方向から調べられます。</p></header>
+    <div class="workflow-grid"><article class="workflow" id="work-plan-to-task">
+    <div class="area">学習管理</div><h3>ロードマップを日別タスクに配分する</h3>
+    <p>工程・期限・学習可能時間を基に配分案を作り、確認後に工程と日別の割当へ反映します。</p>
+    <ol class="route" aria-label="処理の順序"><li>工程・学習可能時間</li><li>日別配分案</li><li>確認して確定</li><li>今日のタスクに関連付け</li></ol>
+    <p class="guard">プレビュー後に保存内容が先に変わった場合は、最新の状態から案を確認し直します。</p>
+    <div class="diagram-paths" aria-label="関連する設計図"><a href="../PROLOAG-ER/dictionary.html#e-allocation"><strong>ER図</strong><span>日別割当と工程ID</span></a><a href="../PROLOAG-DFD/flows/study-roadmap-distribute.html"><strong>DFD</strong><span>配分案を作って確定</span></a><a href="../PROLOAG-State/machines/roadmap-schedule-preview.html"><strong>状態遷移図</strong><span>プレビュー・確定・競合</span></a></div>
+    <div class="screen-chips"><span>画面</span><a href="#screen-19">学習ロードマップ</a><a href="#screen-09">今日の記録・計画</a></div>
+    <details><summary>関連する詳細図</summary><div class="extra-links"><strong>ER図</strong><a href="../PROLOAG-ER/dictionary.html#e-allocation-task-key">割当とタスクの照合キー</a></div><div class="extra-links"><strong>DFD</strong><a href="../PROLOAG-DFD/flows/study-day-task-mutate.html">日別タスクの更新</a></div><div class="extra-links"><strong>状態遷移図</strong><a href="../PROLOAG-State/machines/roadmap-allocation-status.html">割当の有効・無効</a></div></details>
+  </article>
+<article class="workflow" id="work-timer-save">
+    <div class="area">学習管理</div><h3>タイマーで計測して記録を残す</h3>
+    <p>計測結果と学習分類をセッションへ保存します。紐づけたタスクが未着手なら進行中に更新されます。</p>
+    <ol class="route" aria-label="処理の順序"><li>開始・一時停止</li><li>保存候補を確認</li><li>学習セッションを確定</li><li>ログ集計・タスク更新</li></ol>
+    <p class="guard">計測中は候補を確定できません。保存に失敗した場合は候補からやり直せます。</p>
+    <div class="diagram-paths" aria-label="関連する設計図"><a href="../PROLOAG-ER/dictionary.html#e-session"><strong>ER図</strong><span>学習セッションと保存先</span></a><a href="../PROLOAG-DFD/flows/study-timer-commit.html"><strong>DFD</strong><span>保存とタスク進捗の更新</span></a><a href="../PROLOAG-State/machines/timer-candidate.html"><strong>状態遷移図</strong><span>保存候補・失敗・再試行</span></a></div>
+    <div class="screen-chips"><span>画面</span><a href="#screen-01">秒給カウンター</a><a href="#screen-02">勉強ログ</a><a href="#screen-09">今日の記録・計画</a></div>
+    <details><summary>関連する詳細図</summary><div class="extra-links"><strong>ER図</strong><a href="../PROLOAG-ER/dictionary.html#e-task">紐づけ先の日別タスク</a></div><div class="extra-links"><strong>DFD</strong><a href="../PROLOAG-DFD/flows/study-timer-run.html">計測と小窓のやり取り</a></div><div class="extra-links"><strong>状態遷移図</strong><a href="../PROLOAG-State/machines/timer-running.html">計測・一時停止・再開</a><a href="../PROLOAG-State/machines/timer-mini-heartbeat.html">小窓の同期切れ</a></div></details>
+  </article>
+<article class="workflow" id="work-review-cycle">
+    <div class="area">知識と復習</div><h3>カードを復習して次回予定を決める</h3>
+    <p>ノートやカードから復習を始め、実施やスキップを履歴に残し、設定に応じて次回日を算出します。</p>
+    <ol class="route" aria-label="処理の順序"><li>ノート・カード</li><li>復習予定を開く</li><li>実施・スキップ</li><li>履歴・次回日を更新</li></ol>
+    <p class="guard">一回分の復習と反復系列に別々の状態があります。延期・停止・再開も追えます。</p>
+    <div class="diagram-paths" aria-label="関連する設計図"><a href="../PROLOAG-ER/dictionary.html#e-review-schedule"><strong>ER図</strong><span>反復系列と予定</span></a><a href="../PROLOAG-DFD/flows/reminder-complete-skip.html"><strong>DFD</strong><span>復習結果を反映</span></a><a href="../PROLOAG-State/machines/review-occurrence.html"><strong>状態遷移図</strong><span>一回分の予定と実施</span></a></div>
+    <div class="screen-chips"><span>画面</span><a href="#screen-04">ノート・知識ベース</a><a href="#screen-07">記憶フラッシュ</a><a href="#screen-08">復習リマインダー</a></div>
+    <details><summary>関連する詳細図</summary><div class="extra-links"><strong>ER図</strong><a href="../PROLOAG-ER/dictionary.html#e-review-history">実施・スキップの履歴</a></div><div class="extra-links"><strong>DFD</strong><a href="../PROLOAG-DFD/flows/reminder-reschedule-state.html">予定変更と系列の制御</a></div><div class="extra-links"><strong>状態遷移図</strong><a href="../PROLOAG-State/machines/reminder-schedule.html">系列の停止・再開</a></div></details>
+  </article>
+<article class="workflow" id="work-life-analysis">
+    <div class="area">生活と健康</div><h3>生活記録と学習の条件を照らし合わせる</h3>
+    <p>日記、睡眠・体調、運動、成分の記録を用い、日別の学習実績と条件の関係を表示します。</p>
+    <ol class="route" aria-label="処理の順序"><li>生活の各記録</li><li>日時とデータを照合</li><li>比較に使える条件を判定</li><li>条件分析を表示</li></ol>
+    <p class="guard">記録の欠けた日と明示したゼロを区別し、観測日数が比較に足りるかを判定します。</p>
+    <div class="diagram-paths" aria-label="関連する設計図"><a href="../PROLOAG-ER/dictionary.html#e-condition-frame"><strong>ER図</strong><span>学習と生活を合わせた分析データ</span></a><a href="../PROLOAG-DFD/flows/performance-condition-analysis.html"><strong>DFD</strong><span>条件分析に入る記録</span></a><a href="../PROLOAG-State/machines/performance-evidence.html"><strong>状態遷移図</strong><span>比較対象・観測数の判定</span></a></div>
+    <div class="screen-chips"><span>画面</span><a href="#screen-06">日記・ライフログ</a><a href="#screen-12">睡眠・体調ログ</a><a href="#screen-13">運動ログ</a><a href="#screen-18">服薬ログ</a><a href="#screen-16">成分リズム・コンディション分析</a><a href="#screen-17">学習パフォーマンス・条件分析</a></div>
+    <details><summary>関連する詳細図</summary><div class="extra-links"><strong>ER図</strong><a href="../PROLOAG-ER/dictionary.html#e-life-summary">生活・健康の集計</a></div><div class="extra-links"><strong>DFD</strong><a href="../PROLOAG-DFD/flows/diary-edit-sync.html">日記と運動の同期</a></div><div class="extra-links"><strong>状態遷移図</strong><a href="../PROLOAG-State/machines/substance-analysis-observation.html">成分の観測と欠測</a></div></details>
+  </article>
+<article class="workflow" id="work-recording-to-text">
+    <div class="area">趣味とツール</div><h3>長時間録音から編集済みTXTを作る</h3>
+    <p>PCで録音した音声をメモへ取り込み、文字起こし原文を見ながら本文を編集します。</p>
+    <ol class="route" aria-label="処理の順序"><li>録音・断片を確定</li><li>録音メモへ取り込む</li><li>文字起こし</li><li>本文とTXTを保存</li></ol>
+    <p class="guard">録音が途中で止まった場合は確定済み断片を回収できます。本文保存後のTXT同期にも別の成否があります。</p>
+    <div class="diagram-paths" aria-label="関連する設計図"><a href="../PROLOAG-ER/dictionary.html#e-audio-memo"><strong>ER図</strong><span>録音メモと原音の参照</span></a><a href="../PROLOAG-DFD/flows/memo-transcription.html"><strong>DFD</strong><span>認識ジョブと結果の同期</span></a><a href="../PROLOAG-State/machines/long-recording-status.html"><strong>状態遷移図</strong><span>開始・停止・中断</span></a></div>
+    <div class="screen-chips"><span>画面</span><a href="#screen-23">録音・文字起こしメモ</a><a href="#screen-21">音声・動画の文字起こし</a></div>
+    <details><summary>関連する詳細図</summary><div class="extra-links"><strong>ER図</strong><a href="../PROLOAG-ER/dictionary.html#e-recording-chunk">長時間録音の断片</a><a href="../PROLOAG-ER/dictionary.html#e-audio-memo-text">編集本文とTXT</a></div><div class="extra-links"><strong>DFD</strong><a href="../PROLOAG-DFD/flows/long-recording-import.html">録音断片からメモへ</a><a href="../PROLOAG-DFD/flows/memo-edit-text.html">本文の編集とTXTの同期</a></div><div class="extra-links"><strong>状態遷移図</strong><a href="../PROLOAG-State/machines/memo-status.html">認識と再試行</a><a href="../PROLOAG-State/machines/memo-edit-and-txt.html">本文とTXTの同期</a></div></details>
+  </article>
+<article class="workflow" id="work-article-to-audio">
+    <div class="area">学習管理</div><h3>記事の読書計画から英語音声を作る</h3>
+    <p>読書計画のMarkdownで日付・記事・範囲を指定し、NotebookLMで概要・詳細・議論の英語音声を作ります。</p>
+    <ol class="route" aria-label="処理の順序"><li>ひな型・指示書で計画を用意</li><li>Markdownを読み込む</li><li>形式ごとに生成・照合</li><li>PCへ保存し指定先へコピー</li></ol>
+    <p class="guard">受付結果が不明なときは外部タスクを照合します。PCに音声があれば、指定先へのコピーだけ再試行できます。</p>
+    <div class="diagram-paths" aria-label="関連する設計図"><a href="../PROLOAG-ER/dictionary.html#e-reading-plan-entry"><strong>ER図</strong><span>読書計画の日付・記事ID</span></a><a href="../PROLOAG-DFD/flows/article-generate-audio.html"><strong>DFD</strong><span>NotebookLMで生成・取得</span></a><a href="../PROLOAG-State/machines/article-remote-task.html"><strong>状態遷移図</strong><span>受付未確認と照合</span></a></div>
+    <div class="screen-chips"><span>画面</span><a href="#screen-25">記事で英語</a></div>
+    <details><summary>関連する詳細図</summary><div class="extra-links"><strong>ER図</strong><a href="../PROLOAG-ER/dictionary.html#e-article-plan-downloads">テンプレートと指示書</a><a href="../PROLOAG-ER/dictionary.html#e-article-revision">生成対象の版</a><a href="../PROLOAG-ER/dictionary.html#e-article-audio-file">形式別の音声ファイル</a></div><div class="extra-links"><strong>DFD</strong><a href="../PROLOAG-DFD/flows/article-plan-resources.html">ひな型・指示書の取得</a><a href="../PROLOAG-DFD/flows/article-plan-load.html">Markdownの入力と読み込み</a><a href="../PROLOAG-DFD/flows/article-copy-repair.html">保存先のコピー・修復</a></div><div class="extra-links"><strong>状態遷移図</strong><a href="../PROLOAG-State/machines/article-plan-resources-view.html">設定画面での取得</a><a href="../PROLOAG-State/machines/article-plan-reading.html">読み込み失敗・前回の計画表示</a><a href="../PROLOAG-State/machines/article-audio-copy-availability.html">PC音声と指定先コピー</a></div></details>
+  </article>
+<article class="workflow" id="work-google-share">
+    <div class="area">管理</div><h3>学習実績をGoogleへ共有する</h3>
+    <p>共有範囲を確認したうえで、固定した内容を専用のSheetsやDocsへ送り、外部側と照合します。</p>
+    <ol class="route" aria-label="処理の順序"><li>プレビュー</li><li>固定内容を記録</li><li>Sheets／Docsへ送信</li><li>外部側を照合して履歴に記録</li></ol>
+    <p class="guard">送信結果が未確認の間は同じ内容を照合・再送します。未完了は接続解除の可否にも影響します。</p>
+    <div class="diagram-paths" aria-label="関連する設計図"><a href="../PROLOAG-ER/dictionary.html#e-sheets-pending"><strong>ER図</strong><span>固定した送信内容と操作ID</span></a><a href="../PROLOAG-DFD/flows/sheets-publish.html"><strong>DFD</strong><span>Sheetsの送信と照合</span></a><a href="../PROLOAG-State/machines/sheets-delivery.html"><strong>状態遷移図</strong><span>結果未確認・再送・取消</span></a></div>
+    <div class="screen-chips"><span>画面</span><a href="#screen-97">データエクスポート</a><a href="#screen-96">Google連携ガイド</a></div>
+    <details><summary>関連する詳細図</summary><div class="extra-links"><strong>ER図</strong><a href="../PROLOAG-ER/dictionary.html#e-docs-pending">Docsの未完了台帳</a></div><div class="extra-links"><strong>DFD</strong><a href="../PROLOAG-DFD/flows/docs-report-publish.html">Docsの送信と照合</a></div><div class="extra-links"><strong>状態遷移図</strong><a href="../PROLOAG-State/machines/docs-delivery.html">Docsの未完了解消</a><a href="../PROLOAG-State/machines/google-connection.html">未完了による解除制限</a></div></details>
+  </article>
+<article class="workflow" id="work-recover-save">
+    <div class="area">共通操作</div><h3>中断した保存を確認して復旧する</h3>
+    <p>対象ファイルを書き換える前に台帳を残します。中断して準備済みの台帳が残る場合、復旧の対象になります。</p>
+    <ol class="route" aria-label="処理の順序"><li>操作IDと変更前後を記録</li><li>対象ファイルを更新</li><li>中断時に台帳を確認</li><li>版を照合して巻き戻す</li></ol>
+    <p class="guard">中断後に別の変更が入った場合は巻き戻しを停止します。学習ログ専用の編集台帳も別図で参照できます。</p>
+    <div class="diagram-paths" aria-label="関連する設計図"><a href="../PROLOAG-ER/dictionary.html#e-operation"><strong>ER図</strong><span>保存操作IDと台帳の状態</span></a><a href="../PROLOAG-DFD/flows/recover-operation.html"><strong>DFD</strong><span>検出・確認・巻き戻し</span></a><a href="../PROLOAG-State/machines/json-transaction.html"><strong>状態遷移図</strong><span>準備・確定・巻き戻し</span></a></div>
+    <div class="screen-chips"><span>画面</span><a href="#screen-sidebar">保存操作の復旧（共通サイドバー）</a><a href="#screen-02">勉強ログ</a><a href="#screen-99">データ整合性チェック</a></div>
+    <details><summary>関連する詳細図</summary><div class="extra-links"><strong>ER図</strong><a href="../PROLOAG-ER/dictionary.html#e-operation-document">対象ファイルの更新前後</a></div><div class="extra-links"><strong>DFD</strong><a href="../PROLOAG-DFD/flows/json-commit.html">共通保存の確定</a></div><div class="extra-links"><strong>状態遷移図</strong><a href="../PROLOAG-State/machines/recovery-entry.html">サイドバーでの復旧</a><a href="../PROLOAG-State/machines/study-edit-journal.html">学習ログ専用台帳</a></div></details>
+  </article></div>
+  </section>
+  <section class="section" id="screens" aria-labelledby="screens-heading">
+    <header class="section-head"><h2 id="screens-heading">画面から探す</h2><p>全31画面＋ホームをアプリの順番で並べました。共通サイドバーの復旧も引けます。</p></header>
+    <form class="search" data-screen-search role="search" aria-label="設計図を画面・機能から検索" autocomplete="off" hidden>
+      <label>画面・機能名 <input name="query" type="search" placeholder="例  教材、録音、OCR、NotebookLM"></label>
+      <label>領域 <select name="category"><option value="">すべて</option>
+      <option value="入口">入口</option><option value="学習管理">学習管理</option><option value="知識と復習">知識と復習</option><option value="生活と健康">生活と健康</option><option value="趣味とツール">趣味とツール</option><option value="管理">管理</option><option value="共通操作">共通操作</option></select></label>
+      <button type="reset">クリア</button><output data-result aria-live="polite"></output>
+    </form>
+    <p class="empty" data-empty hidden>該当する画面がありません。画面名や絞り込みを変えてください。</p>
+    <section class="screen-section" data-screen-group="入口">
+      <h3>入口</h3><ul class="screen-list"><li id="screen-home" class="screen-row" data-screen data-search="home ホーム 今日の学習実績・記録を表示し、各画面へ遷移します。 入口 main.py 入口 トップ ホーム summary portal home-summary ホームの今日の集計 当日分を読み、表示する時間・金額・日記の状態を算出する。 home-navigation ホームとサイドバーの入口 登録済み画面へのリンクを組み立て、共通サイドバーでは表示設定を使う。 home-navigability ポータルとサイドバーのページ表示 home-summary-state ホームの日次サマリーの表示状態 app-launch アプリの起動とヘルスチェック">
+    <div class="screen-name"><span class="screen-code">入口</span><h4>ホーム</h4></div>
+    <p>今日の学習実績・記録を表示し、各画面へ遷移します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-home" aria-label="ホームの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-home" aria-label="ホームの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-home" aria-label="ホームの 状態遷移図">状態遷移図</a></div>
+  </li></ul></section>
+<section class="screen-section" data-screen-group="学習管理">
+      <h3>学習管理</h3><ul class="screen-list"><li id="screen-09" class="screen-row" data-screen data-search="09 今日の記録・計画 日別タスクの編集と繰越、日次の主要記録、教材情報と相談メモを扱います。 学習管理 pages/09_今日の学習プラン.py 日別タスク 今日 日次 作業計画 study-day-plan-entry 日別計画・新規タスク・予定と実績の表示 日別目標・復習対象とタスクのフォームを分けて確定し、時間と関連記録を表示する。 study-day-plan-carry 前日の未完了タスクを繰り越す 前日の完了していない項目を、繰越元のidを記録した新規タスクとして今日の計画へ追加する。 study-day-task-mutate 既存タスクの編集・削除を確定する 対象タスクを開いたときの版と、他タスク修正後の版を照合し、入力や削除の意図を保つ。 study-classification-display 科目・教材を所属と名前で並べて表示 マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類idで参照・選択する。 study-master-and-category 分類マスタと勉強カテゴリを管理する 分類マスタの所属idと、別のカタログが管理する勉強カテゴリ名を、それぞれの形式で保存する。 daily-hub-living-save 今日の主要記録をまとめて保存する 日記・睡眠体調・運動のそれぞれの正本に、今日の記録フォームから一つの操作として反映する。 daily-consultation-readback 日別計画に採用済みの相談メモを表示 データエクスポート側の採用処理で保存したメモを、今日の記録・計画の対象日から読み出す。 daily-countdown 選んだ日から目標日までを表示する 今日の記録・計画で、個人設定にある目標日と画面で選んだ日との差を計算する。 json-commit 共通json保存と操作履歴 更新候補を検証し、変更前後の記録を残したうえで複数の正本へ反映する。 study-daily-plan 日別計画の作成と表示時点の照合 study-task-status 日別タスクの進捗・繰越 study-task-edit 既存タスクの編集版と削除確認 roadmap-allocation-status 割当の有効・解除と工程実績 study-classification-display-order 科目・教材の候補と一覧の表示順 study-classification-availability 分類項目の選択可否と旧値 life-dated-forms 日記と今日の主要記録の編集基準 life-exercise-sources 日記同期と今日の運動の独立した行 health-edit 睡眠・体調の入力と日別保存 settings-countdown 目標日表示の有効・日付差 form-edit-baseline 共通フォームの編集基準 json-transaction 共通json保存台帳 proposal-import-state 提案取込のプレビュー proposal-status 提案箱の確認・採用・取消 proposal-preview-state 提案の反映・取消プレビュー">
+    <div class="screen-name"><span class="screen-code">09</span><h4>今日の記録・計画</h4></div>
+    <p>日別タスクの編集と繰越、日次の主要記録、教材情報と相談メモを扱います。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-09" aria-label="今日の記録・計画の ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-09" aria-label="今日の記録・計画の DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-09" aria-label="今日の記録・計画の 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-19" class="screen-row" data-screen data-search="19 学習ロードマップ 工程・前提・日別配分、計画の明示的な取り込み、実績の照合を扱います。 学習管理 pages/19_学習ロードマップ.py 工程 ガント gantt 配分 ai計画 study-roadmap-maintain 工程・試験や節目の編集と一括管理 工程・節目の日程、分類や進捗を保存し、選んだ対象の非反映・削除と影響を確認する。 study-roadmap-shift ドラッグ・手入力で工程の日付を一括移動する ドラッグ・手入力・一括操作で動かす工程を指定し、先行関係や既存割当への影響を確認する。 study-roadmap-capacity 曜日別・例外日の学習可能時間を設定する 曜日と特定日の学習可能時間を分で管理し、日別の空き時間の計算に使う。 study-roadmap-distribute 工程の残り時間を日別タスクに配分する 前提順、予定期間、日別容量、既存タスクを使って配分案を作り、確認後にロードマップと日次計画へ保存する。 study-roadmap-link-actuals 日別タスクを工程へ割り当て、実績を照合する 新しいタスクを作る/既存を結ぶ/割当を解除する操作と、工程別に学習実績を読み直す操作。 study-roadmap-import ai計画jsonの診断と一括追加 入力jsonの工程・節目と分類名を、重複を照合しながら実在する分類idに変換する。 study-classification-display 科目・教材を所属と名前で並べて表示 マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類idで参照・選択する。 json-commit 共通json保存と操作履歴 更新候補を検証し、変更前後の記録を残したうえで複数の正本へ反映する。 study-task-status 日別タスクの進捗・繰越 roadmap-progress 工程の進捗と超過表示 roadmap-archive 工程・節目の反映、非反映、削除 roadmap-allocation-status 割当の有効・解除と工程実績 roadmap-schedule-preview 日付の調整・配分のプレビュー roadmap-calendar-capacity 学習可能時間の曜日設定と例外 study-classification-display-order 科目・教材の候補と一覧の表示順 study-ai-plan-import ai計画取込の診断・プレビュー・確定 study-ai-plan-row ai計画の新規行・既存行・類似警告 json-transaction 共通json保存台帳">
+    <div class="screen-name"><span class="screen-code">19</span><h4>学習ロードマップ</h4></div>
+    <p>工程・前提・日別配分、計画の明示的な取り込み、実績の照合を扱います。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-19" aria-label="学習ロードマップの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-19" aria-label="学習ロードマップの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-19" aria-label="学習ロードマップの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-25" class="screen-row" data-screen data-search="25 記事で英語 テンプレート・ai向け指示書を取得し、作成した読書計画を読み込みます。記事の版と形式に応じて音声を生成・取込できます。 学習管理 pages/25_記事で英語.py notebooklm markdown 英文 記事 音声 概要 詳細 議論 article-plan-resources 読書計画テンプレート・ai向け指示書を取得 設定欄の2つのmarkdownをブラウザーへ渡す。利用者が計画を作成し、用意したファイルは設定フォームから別に指定する。 article-plan-load 読書計画を選び日付の記事を表示 作成済みmarkdownのパス設定、読込、pc側にある最後の完全な控え、日付による表示を扱う。テンプレート・指示書の取得は別の操作図から確認できる。 article-connect notebooklmの接続を準備 pc側で行うログイン操作と接続状態を、記事の資料・音声の流れから分ける。 article-source-preview 記事url・抜粋を取り込んだ範囲を確認 版はurl・読む範囲・現在の抜粋で決まる。取り込んだ本文を利用者が確認できる。 article-generate-audio 記事から選択形式の英語音声を生成 対象記事のソース、生成タスク、音声を形式別に照合しpcへ保存する。 article-copy-repair pcにある音声から保存先を修復 指定先の音声のみ欠落・不正な場合に、pc上の検証済み音声で再作成する。 article-audio-import 用意した音声を記事の版に手動で取り込む 外部生成を通さず選択記事に音声ファイルを割り当てる。 article-plan-resources-view 読書計画のテンプレート・指示書を取得する article-plan-reading 読書計画の読み取りとpc上の控え article-worker-stage 記事で英語のpcワーカージョブ article-connection-status notebooklmへの接続可否と検査結果 article-source-version 記事の版とnotebooklmソース article-remote-task notebooklmの形式別タスク照合 article-mode-stage 記事の版×形式で管理する処理状態 article-audio-copy-availability pc側音声・指定先コピー・手動取り込み">
+    <div class="screen-name"><span class="screen-code">25</span><h4>記事で英語</h4></div>
+    <p>テンプレート・AI向け指示書を取得し、作成した読書計画を読み込みます。記事の版と形式に応じて音声を生成・取込できます。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-25" aria-label="記事で英語の ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-25" aria-label="記事で英語の DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-25" aria-label="記事で英語の 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-01" class="screen-row" data-screen data-search="01 秒給カウンター 計測の候補、関連ノートとタスクを同じ保存操作に含めます。所有日は開始日と分けて保持します。 学習管理 pages/01_時は金なり|秒給カウンター.py timer タイマー ストップウォッチ 小窓 時給 study-timer-run 計測の開始・一時停止・再開と小窓 本体・小窓から時間と換算額を確認し、保存前の候補を調整する。 study-timer-commit 確定した計測結果と関連付けを保存する 停止中の候補を分類、関連タスク・ノート、保存時の条件と結び付け、共通の操作単位として書く。 study-classification-display 科目・教材を所属と名前で並べて表示 マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類idで参照・選択する。 study-master-and-category 分類マスタと勉強カテゴリを管理する 分類マスタの所属idと、別のカタログが管理する勉強カテゴリ名を、それぞれの形式で保存する。 json-commit 共通json保存と操作履歴 更新候補を検証し、変更前後の記録を残したうえで複数の正本へ反映する。 timer-running 秒給カウンターの計測 timer-candidate 未保存セッションと確定・破棄 timer-mini-window 小窓を開く・閉じる timer-mini-heartbeat 小窓の同期・鮮度 timer-mini-command 小窓コマンドの反映と再操作 study-task-status 日別タスクの進捗・繰越 study-classification-display-order 科目・教材の候補と一覧の表示順 study-classification-availability 分類項目の選択可否と旧値 json-transaction 共通json保存台帳">
+    <div class="screen-name"><span class="screen-code">01</span><h4>秒給カウンター</h4></div>
+    <p>計測の候補、関連ノートとタスクを同じ保存操作に含めます。所有日は開始日と分けて保持します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-01" aria-label="秒給カウンターの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-01" aria-label="秒給カウンターの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-01" aria-label="秒給カウンターの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-24" class="screen-row" data-screen data-search="24 ただの時計ページ 時計の表示設定をブラウザー内の固定キーで扱います。 学習管理 pages/24_時計.py 時計 clock 全画面 clock-view ただの時計の表示 端末の現在時刻とブラウザー内の表示選択で時計を描く。 clock-preferences 時計の表示設定を保存 テーマなどの選択をブラウザーのローカルストレージに保存する。 clock-runtime 時計の描画、バックグラウンドと全画面 clock-browser-preferences 時計のパネル・表示とブラウザー保存">
+    <div class="screen-name"><span class="screen-code">24</span><h4>ただの時計ページ</h4></div>
+    <p>時計の表示設定をブラウザー内の固定キーで扱います。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-24" aria-label="ただの時計ページの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-24" aria-label="ただの時計ページの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-24" aria-label="ただの時計ページの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-02" class="screen-row" data-screen data-search="02 勉強ログ 手動追加、履歴の編集・日付移動・削除・復元と、ざっくり記録の編集を扱います。 学習管理 pages/02_勉強ログ.py ログ 学習履歴 手入力 csv ざっくり記録 study-manual-log-entry 開始・終了を指定して通常セッションを追加する 手動入力の日時から正味秒数を求め、金額計算設定を固定して通常ログに追記する。 study-session-edit 保存済みセッションを修正し、必要なら日付を移す セッションidを変えずに日時・時間・分類・条件・金額の編集を確定する。 study-session-trash 勉強セッションのごみ箱・復元・中断時の復旧 記録本体と参照元を確認して削除し、再び必要になったとき安全に復元する。 study-rough-create 週まとめ・期間案からざっくり記録を確定する 学習日だけが分かる記録を日別の行にし、確認した行を専用のバッチへ保存する。 study-rough-update ざっくり記録を一括編集・削除する 日別一覧から対象行へ進めるようにし、親バッチの版を照合して変更を確定する。 study-log-list-and-export 勉強ログの明細・期間集計・csv 期間と分類で通常セッションとざっくり明細を絞り、目的に応じて明細や集計表を作る。 study-classification-display 科目・教材を所属と名前で並べて表示 マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類idで参照・選択する。 study-master-and-category 分類マスタと勉強カテゴリを管理する 分類マスタの所属idと、別のカタログが管理する勉強カテゴリ名を、それぞれの形式で保存する。 study-manual-submit 手動学習ログの確定と再送 study-session-record 保存済みセッションの修正・削除・復元 study-session-editor 保存済みログの編集候補と確定 study-edit-journal 勉強ログ編集の履歴と復旧 rough-study-draft ざっくり記録の下書き・週の競合 rough-study-batch ざっくり記録のバッチと保存受領 study-log-browser 勉強ログの表示と選択 study-classification-display-order 科目・教材の候補と一覧の表示順 study-classification-availability 分類項目の選択可否と旧値">
+    <div class="screen-name"><span class="screen-code">02</span><h4>勉強ログ</h4></div>
+    <p>手動追加、履歴の編集・日付移動・削除・復元と、ざっくり記録の編集を扱います。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-02" aria-label="勉強ログの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-02" aria-label="勉強ログの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-02" aria-label="勉強ログの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-03" class="screen-row" data-screen data-search="03 可視化ダッシュボード 日次・期間・分類別に集計し、画面から集計csvを得られます。 学習管理 pages/03_可視化_ダッシュボード.py study-dashboard-series 可視化ダッシュボードの集計と描画 開始日時を持つ通常記録と日付指定のざっくり記録を集め、グラフごとに必要な観測単位へ整形する。 study-dashboard-display ダッシュボードの読込と期間 study-dashboard-eligibility ダッシュボードの秒数・開始時刻">
+    <div class="screen-name"><span class="screen-code">03</span><h4>可視化ダッシュボード</h4></div>
+    <p>日次・期間・分類別に集計し、画面から集計CSVを得られます。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-03" aria-label="可視化ダッシュボードの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-03" aria-label="可視化ダッシュボードの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-03" aria-label="可視化ダッシュボードの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-17" class="screen-row" data-screen data-search="17 学習パフォーマンス・条件分析 通常記録と日別の条件を結合し、比較指標を計算します。 学習管理 pages/17_学習パフォーマンス・条件分析.py performance-condition-analysis 学習パフォーマンスを日別・条件別に比較する 候補期間を広げて日次の派生値を作り、利用者が選んだ要因・翌日指標・必要日数で結果を表示する。 substance-analysis-observation 成分リズム比較の観測・未観測・欠測 performance-evidence 学習条件比較の証拠表示とキャッシュ">
+    <div class="screen-name"><span class="screen-code">17</span><h4>学習パフォーマンス・条件分析</h4></div>
+    <p>通常記録と日別の条件を結合し、比較指標を計算します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-17" aria-label="学習パフォーマンス・条件分析の ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-17" aria-label="学習パフォーマンス・条件分析の DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-17" aria-label="学習パフォーマンス・条件分析の 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-05" class="screen-row" data-screen data-search="05 マイデータ統計演習 問題選択時にデータを固定し、採点後に解答履歴を保存します。 学習管理 pages/05_高度ai分析.py 統計 問題生成 採点 study-statistics-generate 統計演習の出題可能範囲と出題 学習期間・出題タイプ・データ種別を選び、検定などに必要なデータが足りる問題を組み立てる。 study-statistics-grade-history 設問を採点して日別履歴へ保存する 当時の問題と設問キーに対して入力を採点し、復習や苦手分野の選択に使えるよう履歴を残す。 statistics-problem 統計演習の問題生成 statistics-attempt 統計演習の採点と履歴">
+    <div class="screen-name"><span class="screen-code">05</span><h4>マイデータ統計演習</h4></div>
+    <p>問題選択時にデータを固定し、採点後に解答履歴を保存します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-05" aria-label="マイデータ統計演習の ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-05" aria-label="マイデータ統計演習の DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-05" aria-label="マイデータ統計演習の 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-11" class="screen-row" data-screen data-search="11 学習蓄積ビジュアライザー 学習分量や分類の階層から可視化のノードを生成します。 学習管理 pages/11_学習蓄積ビジュアライザー.py study-learning-visualizer 学習蓄積の分類別・日別表示と可視化 保存した記録から、分類ごとの成長、稼働日、インプット/アウトプットを組み立てる。 study-classification-display 科目・教材を所属と名前で並べて表示 マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類idで参照・選択する。 study-learning-display 学習蓄積の集計と案内 study-atlas-mode 学習アトラスの三つの表示モード study-atlas-playback 学習アトラスの日付再生と空表示 study-classification-display-order 科目・教材の候補と一覧の表示順">
+    <div class="screen-name"><span class="screen-code">11</span><h4>学習蓄積ビジュアライザー</h4></div>
+    <p>学習分量や分類の階層から可視化のノードを生成します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-11" aria-label="学習蓄積ビジュアライザーの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-11" aria-label="学習蓄積ビジュアライザーの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-11" aria-label="学習蓄積ビジュアライザーの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-10" class="screen-row" data-screen data-search="10 マスタ管理 分類階層・勉強カテゴリ・教材の引き継ぎを管理します。科目・教材は、所属ごとに名前順で表示します。 学習管理 pages/10_マスタ管理.py 科目 教材 単元 名前順 分類 master study-classification-display 科目・教材を所属と名前で並べて表示 マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類idで参照・選択する。 study-master-and-category 分類マスタと勉強カテゴリを管理する 分類マスタの所属idと、別のカタログが管理する勉強カテゴリ名を、それぞれの形式で保存する。 study-material-context 教材の資料リンクと「次はここから」を更新する 教材idを起点に資料リンクと再開時の情報を読み書きする。 study-classification-display-order 科目・教材の候補と一覧の表示順 study-classification-availability 分類項目の選択可否と旧値 study-material-editor 教材・ノート文脈の編集と再読込 learning-context-edit-state 教材の資料リンク・引き継ぎ">
+    <div class="screen-name"><span class="screen-code">10</span><h4>マスタ管理</h4></div>
+    <p>分類階層・勉強カテゴリ・教材の引き継ぎを管理します。科目・教材は、所属ごとに名前順で表示します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-10" aria-label="マスタ管理の ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-10" aria-label="マスタ管理の DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-10" aria-label="マスタ管理の 状態遷移図">状態遷移図</a></div>
+  </li></ul></section>
+<section class="screen-section" data-screen-group="知識と復習">
+      <h3>知識と復習</h3><ul class="screen-list"><li id="screen-04" class="screen-row" data-screen data-search="04 ノート・知識ベース ノート階層、関連記録の作成、ノート削除と参照の復元を扱います。 知識と復習 pages/04_ノート・知識ベース.py メモ knowledge note ノート study-classification-display 科目・教材を所属と名前で並べて表示 マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類idで参照・選択する。 note-structure ノート階層を追加する 保存済みの階層と当時の版から、ノートブック・セクション・ページのいずれかを挿入する。 note-edit-export ノートを編集・保存し、本文を出力する 版を固定したフォームで本文を編集する。保存処理とmarkdown・未保存入力の出力は別の経路。 note-linked-create ノートからカード・復習予定を作る ノートのidと作成フォームを使い、作成先の行とノート側の逆参照を同じ操作で保存する。 note-trash-plan ノート削除を確認してごみ箱に移す 本文を保管し、関連する実体は残したままノートに向く参照を外す。 note-trash-restore ごみ箱のノートを復元する 元セクションと参照相手を確認し、現在も安全に戻せる参照だけ復元する。 json-commit 共通json保存と操作履歴 更新候補を検証し、変更前後の記録を残したうえで複数の正本へ反映する。 study-classification-display-order 科目・教材の候補と一覧の表示順 note-edit ノート本文の編集・外部変更 note-trash ノートのごみ箱・復元 note-create ノート系の新規作成・再実行 form-edit-baseline 共通フォームの編集基準 json-transaction 共通json保存台帳">
+    <div class="screen-name"><span class="screen-code">04</span><h4>ノート・知識ベース</h4></div>
+    <p>ノート階層、関連記録の作成、ノート削除と参照の復元を扱います。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-04" aria-label="ノート・知識ベースの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-04" aria-label="ノート・知識ベースの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-04" aria-label="ノート・知識ベースの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-15" class="screen-row" data-screen data-search="15 知識都市ビュー 既存の記録と関係を知識都市の表示へ組み立てます。 知識と復習 pages/15_知識都市ビュー.py 知識都市 知識マップ study-classification-display 科目・教材を所属と名前で並べて表示 マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類idで参照・選択する。 knowledge-city 知識都市で単元別に集計する 分類の組をキーに、学習時間・ノート・カード・復習予定を集計して建物と明細に表示する。 study-classification-display-order 科目・教材の候補と一覧の表示順 knowledge-city-read 知識都市の集計と表示・出力">
+    <div class="screen-name"><span class="screen-code">15</span><h4>知識都市ビュー</h4></div>
+    <p>既存の記録と関係を知識都市の表示へ組み立てます。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-15" aria-label="知識都市ビューの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-15" aria-label="知識都市ビューの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-15" aria-label="知識都市ビューの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-07" class="screen-row" data-screen data-search="07 記憶フラッシュ 出題、カード編集と元ノート参照、レビュー用リマインダー作成。 知識と復習 pages/07_記憶フラッシュ.py 暗記 フラッシュカード flashcard study-classification-display 科目・教材を所属と名前で並べて表示 マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類idで参照・選択する。 flashcard-direct-add 記憶フラッシュでカードを直接登録する カード独自の入力を保存し、関連ノートを選んだ場合は逆参照にもカードidを足す。 flashcard-practice-link カードを出題し、sm-2復習へ登録する 出題・答えの表示は読み取り。選んだカードに対する適応型復習の登録には別の確定操作がある。 study-classification-display-order 科目・教材の候補と一覧の表示順 flashcard-practice カード出題と適応型復習への登録 flashcard-registration 記憶カードの直接登録">
+    <div class="screen-name"><span class="screen-code">07</span><h4>記憶フラッシュ</h4></div>
+    <p>出題、カード編集と元ノート参照、レビュー用リマインダー作成。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-07" aria-label="記憶フラッシュの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-07" aria-label="記憶フラッシュの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-07" aria-label="記憶フラッシュの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-08" class="screen-row" data-screen data-search="08 復習リマインダー 実施・スキップ・延期等で予定と履歴を更新します。 知識と復習 pages/08_忘却曲線リマインダー.py 忘却曲線 反復 sm2 schedule study-classification-display 科目・教材を所属と名前で並べて表示 マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類idで参照・選択する。 reminder-direct-add 復習リマインダーで予定を登録する 任意の元ノート・元カードと、単発または反復の方式を選んで保存する。 reminder-complete-skip 復習を実施またはスキップする 表示時の回を保存直前の回と照合し、履歴・次回・状態を更新する。 reminder-reschedule-state 延期・一時停止・再開・取消 実施履歴は増やさず、予定日や系列状態に対する変更だけ保存する。 study-classification-display-order 科目・教材の候補と一覧の表示順 reminder-schedule 復習予定・反復系列の状態 review-occurrence 1回の復習を表示して確定する">
+    <div class="screen-name"><span class="screen-code">08</span><h4>復習リマインダー</h4></div>
+    <p>実施・スキップ・延期等で予定と履歴を更新します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-08" aria-label="復習リマインダーの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-08" aria-label="復習リマインダーの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-08" aria-label="復習リマインダーの 状態遷移図">状態遷移図</a></div>
+  </li></ul></section>
+<section class="screen-section" data-screen-group="生活と健康">
+      <h3>生活と健康</h3><ul class="screen-list"><li id="screen-06" class="screen-row" data-screen data-search="06 日記・ライフログ 日記の費用・体調・成分を扱い、該当する選択でランニング記録を同期します。 生活と健康 pages/06_日記.py diary-edit-sync 日記を保存し、選んだ場合は運動へ同期する 文章・気分・天気と自己投資明細を日記に保存。運動同期の有無で照合対象と書き込み先が変わる。 json-commit 共通json保存と操作履歴 更新候補を検証し、変更前後の記録を残したうえで複数の正本へ反映する。 life-dated-forms 日記と今日の主要記録の編集基準 life-exercise-sources 日記同期と今日の運動の独立した行 form-edit-baseline 共通フォームの編集基準 json-transaction 共通json保存台帳">
+    <div class="screen-name"><span class="screen-code">06</span><h4>日記・ライフログ</h4></div>
+    <p>日記の費用・体調・成分を扱い、該当する選択でランニング記録を同期します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-06" aria-label="日記・ライフログの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-06" aria-label="日記・ライフログの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-06" aria-label="日記・ライフログの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-18" class="screen-row" data-screen data-search="18 服薬ログ 成分摂取明細の追加と編集、保存時の成分モデルを扱います。 生活と健康 pages/18_カフェイン記録.py 服薬 カフェイン 摂取 substance-intake-entry 服薬ログで摂取を追加し、履歴を更新する プロファイルを名称候補として読み、追加と履歴の置換で別の検証を経て、同日の摂取だけを更新する。 substance-life-cycle 成分の有効化・アーカイブと版 substance-entry 摂取の追加・履歴の確定と競合 form-edit-baseline 共通フォームの編集基準">
+    <div class="screen-name"><span class="screen-code">18</span><h4>服薬ログ</h4></div>
+    <p>成分摂取明細の追加と編集、保存時の成分モデルを扱います。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-18" aria-label="服薬ログの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-18" aria-label="服薬ログの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-18" aria-label="服薬ログの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-12" class="screen-row" data-screen data-search="12 睡眠・体調ログ 日別の睡眠と体調を参照・編集します。 生活と健康 pages/12_睡眠・体調ログ.py 睡眠 コンディション health-form-save 日次の睡眠・体調を入力・更新する 健康専用フォームの入力を、日別正本の sleep と condition に保存する。 health-study-report 睡眠・体調から学習記録との日別表を作る 健康・学習・計画を日付で揃え、画面とローカルcsvへ表示内容を渡す。 health-edit 睡眠・体調の入力と日別保存 life-report 生活・健康・運動レポートの読み取り状態">
+    <div class="screen-name"><span class="screen-code">12</span><h4>睡眠・体調ログ</h4></div>
+    <p>日別の睡眠と体調を参照・編集します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-12" aria-label="睡眠・体調ログの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-12" aria-label="睡眠・体調ログの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-12" aria-label="睡眠・体調ログの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-13" class="screen-row" data-screen data-search="13 運動ログ 日別運動ファイルの中にある運動明細を編集します。 生活と健康 pages/13_運動ログ.py exercise-write 運動明細を登録・削除する 日付で文書を決め、登録では明細を追加。削除では同じ日の exercise_id を除去する。 exercise-study-report 運動の内訳と学習時間を表示・出力する 運動行の種目別内訳と、日付で結合した学習時間を表示用データにする。 life-exercise-sources 日記同期と今日の運動の独立した行 exercise-record 運動の登録・対象idでの明細削除 life-report 生活・健康・運動レポートの読み取り状態">
+    <div class="screen-name"><span class="screen-code">13</span><h4>運動ログ</h4></div>
+    <p>日別運動ファイルの中にある運動明細を編集します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-13" aria-label="運動ログの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-13" aria-label="運動ログの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-13" aria-label="運動ログの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-14" class="screen-row" data-screen data-search="14 生活・健康ダッシュボード 生活関連の記録を選択期間にまとめます。 生活と健康 pages/14_生活・健康ダッシュボード.py life-health-dashboard 生活・健康ダッシュボードを作る 健康・運動・学習・計画の日次集計を期間と日付で合わせ、概要・日別表・csvを作る。 life-report 生活・健康・運動レポートの読み取り状態">
+    <div class="screen-name"><span class="screen-code">14</span><h4>生活・健康ダッシュボード</h4></div>
+    <p>生活関連の記録を選択期間にまとめます。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-14" aria-label="生活・健康ダッシュボードの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-14" aria-label="生活・健康ダッシュボードの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-14" aria-label="生活・健康ダッシュボードの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-16" class="screen-row" data-screen data-search="16 成分リズム・コンディション分析 成分・運動・睡眠・実績を日付で照合し、残存量等を計算します。 生活と健康 pages/16_カフェイン・運動分析.py カフェイン 成分 服薬 substance-rhythm-analysis 成分リズム・運動と条件の比較を作る 日別の生活・計画・学習と、時刻付きの摂取イベントから、比較表と時系列の表示を作る。 substance-residual-view 摂取時のモデルで成分ごとの推定残存量を描く 設定の表示色と、保存されていた摂取ごとの推定条件を別々に使う。 substance-life-cycle 成分の有効化・アーカイブと版 substance-analysis-observation 成分リズム比較の観測・未観測・欠測 substance-residual-chart 成分の推定残存量の表示">
+    <div class="screen-name"><span class="screen-code">16</span><h4>成分リズム・コンディション分析</h4></div>
+    <p>成分・運動・睡眠・実績を日付で照合し、残存量等を計算します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-16" aria-label="成分リズム・コンディション分析の ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-16" aria-label="成分リズム・コンディション分析の DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-16" aria-label="成分リズム・コンディション分析の 状態遷移図">状態遷移図</a></div>
+  </li></ul></section>
+<section class="screen-section" data-screen-group="趣味とツール">
+      <h3>趣味とツール</h3><ul class="screen-list"><li id="screen-20" class="screen-row" data-screen data-search="20 メディア変換 原本・変換設定を受け取り、変換結果を提供します。 趣味とツール pages/20_メディア変換.py mp3 mp4 ffmpeg 動画 音声 mp3-conversion 動画からmp3を抽出 素材と音声トラックを確認し、選択した条件で変換した結果を取得する。 mp4-conversion mkvを確認・計画してmp4に変換 動画・音声・字幕の選択と出力条件を計画として固定する。 mp3-source-work mp3抽出の素材選択と一時領域 mp3-conversion-job mp3抽出ジョブの進行と中止 mp4-plan-status mp4変換計画の確認と固定 mp4-conversion-job mp4変換ジョブと完成先の確定">
+    <div class="screen-name"><span class="screen-code">20</span><h4>メディア変換</h4></div>
+    <p>原本・変換設定を受け取り、変換結果を提供します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-20" aria-label="メディア変換の ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-20" aria-label="メディア変換の DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-20" aria-label="メディア変換の 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-21" class="screen-row" data-screen data-search="21 音声・動画の文字起こし 音声・動画を文字起こししてジョブ、区間、修正結果を管理します。 趣味とツール pages/21_音声・動画の文字起こし.py asr 字幕 whisper 音声認識 transcription transcription-run 音声・動画を文字起こし 選択した入力と設定から認識ジョブを作り、時刻付き原文と再開に使う情報を保存する。 transcription-edit-export 文字起こしの修正と字幕出力 認識原文、修正文、出力ファイルをジョブidと区間番号で対応させる。 transcription-history-delete 文字起こしを中止し認識履歴を整理する 中止要求と、非実行中の認識履歴の削除を分けて処理する。録音メモとの関連も確認する。 memo-transcription 録音メモの認識開始・再試行 保存したメモwavを入力とし、認識を依頼する。条件に合う確定済み区間があれば再開に利用する。 transcription-job-status 文字起こしジョブの進行状態 recognition-cancel-request 文字起こし・ocrの中止要求 transcription-checkpoint-status 文字起こしの確定区間とチェックポイント transcription-edit-revision 文字起こし原文の修正と字幕出力 recognition-history-cleanup 認識履歴を保持する条件と削除 memo-status 録音メモの認識ジョブと再試行">
+    <div class="screen-name"><span class="screen-code">21</span><h4>音声・動画の文字起こし</h4></div>
+    <p>音声・動画を文字起こししてジョブ、区間、修正結果を管理します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-21" aria-label="音声・動画の文字起こしの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-21" aria-label="音声・動画の文字起こしの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-21" aria-label="音声・動画の文字起こしの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-23" class="screen-row" data-screen data-search="23 録音・文字起こしメモ 録音の確定、メモ本文の編集、文字起こしと結果の取り込みを扱います。 趣味とツール pages/23_録音・文字起こしメモ.py 長時間録音 wasapi マイク asr txt browser-recording ブラウザーで録音してメモを作る 短い録音を原音として保持し、本文編集・文字起こしに使えるメモを作る。 long-recording-capture windowsマイクの長時間録音 マイクの音声と一時停止・再開・停止の制御値を別々に扱う。 long-recording-import 録音区間を復旧・結合してメモへ取り込む 正常停止後の取り込みと中断時の復旧で、録音原本を照合しメモのwavとして確定する。 memo-transcription 録音メモの認識開始・再試行 保存したメモwavを入力とし、認識を依頼する。条件に合う確定済み区間があれば再開に利用する。 memo-edit-text 録音メモの編集とtxt取得 メモの現在本文、ジョブ別認識原文、生成txtを区別する。 transcription-job-status 文字起こしジョブの進行状態 recognition-cancel-request 文字起こし・ocrの中止要求 transcription-checkpoint-status 文字起こしの確定区間とチェックポイント browser-memo-capture ブラウザー録音の保存と再送 long-recording-status windows録音ワーカーの開始から停止 long-recording-control windows録音の制御要求 long-recording-chunks 録音断片の確定・復旧とメモへの取り込み memo-status 録音メモの認識ジョブと再試行 memo-original-and-text 録音メモの認識原文を採用する条件 memo-text-origin 録音メモ本文の由来と編集済みフラグ memo-edit-and-txt 録音メモ本文とtxtを更新する操作 memo-delete-and-protect 録音メモの削除を保護するサービス">
+    <div class="screen-name"><span class="screen-code">23</span><h4>録音・文字起こしメモ</h4></div>
+    <p>録音の確定、メモ本文の編集、文字起こしと結果の取り込みを扱います。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-23" aria-label="録音・文字起こしメモの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-23" aria-label="録音・文字起こしメモの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-23" aria-label="録音・文字起こしメモの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-22" class="screen-row" data-screen data-search="22 画像・pdfの文字読み取り 画像/pdfから認識した原本とページ別結果、修正領域と出力。 趣味とツール pages/22_画像・pdfの文字読み取り.py ocr jpg jpeg png pdf テキスト抽出 ocr-run 画像・pdfから原文を読み取る 選択ページ、角度等の補正、読み取り方を固定し、ページごとの原文を蓄積する。 ocr-edit-export ocrの原文を確認し修正・出力 原文ブロックの修正を分けて保存し、必要な形式へ変換する。 ocr-history-delete ocrを中止し読み取り履歴を整理する 読み取りの中止と、対象の原本コピー・結果・修正の削除を分けて扱う。 recognition-cancel-request 文字起こし・ocrの中止要求 ocr-job-status ocrジョブと部分完了の判定 ocr-page-and-edits ocrの頁確定・修正の版・出力 recognition-history-cleanup 認識履歴を保持する条件と削除">
+    <div class="screen-name"><span class="screen-code">22</span><h4>画像・PDFの文字読み取り</h4></div>
+    <p>画像/PDFから認識した原本とページ別結果、修正領域と出力。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-22" aria-label="画像・PDFの文字読み取りの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-22" aria-label="画像・PDFの文字読み取りの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-22" aria-label="画像・PDFの文字読み取りの 状態遷移図">状態遷移図</a></div>
+  </li></ul></section>
+<section class="screen-section" data-screen-group="管理">
+      <h3>管理</h3><ul class="screen-list"><li id="screen-95" class="screen-row" data-screen data-search="95 使い方ガイド 画面・手順・関連機能への案内を表示します。 管理 pages/95_使い方ガイド.py user-guide 使い方ガイドを読む 選んだテーマに応じ、ローカル版の機能と入口を表示する。 help-guide 使い方ガイド">
+    <div class="screen-name"><span class="screen-code">95</span><h4>使い方ガイド</h4></div>
+    <p>画面・手順・関連機能への案内を表示します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-95" aria-label="使い方ガイドの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-95" aria-label="使い方ガイドの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-95" aria-label="使い方ガイドの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-96" class="screen-row" data-screen data-search="96 google連携ガイド google連携の設定・送信手順を案内します。 管理 pages/96_google連携ガイド.py google sheets docs oauth google-guide google連携のガイドを読む 設定、sheets、docs、相談提案の案内を開く。実際の接続や送信はデータエクスポート画面の専用処理へ進む。 google-guide-view google連携ガイド google-connection google接続と解除の可否">
+    <div class="screen-name"><span class="screen-code">96</span><h4>Google連携ガイド</h4></div>
+    <p>Google連携の設定・送信手順を案内します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-96" aria-label="Google連携ガイドの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-96" aria-label="Google連携ガイドの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-96" aria-label="Google連携ガイドの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-97" class="screen-row" data-screen data-search="97 データエクスポート csvの作成、google送信、相談レポートと提案の取込・採用・取消を扱います。 管理 pages/97_データエクスポート.py csv zip google sheets docs 共有 提案 エクスポート google-connection-setup googleに接続し専用の共有先を登録 接続の許可と送信先登録を、学習内容を後で送信する操作から切り分ける。 sheets-preview sheetsで共有する表をプレビュー 通常セッションと分類から比較期間・対象項目の固定プレビューを作る。 sheets-publish sheetsへ送信し結果を照合 送信前に専用の送信先と内容を固定し、応答が不明な場合は表のmanifestと照合する。 docs-report-preview 日次・週次のgoogle docs相談レポートを作る 通常ログの比較とざっくり時間、任意の教材引き継ぎをレポートへまとめる。 docs-report-publish 相談レポートをdocsへ送信し確認 固定した本文と専用文書を保留し、文書の版とマーカーで送信の成否を判断する。 learning-context-edit 教材の資料リンク・再開メモを更新 教材マスタのidに対応する、資料と次回再開時のメモを保存する。 proposal-import 外部相談の返答を提案箱へ取り込む `source.report_id` 等は利用者が手で渡す出典。返答を直接アプリの計画や教材へ適用しない。 proposal-apply 提案の反映前後を確認し採用 採否を選ぶ操作と、選択教材の再開メモまたは日別の相談メモへの適用を分ける。 proposal-revert 提案の採用を取り消す 採用時に記録した以前の値を調べ、採用後に追記された変更がない場合に元へ戻す。 csv-bundle-build 全件エクスポートのcsv・zipを作る 保存済みの記録を集め、元ファイルや親を追える列を加えたブラウザー配布用データを作る。 csv-bundle-download 生成済みファイルをダウンロード zip全体または指定したcsvのバイト列を、利用者側の保存先へ渡す。 json-commit 共通json保存と操作履歴 更新候補を検証し、変更前後の記録を残したうえで複数の正本へ反映する。 json-transaction 共通json保存台帳 csv-package csv一括出力の固定コピー export-output-mode エクスポート画面の操作モード google-connection google接続と解除の可否 google-destination google専用の送信先 sheets-preview-state sheets共有の固定プレビュー docs-preview-state docs相談レポートの固定プレビュー sheets-delivery sheets共有の送信・照合 docs-delivery docs相談レポートの送信・照合 learning-context-edit-state 教材の資料リンク・引き継ぎ proposal-import-state 提案取込のプレビュー proposal-status 提案箱の確認・採用・取消 proposal-preview-state 提案の反映・取消プレビュー">
+    <div class="screen-name"><span class="screen-code">97</span><h4>データエクスポート</h4></div>
+    <p>CSVの作成、Google送信、相談レポートと提案の取込・採用・取消を扱います。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-97" aria-label="データエクスポートの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-97" aria-label="データエクスポートの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-97" aria-label="データエクスポートの 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-94" class="screen-row" data-screen data-search="94 旧版ログ移行 旧形式のcsvとローカルログを比較し、取り込み台帳へ明細の由来を登録します。 管理 pages/94_旧版ログ移行.py 旧csv 移行 取り込み study-legacy-import 旧版csvの診断・変換プレビュー・反映 入力csvと保管済み記録を照合し、選んだ行だけを履歴付きで通常の勉強ログに追加する。 json-commit 共通json保存と操作履歴 更新候補を検証し、変更前後の記録を残したうえで複数の正本へ反映する。 study-legacy-import-ui 旧csv移行の診断・候補・確定 study-legacy-import-row 旧csvの行ごとの取込判定 json-transaction 共通json保存台帳">
+    <div class="screen-name"><span class="screen-code">94</span><h4>旧版ログ移行</h4></div>
+    <p>旧形式のCSVとローカルログを比較し、取り込み台帳へ明細の由来を登録します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-94" aria-label="旧版ログ移行の ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-94" aria-label="旧版ログ移行の DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-94" aria-label="旧版ログ移行の 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-98" class="screen-row" data-screen data-search="98 ユーザー設定 表示・初期値・成分プロファイルなどを編集します。 管理 pages/98_ユーザー設定.py カウントダウン 設定 表示 サイドバー substance-profile-edit 成分プロファイルを作成・更新する 固定成分と利用者定義成分のid、見た目・既定値・残存推定の係数を設定文書に保存する。 user-preferences ユーザー設定の確認・保存 初期値、タイマー・表示・目標日などを読み、編集開始時に確認した版で設定を更新する。 substance-life-cycle 成分の有効化・アーカイブと版 settings-form-patch 一般設定と兄弟フォームの版 settings-countdown 目標日表示の有効・日付差 home-navigability ポータルとサイドバーのページ表示 form-edit-baseline 共通フォームの編集基準">
+    <div class="screen-name"><span class="screen-code">98</span><h4>ユーザー設定</h4></div>
+    <p>表示・初期値・成分プロファイルなどを編集します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-98" aria-label="ユーザー設定の ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-98" aria-label="ユーザー設定の DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-98" aria-label="ユーザー設定の 状態遷移図">状態遷移図</a></div>
+  </li>
+<li id="screen-99" class="screen-row" data-screen data-search="99 データ整合性チェック 標準・詳細の整合性検査を実行します。結果は画面に表示し、一覧をダウンロードできます。 管理 pages/99_データ整合性チェック.py 検査 整合性 エラー csv integrity-check 標準・詳細の整合性チェック 記録を読み取り、必須値、重複、参照、日付、階層や版を検査する。 integrity-export 整合性チェック結果を出力 表示中の診断結果や警告をcsvとして取り出す。 integrity-result 整合性チェックの結果">
+    <div class="screen-name"><span class="screen-code">99</span><h4>データ整合性チェック</h4></div>
+    <p>標準・詳細の整合性検査を実行します。結果は画面に表示し、一覧をダウンロードできます。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-99" aria-label="データ整合性チェックの ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-99" aria-label="データ整合性チェックの DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-99" aria-label="データ整合性チェックの 状態遷移図">状態遷移図</a></div>
+  </li></ul></section>
+<section class="screen-section" data-screen-group="共通操作">
+      <h3>共通操作</h3><ul class="screen-list"><li id="screen-sidebar" class="screen-row" data-screen data-search="sidebar 保存操作の復旧(共通サイドバー) サイドバーに現れる未完了操作の復旧機能。変更前の状態へ戻せるかファイル版を照合します。 共通操作 prolog_ui/components.py 復旧 rollback ロールバック 台帳 保存操作 共通 home-navigation ホームとサイドバーの入口 登録済み画面へのリンクを組み立て、共通サイドバーでは表示設定を使う。 json-commit 共通json保存と操作履歴 更新候補を検証し、変更前後の記録を残したうえで複数の正本へ反映する。 recover-operation 保存中断後に変更前へ戻す 操作履歴の対象を現在の文書と照合して、確認された操作を変更前の状態へ戻す。 home-navigability ポータルとサイドバーのページ表示 form-edit-baseline 共通フォームの編集基準 json-transaction 共通json保存台帳 recovery-entry 共通サイドバーの復旧操作">
+    <div class="screen-name"><span class="screen-code">共通</span><h4>保存操作の復旧（共通サイドバー）</h4></div>
+    <p>サイドバーに現れる未完了操作の復旧機能。変更前の状態へ戻せるかファイル版を照合します。</p>
+    <div class="screen-links"><a href="../PROLOAG-ER/screens.html#screen-sidebar" aria-label="保存操作の復旧（共通サイドバー）の ER図">ER図</a><a href="../PROLOAG-DFD/screens.html#screen-sidebar" aria-label="保存操作の復旧（共通サイドバー）の DFD">DFD</a><a href="../PROLOAG-State/screens.html#screen-sidebar" aria-label="保存操作の復旧（共通サイドバー）の 状態遷移図">状態遷移図</a></div>
+  </li></ul></section>
+  </section>
+  <section class="section" id="diagram-types" aria-labelledby="diagram-heading">
+    <header class="section-head"><h2 id="diagram-heading">図の種類から探す</h2><p>知りたいことに合う図集を開き、領域や操作を横断して確認できます。</p></header>
+    <div class="diagram-stack">
+    <article class="diagram-card">
+      <div class="discipline">保存先・ID・参照関係 · 158のデータ単位</div><h3>ER図</h3><p>どこに保存し、どのキーで別のデータを参照するかを確認します。</p>
+      <ul><li><a href="../PROLOAG-ER/map.html">全体図を開く</a></li><li><a href="../PROLOAG-ER/dictionary.html">キー索引・データ辞書</a></li><li><a href="../PROLOAG-ER/index.html">領域別の詳細図</a></li></ul>
+    </article><article class="diagram-card">
+      <div class="discipline">入力・処理・出力 · 92の操作別図</div><h3>データフロー図</h3><p>入力がどこで保存・集計され、外部連携や成果物にどう渡るかを追います。</p>
+      <ul><li><a href="../PROLOAG-DFD/map.html">全体図を開く</a></li><li><a href="../PROLOAG-DFD/operations.html">操作別の詳細図</a></li><li><a href="../PROLOAG-DFD/screens.html">画面と操作の対応</a></li></ul>
+    </article><article class="diagram-card">
+      <div class="discipline">状態・操作条件・復旧 · 105の詳細図</div><h3>状態遷移図</h3><p>何をきっかけに状態が変わるか、競合・中断・失敗からどこへ進めるかを確認します。</p>
+      <ul><li><a href="../PROLOAG-State/index.html">全体図と領域別の入口</a></li><li><a href="../PROLOAG-State/state-index.html">状態・イベント索引</a></li><li><a href="../PROLOAG-State/operations.html">DFD操作と遷移の対応</a></li></ul>
+    </article>
+    </div>
+    <aside class="secondary-diagrams" aria-labelledby="related-atlas">
+      <h3 id="related-atlas">ほかの図法で見る</h3>
+      <p>既存の16種類の図集から、画面遷移、シーケンス、配置、コンポーネントなども参照できます。</p>
+      <ul class="reference-list">
+        <li><a href="../PROLOAG-design-atlas/index.html">16種類の図集の目次</a></li>
+        <li><a href="../PROLOAG-design-atlas/diagrams/sequence.html">シーケンス図</a></li>
+        <li><a href="../PROLOAG-design-atlas/diagrams/deployment.html">配置図</a></li>
+      </ul>
+    </aside>
+  </section>
+</main>
+<footer class="frame site-foot">
+  <span>PROLOAG 設計図ポータル · 現行ローカル版</span>
+  <span>画面登録・図集へのリンクを照合</span>
+</footer>
+<script>
+(() => {
+  "use strict";
+
+  const form = document.querySelector("[data-screen-search]");
+  if (!form) return;
+
+  const query = form.querySelector('[name="query"]');
+  const category = form.querySelector('[name="category"]');
+  const result = form.querySelector("[data-result]");
+  const empty = document.querySelector("[data-empty]");
+  const sections = [...document.querySelectorAll("[data-screen-group]")];
+  const cards = sections.flatMap((section) => [...section.querySelectorAll("[data-screen]")]);
+  const normalize = (value) => value.normalize("NFKC").toLocaleLowerCase("ja").trim();
+
+  function showMatches() {
+    const words = normalize(query.value).split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const section of sections) {
+      const visibleGroup = !category.value || category.value === section.dataset.screenGroup;
+      let groupCount = 0;
+      for (const card of section.querySelectorAll("[data-screen]")) {
+        const matches = visibleGroup && words.every((word) => card.dataset.search.includes(word));
+        card.hidden = !matches;
+        groupCount += Number(matches);
+      }
+      section.hidden = groupCount === 0;
+      count += groupCount;
+    }
+    result.textContent = count + " / " + cards.length + " 項目";
+    empty.hidden = count !== 0;
+  }
+
+  function revealScreen(target) {
+    const card = cards.find((item) => "#" + item.id === target);
+    if (!card?.hidden) return;
+    query.value = "";
+    category.value = "";
+    showMatches();
+  }
+
+  form.addEventListener("input", showMatches);
+  form.addEventListener("change", showMatches);
+  form.addEventListener("submit", (event) => event.preventDefault());
+  form.addEventListener("reset", () => requestAnimationFrame(showMatches));
+  window.addEventListener("hashchange", () => revealScreen(location.hash));
+  document.addEventListener("click", (event) => {
+    const href = event.target.closest?.('a[href^="#screen-"]')?.getAttribute("href");
+    if (href) revealScreen(href);
+  });
+  form.hidden = false;
+  showMatches();
+  revealScreen(location.hash);
+})();
+
+</script></body></html>

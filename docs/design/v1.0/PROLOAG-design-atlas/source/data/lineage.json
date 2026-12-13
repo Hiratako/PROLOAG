@@ -1,0 +1,467 @@
+{
+  "id": "lineage",
+  "title": "データリネージ図",
+  "tag": "データ・値の由来",
+  "summary": "表示される値を、元の記録と集計処理までさかのぼれる図です。",
+  "scenes": [
+    {
+      "id": "study-metrics",
+      "title": "「学習時間」の由来",
+      "summary": "日次、ロードマップ、共有では、集計が参照する記録とキーをそれぞれ確認できます。",
+      "refs": [
+        "docs/current-specification.md:202",
+        "docs/current-specification.md:300",
+        "docs/current-specification.md:621",
+        "app_core/timer_study_summary.py:25",
+        "app_core/roadmap_service.py:503",
+        "app_core/roadmap_service.py:587",
+        "app_core/google_share_snapshot.py:243"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 656,
+      "nodes": [
+        {
+          "id": "normal",
+          "title": "通常のセッション",
+          "kind": "dfd-store",
+          "x": 40,
+          "y": 225,
+          "w": 233,
+          "h": 101,
+          "features": [
+            "session"
+          ],
+          "lines": [
+            "start_at・duration_sec",
+            "日付＋タスクID"
+          ]
+        },
+        {
+          "id": "rough",
+          "title": "ざっくり記録",
+          "kind": "dfd-store",
+          "x": 40,
+          "y": 53,
+          "w": 233,
+          "h": 101,
+          "features": [
+            "session"
+          ],
+          "lines": [
+            "study_date・有効な秒数"
+          ]
+        },
+        {
+          "id": "allocation",
+          "title": "ロードマップの割当",
+          "kind": "dfd-store",
+          "x": 40,
+          "y": 397,
+          "w": 233,
+          "h": 101,
+          "features": [
+            "plan"
+          ],
+          "lines": [
+            "有効な割当",
+            "タスクの所有日とID"
+          ]
+        },
+        {
+          "id": "daily",
+          "title": "日付・分類で集計",
+          "kind": "process",
+          "x": 413,
+          "y": 53,
+          "w": 243,
+          "h": 108,
+          "features": [
+            "session",
+            "analytics"
+          ],
+          "lines": [
+            "対象日の通常＋ざっくり",
+            "タイマー画面は計測中分も表示"
+          ]
+        },
+        {
+          "id": "actual",
+          "title": "工程のIDへ照合",
+          "kind": "process",
+          "x": 413,
+          "y": 268,
+          "w": 243,
+          "h": 108,
+          "features": [
+            "plan",
+            "session",
+            "analytics"
+          ],
+          "lines": [
+            "有効な割当と通常ログ",
+            "衝突・曖昧な件数は除外"
+          ]
+        },
+        {
+          "id": "snapshot",
+          "title": "対象期間を固定",
+          "kind": "process",
+          "x": 413,
+          "y": 497,
+          "w": 243,
+          "h": 108,
+          "features": [
+            "share",
+            "analytics",
+            "session"
+          ],
+          "lines": [
+            "通常ログ・分類名を使う",
+            "共有の範囲・前期間比較"
+          ]
+        },
+        {
+          "id": "dailyout",
+          "title": "今日の累計勉強時間",
+          "kind": "metric",
+          "x": 859,
+          "y": 53,
+          "w": 290,
+          "h": 108,
+          "features": [
+            "analytics",
+            "session"
+          ],
+          "lines": [
+            "秒給カウンターの集計"
+          ]
+        },
+        {
+          "id": "actualout",
+          "title": "工程別の実績時間",
+          "kind": "metric",
+          "x": 859,
+          "y": 268,
+          "w": 290,
+          "h": 108,
+          "features": [
+            "plan",
+            "analytics"
+          ],
+          "lines": [
+            "対応セッションの秒数合計"
+          ]
+        },
+        {
+          "id": "shareout",
+          "title": "共有用の学習集計",
+          "kind": "metric",
+          "x": 859,
+          "y": 497,
+          "w": 290,
+          "h": 108,
+          "features": [
+            "share",
+            "analytics"
+          ],
+          "lines": [
+            "Sheets集計／Docs相談レポート"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "rough-daily",
+          "from": "rough",
+          "to": "daily",
+          "label": "学習日・秒数",
+          "kind": "flow"
+        },
+        {
+          "id": "normal-daily",
+          "from": "normal",
+          "to": "daily",
+          "label": "開始日・秒数",
+          "kind": "flow"
+        },
+        {
+          "id": "normal-actual",
+          "from": "normal",
+          "to": "actual",
+          "label": "タスクとセッション",
+          "kind": "flow"
+        },
+        {
+          "id": "allocation-actual",
+          "from": "allocation",
+          "to": "actual",
+          "label": "対応するタスク",
+          "kind": "flow"
+        },
+        {
+          "id": "normal-snapshot",
+          "from": "normal",
+          "to": "snapshot",
+          "label": "選択した期間のログ",
+          "kind": "flow"
+        },
+        {
+          "id": "daily-dailyout",
+          "from": "daily",
+          "to": "dailyout",
+          "label": "日別・分類別合計",
+          "kind": "flow"
+        },
+        {
+          "id": "actual-actualout",
+          "from": "actual",
+          "to": "actualout",
+          "label": "実績秒数",
+          "kind": "flow"
+        },
+        {
+          "id": "snapshot-shareout",
+          "from": "snapshot",
+          "to": "shareout",
+          "label": "確認済み集計",
+          "kind": "flow"
+        }
+      ],
+      "notes": [
+        {
+          "title": "計画の進捗",
+          "text": "ロードマップの数量進捗は工程に入力する値です。ここに描く実績時間はセッションから集計します。"
+        }
+      ]
+    },
+    {
+      "id": "condition",
+      "title": "健康・条件分析の値の由来",
+      "summary": "健康ログの元の値とセッションに転記した値、日付をそろえて集計した値を分けて読めます。",
+      "refs": [
+        "docs/current-specification.md:144",
+        "docs/current-specification.md:146",
+        "docs/current-specification.md:152",
+        "docs/current-specification.md:588",
+        "app_core/health_service.py:322",
+        "pages/01_時は金なり｜秒給カウンター.py:289",
+        "pages/01_時は金なり｜秒給カウンター.py:607",
+        "app_core/substance_residual_service.py"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 722,
+      "nodes": [
+        {
+          "id": "sleep",
+          "title": "対象日の健康ログ",
+          "kind": "dfd-store",
+          "x": 42,
+          "y": 70,
+          "w": 237,
+          "h": 101,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "睡眠・体調",
+            "前日の飲酒の入力"
+          ]
+        },
+        {
+          "id": "diary",
+          "title": "日記の成分記録",
+          "kind": "dfd-store",
+          "x": 42,
+          "y": 314,
+          "w": 237,
+          "h": 101,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "摂取日時・量"
+          ]
+        },
+        {
+          "id": "profile",
+          "title": "成分プロファイル",
+          "kind": "dfd-store",
+          "x": 42,
+          "y": 569,
+          "w": 237,
+          "h": 101,
+          "features": [
+            "health",
+            "settings"
+          ],
+          "lines": [
+            "半減期等のモデル設定"
+          ]
+        },
+        {
+          "id": "timer",
+          "title": "タイマーの入力値",
+          "kind": "process",
+          "x": 408,
+          "y": 70,
+          "w": 257,
+          "h": 108,
+          "features": [
+            "session",
+            "health"
+          ],
+          "lines": [
+            "対象日の初期値",
+            "利用者が保存前に変更可"
+          ]
+        },
+        {
+          "id": "day",
+          "title": "暦日で集計・結合",
+          "kind": "process",
+          "x": 408,
+          "y": 314,
+          "w": 257,
+          "h": 108,
+          "features": [
+            "analytics",
+            "health"
+          ],
+          "lines": [
+            "健康指標と当日の学習等"
+          ]
+        },
+        {
+          "id": "model",
+          "title": "時刻別の残存推定",
+          "kind": "process",
+          "x": 408,
+          "y": 569,
+          "w": 257,
+          "h": 108,
+          "features": [
+            "health",
+            "analytics"
+          ],
+          "lines": [
+            "摂取とモデルの履歴を使用"
+          ]
+        },
+        {
+          "id": "session",
+          "title": "保存時の学習条件",
+          "kind": "metric",
+          "x": 872,
+          "y": 70,
+          "w": 277,
+          "h": 105,
+          "features": [
+            "session",
+            "health"
+          ],
+          "lines": [
+            "勉強セッションのスナップショット"
+          ]
+        },
+        {
+          "id": "dashboard",
+          "title": "生活・健康の比較",
+          "kind": "metric",
+          "x": 872,
+          "y": 314,
+          "w": 277,
+          "h": 105,
+          "features": [
+            "analytics",
+            "health"
+          ],
+          "lines": [
+            "日付ごとの指標"
+          ]
+        },
+        {
+          "id": "curve",
+          "title": "成分リズムの表示",
+          "kind": "metric",
+          "x": 872,
+          "y": 569,
+          "w": 277,
+          "h": 105,
+          "features": [
+            "health",
+            "analytics"
+          ],
+          "lines": [
+            "推定の時間曲線"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "sleep-timer",
+          "from": "sleep",
+          "to": "timer",
+          "label": "対象日の値",
+          "kind": "flow"
+        },
+        {
+          "id": "sleep-day",
+          "from": "sleep",
+          "to": "day",
+          "label": "健康指標",
+          "kind": "flow"
+        },
+        {
+          "id": "diary-day",
+          "from": "diary",
+          "to": "day",
+          "label": "日付別の記録",
+          "kind": "flow"
+        },
+        {
+          "id": "diary-model",
+          "from": "diary",
+          "to": "model",
+          "label": "摂取日時と量",
+          "kind": "flow"
+        },
+        {
+          "id": "profile-model",
+          "from": "profile",
+          "to": "model",
+          "label": "モデル設定",
+          "kind": "flow"
+        },
+        {
+          "id": "timer-session",
+          "from": "timer",
+          "to": "session",
+          "label": "保存した入力値",
+          "kind": "flow"
+        },
+        {
+          "id": "day-dashboard",
+          "from": "day",
+          "to": "dashboard",
+          "label": "日付別の結合結果",
+          "kind": "flow"
+        },
+        {
+          "id": "model-curve",
+          "from": "model",
+          "to": "curve",
+          "label": "推定量の時系列",
+          "kind": "flow"
+        }
+      ],
+      "notes": [
+        {
+          "title": "保存後の分析",
+          "text": "健康正本は編集できます。勉強セッションを読む分析では、セッション保存時に記録したコンディションが使われる場合があります。"
+        }
+      ]
+    }
+  ]
+}

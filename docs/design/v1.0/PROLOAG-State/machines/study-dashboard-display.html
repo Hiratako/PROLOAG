@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダッシュボードの読込と期間 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>ダッシュボードの読込と期間</h1><p>日時を解釈できる行を選び、範囲の両端を整えてから日別表示を組み立てる。</p><span class="count-line">5 状態 · 10 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>pages/03_可視化_ダッシュボード.py の df、start_date / end_date と filtered</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-03">可視化ダッシュボード</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="loaded">記録日を評価</option><option value="no-dates">表示できるログなし</option><option value="normalized">日付を昇順へ補正</option><option value="empty-period">指定範囲に該当なし</option><option value="rows">期間内の行を選出</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="ダッシュボードの読込と期間の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="loaded" data-to="loaded" data-types="blocked"
+      aria-label="01 粗記録の読み込み／02 開始日時を解釈" class="graph-edge blocked"><title>01 粗記録の読み込み／02 開始日時を解釈</title>
+      <path class="hit" d="M 123 328 C 96 392 214 392 187 328"/><path class="curve" d="M 123 328 C 96 392 214 392 187 328" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="367" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="381">01·02</text></a><a href="#t-03" data-graph-edge data-from="loaded" data-to="no-dates" data-types="system"
+      aria-label="03 表示元を判定" class="graph-edge normal"><title>03 表示元を判定</title>
+      <path class="hit" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776"/><path class="curve" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876316" y="191.3890657890089" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876316" y="205.3890657890089">03</text></a><a href="#t-04" data-graph-edge data-from="loaded" data-to="normalized" data-types="system"
+      aria-label="04 期間指定を検証" class="graph-edge normal"><title>04 期間指定を検証</title>
+      <path class="hit" d="M 245.5 284.75284240270025 Q 521.3259413609269 238.28254850929028 792.1518827218537 192.65463901352118"/><path class="curve" d="M 245.5 284.75284240270025 Q 521.3259413609269 238.28254850929028 792.1518827218537 192.65463901352118" marker-end="url(#arrow-normal)"/>
+      <rect x="495.0759413609269" y="228.4931446087005" width="50" height="20" rx="6"/><text class="edge-num" x="520.0759413609269" y="242.4931446087005">04</text></a><a href="#t-05" data-graph-edge data-from="loaded" data-to="empty-period" data-types="user"
+      aria-label="05 期間を絞る" class="graph-edge normal"><title>05 期間を絞る</title>
+      <path class="hit" d="M 245.5 324.93421776994546 Q 515.0127906927577 399.18936268617705 792.1518827218538 417.22125243394845"/><path class="curve" d="M 245.5 324.93421776994546 Q 515.0127906927577 399.18936268617705 792.1518827218538 417.22125243394845" marker-end="url(#arrow-normal)"/>
+      <rect x="491.9193660268422" y="375.13354889406196" width="50" height="20" rx="6"/><text class="edge-num" x="516.9193660268422" y="389.13354889406196">05</text></a><a href="#t-06" data-graph-edge data-from="normalized" data-to="empty-period" data-types="system"
+      aria-label="06 補正した期間を抽出" class="graph-edge normal"><title>06 補正した期間を抽出</title>
+      <path class="hit" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193"/><path class="curve" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="862.6518827218538" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218538" y="302.74999999999994">06</text></a><a href="#t-07" data-graph-edge data-from="loaded" data-to="rows" data-types="user"
+      aria-label="07 期間を絞る" class="graph-edge normal"><title>07 期間を絞る</title>
+      <path class="hit" d="M 194.2332965122895 328 Q 294.9240586390732 399.8609342109911 388.608874960091 466.72186842198226"/><path class="curve" d="M 194.2332965122895 328 Q 294.9240586390732 399.8609342109911 388.608874960091 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876318" y="388.6109342109911" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876318" y="402.6109342109911">07</text></a><a href="#t-08" data-graph-edge data-from="normalized" data-to="rows" data-types="system"
+      aria-label="08 補正した期間を抽出" class="graph-edge normal"><title>08 補正した期間を抽出</title>
+      <path class="hit" d="M 848.4185862095642 204.5650970185806 Q 661.25 338.14348272028144 481.08735959620185 466.72186842198226"/><path class="curve" d="M 848.4185862095642 204.5650970185806 Q 661.25 338.14348272028144 481.08735959620185 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="638.0014864514415" y="326.89348272028144" width="50" height="20" rx="6"/><text class="edge-num" x="663.0014864514415" y="340.89348272028144">08</text></a><a href="#t-09" data-graph-edge data-from="empty-period" data-to="loaded" data-types="recovery"
+      aria-label="09 期間を選び直す" class="graph-edge recovery"><title>09 期間を選び直す</title>
+      <path class="hit" d="M 797.1518827218538 398.50068521147386 Q 527.6390920290961 324.2455402952423 250.5 306.2136505474709"/><path class="curve" d="M 797.1518827218538 398.50068521147386 Q 527.6390920290961 324.2455402952423 250.5 306.2136505474709" marker-end="url(#arrow-recovery)"/>
+      <rect x="500.73251669501155" y="328.30135408735737" width="50" height="20" rx="6"/><text class="edge-num" x="525.7325166950116" y="342.30135408735737">09</text></a><a href="#t-10" data-graph-edge data-from="rows" data-to="rows" data-types="user"
+      aria-label="10 日別サマリーをCSV出力" class="graph-edge normal"><title>10 日別サマリーをCSV出力</title>
+      <path class="hit" d="M 402.84811727814645 527.7218684219822 C 375.84811727814645 591.7218684219822 493.84811727814645 591.7218684219822 466.84811727814645 527.7218684219822"/><path class="curve" d="M 402.84811727814645 527.7218684219822 C 375.84811727814645 591.7218684219822 493.84811727814645 591.7218684219822 466.84811727814645 527.7218684219822" marker-end="url(#arrow-normal)"/>
+      <rect x="409.84811727814645" y="566.7218684219822" width="50" height="20" rx="6"/><text class="edge-num" x="434.84811727814645" y="580.7218684219822">10</text></a></g><g class="graph-nodes"><a href="#s-loaded" data-graph-node data-state="loaded" class="graph-node g-derived" aria-label="記録日を評価 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">記録日を評価</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-no-dates" data-graph-node data-state="no-dates" class="graph-node g-derived" aria-label="表示できるログなし 派生判定">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">表示できるログなし</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">派生判定</text></a><a href="#s-normalized" data-graph-node data-state="normalized" class="graph-node g-derived" aria-label="日付を昇順へ補正 派生判定">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">日付を昇順へ補正</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">派生判定</text></a><a href="#s-empty-period" data-graph-node data-state="empty-period" class="graph-node g-derived" aria-label="指定範囲に該当なし 派生判定">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">指定範囲に該当なし</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">派生判定</text></a><a href="#s-rows" data-graph-node data-state="rows" class="graph-node g-derived" aria-label="期間内の行を選出 派生判定">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">期間内の行を選出</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="loaded" data-to="loaded" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 粗記録の読み込み<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-loaded">記録日を評価</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-loaded">記録日を評価</a></td>
+      <td>読み込み例外</td><td>粗記録部分を空として通常記録を評価</td><td class="refs"><code>pages/03_可視化_ダッシュボード.py:399</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></div></td></tr><tr id="t-02" data-transition data-from="loaded" data-to="loaded" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 開始日時を解釈<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-loaded">記録日を評価</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-loaded">記録日を評価</a></td>
+      <td>一部の通常記録の日時が不正</td><td>除外件数を警告し元の記録を保持</td><td class="refs"><code>pages/03_可視化_ダッシュボード.py:423</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></div></td></tr><tr id="t-03" data-transition data-from="loaded" data-to="no-dates" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 表示元を判定<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-loaded">記録日を評価</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-no-dates">表示できるログなし</a></td>
+      <td>df.empty</td><td>有効データなしの案内を表示</td><td class="refs"><code>pages/03_可視化_ダッシュボード.py:429</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></div></td></tr><tr id="t-04" data-transition data-from="loaded" data-to="normalized" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 期間指定を検証<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-loaded">記録日を評価</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-normalized">日付を昇順へ補正</a></td>
+      <td>終了日が開始日より前</td><td>両端を入れ替えて抽出へ進む</td><td class="refs"><code>pages/03_可視化_ダッシュボード.py:426</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></div></td></tr><tr id="t-05" data-transition data-from="loaded" data-to="empty-period" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 期間を絞る<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-loaded">記録日を評価</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-empty-period">指定範囲に該当なし</a></td>
+      <td>該当記録なし</td><td>指定期間に対象が無いと警告</td><td class="refs"><code>pages/03_可視化_ダッシュボード.py:434</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></div></td></tr><tr id="t-06" data-transition data-from="normalized" data-to="empty-period" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 補正した期間を抽出<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-normalized">日付を昇順へ補正</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-empty-period">指定範囲に該当なし</a></td>
+      <td>該当記録なし</td><td>指定期間に対象が無いと警告</td><td class="refs"><code>pages/03_可視化_ダッシュボード.py:434</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></div></td></tr><tr id="t-07" data-transition data-from="loaded" data-to="rows" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 期間を絞る<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-loaded">記録日を評価</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rows">期間内の行を選出</a></td>
+      <td>昇順の期間に該当記録あり</td><td>表示・指標・集計の入力を確定</td><td class="refs"><code>pages/03_可視化_ダッシュボード.py:433</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></div></td></tr><tr id="t-08" data-transition data-from="normalized" data-to="rows" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 補正した期間を抽出<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-normalized">日付を昇順へ補正</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rows">期間内の行を選出</a></td>
+      <td>該当記録あり</td><td>日別集計と指標を評価</td><td class="refs"><code>pages/03_可視化_ダッシュボード.py:438</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></div></td></tr><tr id="t-09" data-transition data-from="empty-period" data-to="loaded" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 期間を選び直す<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-empty-period">指定範囲に該当なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-loaded">記録日を評価</a></td>
+      <td>開始日または終了日を変更</td><td>新しい範囲で再評価</td><td class="refs"><code>pages/03_可視化_ダッシュボード.py:433</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></div></td></tr><tr id="t-10" data-transition data-from="rows" data-to="rows" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 日別サマリーをCSV出力<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-rows">期間内の行を選出</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rows">期間内の行を選出</a></td>
+      <td>表示範囲の集計を出力する</td><td>日別サマリーCSVを作る</td><td class="refs"><code>pages/03_可視化_ダッシュボード.py:682</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-loaded" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>loaded</code></span></div><h3>記録日を評価</h3><p>通常・粗記録の有効な日付を統合</p></article><article id="s-no-dates" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>no-dates</code></span></div><h3>表示できるログなし</h3><p>df.empty で一覧の描画を終える</p></article><article id="s-normalized" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>normalized</code></span></div><h3>日付を昇順へ補正</h3><p>終了日が開始日の前なら二つの値を入れ替える</p></article><article id="s-empty-period" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>empty-period</code></span></div><h3>指定範囲に該当なし</h3><p>filtered.empty で警告して終了</p></article><article id="s-rows" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>rows</code></span></div><h3>期間内の行を選出</h3><p>filtered が集計と日別CSVの基準</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-dashboard-series">日別学習集計・可視化</a> <span class="loc"><code>画面で生成／利用者がダウンロード</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-study-day-total">日別の学習時間集計</a> <span class="loc"><code>画面で集計・保存ファイルなし</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-session">通常の勉強セッション</a> <span class="loc"><code>study_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-rough-row">ざっくり記録の個別行</a> <span class="loc"><code>rough_study_logs/batches.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-dashboard-series.html">可視化ダッシュボードの集計と描画</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-dashboard-eligibility.html">ダッシュボードの秒数・開始時刻</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/03_可視化_ダッシュボード.py:399</code></li><li><code>pages/03_可視化_ダッシュボード.py:423</code></li><li><code>pages/03_可視化_ダッシュボード.py:426</code></li><li><code>pages/03_可視化_ダッシュボード.py:433</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

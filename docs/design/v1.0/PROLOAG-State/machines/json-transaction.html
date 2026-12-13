@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共通JSON保存台帳 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/administration.html">起動・外部連携・復旧</a></nav><header class="intro"><h1>共通JSON保存台帳</h1><p>複数文書の保存、同じ操作の再送と中断後の復旧を扱う。</p><span class="count-line">5 状態 · 9 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>backups/json_operations/&lt;operation_id&gt;/transaction.json の status、documents[]、request_fingerprint</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-01">秒給カウンター</a><a href="../screens.html#screen-04">ノート・知識ベース</a><a href="../screens.html#screen-06">日記・ライフログ</a><a href="../screens.html#screen-09">今日の記録・計画</a><a href="../screens.html#screen-19">学習ロードマップ</a><a href="../screens.html#screen-94">旧版ログ移行</a><a href="../screens.html#screen-97">データエクスポート</a><a href="../screens.html#screen-sidebar">保存操作の復旧（共通サイドバー）</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="none">台帳作成前</option><option value="prepared">準備済み・復旧候補</option><option value="committed">確定済み</option><option value="rolled">巻き戻し済み</option><option value="needs">復旧が必要な受入値</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="共通JSON保存台帳の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="none" data-to="prepared" data-types="system"
+      aria-label="01 保存の準備" class="graph-edge normal"><title>01 保存の準備</title>
+      <path class="hit" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776"/><path class="curve" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876316" y="191.3890657890089" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876316" y="205.3890657890089">01</text></a><a href="#t-02" data-graph-edge data-from="none" data-to="none" data-types="blocked"
+      aria-label="02 版競合・先行操作の未完了" class="graph-edge blocked"><title>02 版競合・先行操作の未完了</title>
+      <path class="hit" d="M 123 328 C 96 392 214 392 187 328"/><path class="curve" d="M 123 328 C 96 392 214 392 187 328" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="367" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="381">02</text></a><a href="#t-03" data-graph-edge data-from="prepared" data-to="committed" data-types="system"
+      aria-label="03 文書更新を確定" class="graph-edge normal"><title>03 文書更新を確定</title>
+      <path class="hit" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003"/><path class="curve" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003" marker-end="url(#arrow-normal)"/>
+      <rect x="635" y="128.21101819888895" width="50" height="20" rx="6"/><text class="edge-num" x="660" y="142.21101819888895">03</text></a><a href="#t-04" data-graph-edge data-from="prepared" data-to="rolled" data-types="recovery"
+      aria-label="04 保存エラー後に巻き戻す／06 手動の復旧" class="graph-edge recovery"><title>04 保存エラー後に巻き戻す／06 手動の復旧</title>
+      <path class="hit" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193"/><path class="curve" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193" marker-end="url(#arrow-recovery)"/>
+      <rect x="634.4985135485585" y="250.60651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="659.4985135485585" y="264.60651727971856">04·06</text></a><a href="#t-05" data-graph-edge data-from="prepared" data-to="prepared" data-types="recovery blocked"
+      aria-label="05 保存途中で中断／08 手動復旧を停止" class="graph-edge blocked"><title>05 保存途中で中断／08 手動復旧を停止</title>
+      <path class="hit" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776"/><path class="curve" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776" marker-end="url(#arrow-blocked)"/>
+      <rect x="409.8481172781462" y="13.278131578017764" width="50" height="20" rx="6"/><text class="edge-num" x="434.8481172781462" y="27.278131578017764">05·08</text></a><a href="#t-07" data-graph-edge data-from="needs" data-to="rolled" data-types="recovery"
+      aria-label="07 手動の復旧" class="graph-edge recovery"><title>07 手動の復旧</title>
+      <path class="hit" d="M 525.3481172781464 484.4747108246825 Q 661.2500000000001 461.57838570170077 792.1518827218538 439.5244449763599"/><path class="curve" d="M 525.3481172781464 484.4747108246825 Q 661.2500000000001 461.57838570170077 792.1518827218538 439.5244449763599" marker-end="url(#arrow-recovery)"/>
+      <rect x="635.0000000000001" y="451.788981801111" width="50" height="20" rx="6"/><text class="edge-num" x="660.0000000000001" y="465.788981801111">07</text></a><a href="#t-09" data-graph-edge data-from="committed" data-to="committed" data-types="system"
+      aria-label="09 同じ操作IDを再送" class="graph-edge normal"><title>09 同じ操作IDを再送</title>
+      <path class="hit" d="M 855.6518827218537 148.5650970185806 C 828.6518827218537 84.56509701858059 946.6518827218537 84.56509701858059 919.6518827218537 148.5650970185806"/><path class="curve" d="M 855.6518827218537 148.5650970185806 C 828.6518827218537 84.56509701858059 946.6518827218537 84.56509701858059 919.6518827218537 148.5650970185806" marker-end="url(#arrow-normal)"/>
+      <rect x="862.6518827218537" y="89.56509701858059" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218537" y="103.56509701858059">09</text></a></g><g class="graph-nodes"><a href="#s-none" data-graph-node data-state="none" class="graph-node g-derived" aria-label="台帳作成前 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">台帳作成前</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-prepared" data-graph-node data-state="prepared" class="graph-node g-stored" aria-label="準備済み・復旧候補 保存値">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">準備済み・復旧候補</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">保存値</text></a><a href="#s-committed" data-graph-node data-state="committed" class="graph-node g-stored" aria-label="確定済み 保存値">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">確定済み</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">保存値</text></a><a href="#s-rolled" data-graph-node data-state="rolled" class="graph-node g-stored" aria-label="巻き戻し済み 保存値">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">巻き戻し済み</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">保存値</text></a><a href="#s-needs" data-graph-node data-state="needs" class="graph-node g-legacy" aria-label="復旧が必要な受入値 読込互換">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">復旧が必要な受入値</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">読込互換</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="none" data-to="prepared" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 保存の準備<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-none">台帳作成前</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-prepared">準備済み・復旧候補</a></td>
+      <td>保存開始時の版・操作IDの検査が通る</td><td>変更前・変更後を含む台帳を先に保存</td><td class="refs"><code>app_core/json_operations.py:215</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-02" data-transition data-from="none" data-to="none" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 版競合・先行操作の未完了<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-none">台帳作成前</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">台帳作成前</a></td>
+      <td>ファイル版が異なる、または未完了保存が先に存在する</td><td>対象文書への保存を抑止</td><td class="refs"><code>app_core/json_operations.py:184</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-03" data-transition data-from="prepared" data-to="committed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 文書更新を確定<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-prepared">準備済み・復旧候補</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-committed">確定済み</a></td>
+      <td>全ての書き込みが完了</td><td>台帳を committed にし、操作結果を返す</td><td class="refs"><code>app_core/json_operations.py:225</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-04" data-transition data-from="prepared" data-to="rolled" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 保存エラー後に巻き戻す<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-prepared">準備済み・復旧候補</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rolled">巻き戻し済み</a></td>
+      <td>復旧対象の検査と変更前の復元が成功</td><td>rolled_back を記録</td><td class="refs"><code>app_core/json_operations.py:233</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-05" data-transition data-from="prepared" data-to="prepared" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 保存途中で中断<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-prepared">準備済み・復旧候補</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-prepared">準備済み・復旧候補</a></td>
+      <td>コミットまたは巻き戻しの確定前</td><td>次回起動で準備済み台帳を検出</td><td class="refs"><code>app_core/json_operations.py:215</code><div class="chips"><a href="../../PROLOAG-DFD/flows/recover-operation.html">保存中断後に変更前へ戻す</a></div></td></tr><tr id="t-06" data-transition data-from="prepared" data-to="rolled" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 手動の復旧<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-prepared">準備済み・復旧候補</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rolled">巻き戻し済み</a></td>
+      <td>現在版が記録した変更前または変更後の内容と合う</td><td>対象ファイルを巻き戻し、状態を更新</td><td class="refs"><code>app_core/json_operations.py:337</code><div class="chips"><a href="../../PROLOAG-DFD/flows/recover-operation.html">保存中断後に変更前へ戻す</a></div></td></tr><tr id="t-07" data-transition data-from="needs" data-to="rolled" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 手動の復旧<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-needs">復旧が必要な受入値</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rolled">巻き戻し済み</a></td>
+      <td>読込側が認識した台帳で版検査を通る</td><td>対象文書を復旧し rolled_back を記録</td><td class="refs"><code>app_core/json_operations.py:337</code><div class="chips"><a href="../../PROLOAG-DFD/flows/recover-operation.html">保存中断後に変更前へ戻す</a></div></td></tr><tr id="t-08" data-transition data-from="prepared" data-to="prepared" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 手動復旧を停止<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-prepared">準備済み・復旧候補</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-prepared">準備済み・復旧候補</a></td>
+      <td>現在値が記録した変更前・後のどちらにも対応しない</td><td>第三の版を検出して巻き戻しを停止</td><td class="refs"><code>app_core/json_operations.py:267</code><div class="chips"><a href="../../PROLOAG-DFD/flows/recover-operation.html">保存中断後に変更前へ戻す</a></div></td></tr><tr id="t-09" data-transition data-from="committed" data-to="committed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 同じ操作IDを再送<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-committed">確定済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-committed">確定済み</a></td>
+      <td>操作の種類と記録済みの内容が対応する</td><td>再送結果を扱い、確定した書き込みを重複実行しない</td><td class="refs"><code>app_core/json_operations.py:297</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-none" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>none</code></span></div><h3>台帳作成前</h3><p>操作IDに対する台帳が未作成。更新対象のファイル版と変更内容の確認を行う。</p></article><article id="s-prepared" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>prepared</code></span></div><h3>準備済み・復旧候補</h3><p>prepared。ファイル更新前の内容、予定する更新、各版を記録する。</p></article><article id="s-committed" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>committed</code></span></div><h3>確定済み</h3><p>committed。書き込みと台帳の確定が完了した履歴。</p></article><article id="s-rolled" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>rolled</code></span></div><h3>巻き戻し済み</h3><p>rolled_back。開始前の状態に戻したことを記録する。</p></article><article id="s-needs" class="state-note">
+    <div><span class="state-kind legacy">読込互換</span> <span><code>needs</code></span></div><h3>復旧が必要な受入値</h3><p>needs_recovery。読込側で未完了として認識する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-operation-0">operation_id</a><a href="../../PROLOAG-ER/dictionary.html#f-operation-3">status</a><a href="../../PROLOAG-ER/dictionary.html#f-operation-6">request_fingerprint</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation-document">共通保存の変更対象</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-file-generation">自動世代バックアップ</a> <span class="loc"><code>backups/auto_save/&lt;元の相対パス&gt;/&lt;世代ファイル名&gt;</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-form-baseline">未保存フォームの基準版</a> <span class="loc"><code>Streamlit session_state</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></li><li><a href="../../PROLOAG-DFD/flows/recover-operation.html">保存中断後に変更前へ戻す</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/note-edit.html">ノート本文の編集・外部変更</a><a href="../machines/note-trash.html">ノートのごみ箱・復元</a><a href="../machines/note-create.html">ノート系の新規作成・再実行</a><a href="../machines/flashcard-registration.html">記憶カードの直接登録</a><a href="../machines/reminder-schedule.html">復習予定・反復系列の状態</a><a href="../machines/life-dated-forms.html">日記と今日の主要記録の編集基準</a><a href="../machines/form-edit-baseline.html">共通フォームの編集基準</a><a href="../machines/recovery-entry.html">共通サイドバーの復旧操作</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/json_operations.py:184</code></li><li><code>app_core/json_operations.py:215</code></li><li><code>app_core/json_operations.py:267</code></li><li><code>app_core/json_operations.py:297</code></li><li><code>app_core/json_operations.py:337</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

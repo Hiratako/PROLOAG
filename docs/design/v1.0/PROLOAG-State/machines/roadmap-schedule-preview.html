@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日付の調整・配分のプレビュー | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>日付の調整・配分のプレビュー</h1><p>画面の仮案を確認し、保存対象の版や確認条件を満たした場合にだけ確定する。</p><span class="count-line">5 状態 · 13 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>Streamlit scope+schedule_pending／distribution_pending、drag_draft、canvas_ack、pending_dialog_hidden</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-19">学習ロードマップ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="idle">確定した日程を表示</option><option value="preview">日付変更／配分候補を確認</option><option value="gantt">仮案のガントを閲覧</option><option value="applying">確定を照合中</option><option value="conflict">候補保持・再確認</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="日付の調整・配分のプレビューの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="idle" data-to="preview" data-types="user"
+      aria-label="01 変更・配分候補を作る" class="graph-edge normal"><title>01 変更・配分候補を作る</title>
+      <path class="hit" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776"/><path class="curve" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="289.9790318775798" y="206.8544346674659" width="50" height="20" rx="6"/><text class="edge-num" x="314.9790318775798" y="220.8544346674659">01</text></a><a href="#t-02" data-graph-edge data-from="idle" data-to="idle" data-types="blocked"
+      aria-label="02 すでに受理したイベントを送る" class="graph-edge blocked"><title>02 すでに受理したイベントを送る</title>
+      <path class="hit" d="M 123 328 C 96 392 214 392 187 328"/><path class="curve" d="M 123 328 C 96 392 214 392 187 328" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="367" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="381">02</text></a><a href="#t-03" data-graph-edge data-from="idle" data-to="conflict" data-types="blocked"
+      aria-label="03 古いガントイベントを受理" class="graph-edge blocked"><title>03 古いガントイベントを受理</title>
+      <path class="hit" d="M 194.2332965122895 328 Q 294.9240586390732 399.8609342109911 388.608874960091 466.72186842198226"/><path class="curve" d="M 194.2332965122895 328 Q 294.9240586390732 399.8609342109911 388.608874960091 466.72186842198226" marker-end="url(#arrow-blocked)"/>
+      <rect x="268.1725721876318" y="388.6109342109911" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876318" y="402.6109342109911">03</text></a><a href="#t-04" data-graph-edge data-from="preview" data-to="gantt" data-types="user"
+      aria-label="04 ガントで変更案を確認" class="graph-edge normal"><title>04 ガントで変更案を確認</title>
+      <path class="hit" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724"/><path class="curve" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724" marker-end="url(#arrow-normal)"/>
+      <rect x="629.5928622585088" y="154.08867116645206" width="50" height="20" rx="6"/><text class="edge-num" x="654.5928622585088" y="168.08867116645206">04</text></a><a href="#t-05" data-graph-edge data-from="gantt" data-to="preview" data-types="user"
+      aria-label="05 変更内容の確認を開く" class="graph-edge normal"><title>05 変更内容の確認を開く</title>
+      <path class="hit" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411"/><path class="curve" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411" marker-end="url(#arrow-normal)"/>
+      <rect x="642.9071377414912" y="102.7545574301463" width="50" height="20" rx="6"/><text class="edge-num" x="667.9071377414912" y="116.7545574301463">05</text></a><a href="#t-06" data-graph-edge data-from="preview" data-to="preview" data-types="blocked"
+      aria-label="06 次の編集を開始しようとする／09 配分案が確定できない" class="graph-edge blocked"><title>06 次の編集を開始しようとする／09 配分案が確定できない</title>
+      <path class="hit" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776"/><path class="curve" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776" marker-end="url(#arrow-blocked)"/>
+      <rect x="409.8481172781462" y="13.278131578017764" width="50" height="20" rx="6"/><text class="edge-num" x="434.8481172781462" y="27.278131578017764">06·09</text></a><a href="#t-07" data-graph-edge data-from="preview" data-to="idle" data-types="user"
+      aria-label="07 候補を破棄" class="graph-edge normal"><title>07 候補を破棄</title>
+      <path class="hit" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267"/><path class="curve" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267" marker-end="url(#arrow-normal)"/>
+      <rect x="249.8690854005664" y="173.42369691055188" width="50" height="20" rx="6"/><text class="edge-num" x="274.8690854005664" y="187.42369691055188">07</text></a><a href="#t-08" data-graph-edge data-from="gantt" data-to="idle" data-types="user"
+      aria-label="08 仮案を破棄" class="graph-edge normal"><title>08 仮案を破棄</title>
+      <path class="hit" d="M 797.1518827218537 191.8122546158803 Q 521.3259413609269 238.28254850929028 250.5 283.9104580050594"/><path class="curve" d="M 797.1518827218537 191.8122546158803 Q 521.3259413609269 238.28254850929028 250.5 283.9104580050594" marker-end="url(#arrow-normal)"/>
+      <rect x="497.5759413609269" y="228.07195240988005" width="50" height="20" rx="6"/><text class="edge-num" x="522.5759413609269" y="242.07195240988005">08</text></a><a href="#t-10" data-graph-edge data-from="preview" data-to="applying" data-types="user"
+      aria-label="10 確認した日付／配分を保存" class="graph-edge normal"><title>10 確認した日付／配分を保存</title>
+      <path class="hit" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193"/><path class="curve" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="634.4985135485585" y="250.60651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="659.4985135485585" y="264.60651727971856">10</text></a><a href="#t-11" data-graph-edge data-from="applying" data-to="idle" data-types="system"
+      aria-label="11 確定に成功、または同じ操作が確定済み" class="graph-edge normal"><title>11 確定に成功、または同じ操作が確定済み</title>
+      <path class="hit" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406"/><path class="curve" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406" marker-end="url(#arrow-normal)"/>
+      <rect x="497.5759413609269" y="351.9280475901199" width="50" height="20" rx="6"/><text class="edge-num" x="522.5759413609269" y="365.9280475901199">11</text></a><a href="#t-12" data-graph-edge data-from="applying" data-to="conflict" data-types="blocked"
+      aria-label="12 確定時に同じ候補と照合できない" class="graph-edge blocked"><title>12 確定時に同じ候補と照合できない</title>
+      <path class="hit" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417"/><path class="curve" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417" marker-end="url(#arrow-blocked)"/>
+      <rect x="637.5000000000001" y="451.36778960229054" width="50" height="20" rx="6"/><text class="edge-num" x="662.5000000000001" y="465.36778960229054">12</text></a><a href="#t-13" data-graph-edge data-from="conflict" data-to="preview" data-types="user"
+      aria-label="13 最新データで候補を作り直す" class="graph-edge normal"><title>13 最新データで候補を作り直す</title>
+      <path class="hit" d="M 434.84811727814645 471.72186842198226 Q 434.84811727814633 300 434.8481172781462 133.27813157801776"/><path class="curve" d="M 434.84811727814645 471.72186842198226 Q 434.84811727814633 300 434.8481172781462 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="409.84811727814633" y="291.25" width="50" height="20" rx="6"/><text class="edge-num" x="434.84811727814633" y="305.25">13</text></a></g><g class="graph-nodes"><a href="#s-idle" data-graph-node data-state="idle" class="graph-node g-session" aria-label="確定した日程を表示 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">確定した日程を表示</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-preview" data-graph-node data-state="preview" class="graph-node g-session" aria-label="日付変更／配分候補を確認 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">日付変更／配分候補を確認</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-gantt" data-graph-node data-state="gantt" class="graph-node g-session" aria-label="仮案のガントを閲覧 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">仮案のガントを閲覧</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">画面・ブラウザー</text></a><a href="#s-applying" data-graph-node data-state="applying" class="graph-node g-process" aria-label="確定を照合中 実行中">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">確定を照合中</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">実行中</text></a><a href="#s-conflict" data-graph-node data-state="conflict" class="graph-node g-session" aria-label="候補保持・再確認 画面・ブラウザー">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">候補保持・再確認</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="idle" data-to="preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 変更・配分候補を作る<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-idle">確定した日程を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">日付変更／配分候補を確認</a></td>
+      <td>対象と源版が一致、候補となる変更がある</td><td>`schedule_pending`または`distribution_pending`に候補と操作IDを保持</td><td class="refs"><code>app_core/roadmap_planning_ui.py:43</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr><tr id="t-02" data-transition data-from="idle" data-to="idle" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> すでに受理したイベントを送る<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-idle">確定した日程を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-idle">確定した日程を表示</a></td>
+      <td>event_idがcanvas_ackと同じ</td><td>重複イベントを無視</td><td class="refs"><code>app_core/roadmap_workspace.py:45</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr><tr id="t-03" data-transition data-from="idle" data-to="conflict" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 古いガントイベントを受理<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-idle">確定した日程を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-conflict">候補保持・再確認</a></td>
+      <td>source_revisionと現在ロードマップの版が異なる</td><td>保存へ進まず最新状態を確認する</td><td class="refs"><code>app_core/roadmap_workspace.py:50</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr><tr id="t-04" data-transition data-from="preview" data-to="gantt" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> ガントで変更案を確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-preview">日付変更／配分候補を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-gantt">仮案のガントを閲覧</a></td>
+      <td>候補を保持している</td><td>候補IDを指定してダイアログを隠す</td><td class="refs"><code>app_core/roadmap_workspace.py:145</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr><tr id="t-05" data-transition data-from="gantt" data-to="preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 変更内容の確認を開く<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-gantt">仮案のガントを閲覧</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">日付変更／配分候補を確認</a></td>
+      <td>未保存の候補あり</td><td>同じ内容で確認画面を開く</td><td class="refs"><code>app_core/roadmap_workspace.py:130</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr><tr id="t-06" data-transition data-from="preview" data-to="preview" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 次の編集を開始しようとする<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-preview">日付変更／配分候補を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">日付変更／配分候補を確認</a></td>
+      <td>先行候補が未保存で焦点移動以外</td><td>確定か破棄まで新規操作を止める</td><td class="refs"><code>app_core/roadmap_workspace.py:62</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr><tr id="t-07" data-transition data-from="preview" data-to="idle" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 候補を破棄<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-preview">日付変更／配分候補を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-idle">確定した日程を表示</a></td>
+      <td>明示して破棄</td><td>日付候補・配分候補・ドラッグ案を解除</td><td class="refs"><code>app_core/roadmap_workspace.py:133</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr><tr id="t-08" data-transition data-from="gantt" data-to="idle" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 仮案を破棄<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-gantt">仮案のガントを閲覧</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-idle">確定した日程を表示</a></td>
+      <td>候補を選んで破棄</td><td>確認状態を解除し元の表示へ戻る</td><td class="refs"><code>app_core/roadmap_workspace.py:133</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr><tr id="t-09" data-transition data-from="preview" data-to="preview" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 配分案が確定できない<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-preview">日付変更／配分候補を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">日付変更／配分候補を確認</a></td>
+      <td>候補なし、または未配分への同意なし</td><td>配分保存のボタンを無効化</td><td class="refs"><code>app_core/roadmap_planning_ui.py:419</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-distribute.html">工程の残り時間を日別タスクに配分する</a></div></td></tr><tr id="t-10" data-transition data-from="preview" data-to="applying" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 確認した日付／配分を保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-preview">日付変更／配分候補を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-applying">確定を照合中</a></td>
+      <td>候補あり。未配分は必要に応じて許可</td><td>候補の元版と操作IDを使う</td><td class="refs"><code>app_core/roadmap_planning_ui.py:130</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr><tr id="t-11" data-transition data-from="applying" data-to="idle" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 確定に成功、または同じ操作が確定済み<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-applying">確定を照合中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-idle">確定した日程を表示</a></td>
+      <td>照合に成功した結果を取得</td><td>選択済みの変更だけ保存して候補を解除</td><td class="refs"><code>app_core/roadmap_planning_ui.py:140</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr><tr id="t-12" data-transition data-from="applying" data-to="conflict" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> 確定時に同じ候補と照合できない<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-applying">確定を照合中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-conflict">候補保持・再確認</a></td>
+      <td>元版、タスクや期限が変化</td><td>未保存の案を保持して再確認を案内</td><td class="refs"><code>app_core/roadmap_planning_ui.py:438</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-distribute.html">工程の残り時間を日別タスクに配分する</a></div></td></tr><tr id="t-13" data-transition data-from="conflict" data-to="preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-13">13</a> 最新データで候補を作り直す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-conflict">候補保持・再確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">日付変更／配分候補を確認</a></td>
+      <td>最新版と入力値を確認</td><td>新しい候補とその版を保持する</td><td class="refs"><code>app_core/roadmap_planning_ui.py:158</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-idle" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>idle</code></span></div><h3>確定した日程を表示</h3><p>未保存の変更案がない。</p></article><article id="s-preview" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>preview</code></span></div><h3>日付変更／配分候補を確認</h3><p>候補・元の版・操作IDを表示。配分案の未割当は確認が必要。</p></article><article id="s-gantt" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>gantt</code></span></div><h3>仮案のガントを閲覧</h3><p>候補を保持したまま確認ダイアログを一時的に隠す。</p></article><article id="s-applying" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>applying</code></span></div><h3>確定を照合中</h3><p>改変・最新文書版・ operation_id を照合。</p></article><article id="s-conflict" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>conflict</code></span></div><h3>候補保持・再確認</h3><p>古い画面や確定時の競合のため更新できない。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-roadmap-event">ロードマップ画面の編集イベント</a> <span class="loc"><code>ブラウザーのコンポーネント／Streamlit状態</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-roadmap-preview">日程変更・日別配分のプレビュー</a> <span class="loc"><code>Streamlitの確認操作中</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-roadmap-file">学習ロードマップの保存ファイル</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-roadmap-schedule-history">工程の日程変更履歴</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-operation-0">operation_id</a></div></li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-roadmap-shift.html">ドラッグ・手入力で工程の日付を一括移動する</a></li><li><a href="../../PROLOAG-DFD/flows/study-roadmap-distribute.html">工程の残り時間を日別タスクに配分する</a></li><li><a href="../../PROLOAG-DFD/flows/study-roadmap-link-actuals.html">日別タスクを工程へ割り当て、実績を照合する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-task-status.html">日別タスクの進捗・繰越</a><a href="../machines/roadmap-progress.html">工程の進捗と超過表示</a><a href="../machines/roadmap-archive.html">工程・節目の反映、非反映、削除</a><a href="../machines/roadmap-allocation-status.html">割当の有効・解除と工程実績</a><a href="../machines/roadmap-calendar-capacity.html">学習可能時間の曜日設定と例外</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/roadmap_workspace.py:29</code></li><li><code>app_core/roadmap_workspace.py:122</code></li><li><code>app_core/roadmap_planning_ui.py:43</code></li><li><code>app_core/roadmap_planning_ui.py:101</code></li><li><code>app_core/roadmap_planning_ui.py:386</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

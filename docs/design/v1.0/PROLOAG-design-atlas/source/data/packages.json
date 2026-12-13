@@ -1,0 +1,208 @@
+{
+  "id": "packages",
+  "title": "UML パッケージ図",
+  "tag": "UML・依存",
+  "summary": "Pythonファイルの区画とimportの向きを示します。矢印の先が利用される側です。",
+  "scenes": [
+    {
+      "id": "imports",
+      "title": "画面・UI・コアサービスの依存",
+      "summary": "主要なimportの抜粋です。アプリの起点と既存ページ用の共通モジュールも追えます。",
+      "refs": [
+        "main.py:4",
+        "prolog_ui/components.py:11",
+        "pages/01_時は金なり｜秒給カウンター.py:13",
+        "pages/01_時は金なり｜秒給カウンター.py:26",
+        "pages/01_時は金なり｜秒給カウンター.py:27",
+        "data_utils.py",
+        "docs/current-specification.md:685"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 638,
+      "nodes": [
+        {
+          "id": "main",
+          "title": "main.py",
+          "kind": "module",
+          "x": 40,
+          "y": 90,
+          "w": 283,
+          "h": 112,
+          "features": [
+            "start",
+            "analytics",
+            "health"
+          ],
+          "lines": [
+            "ポータルと日次サマリー"
+          ]
+        },
+        {
+          "id": "page",
+          "title": "pages/",
+          "kind": "package",
+          "x": 40,
+          "y": 293,
+          "w": 283,
+          "h": 132,
+          "features": [
+            "start",
+            "plan",
+            "session",
+            "analytics",
+            "review",
+            "health",
+            "media",
+            "article",
+            "share",
+            "proposal",
+            "settings",
+            "recovery"
+          ],
+          "lines": [
+            "登録された31画面",
+            "実例　秒給カウンター"
+          ]
+        },
+        {
+          "id": "ui",
+          "title": "prolog_ui/",
+          "kind": "package",
+          "x": 457,
+          "y": 115,
+          "w": 282,
+          "h": 126,
+          "features": [
+            "start",
+            "session",
+            "media",
+            "settings"
+          ],
+          "lines": [
+            "sidebar、表示部品、タイマー小窓"
+          ]
+        },
+        {
+          "id": "core",
+          "title": "app_core/",
+          "kind": "package",
+          "x": 868,
+          "y": 256,
+          "w": 286,
+          "h": 150,
+          "features": [
+            "plan",
+            "session",
+            "analytics",
+            "review",
+            "health",
+            "media",
+            "article",
+            "share",
+            "proposal",
+            "settings",
+            "recovery"
+          ],
+          "lines": [
+            "設定・入出力・集計",
+            "ワーカーとの境界"
+          ]
+        },
+        {
+          "id": "compat",
+          "title": "data_utils.py",
+          "kind": "module",
+          "x": 457,
+          "y": 472,
+          "w": 282,
+          "h": 118,
+          "features": [
+            "plan",
+            "session",
+            "review",
+            "settings"
+          ],
+          "lines": [
+            "既存呼出元の互換処理",
+            "計画、ノート、分類など"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "main-core",
+          "from": "main",
+          "to": "core",
+          "label": "app_clock・diary_service",
+          "kind": "dependency",
+          "ports": "TR",
+          "via": [
+            [
+              790,
+              49
+            ],
+            [
+              1174,
+              49
+            ],
+            [
+              1174,
+              302
+            ]
+          ]
+        },
+        {
+          "id": "main-compat",
+          "from": "main",
+          "to": "compat",
+          "label": "load_study_sessions_file",
+          "kind": "dependency",
+          "ports": "RT"
+        },
+        {
+          "id": "page-ui",
+          "from": "page",
+          "to": "ui",
+          "label": "timer_miniwindow 等",
+          "kind": "dependency"
+        },
+        {
+          "id": "page-core",
+          "from": "page",
+          "to": "core",
+          "label": "study_log_service 等",
+          "kind": "dependency",
+          "ports": "RL"
+        },
+        {
+          "id": "page-compat",
+          "from": "page",
+          "to": "compat",
+          "label": "ノート・計画等の読取",
+          "kind": "dependency"
+        },
+        {
+          "id": "ui-core",
+          "from": "ui",
+          "to": "core",
+          "label": "navigation 等",
+          "kind": "dependency"
+        },
+        {
+          "id": "compat-core",
+          "from": "compat",
+          "to": "core",
+          "label": "JSON・勉強ログの処理",
+          "kind": "dependency"
+        }
+      ],
+      "notes": [
+        {
+          "title": "矢印の読み方",
+          "text": "パッケージ内の代表ファイルのimportを集約しています。機能ごとの呼出順はシーケンス図で確認できます。"
+        }
+      ]
+    }
+  ]
+}

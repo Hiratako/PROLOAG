@@ -30,6 +30,7 @@ from data_utils import (
     load_json_safe,
     load_master_data,
     load_study_sessions_file,
+    master_items_in_display_order,
     resolve_master_names_from_lookup,
 )
 
@@ -114,7 +115,7 @@ def active_master_items(master_data: dict[str, Any], collection: str, **filters:
     for key, value in filters.items():
         if value:
             active = [item for item in active if item.get(key) == value]
-    return active
+    return master_items_in_display_order(master_data, collection, active)
 
 
 def master_selects(

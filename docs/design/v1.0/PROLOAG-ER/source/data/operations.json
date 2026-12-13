@@ -1,0 +1,1238 @@
+{
+  "domains": [
+    {
+      "id": "analysis",
+      "title": "分析・表示用データ",
+      "summary": "通常ログとざっくり記録の日別集計、条件分析、知識の可視化、未保存の計測状態の由来。"
+    },
+    {
+      "id": "operations",
+      "title": "保存・削除・復旧と出力",
+      "summary": "操作履歴と変更対象、専用編集履歴、ごみ箱、世代バックアップ、CSVの由来。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "operation",
+      "domain": "operations",
+      "title": "共通JSON保存の操作",
+      "storage": "backups/json_operations/<operation_id>/transaction.json",
+      "json": "$",
+      "kind": "history",
+      "summary": "操作単位の変更前後を記録し、成功の再送と中断時の復旧を扱う。操作IDの名前空間は共通の台帳内。",
+      "fields": [
+        [
+          "operation_id",
+          "UUID相当の32桁hex",
+          "id",
+          "同じIDをディレクトリ名にも使う。"
+        ],
+        [
+          "schema_version",
+          "int",
+          "version",
+          "履歴の形式版。"
+        ],
+        [
+          "kind",
+          "string",
+          "attribute",
+          "処理種別。例は study_append、daily_save、proposal_apply。"
+        ],
+        [
+          "status",
+          "enum",
+          "attribute",
+          "prepared、needs_recovery、committed、rolled_back を履歴読込で扱う。"
+        ],
+        [
+          "created_at",
+          "ISO日時",
+          "attribute",
+          "操作準備時刻。"
+        ],
+        [
+          "committed_at / rolled_back_at",
+          "ISO日時／任意",
+          "attribute",
+          "状態遷移時刻。"
+        ],
+        [
+          "request_fingerprint",
+          "SHA-256／任意",
+          "key",
+          "同一操作IDで異なる要求が来た場合に識別。"
+        ],
+        [
+          "documents[]",
+          "object[]",
+          "ref",
+          "書き換え対象の相対パスと変更前後。"
+        ]
+      ],
+      "refs": [
+        "app_core/json_operations.py:64",
+        "app_core/json_operations.py:207",
+        "app_core/json_operations.py:297"
+      ]
+    },
+    {
+      "id": "operation-document",
+      "domain": "operations",
+      "title": "共通保存の変更対象",
+      "storage": "backups/json_operations/<operation_id>/transaction.json",
+      "json": "$.documents[]",
+      "kind": "history",
+      "summary": "同じ操作内で対象パスごとに一件。現ファイルの版が変更前後の範囲外なら復旧時に保護する。",
+      "fields": [
+        [
+          "path",
+          "相対パス",
+          "key",
+          "親 operation_id と組にする。"
+        ],
+        [
+          "revision",
+          "ハッシュ／対象なし",
+          "version",
+          "変更前ファイルの認識版。"
+        ],
+        [
+          "before_raw",
+          "Base64／null",
+          "attribute",
+          "変更前の生バイト。ファイルがなかった場合はnull。"
+        ],
+        [
+          "after",
+          "JSON",
+          "attribute",
+          "変更後の文書値。"
+        ],
+        [
+          "after_revision",
+          "SHA-256",
+          "version",
+          "変更後のエンコード済み文書の版。"
+        ]
+      ],
+      "refs": [
+        "app_core/json_operations.py:198",
+        "app_core/json_operations.py:242",
+        "app_core/json_operations.py:267"
+      ]
+    },
+    {
+      "id": "file-generation",
+      "domain": "operations",
+      "title": "自動世代バックアップ",
+      "storage": "backups/auto_save/<元の相対パス>/<世代ファイル名>",
+      "json": "ファイル",
+      "kind": "file",
+      "summary": "個別保存の前世代。操作ごとの取り消し履歴とは別に元のファイル名・世代で保管する。",
+      "fields": [
+        [
+          "original_relative_path",
+          "相対パス",
+          "key",
+          "元文書から保存先を組み立てる。"
+        ],
+        [
+          "generation filename",
+          "日時と識別子を含む名前",
+          "key",
+          "同じ元文書の複数の世代。"
+        ],
+        [
+          "raw bytes",
+          "bytes",
+          "attribute",
+          "変更前のファイル内容。"
+        ]
+      ],
+      "refs": [
+        "app_core/json_store.py:291",
+        "app_core/json_store.py:301"
+      ]
+    },
+    {
+      "id": "study-edit",
+      "domain": "operations",
+      "title": "勉強ログ編集の操作履歴",
+      "storage": "backups/study_log_edits/<operation_id>/transaction.json",
+      "json": "$",
+      "kind": "history",
+      "summary": "勉強ログの修正・移動・削除・復元用。専用フォルダーの操作IDで確認する。",
+      "fields": [
+        [
+          "operation_id",
+          "32桁hex",
+          "id",
+          "編集専用の履歴ID。"
+        ],
+        [
+          "session_id",
+          "string",
+          "ref",
+          "変更対象のセッション。削除後はごみ箱にも残る。"
+        ],
+        [
+          "kind",
+          "edit | delete | restore",
+          "attribute",
+          "操作区分。"
+        ],
+        [
+          "status",
+          "enum",
+          "attribute",
+          "prepared 等の状態。"
+        ],
+        [
+          "created_at",
+          "ISO日時",
+          "attribute",
+          "準備時刻。"
+        ],
+        [
+          "documents[]",
+          "object[]",
+          "ref",
+          "影響したログ・計画・ノート・ごみ箱など。"
+        ]
+      ],
+      "refs": [
+        "app_core/study_log_editor.py:544",
+        "app_core/study_log_editor.py:658",
+        "app_core/study_log_editor.py:682"
+      ]
+    },
+    {
+      "id": "study-edit-document",
+      "domain": "operations",
+      "title": "勉強ログ編集の変更対象",
+      "storage": "backups/study_log_edits/<operation_id>/transaction.json",
+      "json": "$.documents[]",
+      "kind": "history",
+      "summary": "ログ編集専用の変更前後と対象の版。複数の日別ログを更新する日付移動にも用いる。",
+      "fields": [
+        [
+          "path",
+          "相対パス",
+          "key",
+          "親 operation_id と組で特定。"
+        ],
+        [
+          "before",
+          "JSON",
+          "attribute",
+          "読込時の文書。"
+        ],
+        [
+          "before_raw",
+          "Base64／null",
+          "attribute",
+          "復元用の生バイト。"
+        ],
+        [
+          "after",
+          "JSON",
+          "attribute",
+          "編集後の文書。"
+        ],
+        [
+          "revision",
+          "ハッシュ／未作成",
+          "version",
+          "編集前の版。"
+        ],
+        [
+          "after_revision",
+          "ハッシュ",
+          "version",
+          "編集後の版。"
+        ]
+      ],
+      "refs": [
+        "app_core/study_log_editor.py:70",
+        "app_core/study_log_editor.py:581",
+        "app_core/study_log_editor.py:660"
+      ]
+    },
+    {
+      "id": "session-trash",
+      "domain": "operations",
+      "title": "勉強ログのごみ箱",
+      "storage": "backups/study_log_trash.json",
+      "json": "$[]",
+      "kind": "history",
+      "summary": "削除イベントを履歴として保持。復元時は既存ID、分類、逆参照先を確認する。",
+      "fields": [
+        [
+          "trash_id",
+          "32桁hex",
+          "id",
+          "削除イベントに新規発行。"
+        ],
+        [
+          "session.session_id",
+          "string",
+          "ref",
+          "元のログID。"
+        ],
+        [
+          "session",
+          "object",
+          "attribute",
+          "削除前の学習セッション。"
+        ],
+        [
+          "source_file",
+          "相対パス",
+          "key",
+          "削除前の日別ログファイル。"
+        ],
+        [
+          "note_backlinks[]",
+          "note_id[]",
+          "ref",
+          "ノート側の関連参照。"
+        ],
+        [
+          "task_backlinks[].source_file / task_id",
+          "相対パス＋string",
+          "ref",
+          "対象の日別計画ファイルとタスクID。"
+        ],
+        [
+          "deleted_at / restored_at",
+          "ISO日時／後者任意",
+          "attribute",
+          "削除時刻・復元時刻。"
+        ]
+      ],
+      "refs": [
+        "app_core/study_log_editor.py:385",
+        "app_core/study_log_editor.py:411",
+        "app_core/study_log_editor.py:501"
+      ]
+    },
+    {
+      "id": "note-trash",
+      "domain": "operations",
+      "title": "ノートのごみ箱",
+      "storage": "backups/note_trash.json",
+      "json": "$[]",
+      "kind": "history",
+      "summary": "削除前の本文と所属位置、削除時の関連を保存する。復元後に再削除すると別の削除イベントになる。",
+      "fields": [
+        [
+          "trash_id",
+          "32桁hex",
+          "id",
+          "削除イベントのID。"
+        ],
+        [
+          "note_id / note",
+          "string＋object",
+          "ref",
+          "元のノートのIDと保存値。"
+        ],
+        [
+          "notebook_id / section_id",
+          "string",
+          "ref",
+          "元の親のid。"
+        ],
+        [
+          "page_index",
+          "int",
+          "key",
+          "元の並び位置。"
+        ],
+        [
+          "references[] / outbound_references",
+          "array / object",
+          "ref",
+          "解除・復元の候補となるリンク記述。"
+        ],
+        [
+          "deleted_at / restored_at",
+          "ISO日時／後者任意",
+          "attribute",
+          "削除・復元を行った時刻。"
+        ]
+      ],
+      "refs": [
+        "app_core/note_editor.py:24",
+        "app_core/note_editor.py:292",
+        "app_core/note_editor.py:324"
+      ]
+    },
+    {
+      "id": "note-trash-reference",
+      "domain": "operations",
+      "title": "ごみ箱の参照記述",
+      "storage": "backups/note_trash.json",
+      "json": "$[].references[] / $[].outbound_references.*[]",
+      "kind": "history",
+      "summary": "参照先の現在のIDと内容指紋を照合してから復元する。IDのない旧形式はパス・位置も使う。",
+      "fields": [
+        [
+          "path",
+          "相対パス",
+          "key",
+          "対象文書。"
+        ],
+        [
+          "scope / id_key",
+          "string",
+          "key",
+          "対象の種類とIDフィールドの区別。"
+        ],
+        [
+          "record_id",
+          "string／欠落可",
+          "ref",
+          "参照する論理レコードのID。"
+        ],
+        [
+          "fingerprint",
+          "SHA系文字列",
+          "key",
+          "当時との同一性を照合。"
+        ],
+        [
+          "index",
+          "int",
+          "key",
+          "対象配列での位置。"
+        ],
+        [
+          "links",
+          "object／任意",
+          "attribute",
+          "除去した参照値。"
+        ]
+      ],
+      "refs": [
+        "app_core/note_editor.py:195",
+        "app_core/note_editor.py:208",
+        "app_core/note_editor.py:303"
+      ]
+    },
+    {
+      "id": "csv-bundle",
+      "domain": "operations",
+      "title": "全件エクスポートZIP",
+      "storage": "ブラウザーから利用者指定の保存先",
+      "json": "ZIP / manifest.csv",
+      "kind": "derived",
+      "summary": "各保存文書をCSVへ展開し、マニフェストと必要時の警告を同梱する。生成時点の出力。",
+      "fields": [
+        [
+          "generated_at",
+          "日時",
+          "attribute",
+          "ファイル名に生成日時を含む。"
+        ],
+        [
+          "tables[]",
+          "CsvExport[]",
+          "ref",
+          "展開対象別のCSV。"
+        ],
+        [
+          "manifest.csv",
+          "CSV",
+          "attribute",
+          "ファイル・説明・件数等の一覧。"
+        ],
+        [
+          "export_warnings.csv",
+          "CSV／任意",
+          "attribute",
+          "読めなかったファイル等を示す。"
+        ]
+      ],
+      "refs": [
+        "app_core/export_service.py:434",
+        "app_core/export_service.py:692",
+        "app_core/export_ui.py:76"
+      ]
+    },
+    {
+      "id": "csv-row",
+      "domain": "operations",
+      "title": "CSVの由来と配列展開",
+      "storage": "ZIP内の各CSV",
+      "json": "CSV行",
+      "kind": "derived",
+      "summary": "JSON内の子を別のCSV行に展開し、元文書と親行に戻れる列を付ける。",
+      "fields": [
+        [
+          "__source_file",
+          "相対パス",
+          "derived",
+          "元ファイル。"
+        ],
+        [
+          "__record_index",
+          "int",
+          "derived",
+          "元文書内の行位置。"
+        ],
+        [
+          "__parent_record_index",
+          "int／任意",
+          "derived",
+          "親レコード位置。"
+        ],
+        [
+          "parent_*",
+          "型は親項目に従う",
+          "derived",
+          "parent_notebook_id、parent_schedule_id、parent_date 等の出力列。"
+        ],
+        [
+          "settings_file",
+          "相対パス／設定CSV",
+          "derived",
+          "設定を展開した元のファイル。"
+        ]
+      ],
+      "refs": [
+        "app_core/export_service.py:46",
+        "app_core/export_service.py:249",
+        "app_core/export_service.py:629"
+      ]
+    },
+    {
+      "id": "integrity-audit",
+      "domain": "operations",
+      "title": "整合性チェック結果",
+      "storage": "Streamlit画面／利用者が取得する出力",
+      "json": "検査結果",
+      "kind": "derived",
+      "summary": "ファイル構造、重複、分類の所属、参照切れ、逆参照と繰越をチェックする。",
+      "fields": [
+        [
+          "issues[]",
+          "object[]",
+          "attribute",
+          "検出した問題ごとの一覧。"
+        ],
+        [
+          "category / record_id",
+          "string",
+          "derived",
+          "検査の種別と対象を示す。"
+        ],
+        [
+          "file",
+          "相対パス",
+          "key",
+          "対象ファイルに戻るために使う。"
+        ]
+      ],
+      "refs": [
+        "app_core/integrity_service.py:34",
+        "app_core/integrity_rules.py:2087",
+        "app_core/integrity_rules.py:2143"
+      ]
+    },
+    {
+      "id": "form-baseline",
+      "domain": "operations",
+      "title": "未保存フォームの基準版",
+      "storage": "Streamlit session_state",
+      "json": "form_baseline:<key> / form_version:<key>",
+      "kind": "runtime",
+      "summary": "画面の再実行をまたいで編集開始時の値と版を保持する。",
+      "fields": [
+        [
+          "key",
+          "画面と対象に由来する文字列",
+          "key",
+          "フォーム対象の識別子。"
+        ],
+        [
+          "form_version:<key>",
+          "int",
+          "version",
+          "入力を明示破棄して再読込するなどの回を識別。"
+        ],
+        [
+          "path → revision",
+          "map",
+          "version",
+          "編集前後のファイル版を照合。"
+        ],
+        [
+          "data",
+          "object",
+          "attribute",
+          "編集開始時点のデータ。"
+        ]
+      ],
+      "refs": [
+        "app_core/edit_snapshot.py:10",
+        "app_core/form_snapshot.py:13",
+        "app_core/form_snapshot.py:37"
+      ]
+    },
+    {
+      "id": "timer-runtime",
+      "domain": "analysis",
+      "title": "計測中・未保存セッション",
+      "storage": "Streamlit session_state",
+      "json": "pending_session / 実行中の計測値",
+      "kind": "runtime",
+      "summary": "停止済みの値や関連タスクの選択を保持して、保存した時点で通常の勉強セッションへ移す。",
+      "fields": [
+        [
+          "pending_session",
+          "object／null",
+          "attribute",
+          "保存予定の学習実績。"
+        ],
+        [
+          "start_at / end_at",
+          "ISO日時／任意",
+          "attribute",
+          "計測の開始・終了。"
+        ],
+        [
+          "duration_sec",
+          "seconds",
+          "attribute",
+          "補正後の保存予定時間。"
+        ],
+        [
+          "linked_task_date / linked_task_id",
+          "日付＋string／任意",
+          "ref",
+          "タスク選択時の所有日とID。"
+        ],
+        [
+          "_save_operation_id",
+          "hex／保存開始後",
+          "ref",
+          "保存再送の識別用。"
+        ]
+      ],
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:230",
+        "pages/01_時は金なり｜秒給カウンター.py:324",
+        "pages/01_時は金なり｜秒給カウンター.py:757"
+      ]
+    },
+    {
+      "id": "timer-control",
+      "domain": "analysis",
+      "title": "タイマー小窓との通信",
+      "storage": "ブラウザーDocument Picture-in-Picture／Streamlit状態",
+      "json": "小窓コンポーネント",
+      "kind": "runtime",
+      "summary": "操作の古さと疎通を判定するために、画面状態の版とハートビートを使う。",
+      "fields": [
+        [
+          "control_revision",
+          "int",
+          "version",
+          "表示状態の版。"
+        ],
+        [
+          "heartbeat",
+          "string",
+          "key",
+          "疎通判定用の値。"
+        ],
+        [
+          "revision",
+          "int",
+          "version",
+          "操作メッセージが前提にする版。"
+        ]
+      ],
+      "refs": [
+        "prolog_ui/timer_miniwindow.py:326",
+        "pages/01_時は金なり｜秒給カウンター.py:632"
+      ]
+    },
+    {
+      "id": "dashboard-series",
+      "domain": "analysis",
+      "title": "日別学習集計・可視化",
+      "storage": "画面で生成／利用者がダウンロード",
+      "json": "集計フレーム",
+      "kind": "derived",
+      "summary": "通常ログとざっくり記録から日別・分類別の時間を計算する。日別移動平均に暦日の0補完が入る。",
+      "fields": [
+        [
+          "date",
+          "ローカル暦日",
+          "key",
+          "集計軸。"
+        ],
+        [
+          "study_hours / money",
+          "数値",
+          "derived",
+          "画面の日別値。"
+        ],
+        [
+          "hours_ma / money_ma",
+          "数値",
+          "derived",
+          "日次の移動平均。"
+        ],
+        [
+          "is_rough_study",
+          "bool",
+          "derived",
+          "結合後も元の記録種類を保持する。"
+        ]
+      ],
+      "refs": [
+        "pages/03_可視化_ダッシュボード.py:143",
+        "app_core/daily_analysis_service.py:9"
+      ]
+    },
+    {
+      "id": "condition-frame",
+      "domain": "analysis",
+      "title": "学習パフォーマンスの比較用特徴量",
+      "storage": "画面で生成",
+      "json": "暦日ごとの分析フレーム",
+      "kind": "derived",
+      "summary": "日別ログを突き合わせ、計算範囲を前後に広げて前日・翌日の値を作る。",
+      "fields": [
+        [
+          "date",
+          "ローカル暦日",
+          "key",
+          "学習・計画・日記・健康・運動を照合。"
+        ],
+        [
+          "study_recorded / plan_recorded",
+          "bool",
+          "derived",
+          "有効な値や未記録を区別。"
+        ],
+        [
+          "plan_execution_rate",
+          "数値／欠測可",
+          "derived",
+          "両方の記録が揃う場合に算出。"
+        ],
+        [
+          "prior_7d_study_hours",
+          "時間／欠測可",
+          "derived",
+          "当日以前の移動集計。"
+        ],
+        [
+          "calculation revision / frame digest",
+          "ハッシュ",
+          "derived",
+          "再計算キャッシュで使う計算条件の識別。"
+        ]
+      ],
+      "refs": [
+        "app_core/performance_analysis_service.py:398",
+        "app_core/performance_analysis_service.py:461",
+        "app_core/performance_result_cache.py:48"
+      ]
+    },
+    {
+      "id": "life-summary",
+      "domain": "analysis",
+      "title": "生活・健康ダッシュボードの日別集計",
+      "storage": "画面で生成",
+      "json": "日ごとの集計行",
+      "kind": "derived",
+      "summary": "日記、健康、運動、学習、計画等を日付で集め、生活指標とコメントを算出する。",
+      "fields": [
+        [
+          "date",
+          "ローカル暦日",
+          "key",
+          "日単位の照合軸。"
+        ],
+        [
+          "daily measures",
+          "数値・表示ラベル",
+          "derived",
+          "それぞれの正本から採用した表示値。"
+        ]
+      ],
+      "refs": [
+        "app_core/life_health_service.py:77",
+        "app_core/life_health_service.py:140"
+      ]
+    },
+    {
+      "id": "learning-view",
+      "domain": "analysis",
+      "title": "学習蓄積ビジュアライザーのノード",
+      "storage": "画面で生成",
+      "json": "描画用の階層と関連ノート",
+      "kind": "derived",
+      "summary": "複数の分類IDから描画用の識別子を導出する。最下位の実績から集約し、ノートのプレビューも付ける。",
+      "fields": [
+        [
+          "id",
+          "分類の組から生成した文字列",
+          "derived",
+          "科目・教材・単元をその階層の組で識別。"
+        ],
+        [
+          "session_id",
+          "string",
+          "ref",
+          "元の実績の照合に用い旧形式も読む。"
+        ],
+        [
+          "note_id / notebook_page_id",
+          "string",
+          "legacy",
+          "可視化で読む互換のノート識別子。"
+        ]
+      ],
+      "refs": [
+        "app_core/learning_visual_service.py:37",
+        "app_core/learning_visual_service.py:76",
+        "app_core/learning_visual_service.py:210"
+      ]
+    },
+    {
+      "id": "knowledge-view",
+      "domain": "analysis",
+      "title": "知識都市ビューの集計素材",
+      "storage": "画面で生成",
+      "json": "ノート関連の集計・描画データ",
+      "kind": "derived",
+      "summary": "ノートと関連するセッション・カード・復習を読み、学習と知識の関係を可視化する。",
+      "fields": [
+        [
+          "note_id",
+          "string",
+          "ref",
+          "元ノートの識別子。"
+        ],
+        [
+          "linked_study_session_ids[] / linked_flashcard_ids[] / linked_reminder_ids[]",
+          "string[]",
+          "ref",
+          "元レコードの逆参照配列を利用。"
+        ]
+      ],
+      "refs": [
+        "pages/15_知識都市ビュー.py:1",
+        "app_core/note_service.py:120"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "operation",
+      "to": "operation-document",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "documents[].path",
+      "note": "操作IDの内側でパスごとに変更前後を持つ。",
+      "refs": [
+        "app_core/json_operations.py:197"
+      ]
+    },
+    {
+      "from": "study-edit",
+      "to": "study-edit-document",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1..*",
+      "keys": "documents[].path",
+      "note": "勉強ログ編集操作に含まれる変更対象。",
+      "refs": [
+        "app_core/study_log_editor.py:581"
+      ]
+    },
+    {
+      "from": "study-edit",
+      "to": "session",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "journal.session_id = session.session_id",
+      "note": "削除済みの対象は履歴とごみ箱から確認する。",
+      "refs": [
+        "app_core/study_log_editor.py:682"
+      ]
+    },
+    {
+      "from": "session-trash",
+      "to": "session",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "trash.session.session_id = session.session_id",
+      "note": "削除と復元を繰り返すと削除履歴が増える。生存レコードは復元時に再出現する。",
+      "refs": [
+        "app_core/study_log_editor.py:411",
+        "app_core/study_log_editor.py:501"
+      ]
+    },
+    {
+      "from": "session-trash",
+      "to": "task",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "task_backlinks[].source_file + task_id",
+      "note": "復元時に現在の有効なタスクを照合する。",
+      "refs": [
+        "app_core/study_log_editor.py:435"
+      ]
+    },
+    {
+      "from": "session-trash",
+      "to": "note",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "note_backlinks[] = note.note_id",
+      "note": "復元時に現存するノートへ関連を戻す。",
+      "refs": [
+        "app_core/study_log_editor.py:486"
+      ]
+    },
+    {
+      "from": "note-trash",
+      "to": "note",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "note_trash.note_id = notebooks[].sections[].pages[].note_id",
+      "note": "ノートが消えていてもごみ箱にコピーを保持する。",
+      "refs": [
+        "app_core/note_editor.py:292",
+        "app_core/note_editor.py:324"
+      ]
+    },
+    {
+      "from": "note-trash",
+      "to": "note-trash-reference",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "references[] / outbound_references",
+      "note": "削除当時の対象パスとレコードの照合情報。",
+      "refs": [
+        "app_core/note_editor.py:280"
+      ]
+    },
+    {
+      "from": "csv-bundle",
+      "to": "csv-row",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "tables[].CSV行",
+      "note": "ZIPにまとめる出力内の階層。",
+      "refs": [
+        "app_core/export_service.py:691"
+      ]
+    },
+    {
+      "from": "csv-row",
+      "to": "session",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "__source_file + __record_index / session_id",
+      "note": "CSVに展開する際に由来の行位置を付ける。",
+      "refs": [
+        "app_core/export_service.py:119"
+      ]
+    },
+    {
+      "from": "integrity-audit",
+      "to": "task",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "参照検査: task_id・roadmap_allocation_id",
+      "note": "タスクの関連を検査項目として表示する。",
+      "refs": [
+        "app_core/integrity_rules.py:2115"
+      ]
+    },
+    {
+      "from": "form-baseline",
+      "to": "operation",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "expected_revisions[path]",
+      "note": "編集当初のファイル版を操作に渡して競合を検知する。",
+      "refs": [
+        "app_core/daily_save_service.py:24"
+      ]
+    },
+    {
+      "from": "timer-control",
+      "to": "timer-runtime",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "control_revision / 操作の revision",
+      "note": "本体の計測状態を小窓へ送る。",
+      "refs": [
+        "prolog_ui/timer_miniwindow.py:326"
+      ]
+    },
+    {
+      "from": "timer-runtime",
+      "to": "session",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "保存時に session_id を確定",
+      "note": "保存候補に紐づく操作が完了すると勉強ログへ反映する。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:757"
+      ]
+    },
+    {
+      "from": "timer-runtime",
+      "to": "operation",
+      "kind": "history",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "pending_session._save_operation_id = operation_id",
+      "note": "同じ保存を再送しても重複追加しないために使用。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:757"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "dashboard-series",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "start_at の暦日 / study_date",
+      "note": "有効な記録を日付で集計。時間帯集計等は元記録の種類ごとに扱う。",
+      "refs": [
+        "pages/03_可視化_ダッシュボード.py:143"
+      ]
+    },
+    {
+      "from": "rough-row",
+      "to": "dashboard-series",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "start_at の暦日 / study_date",
+      "note": "有効な記録を日付で集計。時間帯集計等は元記録の種類ごとに扱う。",
+      "refs": [
+        "pages/03_可視化_ダッシュボード.py:143"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "condition-frame",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "記録・所有日 → 日次フレーム.date",
+      "note": "元ファイルを日別に読み合わせる。",
+      "refs": [
+        "app_core/performance_analysis_service.py:398"
+      ]
+    },
+    {
+      "from": "rough-row",
+      "to": "condition-frame",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "記録・所有日 → 日次フレーム.date",
+      "note": "元ファイルを日別に読み合わせる。",
+      "refs": [
+        "app_core/performance_analysis_service.py:398"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "condition-frame",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "記録・所有日 → 日次フレーム.date",
+      "note": "元ファイルを日別に読み合わせる。",
+      "refs": [
+        "app_core/performance_analysis_service.py:398"
+      ]
+    },
+    {
+      "from": "diary",
+      "to": "condition-frame",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "記録・所有日 → 日次フレーム.date",
+      "note": "元ファイルを日別に読み合わせる。",
+      "refs": [
+        "app_core/performance_analysis_service.py:398"
+      ]
+    },
+    {
+      "from": "health-log",
+      "to": "condition-frame",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "記録・所有日 → 日次フレーム.date",
+      "note": "元ファイルを日別に読み合わせる。",
+      "refs": [
+        "app_core/performance_analysis_service.py:398"
+      ]
+    },
+    {
+      "from": "exercise-log",
+      "to": "condition-frame",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "記録・所有日 → 日次フレーム.date",
+      "note": "元ファイルを日別に読み合わせる。",
+      "refs": [
+        "app_core/performance_analysis_service.py:398"
+      ]
+    },
+    {
+      "from": "diary",
+      "to": "life-summary",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "暦日",
+      "note": "独立した文書を日次の表示で照合。",
+      "refs": [
+        "app_core/life_health_service.py:77"
+      ]
+    },
+    {
+      "from": "health-log",
+      "to": "life-summary",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "暦日",
+      "note": "独立した文書を日次の表示で照合。",
+      "refs": [
+        "app_core/life_health_service.py:77"
+      ]
+    },
+    {
+      "from": "exercise-log",
+      "to": "life-summary",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "暦日",
+      "note": "独立した文書を日次の表示で照合。",
+      "refs": [
+        "app_core/life_health_service.py:77"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "life-summary",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "暦日",
+      "note": "独立した文書を日次の表示で照合。",
+      "refs": [
+        "app_core/life_health_service.py:77"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "learning-view",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "関連IDと分類IDの組",
+      "note": "可視化のノードと関連ノートの表示を作る。",
+      "refs": [
+        "app_core/learning_visual_service.py:153"
+      ]
+    },
+    {
+      "from": "note",
+      "to": "learning-view",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "関連IDと分類IDの組",
+      "note": "可視化のノードと関連ノートの表示を作る。",
+      "refs": [
+        "app_core/learning_visual_service.py:153"
+      ]
+    },
+    {
+      "from": "note",
+      "to": "knowledge-view",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "note_id + 関連ID配列",
+      "note": "ノート周辺の学習・知識の可視化を作る。",
+      "refs": [
+        "pages/15_知識都市ビュー.py:1"
+      ]
+    },
+    {
+      "from": "card",
+      "to": "knowledge-view",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "note_id + 関連ID配列",
+      "note": "ノート周辺の学習・知識の可視化を作る。",
+      "refs": [
+        "pages/15_知識都市ビュー.py:1"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "knowledge-view",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "note_id + 関連ID配列",
+      "note": "ノート周辺の学習・知識の可視化を作る。",
+      "refs": [
+        "pages/15_知識都市ビュー.py:1"
+      ]
+    },
+    {
+      "from": "operation-document",
+      "to": "file-generation",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "対象JSONの相対パス → backups/auto_save の保存階層",
+      "note": "個々のJSON置換で既存ファイルがあり世代保存が有効なときに作られる。操作ID別の復旧履歴と保存単位が異なる。",
+      "refs": [
+        "app_core/json_operations.py:225",
+        "app_core/json_store.py:291"
+      ]
+    }
+  ]
+}

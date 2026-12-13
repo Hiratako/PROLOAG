@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ざっくり記録の下書き・週の競合 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>ざっくり記録の下書き・週の競合</h1><p>下書き、確認候補、確定直前の変化を追う。</p><span class="count-line">5 状態 · 10 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>rough_study_logs/drafts.json と画面02 EntryDraft.approved、week_conflict、operation_id。下書きキー week／period／edit</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-02">勉強ログ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="editing">入力または下書き編集中</option><option value="preview">入力内容を確認</option><option value="conflict">他タブの下書きと競合</option><option value="checking">確定前に対象日と版を照合</option><option value="complete">確定して下書きを片付ける</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="ざっくり記録の下書き・週の競合の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="editing" data-to="preview" data-types="user"
+      aria-label="01 内容確認を押す" class="graph-edge normal"><title>01 内容確認を押す</title>
+      <path class="hit" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776"/><path class="curve" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="289.9790318775798" y="206.8544346674659" width="50" height="20" rx="6"/><text class="edge-num" x="314.9790318775798" y="220.8544346674659">01</text></a><a href="#t-02" data-graph-edge data-from="editing" data-to="editing" data-types="blocked system"
+      aria-label="02 エラーまたは差分なし／10 異なる日同士の編集を統合" class="graph-edge blocked"><title>02 エラーまたは差分なし／10 異なる日同士の編集を統合</title>
+      <path class="hit" d="M 123 328 C 96 392 214 392 187 328"/><path class="curve" d="M 123 328 C 96 392 214 392 187 328" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="367" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="381">02·10</text></a><a href="#t-03" data-graph-edge data-from="preview" data-to="editing" data-types="user"
+      aria-label="03 入力に戻る" class="graph-edge normal"><title>03 入力に戻る</title>
+      <path class="hit" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267"/><path class="curve" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267" marker-end="url(#arrow-normal)"/>
+      <rect x="249.8690854005664" y="173.42369691055188" width="50" height="20" rx="6"/><text class="edge-num" x="274.8690854005664" y="187.42369691055188">03</text></a><a href="#t-04" data-graph-edge data-from="preview" data-to="checking" data-types="user"
+      aria-label="04 保存を実行" class="graph-edge normal"><title>04 保存を実行</title>
+      <path class="hit" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193"/><path class="curve" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="634.4985135485585" y="250.60651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="659.4985135485585" y="264.60651727971856">04</text></a><a href="#t-05" data-graph-edge data-from="checking" data-to="editing" data-types="blocked"
+      aria-label="05 対象日の既存記録が変わった／06 保存前に週の下書きが変更" class="graph-edge blocked"><title>05 対象日の既存記録が変わった／06 保存前に週の下書きが変更</title>
+      <path class="hit" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406"/><path class="curve" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406" marker-end="url(#arrow-blocked)"/>
+      <rect x="497.5759413609269" y="351.9280475901199" width="50" height="20" rx="6"/><text class="edge-num" x="522.5759413609269" y="365.9280475901199">05·06</text></a><a href="#t-07" data-graph-edge data-from="checking" data-to="complete" data-types="system"
+      aria-label="07 確定に成功" class="graph-edge normal"><title>07 確定に成功</title>
+      <path class="hit" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417"/><path class="curve" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417" marker-end="url(#arrow-normal)"/>
+      <rect x="637.5000000000001" y="451.36778960229054" width="50" height="20" rx="6"/><text class="edge-num" x="662.5000000000001" y="465.36778960229054">07</text></a><a href="#t-08" data-graph-edge data-from="editing" data-to="conflict" data-types="system"
+      aria-label="08 別のタブの変更を検出" class="graph-edge normal"><title>08 別のタブの変更を検出</title>
+      <path class="hit" d="M 245.5 294.1116714707213 Q 527.6390920290961 275.75445970475766 792.1518827218537 202.87689588078828"/><path class="curve" d="M 245.5 294.1116714707213 Q 527.6390920290961 275.75445970475766 792.1518827218537 202.87689588078828" marker-end="url(#arrow-normal)"/>
+      <rect x="498.23251669501155" y="252.12437169025623" width="50" height="20" rx="6"/><text class="edge-num" x="523.2325166950116" y="266.1243716902562">08</text></a><a href="#t-09" data-graph-edge data-from="conflict" data-to="editing" data-types="user"
+      aria-label="09 保存済みを読む／自分の変更を反映" class="graph-edge normal"><title>09 保存済みを読む／自分の変更を反映</title>
+      <path class="hit" d="M 797.1518827218537 182.45342554785927 Q 515.0127906927577 200.8106373138229 250.5 273.6882011377923"/><path class="curve" d="M 797.1518827218537 182.45342554785927 Q 515.0127906927577 200.8106373138229 250.5 273.6882011377923" marker-end="url(#arrow-normal)"/>
+      <rect x="494.4193660268422" y="204.44072532832433" width="50" height="20" rx="6"/><text class="edge-num" x="519.4193660268422" y="218.44072532832433">09</text></a></g><g class="graph-nodes"><a href="#s-editing" data-graph-node data-state="editing" class="graph-node g-session" aria-label="入力または下書き編集中 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">入力または下書き編集中</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-preview" data-graph-node data-state="preview" class="graph-node g-session" aria-label="入力内容を確認 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">入力内容を確認</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-conflict" data-graph-node data-state="conflict" class="graph-node g-session" aria-label="他タブの下書きと競合 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">他タブの下書きと競合</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">画面・ブラウザー</text></a><a href="#s-checking" data-graph-node data-state="checking" class="graph-node g-process" aria-label="確定前に対象日と版を照合 実行中">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">確定前に対象日と版を照合</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">実行中</text></a><a href="#s-complete" data-graph-node data-state="complete" class="graph-node g-stored" aria-label="確定して下書きを片付ける 保存値">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">確定して下書きを片付ける</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="editing" data-to="preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 内容確認を押す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">入力または下書き編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">入力内容を確認</a></td>
+      <td>日付・行が妥当で、修正の場合は差分あり</td><td>approvedに候補を設定</td><td class="refs"><code>app_core/rough_study_ui.py:467</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-rough-create.html">週まとめ・期間案からざっくり記録を確定する</a></div></td></tr><tr id="t-02" data-transition data-from="editing" data-to="editing" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> エラーまたは差分なし<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-editing">入力または下書き編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">入力または下書き編集中</a></td>
+      <td>検証できない値・既存の行と一致</td><td>確認へ移さず入力を表示</td><td class="refs"><code>app_core/rough_study_ui.py:467</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-rough-update.html">ざっくり記録を一括編集・削除する</a></div></td></tr><tr id="t-03" data-transition data-from="preview" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 入力に戻る<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-preview">入力内容を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">入力または下書き編集中</a></td>
+      <td>確認内容を変更する</td><td>approvedを解除して新しい操作IDを作る</td><td class="refs"><code>app_core/rough_study_ui.py:567</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-rough-create.html">週まとめ・期間案からざっくり記録を確定する</a></div></td></tr><tr id="t-04" data-transition data-from="preview" data-to="checking" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 保存を実行<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-preview">入力内容を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-checking">確定前に対象日と版を照合</a></td>
+      <td>承認済みの候補あり</td><td>入力値、対象日、以前に読んだ値を照合</td><td class="refs"><code>app_core/rough_study_ui.py:572</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-rough-create.html">週まとめ・期間案からざっくり記録を確定する</a></div></td></tr><tr id="t-05" data-transition data-from="checking" data-to="editing" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 対象日の既存記録が変わった<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-checking">確定前に対象日と版を照合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">入力または下書き編集中</a></td>
+      <td>表示時点と最新の既存記録が違う</td><td>候補を解除し新しい既存値で再確認を求める</td><td class="refs"><code>app_core/rough_study_ui.py:519</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-rough-create.html">週まとめ・期間案からざっくり記録を確定する</a></div></td></tr><tr id="t-06" data-transition data-from="checking" data-to="editing" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 保存前に週の下書きが変更<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-checking">確定前に対象日と版を照合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">入力または下書き編集中</a></td>
+      <td>別のタブと確認状態が一致しない</td><td>approvedを解除、操作IDも更新</td><td class="refs"><code>app_core/rough_study_ui.py:541</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-rough-create.html">週まとめ・期間案からざっくり記録を確定する</a></div></td></tr><tr id="t-07" data-transition data-from="checking" data-to="complete" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 確定に成功<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-checking">確定前に対象日と版を照合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-complete">確定して下書きを片付ける</a></td>
+      <td>版検査通過または同じ処理済み操作</td><td>保存済みと表示し下書き・編集中の作業を片付ける</td><td class="refs"><code>app_core/rough_study_ui.py:525</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-rough-create.html">週まとめ・期間案からざっくり記録を確定する</a></div></td></tr><tr id="t-08" data-transition data-from="editing" data-to="conflict" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 別のタブの変更を検出<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-editing">入力または下書き編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-conflict">他タブの下書きと競合</a></td>
+      <td>同じ日に変更が重なる、または共有下書きが既に削除</td><td>このタブの入力を保持し選択を求める</td><td class="refs"><code>app_core/rough_study_ui.py:238</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-rough-create.html">週まとめ・期間案からざっくり記録を確定する</a></div></td></tr><tr id="t-09" data-transition data-from="conflict" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 保存済みを読む／自分の変更を反映<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-conflict">他タブの下書きと競合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">入力または下書き編集中</a></td>
+      <td>同じ競合を確認し操作を選んだ</td><td>選択した内容を読み直す。統合時は新しい操作IDで確認をやり直す</td><td class="refs"><code>app_core/rough_study_ui.py:247</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-rough-create.html">週まとめ・期間案からざっくり記録を確定する</a></div></td></tr><tr id="t-10" data-transition data-from="editing" data-to="editing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 異なる日同士の編集を統合<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-editing">入力または下書き編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">入力または下書き編集中</a></td>
+      <td>重複がなく保存済み下書きが存在</td><td>最新の行を統合し版や確認を取り直す</td><td class="refs"><code>app_core/rough_study_ui.py:272</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-rough-create.html">週まとめ・期間案からざっくり記録を確定する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-editing" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>editing</code></span></div><h3>入力または下書き編集中</h3><p>週・期間・編集用フォーム。approvedなし。入力は条件に応じて下書きファイルへ。</p></article><article id="s-preview" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>preview</code></span></div><h3>入力内容を確認</h3><p>approvedに確定してよい行の候補を保持し、差分や既存記録を表示。</p></article><article id="s-conflict" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>conflict</code></span></div><h3>他タブの下書きと競合</h3><p>週下書きの別タブ変更または削除を検知。画面の入力を残す。</p></article><article id="s-checking" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>checking</code></span></div><h3>確定前に対象日と版を照合</h3><p>既存記録の変化と下書き・編集中バッチの整合を確認。</p></article><article id="s-complete" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>complete</code></span></div><h3>確定して下書きを片付ける</h3><p>確定バッチへ行を保存し、同じドラフトキーの未確定内容を除く。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-rough-draft">ざっくり記録の下書き</a> <span class="loc"><code>rough_study_logs/drafts.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-rough-draft-11">operation_id</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-rough-batch">ざっくり一括記録</a> <span class="loc"><code>rough_study_logs/batches.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-rough-row">ざっくり記録の個別行</a> <span class="loc"><code>rough_study_logs/batches.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-rough-receipt">ざっくり記録の操作受領情報</a> <span class="loc"><code>rough_study_logs/batches.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-rough-receipt-0">辞書キー / operation_id</a></div></li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-rough-create.html">週まとめ・期間案からざっくり記録を確定する</a></li><li><a href="../../PROLOAG-DFD/flows/study-rough-update.html">ざっくり記録を一括編集・削除する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/rough-study-batch.html">ざっくり記録のバッチと保存受領</a><a href="../machines/study-log-browser.html">勉強ログの表示と選択</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/rough_study_ui.py:55</code></li><li><code>app_core/rough_study_ui.py:224</code></li><li><code>app_core/rough_study_ui.py:467</code></li><li><code>app_core/rough_study_ui.py:512</code></li><li><code>app_core/rough_study_ui.py:558</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

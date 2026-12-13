@@ -1,0 +1,4917 @@
+{
+  "domains": [
+    {
+      "id": "classification",
+      "title": "分類マスタと勉強カテゴリ",
+      "summary": "学習の分類IDと、表示時の科目・教材の候補をたどる。旧名称を受け付ける勉強カテゴリも確認できる。"
+    },
+    {
+      "id": "roadmap",
+      "title": "学習ロードマップと日別配分",
+      "summary": "中期の工程・節目と、日別タスクへの割当、繰越履歴、学習可能時間の規則をたどる。"
+    },
+    {
+      "id": "study",
+      "title": "日別計画と勉強セッション",
+      "summary": "計画の日付・タスク所有日・セッションの開始日・保存先の日付を別々に扱う。通常の学習実績はセッションIDでたどる。"
+    },
+    {
+      "id": "rough-study",
+      "title": "ざっくり記録と下書き",
+      "summary": "週まとめ・期間入力の保存単位と個別行、下書き、確定操作の受領履歴をたどる。"
+    },
+    {
+      "id": "statistics",
+      "title": "マイデータ統計演習",
+      "summary": "問題テンプレート、生成した問題スナップショット、別保存の解答と設問ごとの採点結果をたどる。"
+    },
+    {
+      "id": "learning-imports",
+      "title": "AI計画の一括追加と旧版ログ移行",
+      "summary": "取込元の行・プレビュー・反映後の記録・二重反映防止台帳にまたがるキーを確認する。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "master-file",
+      "domain": "classification",
+      "title": "分類マスタの保存ファイル",
+      "storage": "master_data/master.json",
+      "json": "$",
+      "kind": "file",
+      "summary": "各分類は同じJSON内の独立した配列。表示用の名称マップと上書き時の検査の根拠になる。",
+      "fields": [
+        [
+          "projects",
+          "配列",
+          "attribute",
+          "プロジェクト"
+        ],
+        [
+          "subjects",
+          "配列",
+          "attribute",
+          "科目"
+        ],
+        [
+          "materials",
+          "配列",
+          "attribute",
+          "教材"
+        ],
+        [
+          "units",
+          "配列",
+          "attribute",
+          "単元"
+        ],
+        [
+          "tags",
+          "配列",
+          "attribute",
+          "タグマスタ"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:88",
+        "data_utils.py:107"
+      ]
+    },
+    {
+      "id": "project",
+      "domain": "classification",
+      "title": "プロジェクト",
+      "storage": "master_data/master.json",
+      "json": "$.projects[]",
+      "kind": "record",
+      "summary": "分類階層の上位。複数の科目・教材・単元の所属を示す。",
+      "fields": [
+        [
+          "project_id",
+          "文字列",
+          "id",
+          "projects内の識別子"
+        ],
+        [
+          "name",
+          "文字列",
+          "attribute",
+          "表示名"
+        ],
+        [
+          "description",
+          "文字列",
+          "attribute",
+          "説明"
+        ],
+        [
+          "is_active",
+          "真偽値",
+          "attribute",
+          "現在選択できるか"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "作成日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列",
+          "attribute",
+          "最終更新日時"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:88",
+        "data_utils.py:124"
+      ]
+    },
+    {
+      "id": "subject",
+      "domain": "classification",
+      "title": "科目",
+      "storage": "master_data/master.json",
+      "json": "$.subjects[]",
+      "kind": "record",
+      "summary": "プロジェクト配下の科目。旧データの空欄や未登録の所属を読込時に保持する。 表示候補では同じプロジェクト内の科目を名前で並べる。",
+      "fields": [
+        [
+          "subject_id",
+          "文字列",
+          "id",
+          "subjects内の識別子"
+        ],
+        [
+          "project_id",
+          "文字列（旧データで空欄可）",
+          "ref",
+          "所属プロジェクト"
+        ],
+        [
+          "name",
+          "文字列",
+          "attribute",
+          "表示名"
+        ],
+        [
+          "description",
+          "文字列",
+          "attribute",
+          "説明"
+        ],
+        [
+          "is_active",
+          "真偽値",
+          "attribute",
+          "現在選択できるか"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "作成日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列",
+          "attribute",
+          "最終更新日時"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:88",
+        "data_utils.py:148",
+        "app_core/master_edit_service.py:45",
+        "data_utils.py:232"
+      ]
+    },
+    {
+      "id": "material",
+      "domain": "classification",
+      "title": "教材",
+      "storage": "master_data/master.json",
+      "json": "$.materials[]",
+      "kind": "record",
+      "summary": "プロジェクト、科目の所属を持つ教材。教材IDは引き継ぎの資料にも使う。 表示候補では同じ科目内の教材を名前で並べる。",
+      "fields": [
+        [
+          "material_id",
+          "文字列",
+          "id",
+          "materials内の識別子"
+        ],
+        [
+          "project_id",
+          "文字列（旧データで空欄可）",
+          "ref",
+          "所属プロジェクト"
+        ],
+        [
+          "subject_id",
+          "文字列（旧データで空欄可）",
+          "ref",
+          "所属科目"
+        ],
+        [
+          "type",
+          "文字列",
+          "attribute",
+          "教材の種類。未指定時は「その他」"
+        ],
+        [
+          "name",
+          "文字列",
+          "attribute",
+          "表示名"
+        ],
+        [
+          "description",
+          "文字列",
+          "attribute",
+          "説明"
+        ],
+        [
+          "is_active",
+          "真偽値",
+          "attribute",
+          "現在選択できるか"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "作成日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列",
+          "attribute",
+          "最終更新日時"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:88",
+        "data_utils.py:148",
+        "app_core/master_edit_service.py:69",
+        "data_utils.py:232"
+      ]
+    },
+    {
+      "id": "classification-display-options",
+      "domain": "classification",
+      "title": "科目・教材の表示候補",
+      "storage": "Streamlitの画面構築時に生成",
+      "json": "候補の配列 → IDと表示名／一覧行",
+      "kind": "derived",
+      "summary": "科目はプロジェクト内、教材は所属科目内で名前順に表示する。保存される分類の構造・ID・所属と区別し、表示用に並べた結果を使う。",
+      "fields": [
+        [
+          "project_id",
+          "既存の所属プロジェクトID",
+          "ref",
+          "プロジェクトの表示順を用いて、科目と教材を所属別にまとめる。"
+        ],
+        [
+          "subject_id",
+          "既存の科目ID",
+          "ref",
+          "教材の親を識別。科目名が同じ場合も科目IDで分かれる。"
+        ],
+        [
+          "material_id",
+          "既存の教材ID",
+          "ref",
+          "候補を選ぶときに使う既存ID。画面内の順番は照合キーにならない。"
+        ],
+        [
+          "name",
+          "表示名",
+          "attribute",
+          "比較用に表記を正規化し、数字列は数の大きさで比べる。表示には元の名前を使う。"
+        ],
+        [
+          "is_active",
+          "既存の有効状態",
+          "attribute",
+          "通常選択は有効な候補を使う。マスタ一覧では無効項目も表示できる。"
+        ],
+        [
+          "表示順",
+          "描画時の派生値",
+          "derived",
+          "マスタJSONの配列を更新する処理は発生しない。"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:220",
+        "data_utils.py:232",
+        "app_core/master_snapshot.py:30",
+        "pages/10_マスタ管理.py:103",
+        "app_core/master_edit_service.py:18",
+        "app_core/study_log_editor_ui.py:155"
+      ]
+    },
+    {
+      "id": "unit",
+      "domain": "classification",
+      "title": "単元",
+      "storage": "master_data/master.json",
+      "json": "$.units[]",
+      "kind": "record",
+      "summary": "学習対象を教材より細かく識別する。親単元を指定するときは同じ所属の単元を選ぶ。",
+      "fields": [
+        [
+          "unit_id",
+          "文字列",
+          "id",
+          "units内の識別子"
+        ],
+        [
+          "project_id",
+          "文字列（旧データで空欄可）",
+          "ref",
+          "所属プロジェクト"
+        ],
+        [
+          "subject_id",
+          "文字列（旧データで空欄可）",
+          "ref",
+          "所属科目"
+        ],
+        [
+          "material_id",
+          "文字列（任意）",
+          "ref",
+          "所属教材"
+        ],
+        [
+          "parent_unit_id",
+          "文字列（任意）",
+          "ref",
+          "上位単元。循環する変更は不可"
+        ],
+        [
+          "name",
+          "文字列",
+          "attribute",
+          "表示名"
+        ],
+        [
+          "description",
+          "文字列",
+          "attribute",
+          "説明"
+        ],
+        [
+          "is_active",
+          "真偽値",
+          "attribute",
+          "現在選択できるか"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "作成日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列",
+          "attribute",
+          "最終更新日時"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:88",
+        "data_utils.py:148",
+        "app_core/master_edit_service.py:69",
+        "app_core/master_edit_service.py:84"
+      ]
+    },
+    {
+      "id": "tag",
+      "domain": "classification",
+      "title": "タグマスタ項目",
+      "storage": "master_data/master.json",
+      "json": "$.tags[]",
+      "kind": "record",
+      "summary": "名前と有効状態を管理する。ノート・カードが保存する自由タグ文字列と区別する。",
+      "fields": [
+        [
+          "tag_id",
+          "文字列",
+          "id",
+          "tags内の識別子"
+        ],
+        [
+          "name",
+          "文字列",
+          "attribute",
+          "表示名"
+        ],
+        [
+          "description",
+          "文字列",
+          "attribute",
+          "説明"
+        ],
+        [
+          "is_active",
+          "真偽値",
+          "attribute",
+          "現在選択できるか"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "作成日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列",
+          "attribute",
+          "最終更新日時"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:88",
+        "data_utils.py:216",
+        "pages/10_マスタ管理.py:218",
+        "data_utils.py:485"
+      ]
+    },
+    {
+      "id": "category-catalog",
+      "domain": "classification",
+      "title": "勉強カテゴリ設定",
+      "storage": "settings/study_categories.json",
+      "json": "$",
+      "kind": "file",
+      "summary": "登録・改名・無効化を管理する。旧名の曖昧な割り当てを禁止する。",
+      "fields": [
+        [
+          "schema_version",
+          "整数",
+          "version",
+          "現在は1"
+        ],
+        [
+          "categories",
+          "配列",
+          "attribute",
+          "1件以上のカテゴリ"
+        ]
+      ],
+      "refs": [
+        "app_core/study_category_service.py:21",
+        "app_core/study_category_service.py:43"
+      ]
+    },
+    {
+      "id": "category",
+      "domain": "classification",
+      "title": "勉強カテゴリ",
+      "storage": "settings/study_categories.json",
+      "json": "$.categories[]",
+      "kind": "setting",
+      "summary": "分析では現名称と旧名称を照合する。セッションは入力した名称を保持する。",
+      "fields": [
+        [
+          "category_id",
+          "文字列",
+          "id",
+          "勉強カテゴリ設定内で一意。改名時に維持"
+        ],
+        [
+          "name",
+          "文字列",
+          "key",
+          "今の表示名。旧名称と含めて正規化比較で一意"
+        ],
+        [
+          "is_active",
+          "真偽値",
+          "attribute",
+          "新規選択で有効か"
+        ],
+        [
+          "created_at",
+          "日時文字列（任意）",
+          "attribute",
+          "追加された日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列（任意）",
+          "attribute",
+          "最終編集日時"
+        ],
+        [
+          "aliases[]",
+          "文字列[]",
+          "key",
+          "改名前の名称。NFKC・前後空白除去・大文字小文字を区別せず照合"
+        ]
+      ],
+      "refs": [
+        "app_core/study_category_service.py:25",
+        "app_core/study_category_service.py:43",
+        "app_core/study_category_service.py:96",
+        "app_core/study_category_service.py:138"
+      ]
+    },
+    {
+      "id": "roadmap-file",
+      "domain": "roadmap",
+      "title": "学習ロードマップの保存ファイル",
+      "storage": "settings/study_roadmap.json",
+      "json": "$",
+      "kind": "file",
+      "summary": "工程・試験や節目・日別割当・学習可能時間を管理するルート文書。",
+      "fields": [
+        [
+          "schema_version",
+          "整数",
+          "version",
+          "現在は1"
+        ],
+        [
+          "items",
+          "配列",
+          "attribute",
+          "学習工程"
+        ],
+        [
+          "milestones",
+          "配列",
+          "attribute",
+          "試験や節目"
+        ],
+        [
+          "allocations",
+          "配列",
+          "attribute",
+          "日別タスクへの割当"
+        ],
+        [
+          "calendar",
+          "オブジェクト（任意）",
+          "attribute",
+          "曜日と例外日の学習可能時間を定義"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_service.py:46",
+        "app_core/roadmap_service.py:88",
+        "app_core/roadmap_planning.py:82"
+      ]
+    },
+    {
+      "id": "roadmap-item",
+      "domain": "roadmap",
+      "title": "学習工程",
+      "storage": "settings/study_roadmap.json",
+      "json": "$.items[]",
+      "kind": "record",
+      "summary": "予定の期間・時間・手入力で管理する進捗を持つ。実績の秒数はセッションから集計する。",
+      "fields": [
+        [
+          "id",
+          "rm_…",
+          "id",
+          "工程を識別するID"
+        ],
+        [
+          "title",
+          "文字列",
+          "attribute",
+          "工程名"
+        ],
+        [
+          "start_date",
+          "日付",
+          "attribute",
+          "現在の予定開始日"
+        ],
+        [
+          "end_date",
+          "日付",
+          "attribute",
+          "現在の予定終了日"
+        ],
+        [
+          "deadline",
+          "日付（任意）",
+          "attribute",
+          "期限"
+        ],
+        [
+          "baseline_start_date",
+          "日付",
+          "attribute",
+          "新規登録時の開始日"
+        ],
+        [
+          "baseline_end_date",
+          "日付",
+          "attribute",
+          "新規登録時の終了日"
+        ],
+        [
+          "planned_minutes",
+          "整数・分",
+          "attribute",
+          "予定学習時間"
+        ],
+        [
+          "status",
+          "選択値",
+          "attribute",
+          "not_started／in_progress／done／pending"
+        ],
+        [
+          "progress_kind",
+          "選択値",
+          "attribute",
+          "quantity または percent"
+        ],
+        [
+          "completed",
+          "数値",
+          "attribute",
+          "進捗に入力した完了量"
+        ],
+        [
+          "total",
+          "数値",
+          "attribute",
+          "進捗の総量"
+        ],
+        [
+          "unit",
+          "文字列",
+          "attribute",
+          "進捗の単位"
+        ],
+        [
+          "memo",
+          "文字列",
+          "attribute",
+          "工程メモ"
+        ],
+        [
+          "is_archived",
+          "真偽値",
+          "attribute",
+          "工程のアーカイブ状態"
+        ],
+        [
+          "predecessor_ids[]",
+          "工程ID[]",
+          "ref",
+          "先に終わる工程。50件まで。重複・自己参照・循環は禁止"
+        ],
+        [
+          "schedule_history",
+          "配列",
+          "attribute",
+          "日程変更前の値"
+        ],
+        [
+          "roadmap_import",
+          "オブジェクト（任意）",
+          "attribute",
+          "AI計画から取り込んだ場合の来歴"
+        ],
+        [
+          "project_id",
+          "文字列（空欄可）",
+          "ref",
+          "プロジェクトを特定する分類ID"
+        ],
+        [
+          "subject_id",
+          "文字列（空欄可）",
+          "ref",
+          "科目を特定する分類ID"
+        ],
+        [
+          "material_id",
+          "文字列（空欄可）",
+          "ref",
+          "教材を特定する分類ID"
+        ],
+        [
+          "unit_id",
+          "文字列（空欄可）",
+          "ref",
+          "単元を特定する分類ID"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "作成日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列",
+          "attribute",
+          "最終更新日時"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_service.py:26",
+        "app_core/roadmap_service.py:100",
+        "app_core/roadmap_service.py:112",
+        "app_core/roadmap_service.py:266",
+        "app_core/roadmap_planning.py:41",
+        "app_core/roadmap_service.py:503"
+      ]
+    },
+    {
+      "id": "milestone",
+      "domain": "roadmap",
+      "title": "試験・節目",
+      "storage": "settings/study_roadmap.json",
+      "json": "$.milestones[]",
+      "kind": "record",
+      "summary": "特定の日に置く試験などの目印。期間を持つ工程とは別の配列。",
+      "fields": [
+        [
+          "id",
+          "ms_…",
+          "id",
+          "節目を識別するID"
+        ],
+        [
+          "title",
+          "文字列",
+          "attribute",
+          "節目の名前"
+        ],
+        [
+          "date",
+          "日付",
+          "key",
+          "節目の日付"
+        ],
+        [
+          "project_id",
+          "文字列（空欄可）",
+          "ref",
+          "所属プロジェクト"
+        ],
+        [
+          "memo",
+          "文字列",
+          "attribute",
+          "節目のメモ"
+        ],
+        [
+          "is_archived",
+          "真偽値",
+          "attribute",
+          "節目のアーカイブ状態"
+        ],
+        [
+          "roadmap_import",
+          "オブジェクト（任意）",
+          "attribute",
+          "取り込みの場合の来歴"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "作成日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列",
+          "attribute",
+          "最終更新日時"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_service.py:43",
+        "app_core/roadmap_service.py:100",
+        "app_core/roadmap_service.py:154",
+        "app_core/roadmap_service.py:258",
+        "app_core/roadmap_import.py:469"
+      ]
+    },
+    {
+      "id": "allocation",
+      "domain": "roadmap",
+      "title": "学習工程の日別割当",
+      "storage": "settings/study_roadmap.json",
+      "json": "$.allocations[]",
+      "kind": "record",
+      "summary": "工程を日別タスクの系列に接続する。有効な割当から実績照合を始める。",
+      "fields": [
+        [
+          "id",
+          "ra_…",
+          "id",
+          "割当の識別子"
+        ],
+        [
+          "item_id",
+          "工程ID",
+          "ref",
+          "割当元の工程"
+        ],
+        [
+          "task_date",
+          "日付",
+          "ref",
+          "作成時のタスク所有日"
+        ],
+        [
+          "task_id",
+          "タスクID",
+          "ref",
+          "作成時のタスクID。task_date と組で照合"
+        ],
+        [
+          "is_active",
+          "真偽値",
+          "attribute",
+          "無効化後は、実績集計の接続先から外す"
+        ],
+        [
+          "task_keys",
+          "配列（旧データで省略可）",
+          "attribute",
+          "作成時と繰越先のタスク識別子の履歴"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "割当の作成日時"
+        ],
+        [
+          "source",
+          "文字列（任意）",
+          "attribute",
+          "日別配分経由は roadmap_distribution"
+        ],
+        [
+          "distribution_id",
+          "操作ID（任意）",
+          "ref",
+          "日別配分の確定操作。複数割当で共有する"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_service.py:158",
+        "app_core/roadmap_service.py:415",
+        "app_core/roadmap_service.py:432",
+        "app_core/roadmap_service.py:465",
+        "app_core/roadmap_planning.py:647"
+      ]
+    },
+    {
+      "id": "allocation-task-key",
+      "domain": "roadmap",
+      "title": "割当に属した日別タスクの識別子",
+      "storage": "settings/study_roadmap.json",
+      "json": "$.allocations[].task_keys[]",
+      "kind": "history",
+      "summary": "元のタスクと繰越先を日付付きで記録する。タスク削除後も系列の識別子で実績を照合できる。",
+      "fields": [
+        [
+          "date",
+          "日付",
+          "key",
+          "タスクの所有日"
+        ],
+        [
+          "task_id",
+          "タスクID",
+          "key",
+          "date と組でタスクを特定する"
+        ],
+        [
+          "親の id",
+          "割当ID",
+          "derived",
+          "タスク系列を持つ割当。要素内には重ねて保存しない"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_service.py:165",
+        "app_core/roadmap_service.py:172",
+        "app_core/roadmap_service.py:432",
+        "app_core/roadmap_service.py:523",
+        "app_core/roadmap_service.py:587"
+      ]
+    },
+    {
+      "id": "roadmap-schedule-history",
+      "domain": "roadmap",
+      "title": "工程の日程変更履歴",
+      "storage": "settings/study_roadmap.json",
+      "json": "$.items[].schedule_history[]",
+      "kind": "history",
+      "summary": "日程変更のたびに直前の開始・終了予定を追記する。工程内の配列位置で区別する。",
+      "fields": [
+        [
+          "start_date",
+          "日付",
+          "attribute",
+          "変更前の開始予定"
+        ],
+        [
+          "end_date",
+          "日付",
+          "attribute",
+          "変更前の終了予定"
+        ],
+        [
+          "changed_at",
+          "日時文字列",
+          "attribute",
+          "日程を変更した時刻"
+        ],
+        [
+          "配列位置",
+          "整数",
+          "derived",
+          "明細に固有IDがないため工程内の位置で区別"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_service.py:146",
+        "app_core/roadmap_service.py:273",
+        "app_core/roadmap_planning.py:324"
+      ]
+    },
+    {
+      "id": "roadmap-calendar",
+      "domain": "roadmap",
+      "title": "学習可能時間の設定",
+      "storage": "settings/study_roadmap.json",
+      "json": "$.calendar",
+      "kind": "setting",
+      "summary": "学習可能時間から配分の候補を計算する。曜日の値を例外日が上書きできる。",
+      "fields": [
+        [
+          "weekly_minutes",
+          "整数[7]・分",
+          "attribute",
+          "月曜日を0、日曜日を6とする曜日別設定"
+        ],
+        [
+          "overrides",
+          "日付→整数・分の辞書",
+          "attribute",
+          "指定した暦日の上書き値"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_planning.py:82",
+        "app_core/roadmap_planning.py:105",
+        "app_core/roadmap_planning.py:341"
+      ]
+    },
+    {
+      "id": "weekday-capacity",
+      "domain": "roadmap",
+      "title": "曜日別の学習可能時間",
+      "storage": "settings/study_roadmap.json",
+      "json": "$.calendar.weekly_minutes[曜日番号]",
+      "kind": "setting",
+      "summary": "曜日ごとの標準の学習可能分数。",
+      "fields": [
+        [
+          "配列位置",
+          "整数 0〜6",
+          "key",
+          "曜日番号。月曜日が0"
+        ],
+        [
+          "要素の値",
+          "整数 0〜1440・分",
+          "attribute",
+          "その曜日の学習可能分数"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_planning.py:82",
+        "app_core/roadmap_planning.py:105"
+      ]
+    },
+    {
+      "id": "date-capacity",
+      "domain": "roadmap",
+      "title": "例外日の学習可能時間",
+      "storage": "settings/study_roadmap.json",
+      "json": "$.calendar.overrides[日付]",
+      "kind": "setting",
+      "summary": "その日だけ曜日別設定を上書きする。",
+      "fields": [
+        [
+          "辞書キー",
+          "日付（ISO）",
+          "key",
+          "例外日"
+        ],
+        [
+          "辞書値",
+          "整数 0〜1440・分",
+          "attribute",
+          "特定日に使う分数。0分も明示的な上書き"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_planning.py:96",
+        "app_core/roadmap_planning.py:105"
+      ]
+    },
+    {
+      "id": "roadmap-item-actual",
+      "domain": "roadmap",
+      "title": "ロードマップの工程実績",
+      "storage": "画面で集計・保存ファイルなし",
+      "json": "build_actuals() の集計結果",
+      "kind": "derived",
+      "summary": "タスクに結び付く通常セッションの秒数を工程へ集める。工程の進捗値は別に保持する。",
+      "fields": [
+        [
+          "item_id",
+          "工程ID",
+          "key",
+          "seconds、counts、allocation_counts 等の工程別辞書キー"
+        ],
+        [
+          "seconds",
+          "数値・秒",
+          "derived",
+          "解決できた通常セッションの実時間合計"
+        ],
+        [
+          "counts",
+          "整数",
+          "derived",
+          "採用セッションの件数"
+        ],
+        [
+          "allocation_counts",
+          "整数",
+          "derived",
+          "有効な割当件数"
+        ],
+        [
+          "task_counts",
+          "整数",
+          "derived",
+          "見つかった日別タスクの数"
+        ],
+        [
+          "broken_allocation_counts",
+          "整数",
+          "derived",
+          "不整合や対象不在の割当件数"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_service.py:503",
+        "app_core/roadmap_service.py:572",
+        "app_core/roadmap_service.py:611"
+      ]
+    },
+    {
+      "id": "day-plan",
+      "domain": "study",
+      "title": "日別計画",
+      "storage": "daily_plans/YYYY/MM/YYYYMMDD.json",
+      "json": "$",
+      "kind": "record",
+      "summary": "1日1ファイル。目標時間や復習対象を持ち、その日のタスクを内包する。",
+      "fields": [
+        [
+          "plan_id",
+          "文字列",
+          "id",
+          "原則 plan_YYYYMMDD。計画全体で一意を検査"
+        ],
+        [
+          "date",
+          "日付",
+          "key",
+          "ファイルの所有日。保存パスを決める"
+        ],
+        [
+          "target_total_minutes",
+          "整数・分",
+          "attribute",
+          "1日の学習目標"
+        ],
+        [
+          "focus_subjects[]",
+          "文字列[]",
+          "attribute",
+          "重点科目。自由入力の名称"
+        ],
+        [
+          "materials[]",
+          "文字列[]",
+          "attribute",
+          "使用する教材。自由入力の名称"
+        ],
+        [
+          "tasks",
+          "配列",
+          "attribute",
+          "この日に所属するタスク"
+        ],
+        [
+          "review_note_ids[]",
+          "ノートID[]",
+          "ref",
+          "その日の復習ノート"
+        ],
+        [
+          "review_card_ids[]",
+          "カードID[]",
+          "ref",
+          "その日の復習カード"
+        ],
+        [
+          "consultation_memos",
+          "配列（任意）",
+          "attribute",
+          "採用した相談提案のメモ。proposal_idで照合"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "作成日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列",
+          "attribute",
+          "最終更新日時"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:719",
+        "data_utils.py:724",
+        "data_utils.py:820",
+        "pages/09_今日の学習プラン.py:528",
+        "app_core/integrity_rules.py:737",
+        "app_core/consultation_proposal_service.py:211"
+      ]
+    },
+    {
+      "id": "task",
+      "domain": "study",
+      "title": "日別タスク",
+      "storage": "daily_plans/YYYY/MM/YYYYMMDD.json",
+      "json": "$.tasks[]",
+      "kind": "record",
+      "summary": "計画内の1件。タスクIDと所属日で結ぶ。同じ元タスクを繰り越すと、別のタスクIDになる。",
+      "fields": [
+        [
+          "task_id",
+          "文字列",
+          "id",
+          "新規 task_日付_uUUID。旧の日付＋連番も残す"
+        ],
+        [
+          "所有日",
+          "日付",
+          "derived",
+          "親計画の date。タスク内には通常重ねて保存しない"
+        ],
+        [
+          "title",
+          "文字列",
+          "attribute",
+          "表示するタスク名"
+        ],
+        [
+          "subject",
+          "文字列",
+          "legacy",
+          "IDとは別の旧・自由入力科目名"
+        ],
+        [
+          "material",
+          "文字列",
+          "legacy",
+          "IDとは別の旧・自由入力教材名"
+        ],
+        [
+          "planned_minutes",
+          "整数・分",
+          "attribute",
+          "予定時間"
+        ],
+        [
+          "status",
+          "選択値",
+          "attribute",
+          "not_started／in_progress／done／pending。旧 paused は pending として読む"
+        ],
+        [
+          "is_active",
+          "真偽値（任意）",
+          "attribute",
+          "false のタスクは計測画面からの厳密な紐づけに使えない"
+        ],
+        [
+          "carried_from_task_id",
+          "タスクID（空欄可）",
+          "ref",
+          "繰越元のID。元タスクが削除されても履歴として残りうる"
+        ],
+        [
+          "roadmap_item_id",
+          "工程ID（任意）",
+          "ref",
+          "割当元の工程"
+        ],
+        [
+          "roadmap_allocation_id",
+          "割当ID（任意）",
+          "ref",
+          "ロードマップから来たタスクが参照する割当"
+        ],
+        [
+          "linked_note_ids[]",
+          "ノートID[]",
+          "ref",
+          "関連ノート"
+        ],
+        [
+          "linked_session_ids[]",
+          "セッションID[]",
+          "ref",
+          "関連付け済みの実績。セッションからの参照の逆側"
+        ],
+        [
+          "updated_at",
+          "日時文字列（任意）",
+          "attribute",
+          "関連解除等で記録される更新時刻"
+        ],
+        [
+          "project_id",
+          "文字列（空欄可）",
+          "ref",
+          "プロジェクトを特定する分類ID"
+        ],
+        [
+          "subject_id",
+          "文字列（空欄可）",
+          "ref",
+          "科目を特定する分類ID"
+        ],
+        [
+          "material_id",
+          "文字列（空欄可）",
+          "ref",
+          "教材を特定する分類ID"
+        ],
+        [
+          "unit_id",
+          "文字列（空欄可）",
+          "ref",
+          "単元を特定する分類ID"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:778",
+        "data_utils.py:845",
+        "app_core/ids.py:68",
+        "pages/09_今日の学習プラン.py:558",
+        "app_core/roadmap_service.py:415",
+        "app_core/study_log_editor.py:406"
+      ]
+    },
+    {
+      "id": "study-log-file",
+      "domain": "study",
+      "title": "日別の勉強ログファイル",
+      "storage": "study_logs/YYYY/MM/YYYYMMDD.json",
+      "json": "$",
+      "kind": "file",
+      "summary": "通常の勉強セッションを日付で配置する。旧ファイルには外側の属性や非記録値があり、元の構造を保存時も維持する。",
+      "fields": [
+        [
+          "ファイル名の日付",
+          "日付",
+          "key",
+          "所属する日。開始時刻の分析日とは用途が異なる"
+        ],
+        [
+          "通常の配列",
+          "配列",
+          "attribute",
+          "セッションを並べる"
+        ],
+        [
+          "sessions",
+          "配列（旧ラッパー形式）",
+          "legacy",
+          "外側のメタデータを持つときのセッション格納位置"
+        ],
+        [
+          "単一レコード",
+          "オブジェクト（旧形式）",
+          "legacy",
+          "1件だけをルートに保存した旧構造"
+        ],
+        [
+          "__source_file",
+          "相対パス（CSV出力用）",
+          "derived",
+          "セッションの出力と元ファイル情報を対応させる"
+        ]
+      ],
+      "refs": [
+        "app_core/study_log_service.py:125",
+        "app_core/study_record_reader.py:21",
+        "data_utils.py:665",
+        "app_core/export_service.py:140"
+      ]
+    },
+    {
+      "id": "session",
+      "domain": "study",
+      "title": "通常の勉強セッション",
+      "storage": "study_logs/YYYY/MM/YYYYMMDD.json",
+      "json": "$[]／$.sessions[]／$（単一旧形式）",
+      "kind": "record",
+      "summary": "計測・手動入力・旧版CSV取込の1回分。編集で日別ファイルを移ってもセッションIDは変えない。",
+      "fields": [
+        [
+          "session_id",
+          "文字列（旧データで欠損可）",
+          "id",
+          "全日付の現行記録・ごみ箱・ID予約を参照して採番"
+        ],
+        [
+          "start_at",
+          "日時文字列",
+          "key",
+          "学習開始時刻。書込ルートと分析日の算出に使う"
+        ],
+        [
+          "end_at",
+          "日時文字列",
+          "attribute",
+          "学習終了時刻"
+        ],
+        [
+          "duration_sec",
+          "数値・秒",
+          "attribute",
+          "正味の実時間。開始・終了の差だけでは決まらない"
+        ],
+        [
+          "hourly_rate",
+          "数値・円/時",
+          "attribute",
+          "当時の換算時給"
+        ],
+        [
+          "money",
+          "数値・円",
+          "attribute",
+          "換算額。通常記録の合計に使う"
+        ],
+        [
+          "normal_money",
+          "数値・円（任意）",
+          "attribute",
+          "通常時間分の金額"
+        ],
+        [
+          "overtime_money",
+          "数値・円（任意）",
+          "attribute",
+          "上乗せ計算対象分の金額"
+        ],
+        [
+          "memo",
+          "文字列（任意）",
+          "attribute",
+          "学習内容など"
+        ],
+        [
+          "linked_task_date",
+          "日付（空欄・旧記録で欠損可）",
+          "ref",
+          "選択したタスクの所有日。セッション開始日と別"
+        ],
+        [
+          "linked_task_id",
+          "タスクID（空欄・旧記録で欠損可）",
+          "ref",
+          "関連タスク。日付と組で解決。明示空欄は解除扱い"
+        ],
+        [
+          "linked_note_ids[]",
+          "ノートID[]",
+          "ref",
+          "関連ノート"
+        ],
+        [
+          "condition",
+          "オブジェクト（任意）",
+          "attribute",
+          "保存時に確定した学習条件"
+        ],
+        [
+          "money_policy",
+          "オブジェクト（任意）",
+          "attribute",
+          "金額再計算に使える当時の規則"
+        ],
+        [
+          "import_metadata",
+          "オブジェクト（取込時のみ）",
+          "attribute",
+          "旧CSVの来歴"
+        ],
+        [
+          "category",
+          "文字列（任意）",
+          "legacy",
+          "分析・外部共有の一部で参照する旧カテゴリ名"
+        ],
+        [
+          "io_type",
+          "文字列（任意）",
+          "legacy",
+          "条件分析で補完する旧入力／出力区分"
+        ],
+        [
+          "id",
+          "文字列または数値（旧値）",
+          "legacy",
+          "可視化で session_id がない場合に照合する"
+        ],
+        [
+          "note_id",
+          "ノートID（旧値）",
+          "legacy",
+          "学習蓄積の可視化で読む単一形式の参照"
+        ],
+        [
+          "notebook_page_id",
+          "ノートID（旧値）",
+          "legacy",
+          "学習蓄積の可視化で読む互換参照"
+        ],
+        [
+          "source_file",
+          "パス文字列",
+          "derived",
+          "全件読込時に元ファイルを付ける属性"
+        ],
+        [
+          "__record_index",
+          "整数",
+          "derived",
+          "データ出力の元ファイル内の位置。セッションIDとは別"
+        ],
+        [
+          "project_id",
+          "文字列（空欄可）",
+          "ref",
+          "プロジェクトを特定する分類ID"
+        ],
+        [
+          "subject_id",
+          "文字列（空欄可）",
+          "ref",
+          "科目を特定する分類ID"
+        ],
+        [
+          "material_id",
+          "文字列（空欄可）",
+          "ref",
+          "教材を特定する分類ID"
+        ],
+        [
+          "unit_id",
+          "文字列（空欄可）",
+          "ref",
+          "単元を特定する分類ID"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "作成日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列",
+          "attribute",
+          "最終更新日時"
+        ]
+      ],
+      "refs": [
+        "app_core/study_log_service.py:125",
+        "app_core/study_log_service.py:154",
+        "app_core/study_log_service.py:265",
+        "data_utils.py:623",
+        "data_utils.py:706",
+        "pages/01_時は金なり｜秒給カウンター.py:324",
+        "pages/01_時は金なり｜秒給カウンター.py:747",
+        "pages/01_時は金なり｜秒給カウンター.py:784",
+        "pages/02_勉強ログ.py:472",
+        "app_core/performance_analysis_service.py:202",
+        "app_core/learning_visual_service.py:270",
+        "app_core/study_log_editor.py:300",
+        "app_core/export_service.py:140"
+      ]
+    },
+    {
+      "id": "session-condition",
+      "domain": "study",
+      "title": "セッションに保存した学習条件",
+      "storage": "study_logs/YYYY/MM/YYYYMMDD.json",
+      "json": "一つのセッションの condition",
+      "kind": "record",
+      "summary": "当時の入力をセッションに内包する。健康ログを後で直してもこの値は連動して差し替わらない。",
+      "fields": [
+        [
+          "effort",
+          "数値（任意）",
+          "attribute",
+          "学習の取り組み度"
+        ],
+        [
+          "environment",
+          "文字列（任意）",
+          "attribute",
+          "学習環境"
+        ],
+        [
+          "sleep_hours",
+          "数値・時（任意）",
+          "attribute",
+          "入力した睡眠時間"
+        ],
+        [
+          "alcohol_yesterday",
+          "文字列（任意）",
+          "attribute",
+          "前日の飲酒。計測対象日の健康ログから初期入力できる"
+        ],
+        [
+          "mood",
+          "文字列／数値（任意）",
+          "attribute",
+          "新規UIの気分は1〜5の文字列。旧CSVからは数値として取り込む"
+        ],
+        [
+          "category",
+          "文字列（任意）",
+          "key",
+          "勉強カテゴリの入力名。分析時に別カタログで旧名も照合"
+        ],
+        [
+          "io_type",
+          "文字列（任意）",
+          "attribute",
+          "インプット／アウトプット／両方"
+        ],
+        [
+          "legacy_sleep_band",
+          "文字列（旧記録のみ）",
+          "legacy",
+          "旧CSVの睡眠区分を保持する"
+        ]
+      ],
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:281",
+        "pages/01_時は金なり｜秒給カウンター.py:615",
+        "pages/01_時は金なり｜秒給カウンター.py:755",
+        "pages/02_勉強ログ.py:461",
+        "app_core/performance_analysis_service.py:202",
+        "pages/01_時は金なり｜秒給カウンター.py:614",
+        "app_core/legacy_study_csv.py:176"
+      ]
+    },
+    {
+      "id": "session-money-policy",
+      "domain": "study",
+      "title": "セッションの金額計算設定",
+      "storage": "study_logs/YYYY/MM/YYYYMMDD.json",
+      "json": "一つのセッションの money_policy",
+      "kind": "record",
+      "summary": "保存時点の上乗せ計算を固定する。古い記録には入っていない場合がある。",
+      "fields": [
+        [
+          "overtime_enabled",
+          "真偽値",
+          "attribute",
+          "上乗せ計算を使うか"
+        ],
+        [
+          "threshold_hours",
+          "数値・時",
+          "attribute",
+          "それ以降に上乗せ対象となる時間のしきい値"
+        ],
+        [
+          "multiplier",
+          "数値",
+          "attribute",
+          "上乗せ倍率"
+        ]
+      ],
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:750",
+        "app_core/study_log_service.py:67",
+        "app_core/study_log_service.py:193",
+        "app_core/study_log_service.py:280"
+      ]
+    },
+    {
+      "id": "session-id-reservation",
+      "domain": "study",
+      "title": "セッションIDの予約",
+      "storage": "backups/study_session_ids.json",
+      "json": "$[]",
+      "kind": "history",
+      "summary": "過去の移動、削除、編集の中断をまたいで、既存IDを再利用させない。ごみ箱・現行セッションのIDも採番時に確認する。",
+      "fields": [
+        [
+          "配列の値",
+          "セッションID",
+          "id",
+          "永続の予約集合に含める session_id"
+        ]
+      ],
+      "refs": [
+        "app_core/study_log_service.py:154",
+        "app_core/study_log_service.py:162",
+        "app_core/study_log_editor.py:680",
+        "app_core/legacy_study_import.py:510"
+      ]
+    },
+    {
+      "id": "study-day-total",
+      "domain": "study",
+      "title": "日別の学習時間集計",
+      "storage": "画面で集計・保存ファイルなし",
+      "json": "日付別の集計結果",
+      "kind": "derived",
+      "summary": "ホーム等では通常記録と時間が分かるざっくり記録を加算する。稼働日数や欠測の定義は画面・指標により異なる。",
+      "fields": [
+        [
+          "date",
+          "日付",
+          "key",
+          "各日時を解釈した日、またはざっくり記録の study_date"
+        ],
+        [
+          "通常記録の秒数",
+          "数値・秒",
+          "derived",
+          "セッションの duration_sec から算出"
+        ],
+        [
+          "ざっくり記録の秒数",
+          "数値・秒",
+          "derived",
+          "時間が入力された個別行の duration_sec から算出"
+        ],
+        [
+          "today の計測中・一時停止分",
+          "数値・秒",
+          "derived",
+          "タイマーの画面表示にのみ加わる未保存の時間"
+        ],
+        [
+          "学習の有無・未記録",
+          "状態",
+          "derived",
+          "実績ゼロと未記録、将来日を区別して扱う分析がある"
+        ]
+      ],
+      "refs": [
+        "app_core/timer_study_summary.py:25",
+        "app_core/performance_analysis_service.py:131",
+        "app_core/performance_analysis_service.py:403",
+        "docs/current-specification.md:475"
+      ]
+    },
+    {
+      "id": "rough-file",
+      "domain": "rough-study",
+      "title": "ざっくり記録の確定ファイル",
+      "storage": "rough_study_logs/batches.json",
+      "json": "$",
+      "kind": "file",
+      "summary": "確定した一括記録と、保存・更新・削除の再送を識別する操作履歴を保存する。",
+      "fields": [
+        [
+          "schema_version",
+          "整数",
+          "version",
+          "現在は1"
+        ],
+        [
+          "batches",
+          "辞書",
+          "attribute",
+          "batch_idで一括記録を格納"
+        ],
+        [
+          "operations",
+          "辞書",
+          "attribute",
+          "operation_idで操作の受領情報を格納"
+        ]
+      ],
+      "refs": [
+        "app_core/rough_study_service.py:28",
+        "app_core/rough_study_service.py:36"
+      ]
+    },
+    {
+      "id": "rough-batch",
+      "domain": "rough-study",
+      "title": "ざっくり一括記録",
+      "storage": "rough_study_logs/batches.json",
+      "json": "$.batches[batch_id]",
+      "kind": "record",
+      "summary": "週まとめ、または期間からの一括入力をまとめて管理する。修正単位はバッチ全体。",
+      "fields": [
+        [
+          "batch_id",
+          "UUID文字列",
+          "id",
+          "batches の辞書キーと同じ値"
+        ],
+        [
+          "revision",
+          "整数",
+          "version",
+          "新規1、編集時に1加算"
+        ],
+        [
+          "kind",
+          "選択値",
+          "attribute",
+          "week＝週まとめ、period＝期間入力。既存バッチでは変更不可"
+        ],
+        [
+          "rows",
+          "配列",
+          "attribute",
+          "確定する日別の行。1件以上"
+        ],
+        [
+          "period",
+          "オブジェクト または null",
+          "attribute",
+          "period では入力元の期間を持つ。week は null"
+        ],
+        [
+          "period.start_date",
+          "日付（期間入力のみ）",
+          "attribute",
+          "選択期間の開始日"
+        ],
+        [
+          "period.end_date",
+          "日付（期間入力のみ）",
+          "attribute",
+          "選択期間の終了日"
+        ],
+        [
+          "period.average_minutes",
+          "整数・分（期間入力のみ）",
+          "attribute",
+          "1日平均の入力値"
+        ],
+        [
+          "period.weekdays_only",
+          "真偽値（期間入力のみ）",
+          "attribute",
+          "平日のみを選択したか"
+        ],
+        [
+          "created_at",
+          "日時文字列",
+          "attribute",
+          "作成日時"
+        ],
+        [
+          "updated_at",
+          "日時文字列",
+          "attribute",
+          "最終更新日時"
+        ]
+      ],
+      "refs": [
+        "app_core/rough_study_service.py:165",
+        "app_core/rough_study_service.py:171",
+        "app_core/rough_study_service.py:195",
+        "app_core/rough_study_service.py:280"
+      ]
+    },
+    {
+      "id": "rough-row",
+      "domain": "rough-study",
+      "title": "ざっくり記録の個別行",
+      "storage": "rough_study_logs/batches.json",
+      "json": "$.batches[batch_id].rows[]",
+      "kind": "record",
+      "summary": "日時の分からない学習を日ごとに保存する。同日に複数行を持てる。開始・終了時刻や換算金額は持たない。",
+      "fields": [
+        [
+          "record_id",
+          "UUID文字列",
+          "id",
+          "バッチ内の個別行を特定し、編集で保持する"
+        ],
+        [
+          "batch_id",
+          "UUID文字列",
+          "derived",
+          "所属する親バッチ。個別行の読込・CSV出力に補う"
+        ],
+        [
+          "study_date",
+          "日付",
+          "key",
+          "学習した日。日別集計の照合に使う"
+        ],
+        [
+          "duration_sec",
+          "整数・秒 または null",
+          "attribute",
+          "時間ありは正の秒数。null は時間未記録"
+        ],
+        [
+          "estimated",
+          "真偽値",
+          "attribute",
+          "時間に概算の印をつけているか。時間が未記録なら false"
+        ],
+        [
+          "memo",
+          "文字列",
+          "attribute",
+          "記録の内容"
+        ],
+        [
+          "project_id",
+          "文字列（空欄可）",
+          "ref",
+          "プロジェクトを特定する分類ID"
+        ],
+        [
+          "subject_id",
+          "文字列（空欄可）",
+          "ref",
+          "科目を特定する分類ID"
+        ],
+        [
+          "material_id",
+          "文字列（空欄可）",
+          "ref",
+          "教材を特定する分類ID"
+        ],
+        [
+          "unit_id",
+          "文字列（空欄可）",
+          "ref",
+          "単元を特定する分類ID"
+        ]
+      ],
+      "refs": [
+        "app_core/rough_study_service.py:67",
+        "app_core/rough_study_service.py:129",
+        "app_core/rough_study_service.py:195",
+        "app_core/rough_study_service.py:289",
+        "app_core/export_service.py:673"
+      ]
+    },
+    {
+      "id": "rough-receipt",
+      "domain": "rough-study",
+      "title": "ざっくり記録の操作受領情報",
+      "storage": "rough_study_logs/batches.json",
+      "json": "$.operations[operation_id]",
+      "kind": "history",
+      "summary": "同じID・同じ内容の再送を認識する。削除後も履歴は残るため、バッチが現存しない場合がある。",
+      "fields": [
+        [
+          "辞書キー / operation_id",
+          "UUID文字列",
+          "id",
+          "操作を識別する変数名。値オブジェクト内にIDを重ねて保存しない"
+        ],
+        [
+          "fingerprint",
+          "SHA-256",
+          "key",
+          "操作の種類・入力・版などから算出。同じIDで違う内容なら競合とする"
+        ],
+        [
+          "batch_id",
+          "UUID文字列",
+          "ref",
+          "操作の対象バッチ"
+        ],
+        [
+          "revision",
+          "整数",
+          "version",
+          "確定した版。削除時は削除前に確認した版"
+        ]
+      ],
+      "refs": [
+        "app_core/rough_study_service.py:217",
+        "app_core/rough_study_service.py:230",
+        "app_core/rough_study_service.py:235",
+        "app_core/rough_study_service.py:269",
+        "app_core/rough_study_service.py:298",
+        "app_core/rough_study_service.py:306"
+      ]
+    },
+    {
+      "id": "rough-draft",
+      "domain": "rough-study",
+      "title": "ざっくり記録の下書き",
+      "storage": "rough_study_logs/drafts.json",
+      "json": "$.drafts[下書きキー]",
+      "kind": "record",
+      "summary": "確定ファイルから分かれた編集途中の入力。週ごと、全体で1つの期間案、編集対象バッチごとの下書きがある。",
+      "fields": [
+        [
+          "辞書キー",
+          "文字列",
+          "key",
+          "week:月曜の日付／period／edit:バッチID"
+        ],
+        [
+          "kind",
+          "選択値",
+          "attribute",
+          "week または period"
+        ],
+        [
+          "start",
+          "日付",
+          "attribute",
+          "入力期間の開始日"
+        ],
+        [
+          "end",
+          "日付",
+          "attribute",
+          "入力期間の終了日"
+        ],
+        [
+          "rows",
+          "配列",
+          "attribute",
+          "下書きの行"
+        ],
+        [
+          "period",
+          "オブジェクト または null",
+          "attribute",
+          "期間入力の設定"
+        ],
+        [
+          "defaults",
+          "配列",
+          "attribute",
+          "初期の行の候補"
+        ],
+        [
+          "batch",
+          "オブジェクト または null",
+          "attribute",
+          "既存バッチ編集なら対象バッチとその版"
+        ],
+        [
+          "batch.batch_id",
+          "UUID文字列（編集時）",
+          "ref",
+          "編集対象のバッチ"
+        ],
+        [
+          "batch.revision",
+          "整数（編集時）",
+          "version",
+          "保存前に照合するバッチの版"
+        ],
+        [
+          "approved",
+          "配列 または null",
+          "attribute",
+          "確定前に確認した候補行"
+        ],
+        [
+          "operation_id",
+          "UUID文字列",
+          "key",
+          "確定を再送しても識別できる操作ID"
+        ],
+        [
+          "existing",
+          "日付→オブジェクトの辞書",
+          "attribute",
+          "確認した既存記録の情報"
+        ],
+        [
+          "rows[].input_id",
+          "hex／週入力の行",
+          "key",
+          "編集中の行を更新前後で照合。下書きの rows とともに保存される。"
+        ],
+        [
+          "rows[].original_subject_id",
+          "string／任意",
+          "legacy",
+          "以前の科目との変化をUIで判定する。"
+        ],
+        [
+          "settings.settings_id",
+          "hex／期間の下書き",
+          "key",
+          "期間設定のフォームの識別子。期間の設定と明細を含む下書きにも残る。"
+        ],
+        [
+          "settings_open / draft",
+          "bool + object | null",
+          "attribute",
+          "期間用の下書きの表示状態と入力された内容。"
+        ]
+      ],
+      "refs": [
+        "app_core/rough_study_drafts.py:15",
+        "app_core/rough_study_drafts.py:23",
+        "app_core/rough_study_drafts.py:38",
+        "app_core/rough_study_ui.py:72",
+        "app_core/rough_study_ui.py:615",
+        "app_core/rough_study_ui.py:839",
+        "app_core/rough_study_ui.py:156",
+        "app_core/rough_study_ui.py:709",
+        "app_core/rough_study_ui.py:794"
+      ]
+    },
+    {
+      "id": "stat-practice-day",
+      "domain": "statistics",
+      "title": "統計演習の日別履歴",
+      "storage": "statistics_practice/YYYY/MM/YYYYMMDD.json",
+      "json": "$",
+      "kind": "file",
+      "summary": "解答した日のファイルに複数の解答を蓄える。学習データの対象期間とは別の日付。",
+      "fields": [
+        [
+          "schema_version",
+          "整数",
+          "version",
+          "保存形式の版"
+        ],
+        [
+          "date",
+          "日付",
+          "key",
+          "ファイルの所有日。書き込む日と一致させる"
+        ],
+        [
+          "attempts",
+          "配列",
+          "attribute",
+          "採点済み解答の一覧"
+        ]
+      ],
+      "refs": [
+        "app_core/statistics_practice_service.py:98",
+        "app_core/statistics_practice_service.py:1510",
+        "app_core/statistics_practice_service.py:1589"
+      ]
+    },
+    {
+      "id": "stat-attempt",
+      "domain": "statistics",
+      "title": "統計演習の解答",
+      "storage": "statistics_practice/YYYY/MM/YYYYMMDD.json",
+      "json": "$.attempts[]",
+      "kind": "record",
+      "summary": "採点後に1件を追記する。固定した問題内容、実際の入力値、採点結果を保存する。",
+      "fields": [
+        [
+          "attempt_id",
+          "stat_attempt_…",
+          "id",
+          "採点保存ごとにUUIDで発行"
+        ],
+        [
+          "attempted_at",
+          "日時文字列",
+          "attribute",
+          "採点日時"
+        ],
+        [
+          "date",
+          "日付",
+          "key",
+          "解答日。旧読込は attempted_at も使う"
+        ],
+        [
+          "problem_id",
+          "stat_problem_…",
+          "ref",
+          "対象の固定問題"
+        ],
+        [
+          "template_id",
+          "文字列",
+          "ref",
+          "問題テンプレート"
+        ],
+        [
+          "topic",
+          "文字列",
+          "attribute",
+          "出題の分野"
+        ],
+        [
+          "title",
+          "文字列",
+          "attribute",
+          "問題タイトル"
+        ],
+        [
+          "period",
+          "日付範囲",
+          "attribute",
+          "問題が参照した学習データの期間"
+        ],
+        [
+          "answers",
+          "設問キー→JSON値の辞書",
+          "attribute",
+          "問題内の key ごとに回答を保存"
+        ],
+        [
+          "grade",
+          "オブジェクト",
+          "attribute",
+          "得点・正誤・設問別の採点結果"
+        ],
+        [
+          "grade.earned_points",
+          "数値",
+          "attribute",
+          "獲得した素点"
+        ],
+        [
+          "grade.max_points",
+          "数値",
+          "attribute",
+          "素点の満点"
+        ],
+        [
+          "grade.all_correct",
+          "真偽値",
+          "attribute",
+          "全設問で正解したか"
+        ],
+        [
+          "grade.parts",
+          "配列",
+          "attribute",
+          "設問別結果"
+        ],
+        [
+          "score",
+          "数値",
+          "attribute",
+          "100点換算の保存値"
+        ],
+        [
+          "max_score",
+          "数値",
+          "attribute",
+          "表示上の満点100点"
+        ],
+        [
+          "correct_count",
+          "整数",
+          "attribute",
+          "正答数"
+        ],
+        [
+          "total_parts",
+          "整数",
+          "attribute",
+          "設問数"
+        ],
+        [
+          "problem_snapshot",
+          "オブジェクト",
+          "attribute",
+          "問題スナップショット。後日参照時にも当時の内容を使う"
+        ]
+      ],
+      "refs": [
+        "app_core/statistics_practice_service.py:1514",
+        "app_core/statistics_practice_service.py:1560",
+        "app_core/statistics_practice_service.py:1623",
+        "app_core/statistics_practice_service.py:1497"
+      ]
+    },
+    {
+      "id": "stat-template",
+      "domain": "statistics",
+      "title": "統計演習の問題テンプレート",
+      "storage": "app_core/statistics_practice_service.py 等の定義",
+      "json": "_Template のカタログ",
+      "kind": "runtime",
+      "summary": "問題の種類を示すコード上の定義。解答履歴は template_id ごとに集計できる。",
+      "fields": [
+        [
+          "template_id",
+          "文字列",
+          "id",
+          "出題タイプを識別するコード"
+        ],
+        [
+          "topic",
+          "文字列",
+          "attribute",
+          "統計の分野"
+        ],
+        [
+          "title",
+          "文字列",
+          "attribute",
+          "テンプレート名"
+        ],
+        [
+          "builder",
+          "関数",
+          "attribute",
+          "元データと乱数から問題の材料を組み立てる"
+        ],
+        [
+          "data_origin",
+          "選択値",
+          "attribute",
+          "personal_logs または synthetic"
+        ]
+      ],
+      "refs": [
+        "app_core/statistics_practice_service.py:76",
+        "app_core/statistics_practice_service.py:1194",
+        "app_core/statistics_practice_service.py:1209",
+        "app_core/statistics_practice_supplement.py:400"
+      ]
+    },
+    {
+      "id": "stat-problem",
+      "domain": "statistics",
+      "title": "固定した出題内容",
+      "storage": "statistics_practice/YYYY/MM/YYYYMMDD.json",
+      "json": "$.attempts[].problem_snapshot",
+      "kind": "record",
+      "summary": "作問直後は画面状態にあり、解答保存後はその解答の内側に固定される。同じ問題内容が複数の解答に保存される場合がある。",
+      "fields": [
+        [
+          "problem_id",
+          "stat_problem_…",
+          "id",
+          "固定スナップショットのSHA-256先頭24文字由来"
+        ],
+        [
+          "template_id",
+          "文字列",
+          "ref",
+          "問題タイプ"
+        ],
+        [
+          "topic",
+          "文字列",
+          "attribute",
+          "分野"
+        ],
+        [
+          "topic_label",
+          "文字列",
+          "attribute",
+          "分野の表示名"
+        ],
+        [
+          "title",
+          "文字列",
+          "attribute",
+          "表示タイトル"
+        ],
+        [
+          "prompt",
+          "文字列",
+          "attribute",
+          "問題文"
+        ],
+        [
+          "observation_unit",
+          "文字列",
+          "attribute",
+          "日／セッションなどの観測単位"
+        ],
+        [
+          "period",
+          "日付範囲",
+          "attribute",
+          "学習データの対象期間"
+        ],
+        [
+          "period.start_date",
+          "日付",
+          "key",
+          "対象期間の開始日"
+        ],
+        [
+          "period.end_date",
+          "日付",
+          "key",
+          "対象期間の終了日"
+        ],
+        [
+          "data_columns",
+          "配列",
+          "attribute",
+          "出題時に固定した列定義"
+        ],
+        [
+          "data_rows",
+          "配列",
+          "attribute",
+          "出題時の標本。元セッションIDとの参照は保存しない"
+        ],
+        [
+          "answer_parts",
+          "配列",
+          "attribute",
+          "設問と採点条件"
+        ],
+        [
+          "hints",
+          "配列",
+          "attribute",
+          "出題時のヒント"
+        ],
+        [
+          "explanation",
+          "文字列",
+          "attribute",
+          "解説"
+        ],
+        [
+          "assumptions",
+          "配列",
+          "attribute",
+          "出題時に表示する前提"
+        ],
+        [
+          "snapshot.schema_version",
+          "整数",
+          "version",
+          "固定内容の形式"
+        ],
+        [
+          "snapshot.grading_contract_version",
+          "整数",
+          "version",
+          "採点規約の版"
+        ],
+        [
+          "snapshot.seed",
+          "整数",
+          "key",
+          "乱数の再現に使う値"
+        ],
+        [
+          "snapshot.source_key",
+          "文字列",
+          "key",
+          "データ候補の識別名。元記録IDではない"
+        ],
+        [
+          "snapshot.source_digest",
+          "SHA-256",
+          "key",
+          "表示データの列と行を固定した照合値"
+        ],
+        [
+          "snapshot.answer_key",
+          "配列",
+          "attribute",
+          "正解と採点条件の固定値"
+        ],
+        [
+          "snapshot.rounding",
+          "設問キー→オブジェクトの辞書",
+          "attribute",
+          "数値設問ごとの丸め・比較条件"
+        ],
+        [
+          "data_origin",
+          "選択値",
+          "attribute",
+          "実ログまたは架空データの種別"
+        ],
+        [
+          "data_origin_label",
+          "文字列",
+          "attribute",
+          "由来の表示名"
+        ],
+        [
+          "parameters",
+          "オブジェクト（任意）",
+          "attribute",
+          "問題のパラメータ"
+        ],
+        [
+          "calculation_spec",
+          "オブジェクト（任意）",
+          "attribute",
+          "計算手順の材料"
+        ],
+        [
+          "result_chart",
+          "オブジェクト（任意）",
+          "attribute",
+          "結果表示の図の材料"
+        ],
+        [
+          "selection",
+          "オブジェクト（任意）",
+          "attribute",
+          "出題を選択した根拠"
+        ]
+      ],
+      "refs": [
+        "app_core/statistics_practice_service.py:131",
+        "app_core/statistics_practice_service.py:1109",
+        "app_core/statistics_practice_service.py:1127",
+        "app_core/statistics_practice_service.py:1154",
+        "app_core/statistics_practice_service.py:1587",
+        "app_core/statistics_practice_service.py:1106"
+      ]
+    },
+    {
+      "id": "stat-answer-part",
+      "domain": "statistics",
+      "title": "出題の設問",
+      "storage": "statistics_practice/YYYY/MM/YYYYMMDD.json",
+      "json": "$.attempts[].problem_snapshot.answer_parts[]",
+      "kind": "record",
+      "summary": "同一問題内の key を解答と採点の対応に使う。規約は出題時に固定する。",
+      "fields": [
+        [
+          "key",
+          "文字列",
+          "key",
+          "問題内の設問キー"
+        ],
+        [
+          "kind",
+          "文字列",
+          "attribute",
+          "数値・選択式など"
+        ],
+        [
+          "label",
+          "文字列",
+          "attribute",
+          "設問名"
+        ],
+        [
+          "expected",
+          "JSON値",
+          "attribute",
+          "正解"
+        ],
+        [
+          "expected_text",
+          "文字列（任意）",
+          "attribute",
+          "丸め後の正解表示"
+        ],
+        [
+          "tolerance",
+          "数値（任意）",
+          "attribute",
+          "旧規約での許容差など"
+        ],
+        [
+          "decimals",
+          "整数（任意）",
+          "attribute",
+          "指定桁数"
+        ],
+        [
+          "rounding",
+          "文字列（任意）",
+          "attribute",
+          "採点時の丸め方法"
+        ],
+        [
+          "comparison",
+          "文字列（任意）",
+          "attribute",
+          "採点の比較規約"
+        ],
+        [
+          "input_domain",
+          "オブジェクト（任意）",
+          "attribute",
+          "範囲・整数など入力規約"
+        ],
+        [
+          "contract_version",
+          "整数（任意）",
+          "version",
+          "設問単位の採点規約の版"
+        ],
+        [
+          "unit",
+          "文字列（任意）",
+          "attribute",
+          "単位"
+        ],
+        [
+          "options",
+          "配列（任意）",
+          "attribute",
+          "選択式の候補"
+        ],
+        [
+          "weight",
+          "数値（任意）",
+          "attribute",
+          "配点"
+        ]
+      ],
+      "refs": [
+        "app_core/statistics_practice_service.py:494",
+        "app_core/statistics_practice_service.py:1109",
+        "app_core/statistics_practice_service.py:1119",
+        "app_core/statistics_practice_service.py:1436"
+      ]
+    },
+    {
+      "id": "stat-grade-part",
+      "domain": "statistics",
+      "title": "設問ごとの採点結果",
+      "storage": "statistics_practice/YYYY/MM/YYYYMMDD.json",
+      "json": "$.attempts[].grade.parts[]",
+      "kind": "record",
+      "summary": "保存した解答と固定問題に基づく設問別の判定。別の採点結果を代入できないよう保存前に再照合する。",
+      "fields": [
+        [
+          "key",
+          "文字列",
+          "key",
+          "同じ解答内の設問キー。固定問題の key に対応"
+        ],
+        [
+          "label",
+          "文字列",
+          "attribute",
+          "設問名"
+        ],
+        [
+          "kind",
+          "文字列",
+          "attribute",
+          "設問の型"
+        ],
+        [
+          "answer",
+          "JSON値 または null",
+          "attribute",
+          "入力した値"
+        ],
+        [
+          "expected",
+          "JSON値",
+          "attribute",
+          "正解"
+        ],
+        [
+          "correct",
+          "真偽値",
+          "attribute",
+          "正誤"
+        ],
+        [
+          "earned_points",
+          "数値",
+          "attribute",
+          "得点"
+        ],
+        [
+          "max_points",
+          "数値",
+          "attribute",
+          "配点"
+        ],
+        [
+          "feedback",
+          "文字列",
+          "attribute",
+          "採点の説明"
+        ]
+      ],
+      "refs": [
+        "app_core/statistics_practice_service.py:1483",
+        "app_core/statistics_practice_service.py:1514",
+        "app_core/statistics_practice_service.py:1555"
+      ]
+    },
+    {
+      "id": "roadmap-import-source",
+      "domain": "learning-imports",
+      "title": "AI計画取込みの入力行",
+      "storage": "利用者から受け取るロードマップJSON",
+      "json": "$.items[]／$.milestones[]",
+      "kind": "external",
+      "summary": "計画ファイル内の工程・節目を一括追加する。外部の ref とアプリ内の工程ID・節目IDは別。",
+      "fields": [
+        [
+          "ref",
+          "E＋2〜4桁 または M＋2〜4桁",
+          "key",
+          "工程はE、節目はM。入力ファイル内の種類別識別子"
+        ],
+        [
+          "predecessor_refs[]",
+          "工程の ref[]（工程のみ）",
+          "ref",
+          "同じファイル内の前提工程"
+        ],
+        [
+          "title",
+          "文字列",
+          "attribute",
+          "工程または節目の表示名"
+        ],
+        [
+          "classification",
+          "オブジェクト（工程のみ）",
+          "attribute",
+          "project・subject・material・unit の名称を持つ"
+        ],
+        [
+          "project",
+          "文字列 または null（節目のみ）",
+          "attribute",
+          "所属の名称"
+        ],
+        [
+          "memo",
+          "文字列",
+          "attribute",
+          "取込元のメモ"
+        ],
+        [
+          "source_fingerprint",
+          "SHA-256",
+          "derived",
+          "工程は内容と前提工程の指紋から、節目は内容から算出する。ref の振り直しでも照合できる"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_import.py:105",
+        "app_core/roadmap_import.py:125",
+        "app_core/roadmap_import.py:159",
+        "app_core/roadmap_import.py:190",
+        "app_core/roadmap_import.py:361"
+      ]
+    },
+    {
+      "id": "roadmap-import-mapping",
+      "domain": "learning-imports",
+      "title": "AI計画の分類対応候補",
+      "storage": "取り込みプレビュー（未確定）",
+      "json": "mappings[分類名の組のハッシュ]",
+      "kind": "runtime",
+      "summary": "同じ分類名の組を同じ候補として扱い、指示した分類IDへ変換する。確定工程に選んだ分類IDを記録する。",
+      "fields": [
+        [
+          "辞書キー",
+          "SHA-256",
+          "key",
+          "分類名の組に対するハッシュ"
+        ],
+        [
+          "names",
+          "オブジェクト",
+          "attribute",
+          "名前の組。project／subject／material／unit"
+        ],
+        [
+          "project_id",
+          "文字列（空欄可）",
+          "ref",
+          "プロジェクトを特定する分類ID"
+        ],
+        [
+          "subject_id",
+          "文字列（空欄可）",
+          "ref",
+          "科目を特定する分類ID"
+        ],
+        [
+          "material_id",
+          "文字列（空欄可）",
+          "ref",
+          "教材を特定する分類ID"
+        ],
+        [
+          "unit_id",
+          "文字列（空欄可）",
+          "ref",
+          "単元を特定する分類ID"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_import.py:316",
+        "app_core/roadmap_import.py:327",
+        "app_core/roadmap_import.py:346",
+        "app_core/roadmap_import.py:431",
+        "app_core/roadmap_import.py:468",
+        "app_core/roadmap_import.py:513"
+      ]
+    },
+    {
+      "id": "roadmap-import-batch",
+      "domain": "learning-imports",
+      "title": "AI計画の取込履歴",
+      "storage": "settings/roadmap_imports.json",
+      "json": "$.imports[]",
+      "kind": "history",
+      "summary": "実際に1件以上を追加した操作を記録する。操作を再送しても同じ内容を重複追加しない。",
+      "fields": [
+        [
+          "operation_id",
+          "UUID文字列",
+          "id",
+          "取込を確定する操作の識別子"
+        ],
+        [
+          "plan_title",
+          "文字列",
+          "attribute",
+          "入力計画の名前"
+        ],
+        [
+          "imported_at",
+          "日時文字列",
+          "attribute",
+          "取込履歴の日時"
+        ],
+        [
+          "bundle_fingerprint",
+          "SHA-256",
+          "key",
+          "取込元の行指紋を並び順に依存せずまとめた値"
+        ],
+        [
+          "items",
+          "整数",
+          "attribute",
+          "追加した工程数"
+        ],
+        [
+          "milestones",
+          "整数",
+          "attribute",
+          "追加した節目数"
+        ],
+        [
+          "existing",
+          "整数",
+          "attribute",
+          "既に取り込まれていた件数"
+        ],
+        [
+          "planned_minutes",
+          "整数・分",
+          "attribute",
+          "増加した工程の予定分数"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_import.py:262",
+        "app_core/roadmap_import.py:511",
+        "app_core/roadmap_import.py:543",
+        "app_core/roadmap_import.py:560"
+      ]
+    },
+    {
+      "id": "roadmap-import-record",
+      "domain": "learning-imports",
+      "title": "AI計画の取込済み行の指紋",
+      "storage": "settings/roadmap_imports.json",
+      "json": "$.records[source_fingerprint]",
+      "kind": "history",
+      "summary": "内容の指紋から以前の反映先を検索する。取り込んだ工程や節目が削除されても台帳を保持する。",
+      "fields": [
+        [
+          "辞書キー / source_fingerprint",
+          "SHA-256",
+          "id",
+          "取込元行の内容による照合の主キー"
+        ],
+        [
+          "collection",
+          "選択値",
+          "key",
+          "items または milestones。反映先の型を決める"
+        ],
+        [
+          "id",
+          "工程ID または 節目ID",
+          "ref",
+          "作成した実体"
+        ],
+        [
+          "operation_id",
+          "UUID文字列",
+          "ref",
+          "登録した取込操作"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_import.py:266",
+        "app_core/roadmap_import.py:284",
+        "app_core/roadmap_import.py:361",
+        "app_core/roadmap_import.py:384",
+        "app_core/roadmap_import.py:558"
+      ]
+    },
+    {
+      "id": "roadmap-import-origin",
+      "domain": "learning-imports",
+      "title": "工程・節目のAI計画取込来歴",
+      "storage": "settings/study_roadmap.json",
+      "json": "$.items[].roadmap_import／$.milestones[].roadmap_import",
+      "kind": "history",
+      "summary": "取込で作った工程や節目に入る履歴。台帳と同じ指紋を持つ。",
+      "fields": [
+        [
+          "source_fingerprint",
+          "SHA-256",
+          "ref",
+          "取込済み行を台帳のキーで照合"
+        ],
+        [
+          "operation_id",
+          "UUID文字列",
+          "ref",
+          "取込時の操作ID"
+        ],
+        [
+          "source_ref",
+          "E… または M…",
+          "key",
+          "入力ファイルの行識別子"
+        ],
+        [
+          "plan_title",
+          "文字列",
+          "attribute",
+          "元計画名"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_import.py:384",
+        "app_core/roadmap_import.py:469",
+        "app_core/roadmap_import.py:555"
+      ]
+    },
+    {
+      "id": "legacy-csv-row",
+      "domain": "learning-imports",
+      "title": "旧版セッションCSVの入力行",
+      "storage": "利用者から受け取る旧CSV",
+      "json": "セッションCSVの各行",
+      "kind": "external",
+      "summary": "旧形式の日付・時刻・秒数・換算値を照合して通常セッションへ変換する。入力ファイルの明細行番号を出所として持つ。",
+      "fields": [
+        [
+          "source_sha256",
+          "SHA-256",
+          "key",
+          "元セッションCSV全体の照合情報"
+        ],
+        [
+          "row_number",
+          "整数",
+          "key",
+          "元セッションCSVの行番号。両方を組み合わせて出所を示す"
+        ],
+        [
+          "fingerprint",
+          "SHA-256",
+          "derived",
+          "開始・終了・正規化した秒数・時給・金額・メモ・条件から算出"
+        ],
+        [
+          "start_dt／start",
+          "日時文字列",
+          "legacy",
+          "旧開始日時の列名"
+        ],
+        [
+          "end_dt／end",
+          "日時文字列",
+          "legacy",
+          "旧終了日時の列名"
+        ],
+        [
+          "date／日付",
+          "日付",
+          "legacy",
+          "旧日付の列名。開始日との整合を診断"
+        ],
+        [
+          "hourly_wage",
+          "数値・円/時",
+          "legacy",
+          "旧時給。hourly_rate へ変換"
+        ],
+        [
+          "duration_sec",
+          "数値・秒",
+          "legacy",
+          "通常セッションへ移す実時間"
+        ],
+        [
+          "money",
+          "数値・円",
+          "legacy",
+          "元の換算額を保つ"
+        ],
+        [
+          "cond_topic",
+          "文字列",
+          "legacy",
+          "旧分類。対応設定のキーになる"
+        ],
+        [
+          "__src",
+          "パス文字列（任意）",
+          "legacy",
+          "台帳が取り込むのは元ファイル名だけ"
+        ],
+        [
+          "cond_effort_10",
+          "文字列（任意）",
+          "legacy",
+          "取り組み度。1〜10の数値へ変換"
+        ],
+        [
+          "cond_mood_5",
+          "文字列（任意）",
+          "legacy",
+          "気分。1〜5の数値へ変換"
+        ],
+        [
+          "cond_env",
+          "文字列（任意）",
+          "legacy",
+          "学習環境の旧区分"
+        ],
+        [
+          "cond_sleep_band",
+          "文字列（任意）",
+          "legacy",
+          "legacy_sleep_band へ保存する旧睡眠区分"
+        ],
+        [
+          "cond_alcohol_yday",
+          "文字列（任意）",
+          "legacy",
+          "0／1から前日飲酒の「なし／あり」へ変換"
+        ],
+        [
+          "cond_io",
+          "文字列（任意）",
+          "legacy",
+          "インプット・アウトプットの旧区分"
+        ]
+      ],
+      "refs": [
+        "app_core/legacy_study_csv.py:216",
+        "app_core/legacy_study_csv.py:231",
+        "app_core/legacy_study_csv.py:255",
+        "app_core/legacy_study_csv.py:333",
+        "app_core/legacy_study_csv.py:391",
+        "app_core/legacy_study_import.py:349",
+        "app_core/legacy_study_csv.py:176"
+      ]
+    },
+    {
+      "id": "legacy-daily-summary-row",
+      "domain": "learning-imports",
+      "title": "旧版の日次集計CSV行",
+      "storage": "利用者から受け取る任意の日次集計CSV",
+      "json": "日次集計CSVの各行",
+      "kind": "external",
+      "summary": "セッション明細から集計した時間・金額・件数と日付で照合する。取込操作にはファイルの指紋を記録する。",
+      "fields": [
+        [
+          "summary_sha256",
+          "SHA-256",
+          "key",
+          "照合に用いた日次集計CSV全体の指紋"
+        ],
+        [
+          "row_number",
+          "整数",
+          "key",
+          "日次CSV内の行位置。セッションCSVの行番号とは別の範囲"
+        ],
+        [
+          "日付",
+          "日付",
+          "key",
+          "日次集計CSV内で同じ日付は重複不可"
+        ],
+        [
+          "セッション数",
+          "整数",
+          "attribute",
+          "その日の件数"
+        ],
+        [
+          "勉強時間(合計)",
+          "時:分:秒",
+          "attribute",
+          "日次合計時間の旧CSV列"
+        ],
+        [
+          "金額換算(合計・円)",
+          "数値・円",
+          "attribute",
+          "日次合計換算額の旧CSV列"
+        ]
+      ],
+      "refs": [
+        "app_core/legacy_study_csv.py:276",
+        "app_core/legacy_study_csv.py:391",
+        "app_core/legacy_study_import.py:506"
+      ]
+    },
+    {
+      "id": "legacy-topic-mapping",
+      "domain": "learning-imports",
+      "title": "旧CSVの分類対応候補",
+      "storage": "旧版ログ移行プレビュー（未確定）",
+      "json": "classification_map[旧分類名]",
+      "kind": "runtime",
+      "summary": "元の cond_topic の文字列で分類対応を選ぶ。反映後はセッション内のIDを確認できる。",
+      "fields": [
+        [
+          "辞書キー / legacy_topic",
+          "文字列",
+          "key",
+          "旧セッションCSVの cond_topic 値"
+        ],
+        [
+          "project_id",
+          "文字列（空欄可）",
+          "ref",
+          "プロジェクトを特定する分類ID"
+        ],
+        [
+          "subject_id",
+          "文字列（空欄可）",
+          "ref",
+          "科目を特定する分類ID"
+        ],
+        [
+          "material_id",
+          "文字列（空欄可）",
+          "ref",
+          "教材を特定する分類ID"
+        ],
+        [
+          "unit_id",
+          "文字列（空欄可）",
+          "ref",
+          "単元を特定する分類ID"
+        ]
+      ],
+      "refs": [
+        "app_core/legacy_study_csv.py:273",
+        "app_core/legacy_study_import.py:113",
+        "app_core/legacy_study_import.py:319",
+        "app_core/legacy_study_import.py:351",
+        "app_core/legacy_study_import.py:364",
+        "app_core/legacy_study_import.py:427"
+      ]
+    },
+    {
+      "id": "legacy-import-batch",
+      "domain": "learning-imports",
+      "title": "旧版ログの取込操作",
+      "storage": "settings/legacy_study_imports.json",
+      "json": "$.imports[]",
+      "kind": "history",
+      "summary": "CSV取込を確定したときの入力ファイル・適用行・時間と金額の単位。",
+      "fields": [
+        [
+          "operation_id",
+          "UUID文字列",
+          "id",
+          "取込の確定操作ID。明細台帳の batch_id と同値"
+        ],
+        [
+          "source_sha256",
+          "SHA-256",
+          "key",
+          "元セッションCSV全体の指紋"
+        ],
+        [
+          "summary_sha256",
+          "SHA-256 または null",
+          "key",
+          "対応する日次集計CSVが入力されていればその指紋"
+        ],
+        [
+          "imported_at",
+          "日時文字列",
+          "attribute",
+          "取込時刻"
+        ],
+        [
+          "count",
+          "整数",
+          "attribute",
+          "取込明細件数"
+        ],
+        [
+          "duration_sec",
+          "数値・秒",
+          "attribute",
+          "元明細の時間の集計値"
+        ],
+        [
+          "money",
+          "数値・円",
+          "attribute",
+          "元明細の金額の集計値"
+        ],
+        [
+          "rows[]",
+          "行番号[]",
+          "key",
+          "反映した元セッションCSVの行番号"
+        ]
+      ],
+      "refs": [
+        "app_core/legacy_study_import.py:135",
+        "app_core/legacy_study_import.py:427",
+        "app_core/legacy_study_import.py:506"
+      ]
+    },
+    {
+      "id": "legacy-import-record",
+      "domain": "learning-imports",
+      "title": "旧版ログの取込済み行台帳",
+      "storage": "settings/legacy_study_imports.json",
+      "json": "$.records[fingerprint]",
+      "kind": "history",
+      "summary": "元の明細が取り込まれていることを指紋から確認する。削除済みの元セッションへの履歴も残せる。",
+      "fields": [
+        [
+          "辞書キー / fingerprint",
+          "SHA-256",
+          "id",
+          "正規化した元明細の内容に基づく照合キー"
+        ],
+        [
+          "session_id",
+          "文字列",
+          "ref",
+          "取り込みで作成した通常勉強セッション"
+        ],
+        [
+          "batch_id",
+          "UUID文字列",
+          "ref",
+          "取込操作の operation_id"
+        ],
+        [
+          "source_sha256",
+          "SHA-256",
+          "key",
+          "元セッションCSV全体の指紋"
+        ],
+        [
+          "row_number",
+          "整数",
+          "key",
+          "CSV内の元行番号"
+        ],
+        [
+          "imported_at",
+          "日時文字列",
+          "attribute",
+          "取り込んだ時刻"
+        ]
+      ],
+      "refs": [
+        "app_core/legacy_study_import.py:135",
+        "app_core/legacy_study_import.py:227",
+        "app_core/legacy_study_import.py:243",
+        "app_core/legacy_study_import.py:499",
+        "app_core/legacy_study_csv.py:255"
+      ]
+    },
+    {
+      "id": "legacy-session-origin",
+      "domain": "learning-imports",
+      "title": "勉強セッション内の旧CSV来歴",
+      "storage": "study_logs/YYYY/MM/YYYYMMDD.json",
+      "json": "一つのセッションの import_metadata",
+      "kind": "history",
+      "summary": "旧版CSVから作成した通常セッションにだけ入る。集計用のIDと入力ファイル由来の順番をつなぐ。",
+      "fields": [
+        [
+          "format",
+          "文字列",
+          "version",
+          "legacy_counter_csv_v1"
+        ],
+        [
+          "source_sha256",
+          "SHA-256",
+          "key",
+          "取込元ファイルの指紋"
+        ],
+        [
+          "source_row",
+          "整数",
+          "key",
+          "元明細の行番号。台帳では row_number"
+        ],
+        [
+          "fingerprint",
+          "SHA-256",
+          "ref",
+          "取込済み台帳の辞書キーに対応"
+        ],
+        [
+          "imported_at",
+          "日時文字列",
+          "attribute",
+          "取込時刻"
+        ],
+        [
+          "raw_original",
+          "オブジェクト",
+          "attribute",
+          "取込元の列値。__srcのパスを除く"
+        ],
+        [
+          "legacy_source_name",
+          "文字列",
+          "attribute",
+          "旧記録が伝える元ファイル名"
+        ],
+        [
+          "historical_money_preserved",
+          "真偽値",
+          "attribute",
+          "取込で昔の換算額を保持したことを示す"
+        ]
+      ],
+      "refs": [
+        "app_core/legacy_study_import.py:152",
+        "app_core/legacy_study_import.py:349",
+        "app_core/legacy_study_import.py:488"
+      ]
+    },
+    {
+      "id": "roadmap-event",
+      "domain": "roadmap",
+      "title": "ロードマップ画面の編集イベント",
+      "storage": "ブラウザーのコンポーネント／Streamlit状態",
+      "json": "編集イベントと ACK",
+      "kind": "runtime",
+      "summary": "ドラッグやキャンバス操作の重複を判定し、見ていたロードマップの版を照合する。",
+      "fields": [
+        [
+          "event_id",
+          "32桁hex",
+          "id",
+          "コンポーネントで発行する操作通知ID。"
+        ],
+        [
+          "ack_event_id",
+          "string／未応答時は空",
+          "ref",
+          "処理を受け取ったイベントID。"
+        ],
+        [
+          "source_revision",
+          "ファイル版",
+          "version",
+          "操作時のロードマップの参照版。"
+        ],
+        [
+          "item_id / milestone_id",
+          "string／操作種別による",
+          "ref",
+          "操作対象の工程・節目。"
+        ],
+        [
+          "kind",
+          "enum",
+          "attribute",
+          "イベント種別に応じた入力と妥当性を検証。"
+        ]
+      ],
+      "refs": [
+        "prolog_ui/roadmap_canvas.py:273",
+        "prolog_ui/roadmap_canvas.py:344",
+        "prolog_ui/roadmap_editor.py:92",
+        "app_core/roadmap_workspace.py:50"
+      ]
+    },
+    {
+      "id": "roadmap-preview",
+      "domain": "roadmap",
+      "title": "日程変更・日別配分のプレビュー",
+      "storage": "Streamlitの確認操作中",
+      "json": "確認に渡す preview",
+      "kind": "runtime",
+      "summary": "確認時に使った設定値と日別計画ファイルの版を照合してから保存する。候補・現在の版・確定履歴を区別する。",
+      "fields": [
+        [
+          "base_hash",
+          "ハッシュ",
+          "version",
+          "確認時の工程と学習可能時間等の内容を照合。"
+        ],
+        [
+          "plan_revisions",
+          "相対パス → ファイル版",
+          "version",
+          "確認時に読んだ日別計画の版を保持。"
+        ],
+        [
+          "roadmap_revision",
+          "ファイル版",
+          "version",
+          "登録済み日程の一括編集のプレビューが基準とした版。"
+        ],
+        [
+          "requests / rows",
+          "array",
+          "attribute",
+          "配分要求と日別の配分候補。"
+        ]
+      ],
+      "refs": [
+        "app_core/roadmap_planning.py:288",
+        "app_core/roadmap_planning.py:553",
+        "app_core/roadmap_planning.py:610",
+        "app_core/roadmap_bulk.py:108"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "master-file",
+      "to": "project",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "配列の要素 / project_id",
+      "note": "分類ごとに管理する。",
+      "refs": [
+        "data_utils.py:107",
+        "data_utils.py:124"
+      ]
+    },
+    {
+      "from": "master-file",
+      "to": "subject",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "配列の要素 / subject_id",
+      "note": "分類ごとに管理する。",
+      "refs": [
+        "data_utils.py:107",
+        "data_utils.py:124"
+      ]
+    },
+    {
+      "from": "master-file",
+      "to": "material",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "配列の要素 / material_id",
+      "note": "分類ごとに管理する。",
+      "refs": [
+        "data_utils.py:107",
+        "data_utils.py:124"
+      ]
+    },
+    {
+      "from": "master-file",
+      "to": "unit",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "配列の要素 / unit_id",
+      "note": "分類ごとに管理する。",
+      "refs": [
+        "data_utils.py:107",
+        "data_utils.py:124"
+      ]
+    },
+    {
+      "from": "master-file",
+      "to": "tag",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "tags[] / tag_id",
+      "note": "分類ファイル内の独立した配列。",
+      "refs": [
+        "data_utils.py:107"
+      ]
+    },
+    {
+      "from": "subject",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "subject.project_id → project.project_id",
+      "note": "新規・変更時に所属を確認する。旧データの空欄を許容する。",
+      "refs": [
+        "data_utils.py:148",
+        "app_core/master_edit_service.py:65"
+      ]
+    },
+    {
+      "from": "material",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "material.project_id → project.project_id",
+      "note": "教材が保存する上位プロジェクト。",
+      "refs": [
+        "data_utils.py:148",
+        "app_core/master_edit_service.py:78"
+      ]
+    },
+    {
+      "from": "material",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "material.subject_id → subject.subject_id",
+      "note": "選択した科目のプロジェクトと整合させる。",
+      "refs": [
+        "app_core/master_edit_service.py:78"
+      ]
+    },
+    {
+      "from": "unit",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "unit.project_id → project.project_id",
+      "note": "単元が属する上位プロジェクト。",
+      "refs": [
+        "data_utils.py:148"
+      ]
+    },
+    {
+      "from": "unit",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "unit.subject_id → subject.subject_id",
+      "note": "単元が属する科目。",
+      "refs": [
+        "data_utils.py:150",
+        "app_core/master_edit_service.py:78"
+      ]
+    },
+    {
+      "from": "unit",
+      "to": "material",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "unit.material_id → material.material_id",
+      "note": "任意の所属教材。",
+      "refs": [
+        "data_utils.py:154",
+        "app_core/master_edit_service.py:69"
+      ]
+    },
+    {
+      "from": "unit",
+      "to": "unit",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "parent_unit_id → unit_id",
+      "note": "同一の所属内で、自己参照・循環を禁止する。",
+      "refs": [
+        "app_core/master_edit_service.py:78",
+        "app_core/master_edit_service.py:84"
+      ]
+    },
+    {
+      "from": "category-catalog",
+      "to": "category",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1..*",
+      "keys": "categories[] / category_id",
+      "note": "現名称・旧名称の組を設定全体で検査する。",
+      "refs": [
+        "app_core/study_category_service.py:43"
+      ]
+    },
+    {
+      "from": "roadmap-file",
+      "to": "roadmap-item",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "items[]",
+      "note": "保存文書内の工程。",
+      "refs": [
+        "app_core/roadmap_service.py:46",
+        "app_core/roadmap_service.py:95"
+      ]
+    },
+    {
+      "from": "roadmap-file",
+      "to": "milestone",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "milestones[]",
+      "note": "保存文書内の試験・節目。",
+      "refs": [
+        "app_core/roadmap_service.py:46",
+        "app_core/roadmap_service.py:95"
+      ]
+    },
+    {
+      "from": "roadmap-file",
+      "to": "allocation",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "allocations[]",
+      "note": "保存文書内の割当。",
+      "refs": [
+        "app_core/roadmap_service.py:46",
+        "app_core/roadmap_service.py:95"
+      ]
+    },
+    {
+      "from": "roadmap-file",
+      "to": "roadmap-calendar",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "calendar",
+      "note": "省略されている旧文書は既定値で扱う。",
+      "refs": [
+        "app_core/roadmap_planning.py:82"
+      ]
+    },
+    {
+      "from": "roadmap-calendar",
+      "to": "weekday-capacity",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1..*",
+      "keys": "weekly_minutes[曜日番号]",
+      "note": "常に7件。",
+      "refs": [
+        "app_core/roadmap_planning.py:88"
+      ]
+    },
+    {
+      "from": "roadmap-calendar",
+      "to": "date-capacity",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "overrides[日付]",
+      "note": "同じ日は辞書内で1件。",
+      "refs": [
+        "app_core/roadmap_planning.py:96"
+      ]
+    },
+    {
+      "from": "roadmap-item",
+      "to": "roadmap-schedule-history",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "schedule_history[]",
+      "note": "日程が変更されたとき変更前の値を追記する。",
+      "refs": [
+        "app_core/roadmap_service.py:273"
+      ]
+    },
+    {
+      "from": "allocation",
+      "to": "allocation-task-key",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "task_keys[]",
+      "note": "新規割当は元タスクの識別子を追加する。旧割当は task_date と task_id からも追える。",
+      "refs": [
+        "app_core/roadmap_service.py:415",
+        "app_core/roadmap_service.py:523"
+      ]
+    },
+    {
+      "from": "allocation",
+      "to": "roadmap-item",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "1",
+      "keys": "item_id → id",
+      "note": "割当元として実在する工程が必須。",
+      "refs": [
+        "app_core/roadmap_service.py:158"
+      ]
+    },
+    {
+      "from": "roadmap-item",
+      "to": "roadmap-item",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "predecessor_ids[] → id",
+      "note": "前提工程の自己関係。重複参照・循環を検査する。",
+      "refs": [
+        "app_core/roadmap_planning.py:41"
+      ]
+    },
+    {
+      "from": "milestone",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "project_id → project_id",
+      "note": "節目の任意の所属。",
+      "refs": [
+        "app_core/roadmap_service.py:154"
+      ]
+    },
+    {
+      "from": "roadmap-item",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "project_id → project_id",
+      "note": "プロジェクトのID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/roadmap_service.py:144",
+        "app_core/roadmap_service.py:284"
+      ]
+    },
+    {
+      "from": "roadmap-item",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "subject_id → subject_id",
+      "note": "科目のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/roadmap_service.py:144",
+        "app_core/roadmap_service.py:284"
+      ]
+    },
+    {
+      "from": "roadmap-item",
+      "to": "material",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "material_id → material_id",
+      "note": "教材のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/roadmap_service.py:144",
+        "app_core/roadmap_service.py:284"
+      ]
+    },
+    {
+      "from": "roadmap-item",
+      "to": "unit",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "unit_id → unit_id",
+      "note": "単元のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/roadmap_service.py:144",
+        "app_core/roadmap_service.py:284"
+      ]
+    },
+    {
+      "from": "allocation",
+      "to": "task",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "(task_date, task_id) ↔ (所有日, task_id)",
+      "note": "作成時のタスク。タスク削除後も元のIDを残す。",
+      "refs": [
+        "app_core/roadmap_service.py:165",
+        "app_core/roadmap_service.py:415",
+        "app_core/roadmap_service.py:523"
+      ]
+    },
+    {
+      "from": "allocation-task-key",
+      "to": "task",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "(date, task_id) ↔ (所有日, task_id)",
+      "note": "同じタスク識別子は、有効な割当の中では1つの割当に所属する。無効化・削除後の履歴もある。",
+      "refs": [
+        "app_core/roadmap_service.py:172",
+        "app_core/roadmap_service.py:432",
+        "app_core/roadmap_service.py:523"
+      ]
+    },
+    {
+      "from": "allocation",
+      "to": "operation",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "distribution_id → operation_id",
+      "note": "日別配分で生成した割当だけが共通の確定操作を記録する。",
+      "refs": [
+        "app_core/roadmap_planning.py:667"
+      ]
+    },
+    {
+      "from": "date-capacity",
+      "to": "day",
+      "kind": "match",
+      "fromCard": "0..1",
+      "toCard": "1",
+      "keys": "辞書キーのISO日付 → 暦日",
+      "note": "同じ日付を指定した上書き値を選ぶ。",
+      "refs": [
+        "app_core/roadmap_planning.py:96",
+        "app_core/roadmap_planning.py:105"
+      ]
+    },
+    {
+      "from": "roadmap-item-actual",
+      "to": "roadmap-item",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "工程ID別に集計",
+      "note": "稼働する工程に対して、タスク・セッションから計算した実績を表に出す。",
+      "refs": [
+        "app_core/roadmap_service.py:503"
+      ]
+    },
+    {
+      "from": "roadmap-item-actual",
+      "to": "session",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "(linked_task_date, linked_task_id) → 工程候補 → duration_sec",
+      "note": "同じIDの異なる記録や複数工程への曖昧な帰属は除外。旧ログは項目の有無で照合を変える。",
+      "refs": [
+        "app_core/roadmap_service.py:572",
+        "app_core/roadmap_service.py:587",
+        "app_core/roadmap_service.py:611"
+      ]
+    },
+    {
+      "from": "roadmap-item-actual",
+      "to": "allocation-task-key",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "日付＋タスクID → 有効な割当の工程",
+      "note": "現在のタスクが失われても保存済みの系列から照合できる。",
+      "refs": [
+        "app_core/roadmap_service.py:519",
+        "app_core/roadmap_service.py:587",
+        "tests/test_roadmap_service.py:368"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "day",
+      "kind": "match",
+      "fromCard": "0..1",
+      "toCard": "1",
+      "keys": "date → 暦日",
+      "note": "同じ日付で生活・学習の記録を読み合わせる。計画が未登録の日もある。",
+      "refs": [
+        "data_utils.py:719",
+        "data_utils.py:724"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "task",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "tasks[] / (date, task_id)",
+      "note": "日別計画が所有する。タスクIDの変更と所属日移動を混同しない。",
+      "refs": [
+        "data_utils.py:724",
+        "data_utils.py:778",
+        "data_utils.py:845"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "note",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "review_note_ids[] → note_id",
+      "note": "計画が選ぶ今日の復習対象ノート。タスクの関連ノートとは別。",
+      "refs": [
+        "pages/09_今日の学習プラン.py:528",
+        "app_core/integrity_rules.py:759"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "card",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "review_card_ids[] → card_id",
+      "note": "計画が選ぶ今日の復習対象カード。復習実施記録ではない。",
+      "refs": [
+        "pages/09_今日の学習プラン.py:535",
+        "app_core/integrity_rules.py:759"
+      ]
+    },
+    {
+      "from": "task",
+      "to": "task",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "carried_from_task_id → task_id",
+      "note": "繰越で新規タスクにIDを発行する。以前のセッション配列は引き継がない。",
+      "refs": [
+        "pages/09_今日の学習プラン.py:558",
+        "app_core/integrity_rules.py:780"
+      ]
+    },
+    {
+      "from": "task",
+      "to": "roadmap-item",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "roadmap_item_id → id",
+      "note": "タスクが属する工程。割当側の item_id と矛盾がないか確認する。",
+      "refs": [
+        "app_core/roadmap_service.py:432",
+        "app_core/roadmap_service.py:545"
+      ]
+    },
+    {
+      "from": "task",
+      "to": "allocation",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "roadmap_allocation_id → id",
+      "note": "割当で作成されたタスク、またはそれを繰り越したタスクが参照する。",
+      "refs": [
+        "app_core/roadmap_service.py:415",
+        "pages/09_今日の学習プラン.py:584"
+      ]
+    },
+    {
+      "from": "task",
+      "to": "note",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "linked_note_ids[] → note_id",
+      "note": "タスクから関連ノートを複数選べる。",
+      "refs": [
+        "data_utils.py:802",
+        "app_core/daily_task_service.py:69"
+      ]
+    },
+    {
+      "from": "task",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "project_id → project_id",
+      "note": "プロジェクトのID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "data_utils.py:798",
+        "app_core/daily_task_service.py:21"
+      ]
+    },
+    {
+      "from": "task",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "subject_id → subject_id",
+      "note": "科目のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "data_utils.py:798",
+        "app_core/daily_task_service.py:21"
+      ]
+    },
+    {
+      "from": "task",
+      "to": "material",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "material_id → material_id",
+      "note": "教材のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "data_utils.py:798",
+        "app_core/daily_task_service.py:21"
+      ]
+    },
+    {
+      "from": "task",
+      "to": "unit",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "unit_id → unit_id",
+      "note": "単元のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "data_utils.py:798",
+        "app_core/daily_task_service.py:21"
+      ]
+    },
+    {
+      "from": "study-log-file",
+      "to": "session",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "ルート配列・sessions[]・旧単一オブジェクト",
+      "note": "ファイルの日付と各記録の時刻、元の行位置は区別する。",
+      "refs": [
+        "app_core/study_log_service.py:125",
+        "app_core/study_record_reader.py:21"
+      ]
+    },
+    {
+      "from": "study-log-file",
+      "to": "day",
+      "kind": "match",
+      "fromCard": "0..1",
+      "toCard": "1",
+      "keys": "保存ファイル名の YYYYMMDD → 暦日",
+      "note": "物理的に所在するファイルの暦日。",
+      "refs": [
+        "app_core/study_log_service.py:125"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "task",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "(linked_task_date, linked_task_id) → (所有日, task_id) / 逆側 linked_session_ids[]",
+      "note": "新規保存は同じ計画日に対象タスクが1つだけあることを確認。旧データの曖昧な参照は実績照合で除外する。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:784",
+        "data_utils.py:845",
+        "app_core/roadmap_service.py:587"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "note",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "linked_note_ids[] ↔ linked_study_session_ids[]",
+      "note": "タイマー保存で両側を同じ保存操作に含める。削除・復元時に参照集合の更新対象になる。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:767",
+        "pages/01_時は金なり｜秒給カウンター.py:784",
+        "app_core/study_log_editor.py:385",
+        "app_core/study_log_editor.py:486"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "session-condition",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "condition",
+      "note": "保存時に入力した条件を保持する。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:618",
+        "pages/01_時は金なり｜秒給カウンター.py:755"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "session-money-policy",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "money_policy",
+      "note": "当時の規則を保存する。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:750",
+        "app_core/study_log_service.py:193"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "project_id → project_id",
+      "note": "プロジェクトのID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "data_utils.py:648",
+        "app_core/study_log_editor.py:321"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "subject_id → subject_id",
+      "note": "科目のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "data_utils.py:648",
+        "app_core/study_log_editor.py:321"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "material",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "material_id → material_id",
+      "note": "教材のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "data_utils.py:648",
+        "app_core/study_log_editor.py:321"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "unit",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "unit_id → unit_id",
+      "note": "単元のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "data_utils.py:648",
+        "app_core/study_log_editor.py:321"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "day",
+      "kind": "match",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "start_at の分析上のローカル日付 → 暦日",
+      "note": "時刻を使う分析はローカル暦日を使う。機能により開始時刻がない旧記録を別扱いにする。",
+      "refs": [
+        "app_core/study_log_service.py:23",
+        "app_core/performance_analysis_service.py:131"
+      ]
+    },
+    {
+      "from": "session-condition",
+      "to": "category",
+      "kind": "match",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "category（名称）→ name／aliases[]",
+      "note": "IDの外部キーではない。改名前の名称を読み解ける。",
+      "refs": [
+        "app_core/study_category_service.py:96",
+        "app_core/performance_analysis_service.py:202"
+      ]
+    },
+    {
+      "from": "session-condition",
+      "to": "health-log",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "計測対象日の condition.alcohol_yesterday → セッションの初期入力",
+      "note": "必要に応じて画面で変更した値を保存する。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:281",
+        "pages/01_時は金なり｜秒給カウンター.py:623"
+      ]
+    },
+    {
+      "from": "session-id-reservation",
+      "to": "session",
+      "kind": "history",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "予約値 ↔ session_id",
+      "note": "現在の記録がないIDも予約されうる。全セッションが予約ファイルに列挙されるわけではない。",
+      "refs": [
+        "app_core/study_log_service.py:162",
+        "app_core/study_log_service.py:179",
+        "app_core/study_log_editor.py:680"
+      ]
+    },
+    {
+      "from": "study-day-total",
+      "to": "session",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "対象日の duration_sec から通常記録を合計",
+      "note": "時間帯別集計など時刻を要する指標では通常記録を使う。",
+      "refs": [
+        "app_core/timer_study_summary.py:35",
+        "docs/current-specification.md:475"
+      ]
+    },
+    {
+      "from": "study-day-total",
+      "to": "rough-row",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "study_date が同じで duration_sec がある行を加算",
+      "note": "時間未記録の行は記録一覧に残し、秒数には加えない。",
+      "refs": [
+        "app_core/rough_study_service.py:75",
+        "docs/current-specification.md:475"
+      ]
+    },
+    {
+      "from": "rough-file",
+      "to": "rough-batch",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "batches[batch_id]",
+      "note": "確定保存の更新単位。",
+      "refs": [
+        "app_core/rough_study_service.py:36",
+        "app_core/rough_study_service.py:298"
+      ]
+    },
+    {
+      "from": "rough-file",
+      "to": "rough-receipt",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "operations[operation_id]",
+      "note": "同じ操作の再送を識別するため履歴を残す。",
+      "refs": [
+        "app_core/rough_study_service.py:217",
+        "app_core/rough_study_service.py:301",
+        "app_core/rough_study_service.py:320"
+      ]
+    },
+    {
+      "from": "rough-batch",
+      "to": "rough-row",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1..*",
+      "keys": "rows[] / (batch_id, record_id)",
+      "note": "個別行は親バッチ1件に属する。編集時は同じバッチの行であることを検査する。",
+      "refs": [
+        "app_core/rough_study_service.py:129",
+        "app_core/rough_study_service.py:289"
+      ]
+    },
+    {
+      "from": "rough-receipt",
+      "to": "rough-batch",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "batch_id → batch_id",
+      "note": "同じバッチの保存履歴は複数件ありうる。バッチ削除後も受領情報を残す。",
+      "refs": [
+        "app_core/rough_study_service.py:301",
+        "app_core/rough_study_service.py:319"
+      ]
+    },
+    {
+      "from": "rough-draft",
+      "to": "rough-batch",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "edit:batch_id／batch.batch_id ＋ batch.revision",
+      "note": "新規用の下書きはバッチ未確定。既存編集は記録中の版を比較する。",
+      "refs": [
+        "app_core/rough_study_drafts.py:23",
+        "app_core/rough_study_ui.py:526"
+      ]
+    },
+    {
+      "from": "rough-draft",
+      "to": "rough-receipt",
+      "kind": "history",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "operation_id → operations の辞書キー",
+      "note": "確定保存に使う。同じ操作が処理済みの場合は再追加しない。",
+      "refs": [
+        "app_core/rough_study_ui.py:526",
+        "app_core/rough_study_service.py:235"
+      ]
+    },
+    {
+      "from": "rough-row",
+      "to": "day",
+      "kind": "match",
+      "fromCard": "0..*",
+      "toCard": "1",
+      "keys": "study_date → 暦日",
+      "note": "時間を記録しない行も対象日は必要。複数件の日もある。",
+      "refs": [
+        "app_core/rough_study_service.py:129",
+        "app_core/rough_study_service.py:75"
+      ]
+    },
+    {
+      "from": "rough-row",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "project_id → project_id",
+      "note": "プロジェクトのID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/rough_study_service.py:149"
+      ]
+    },
+    {
+      "from": "rough-row",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "subject_id → subject_id",
+      "note": "科目のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/rough_study_service.py:149"
+      ]
+    },
+    {
+      "from": "rough-row",
+      "to": "material",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "material_id → material_id",
+      "note": "教材のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/rough_study_service.py:149"
+      ]
+    },
+    {
+      "from": "rough-row",
+      "to": "unit",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "unit_id → unit_id",
+      "note": "単元のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/rough_study_service.py:149"
+      ]
+    },
+    {
+      "from": "stat-practice-day",
+      "to": "day",
+      "kind": "match",
+      "fromCard": "0..1",
+      "toCard": "1",
+      "keys": "統計演習履歴の date → 解答した暦日",
+      "note": "問題の参照データの期間とは別。",
+      "refs": [
+        "app_core/statistics_practice_service.py:1568",
+        "app_core/statistics_practice_service.py:1591"
+      ]
+    },
+    {
+      "from": "stat-practice-day",
+      "to": "stat-attempt",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "attempts[] / attempt_id",
+      "note": "同日中の解答を追記する。",
+      "refs": [
+        "app_core/statistics_practice_service.py:1573",
+        "app_core/statistics_practice_service.py:1591"
+      ]
+    },
+    {
+      "from": "stat-attempt",
+      "to": "stat-problem",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1",
+      "keys": "problem_snapshot",
+      "note": "解答内に問題を複製して初めの内容を再現する。",
+      "refs": [
+        "app_core/statistics_practice_service.py:1514",
+        "app_core/statistics_practice_service.py:1587"
+      ]
+    },
+    {
+      "from": "stat-attempt",
+      "to": "stat-template",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "template_id → template_id",
+      "note": "既存のカタログと履歴をタイプ別に集計する。旧定義は現カタログに存在しない場合を区別する。",
+      "refs": [
+        "app_core/statistics_practice_service.py:1194",
+        "app_core/statistics_practice_service.py:1218",
+        "app_core/statistics_practice_service.py:1577"
+      ]
+    },
+    {
+      "from": "stat-problem",
+      "to": "stat-template",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "template_id → template_id",
+      "note": "テンプレートから生成し、解答の履歴には識別子を保持する。",
+      "refs": [
+        "app_core/statistics_practice_service.py:1132",
+        "app_core/statistics_practice_service.py:1159"
+      ]
+    },
+    {
+      "from": "stat-problem",
+      "to": "stat-answer-part",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1..*",
+      "keys": "answer_parts[] / key",
+      "note": "設問と採点規約を固定する。",
+      "refs": [
+        "app_core/statistics_practice_service.py:1119",
+        "app_core/statistics_practice_service.py:1536"
+      ]
+    },
+    {
+      "from": "stat-attempt",
+      "to": "stat-grade-part",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1..*",
+      "keys": "grade.parts[] / key",
+      "note": "各設問の採点結果。",
+      "refs": [
+        "app_core/statistics_practice_service.py:1483",
+        "app_core/statistics_practice_service.py:1505"
+      ]
+    },
+    {
+      "from": "stat-grade-part",
+      "to": "stat-answer-part",
+      "kind": "match",
+      "fromCard": "1",
+      "toCard": "1",
+      "keys": "同じ解答内の grade.parts[].key ↔ problem_snapshot.answer_parts[].key",
+      "note": "ユーザー入力は answers[key]。固定した設問・回答に採点が一致することを確かめる。",
+      "refs": [
+        "app_core/statistics_practice_service.py:1436",
+        "app_core/statistics_practice_service.py:1483",
+        "app_core/statistics_practice_service.py:1544"
+      ]
+    },
+    {
+      "from": "stat-problem",
+      "to": "session",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "出題候補の学習セッション観測 → 固定した data_rows",
+      "note": "一部の問題でセッションから採取。元セッションIDへの参照関係は付けず、必要な観測値を固定する。",
+      "refs": [
+        "app_core/statistics_practice_service.py:131",
+        "app_core/statistics_practice_service.py:1116",
+        "app_core/statistics_practice_service.py:1136"
+      ]
+    },
+    {
+      "from": "stat-problem",
+      "to": "study-day-total",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "日次の分析データ → 固定した data_rows",
+      "note": "学習時間等の日別観測を使う問題がある。教材用の架空データを使う出題もある。",
+      "refs": [
+        "app_core/statistics_practice_service.py:134",
+        "app_core/statistics_practice_service.py:197",
+        "app_core/statistics_practice_service.py:1152"
+      ]
+    },
+    {
+      "from": "roadmap-import-source",
+      "to": "roadmap-import-source",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "同じ入力の predecessor_refs[] → ref",
+      "note": "工程同士だけの参照。入力時に重複・循環・未知の参照を検査する。",
+      "refs": [
+        "app_core/roadmap_import.py:159",
+        "app_core/roadmap_import.py:168"
+      ]
+    },
+    {
+      "from": "roadmap-import-source",
+      "to": "roadmap-import-mapping",
+      "kind": "match",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "sha(分類名称の組) → mappings の辞書キー",
+      "note": "分類名が同じ行は同じ候補を使う。処理時に存在する分類IDへ確定する。",
+      "refs": [
+        "app_core/roadmap_import.py:316",
+        "app_core/roadmap_import.py:431",
+        "app_core/roadmap_import.py:468"
+      ]
+    },
+    {
+      "from": "roadmap-import-mapping",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "project_id → project_id",
+      "note": "プロジェクトのID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/roadmap_import.py:327"
+      ]
+    },
+    {
+      "from": "roadmap-import-mapping",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "subject_id → subject_id",
+      "note": "科目のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/roadmap_import.py:327"
+      ]
+    },
+    {
+      "from": "roadmap-import-mapping",
+      "to": "material",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "material_id → material_id",
+      "note": "教材のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/roadmap_import.py:327"
+      ]
+    },
+    {
+      "from": "roadmap-import-mapping",
+      "to": "unit",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "unit_id → unit_id",
+      "note": "単元のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/roadmap_import.py:327"
+      ]
+    },
+    {
+      "from": "roadmap-import-record",
+      "to": "roadmap-import-batch",
+      "kind": "history",
+      "fromCard": "1..*",
+      "toCard": "1",
+      "keys": "operation_id → operation_id",
+      "note": "取込を確定した操作に属する行の台帳。",
+      "refs": [
+        "app_core/roadmap_import.py:555"
+      ]
+    },
+    {
+      "from": "roadmap-import-record",
+      "to": "roadmap-import-source",
+      "kind": "history",
+      "fromCard": "0..1",
+      "toCard": "0..*",
+      "keys": "辞書キーの source_fingerprint ↔ 元行の内容の指紋",
+      "note": "同じ内容を再投入しても既存台帳と照合する。入力ファイルそのものはアプリ管理の実体として保存しない。",
+      "refs": [
+        "app_core/roadmap_import.py:361",
+        "app_core/roadmap_import.py:439",
+        "app_core/roadmap_import.py:558"
+      ]
+    },
+    {
+      "from": "roadmap-import-record",
+      "to": "roadmap-item",
+      "kind": "history",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "collection=items の id → 工程の id",
+      "note": "削除した工程も過去の取込先のIDを保持する。",
+      "refs": [
+        "app_core/roadmap_import.py:284",
+        "app_core/roadmap_import.py:459",
+        "app_core/roadmap_import.py:558"
+      ]
+    },
+    {
+      "from": "roadmap-import-record",
+      "to": "milestone",
+      "kind": "history",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "collection=milestones の id → 節目の id",
+      "note": "取込対象は節目の場合もある。",
+      "refs": [
+        "app_core/roadmap_import.py:284",
+        "app_core/roadmap_import.py:446",
+        "app_core/roadmap_import.py:558"
+      ]
+    },
+    {
+      "from": "roadmap-item",
+      "to": "roadmap-import-origin",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "roadmap_import",
+      "note": "工程を取り込んで作った場合だけ内包する。",
+      "refs": [
+        "app_core/roadmap_import.py:469"
+      ]
+    },
+    {
+      "from": "milestone",
+      "to": "roadmap-import-origin",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "roadmap_import",
+      "note": "節目を取り込んで作った場合だけ内包する。",
+      "refs": [
+        "app_core/roadmap_import.py:469",
+        "app_core/roadmap_import.py:479"
+      ]
+    },
+    {
+      "from": "roadmap-import-origin",
+      "to": "roadmap-import-record",
+      "kind": "history",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "source_fingerprint → records の辞書キー",
+      "note": "取込先の来歴と台帳を検証する。同じ指紋による重複投入を防ぐ。",
+      "refs": [
+        "app_core/roadmap_import.py:384",
+        "app_core/roadmap_import.py:558"
+      ]
+    },
+    {
+      "from": "roadmap-import-batch",
+      "to": "operation",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "operation_id → operation_id",
+      "note": "ロードマップと台帳を変更した共通保存操作。",
+      "refs": [
+        "app_core/roadmap_import.py:543",
+        "app_core/roadmap_import.py:568"
+      ]
+    },
+    {
+      "from": "legacy-csv-row",
+      "to": "legacy-topic-mapping",
+      "kind": "match",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "cond_topic → legacy_topic",
+      "note": "元の分類名に応じて対応候補を選ぶ。入力されていない対応先は空欄。",
+      "refs": [
+        "app_core/legacy_study_csv.py:273",
+        "app_core/legacy_study_import.py:351",
+        "app_core/legacy_study_import.py:364"
+      ]
+    },
+    {
+      "from": "legacy-topic-mapping",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "project_id → project_id",
+      "note": "プロジェクトのID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/legacy_study_import.py:113"
+      ]
+    },
+    {
+      "from": "legacy-topic-mapping",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "subject_id → subject_id",
+      "note": "科目のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/legacy_study_import.py:113"
+      ]
+    },
+    {
+      "from": "legacy-topic-mapping",
+      "to": "material",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "material_id → material_id",
+      "note": "教材のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/legacy_study_import.py:113"
+      ]
+    },
+    {
+      "from": "legacy-topic-mapping",
+      "to": "unit",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "unit_id → unit_id",
+      "note": "単元のID参照。未選択は空欄。旧記録に未登録のIDが残る場合がある。",
+      "refs": [
+        "app_core/legacy_study_import.py:113"
+      ]
+    },
+    {
+      "from": "legacy-import-record",
+      "to": "legacy-import-batch",
+      "kind": "history",
+      "fromCard": "1..*",
+      "toCard": "1",
+      "keys": "batch_id → operation_id",
+      "note": "一括取込みと受理した明細をつなぐ。",
+      "refs": [
+        "app_core/legacy_study_import.py:499",
+        "app_core/legacy_study_import.py:506"
+      ]
+    },
+    {
+      "from": "legacy-import-record",
+      "to": "legacy-csv-row",
+      "kind": "history",
+      "fromCard": "0..1",
+      "toCard": "0..*",
+      "keys": "source_sha256 ＋ row_number／fingerprint",
+      "note": "出所を保管し、同じ内容の再取り込みを防ぐ。",
+      "refs": [
+        "app_core/legacy_study_csv.py:255",
+        "app_core/legacy_study_import.py:499"
+      ]
+    },
+    {
+      "from": "legacy-import-record",
+      "to": "session",
+      "kind": "history",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "session_id → session_id",
+      "note": "取り込んだセッションがごみ箱へ移動したり削除されたりしても、再取り込みの判断に台帳を使う。",
+      "refs": [
+        "app_core/legacy_study_import.py:227",
+        "app_core/legacy_study_import.py:499"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "legacy-session-origin",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "import_metadata",
+      "note": "旧版ログ移行で生成したセッションに取込情報を付ける。",
+      "refs": [
+        "app_core/legacy_study_import.py:488"
+      ]
+    },
+    {
+      "from": "legacy-session-origin",
+      "to": "legacy-import-record",
+      "kind": "history",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "fingerprint → records の辞書キー",
+      "note": "元行の source_row は台帳で row_number という名称。",
+      "refs": [
+        "app_core/legacy_study_import.py:488",
+        "app_core/legacy_study_import.py:499"
+      ]
+    },
+    {
+      "from": "legacy-import-batch",
+      "to": "operation",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "operation_id → operation_id",
+      "note": "通常ログと予約台帳・取込台帳を同じ操作で更新する。",
+      "refs": [
+        "app_core/legacy_study_import.py:465",
+        "app_core/legacy_study_import.py:510"
+      ]
+    },
+    {
+      "from": "legacy-import-batch",
+      "to": "legacy-daily-summary-row",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "summary_sha256 → 照合に使った日次CSV全体の指紋",
+      "note": "日次CSVの提出は任意。採用したセッションCSVと日次合計を比較する。",
+      "refs": [
+        "app_core/legacy_study_csv.py:276",
+        "app_core/legacy_study_import.py:506"
+      ]
+    },
+    {
+      "from": "legacy-daily-summary-row",
+      "to": "legacy-csv-row",
+      "kind": "match",
+      "fromCard": "0..1",
+      "toCard": "0..*",
+      "keys": "日付 ↔ 明細開始日の暦日",
+      "note": "一つの取込候補内で、日別行と旧セッションの一日合計を照合する。",
+      "refs": [
+        "app_core/legacy_study_csv.py:276",
+        "app_core/legacy_study_csv.py:303"
+      ]
+    },
+    {
+      "from": "roadmap-event",
+      "to": "roadmap-item",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "item_id ↔ items[].id",
+      "note": "工程を対象とする編集イベント。",
+      "refs": [
+        "prolog_ui/roadmap_editor.py:92"
+      ]
+    },
+    {
+      "from": "roadmap-event",
+      "to": "roadmap-preview",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "event_id / source_revision",
+      "note": "確認が必要な日程の変更は候補を作り、変更前後を利用者に示す。",
+      "refs": [
+        "app_core/roadmap_planning_ui.py:67"
+      ]
+    },
+    {
+      "from": "roadmap-preview",
+      "to": "roadmap-file",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "base_hash ↔ content_hash(data)",
+      "note": "確認後に工程や容量設定が変わった場合は候補の再作成が必要。",
+      "refs": [
+        "app_core/roadmap_planning.py:628"
+      ]
+    },
+    {
+      "from": "roadmap-preview",
+      "to": "day-plan",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "plan_revisions[相対パス] ↔ 確認時の版",
+      "note": "日別計画の変更後に古い配分を反映しない。",
+      "refs": [
+        "app_core/roadmap_planning.py:610"
+      ]
+    },
+    {
+      "from": "subject",
+      "to": "classification-display-options",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "project_id・subject_id → 科目候補",
+      "note": "既存のIDと所属を使って画面用の候補を生成し、分類の正本やログの既存IDを保持する。",
+      "refs": [
+        "data_utils.py:232",
+        "app_core/master_snapshot.py:30"
+      ]
+    },
+    {
+      "from": "material",
+      "to": "classification-display-options",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "project_id・subject_id・material_id → 教材候補",
+      "note": "既存のIDと所属を使って画面用の候補を生成し、分類の正本やログの既存IDを保持する。",
+      "refs": [
+        "data_utils.py:232",
+        "app_core/master_snapshot.py:30"
+      ]
+    }
+  ]
+}

@@ -17,6 +17,7 @@ from app_core.app_clock import app_today
 from app_core import roadmap_import as service
 from app_core.roadmap_import_prompt import get_example_json, get_import_prompt
 from app_core.roadmap_service import CLASS_KEYS, STATUS_LABELS, parse_day
+from data_utils import master_items_in_display_order
 
 
 MAX_BYTES = 2 * 1024 * 1024
@@ -131,7 +132,8 @@ def _mapping_controls(state, scope):
                     and all(row.get(parent, "") == chosen[parent] for parent in CLASS_KEYS[:index])
                 ]
                 names = {row[id_key]: row.get("name") or "名称未設定" for row in records}
-                options = ["", *names]
+                ordered = master_items_in_display_order(master, collection, records)
+                options = ["", *dict.fromkeys(row[id_key] for row in ordered)]
                 widget_key = scope + "map_" + selected + "_" + id_key
                 candidate = st.session_state.get(widget_key, draft.get(id_key, ""))
                 if candidate not in options:

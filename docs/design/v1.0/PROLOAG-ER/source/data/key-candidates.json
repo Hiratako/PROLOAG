@@ -1,0 +1,1658 @@
+{
+  "files": 160,
+  "items": [
+    {
+      "name": "__parent_record_index",
+      "refs": [
+        "app_core/export_service.py:264"
+      ],
+      "count": 3
+    },
+    {
+      "name": "__parent_section_index",
+      "refs": [
+        "app_core/export_service.py:310"
+      ],
+      "count": 1
+    },
+    {
+      "name": "__record_index",
+      "refs": [
+        "app_core/export_service.py:184"
+      ],
+      "count": 2
+    },
+    {
+      "name": "_attempt_index",
+      "refs": [
+        "app_core/integrity_rules.py:553"
+      ],
+      "count": 1
+    },
+    {
+      "name": "_id",
+      "refs": [
+        "app_core/daily_task_service.py:32",
+        "app_core/learning_context_service.py:152",
+        "app_core/roadmap_import.py:36",
+        "app_core/roadmap_ui.py:73",
+        "app_core/roadmap_view.py:199",
+        "app_core/roadmap_workspace.py:272"
+      ],
+      "count": 12
+    },
+    {
+      "name": "_import_version",
+      "refs": [
+        "app_core/consultation_proposal_ui.py:124"
+      ],
+      "count": 2
+    },
+    {
+      "name": "_key",
+      "refs": [
+        "app_core/audio_memo_ui.py:47"
+      ],
+      "count": 1
+    },
+    {
+      "name": "_save_operation_id",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:757"
+      ],
+      "count": 3
+    },
+    {
+      "name": "ack_event_id",
+      "refs": [
+        "prolog_ui/roadmap_canvas.py:347",
+        "prolog_ui/roadmap_editor.py:231"
+      ],
+      "count": 2
+    },
+    {
+      "name": "after_revision",
+      "refs": [
+        "app_core/consultation_proposal_contract.py:159",
+        "app_core/consultation_proposal_service.py:226",
+        "app_core/json_operations.py:205"
+      ],
+      "count": 7
+    },
+    {
+      "name": "answer_key",
+      "refs": [
+        "app_core/statistics_practice_service.py:1137"
+      ],
+      "count": 1
+    },
+    {
+      "name": "article_english_index",
+      "refs": [
+        "app_core/article_english_ui.py:155"
+      ],
+      "count": 1
+    },
+    {
+      "name": "article_id",
+      "refs": [
+        "app_core/article_english.py:567"
+      ],
+      "count": 1
+    },
+    {
+      "name": "attempt_id",
+      "refs": [
+        "app_core/integrity_rules.py:1426",
+        "app_core/statistics_practice_service.py:1573",
+        "pages/05_高度AI分析.py:612",
+        "app_core/export_service.py:578"
+      ],
+      "count": 9
+    },
+    {
+      "name": "audio_index",
+      "refs": [
+        "app_core/video_conversion_ui.py:123"
+      ],
+      "count": 1
+    },
+    {
+      "name": "audio_memo_id",
+      "refs": [
+        "app_core/audio_memo_service.py:525",
+        "app_core/transcription.py:634",
+        "app_core/transcription_ui.py:389",
+        "app_core/transcription_worker.py:203"
+      ],
+      "count": 14
+    },
+    {
+      "name": "audio_sha256",
+      "refs": [
+        "app_core/audio_memo_service.py:213"
+      ],
+      "count": 8
+    },
+    {
+      "name": "base_hash",
+      "refs": [
+        "app_core/roadmap_planning.py:288",
+        "app_core/roadmap_planning_ui.py:90"
+      ],
+      "count": 6
+    },
+    {
+      "name": "batch_id",
+      "refs": [
+        "app_core/export_service.py:677",
+        "app_core/legacy_study_import.py:146",
+        "app_core/rough_study_service.py:62",
+        "app_core/rough_study_ui.py:95",
+        "pages/02_勉強ログ.py:413"
+      ],
+      "count": 38
+    },
+    {
+      "name": "block_id",
+      "refs": [
+        "app_core/ocr_ui.py:369"
+      ],
+      "count": 3
+    },
+    {
+      "name": "body_hash",
+      "refs": [
+        "app_core/google_docs_client.py:180"
+      ],
+      "count": 2
+    },
+    {
+      "name": "bundle_fingerprint",
+      "refs": [
+        "app_core/roadmap_import.py:515"
+      ],
+      "count": 3
+    },
+    {
+      "name": "caffeine_id",
+      "refs": [
+        "app_core/diary_service.py:137",
+        "app_core/export_service.py:394",
+        "app_core/integrity_rules.py:862",
+        "app_core/integrity_service.py:396",
+        "app_core/performance_analysis_service.py:277",
+        "app_core/substance_service.py:440"
+      ],
+      "count": 22
+    },
+    {
+      "name": "capture_id",
+      "refs": [
+        "app_core/audio_memo_ui.py:99"
+      ],
+      "count": 2
+    },
+    {
+      "name": "capture_key",
+      "refs": [
+        "app_core/audio_memo_service.py:323"
+      ],
+      "count": 2
+    },
+    {
+      "name": "card_id",
+      "refs": [
+        "app_core/flashcard_service.py:35",
+        "app_core/integrity_rules.py:741",
+        "app_core/integrity_service.py:133",
+        "data_utils.py:913",
+        "pages/04_ノート・知識ベース.py:255",
+        "pages/07_記憶フラッシュ.py:123"
+      ],
+      "count": 37
+    },
+    {
+      "name": "card_ids",
+      "refs": [
+        "app_core/integrity_service.py:191"
+      ],
+      "count": 2
+    },
+    {
+      "name": "carried_from_task_id",
+      "refs": [
+        "app_core/integrity_rules.py:780",
+        "app_core/plan_service.py:88",
+        "data_utils.py:796",
+        "pages/09_今日の学習プラン.py:562"
+      ],
+      "count": 8
+    },
+    {
+      "name": "category_id",
+      "refs": [
+        "app_core/study_category_service.py:27",
+        "app_core/study_category_ui.py:60"
+      ],
+      "count": 7
+    },
+    {
+      "name": "client_id",
+      "refs": [
+        "app_core/google_sheets_client.py:342"
+      ],
+      "count": 6
+    },
+    {
+      "name": "connection_id",
+      "refs": [
+        "app_core/google_docs_client.py:150",
+        "app_core/google_sheets_client.py:291"
+      ],
+      "count": 10
+    },
+    {
+      "name": "contract_version",
+      "refs": [
+        "app_core/statistics_practice_service.py:421",
+        "pages/05_高度AI分析.py:203"
+      ],
+      "count": 8
+    },
+    {
+      "name": "control_revision",
+      "refs": [
+        "prolog_ui/timer_miniwindow.py:350"
+      ],
+      "count": 1
+    },
+    {
+      "name": "default_track_index",
+      "refs": [
+        "app_core/transcription_ui.py:138"
+      ],
+      "count": 1
+    },
+    {
+      "name": "distribution_id",
+      "refs": [
+        "app_core/roadmap_planning.py:675"
+      ],
+      "count": 1
+    },
+    {
+      "name": "document_id",
+      "refs": [
+        "app_core/consultation_report_service.py:49",
+        "app_core/consultation_report_ui.py:150",
+        "app_core/google_docs_client.py:144",
+        "app_core/google_sheets_client.py:310"
+      ],
+      "count": 32
+    },
+    {
+      "name": "documentId",
+      "refs": [
+        "app_core/google_docs_client.py:54"
+      ],
+      "count": 2
+    },
+    {
+      "name": "end_index",
+      "refs": [
+        "app_core/google_docs_client.py:124"
+      ],
+      "count": 4
+    },
+    {
+      "name": "endColumnIndex",
+      "refs": [
+        "app_core/google_sheets_client.py:577"
+      ],
+      "count": 2
+    },
+    {
+      "name": "endIndex",
+      "refs": [
+        "app_core/google_docs_client.py:76"
+      ],
+      "count": 8
+    },
+    {
+      "name": "endRowIndex",
+      "refs": [
+        "app_core/google_sheets_client.py:577"
+      ],
+      "count": 2
+    },
+    {
+      "name": "event_id",
+      "refs": [
+        "app_core/ocr_ui.py:192",
+        "app_core/roadmap_planning_ui.py:55",
+        "app_core/roadmap_workspace.py:45",
+        "prolog_ui/roadmap_canvas.py:273"
+      ],
+      "count": 13
+    },
+    {
+      "name": "exercise_id",
+      "refs": [
+        "app_core/exercise_service.py:84",
+        "app_core/integrity_rules.py:1289",
+        "app_core/integrity_service.py:344",
+        "pages/09_今日の学習プラン.py:242",
+        "pages/13_運動ログ.py:342",
+        "app_core/export_service.py:562"
+      ],
+      "count": 26
+    },
+    {
+      "name": "expected_revisions",
+      "refs": [
+        "app_core/legacy_study_import.py:437"
+      ],
+      "count": 3
+    },
+    {
+      "name": "factor_key",
+      "refs": [
+        "app_core/performance_analysis_service.py:581",
+        "pages/17_学習パフォーマンス・条件分析.py:613"
+      ],
+      "count": 3
+    },
+    {
+      "name": "file_id",
+      "refs": [
+        "app_core/audio_memo_ui.py:85"
+      ],
+      "count": 1
+    },
+    {
+      "name": "fingerprint",
+      "refs": [
+        "app_core/legacy_study_csv.py:272",
+        "app_core/legacy_study_import.py:156",
+        "app_core/legacy_study_import_ui.py:119",
+        "app_core/long_recording.py:279",
+        "app_core/media_conversion_ui.py:194",
+        "app_core/note_editor.py:211"
+      ],
+      "count": 33
+    },
+    {
+      "name": "flashcard_id",
+      "refs": [
+        "app_core/flashcard_service.py:37",
+        "app_core/integrity_rules.py:741",
+        "app_core/integrity_service.py:133",
+        "app_core/note_editor.py:187",
+        "data_utils.py:913",
+        "pages/07_記憶フラッシュ.py:123"
+      ],
+      "count": 40
+    },
+    {
+      "name": "google_share_upload_version",
+      "refs": [
+        "app_core/google_share_ui.py:98"
+      ],
+      "count": 2
+    },
+    {
+      "name": "grading_contract_version",
+      "refs": [
+        "app_core/statistics_practice_service.py:1129"
+      ],
+      "count": 1
+    },
+    {
+      "name": "GRID",
+      "refs": [
+        "app_core/google_sheets_client.py:462"
+      ],
+      "count": 2
+    },
+    {
+      "name": "group_id",
+      "refs": [
+        "app_core/learning_visual_service.py:231"
+      ],
+      "count": 2
+    },
+    {
+      "name": "group_key",
+      "refs": [
+        "app_core/statistics_practice_tests.py:151"
+      ],
+      "count": 3
+    },
+    {
+      "name": "ID",
+      "refs": [
+        "app_core/consultation_report_service.py:161",
+        "app_core/google_share_snapshot.py:179"
+      ],
+      "count": 4
+    },
+    {
+      "name": "id",
+      "refs": [
+        "app_core/article_english.py:441",
+        "app_core/article_english_ui.py:319",
+        "app_core/article_english_worker.py:474",
+        "app_core/audio_memo_service.py:205",
+        "app_core/audio_memo_ui.py:67",
+        "app_core/export_service.py:295"
+      ],
+      "count": 317
+    },
+    {
+      "name": "id_key",
+      "refs": [
+        "app_core/note_editor.py:210"
+      ],
+      "count": 1
+    },
+    {
+      "name": "ids",
+      "refs": [
+        "app_core/roadmap_bulk.py:44",
+        "app_core/roadmap_bulk_ui.py:94"
+      ],
+      "count": 4
+    },
+    {
+      "name": "index",
+      "refs": [
+        "app_core/audio_memo_service.py:383",
+        "app_core/google_docs_client.py:257",
+        "app_core/long_recording.py:203",
+        "app_core/media_conversion.py:341",
+        "app_core/note_editor.py:211",
+        "app_core/recording_worker.py:150"
+      ],
+      "count": 20
+    },
+    {
+      "name": "input_id",
+      "refs": [
+        "app_core/rough_study_input.py:108",
+        "app_core/rough_study_ui.py:156",
+        "app_core/rough_study_week_widgets.py:15"
+      ],
+      "count": 11
+    },
+    {
+      "name": "intake_id",
+      "refs": [
+        "app_core/export_service.py:385"
+      ],
+      "count": 1
+    },
+    {
+      "name": "item_id",
+      "refs": [
+        "app_core/integrity_rules.py:2125",
+        "app_core/roadmap_bulk.py:54",
+        "app_core/roadmap_planning.py:122",
+        "app_core/roadmap_planning_ui.py:63",
+        "app_core/roadmap_service.py:160",
+        "app_core/roadmap_ui.py:493"
+      ],
+      "count": 37
+    },
+    {
+      "name": "job_id",
+      "refs": [
+        "app_core/audio_memo_service.py:214",
+        "app_core/audio_memo_ui.py:198",
+        "app_core/media_conversion_ui.py:233",
+        "app_core/transcription.py:98",
+        "app_core/transcription_worker.py:574"
+      ],
+      "count": 33
+    },
+    {
+      "name": "key",
+      "refs": [
+        "app_core/ocr_ui.py:357",
+        "app_core/roadmap_import.py:322",
+        "app_core/roadmap_import_ui.py:75",
+        "app_core/roadmap_workspace.py:255",
+        "app_core/statistics_practice_service.py:227",
+        "app_core/statistics_practice_supplement.py:68"
+      ],
+      "count": 121
+    },
+    {
+      "name": "last_interleaving_index",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:237"
+      ],
+      "count": 1
+    },
+    {
+      "name": "link_id",
+      "refs": [
+        "app_core/integrity_rules.py:1861",
+        "app_core/learning_context_service.py:115",
+        "app_core/learning_context_ui.py:98"
+      ],
+      "count": 9
+    },
+    {
+      "name": "linked_card_ids",
+      "refs": [
+        "app_core/reminder_service.py:175",
+        "data_utils.py:1009",
+        "pages/07_記憶フラッシュ.py:238",
+        "pages/08_忘却曲線リマインダー.py:453",
+        "app_core/integrity_rules.py:1691",
+        "app_core/integrity_service.py:228"
+      ],
+      "count": 7
+    },
+    {
+      "name": "linked_flashcard_ids",
+      "refs": [
+        "app_core/note_service.py:71",
+        "data_utils.py:404",
+        "pages/04_ノート・知識ベース.py:140",
+        "app_core/integrity_rules.py:1640",
+        "app_core/note_editor.py:280",
+        "app_core/integrity_service.py:198"
+      ],
+      "count": 14
+    },
+    {
+      "name": "linked_note_ids",
+      "refs": [
+        "app_core/daily_task_service.py:69",
+        "app_core/flashcard_service.py:76",
+        "app_core/integrity_rules.py:2106",
+        "app_core/learning_visual_service.py:273",
+        "app_core/legacy_study_csv.py:271",
+        "app_core/legacy_study_import.py:277"
+      ],
+      "count": 72
+    },
+    {
+      "name": "linked_reminder_ids",
+      "refs": [
+        "app_core/note_service.py:72",
+        "data_utils.py:405",
+        "pages/04_ノート・知識ベース.py:141",
+        "app_core/integrity_rules.py:1640",
+        "app_core/note_editor.py:280",
+        "app_core/integrity_service.py:200"
+      ],
+      "count": 15
+    },
+    {
+      "name": "linked_session_ids",
+      "refs": [
+        "app_core/analytics_service.py:65",
+        "app_core/integrity_rules.py:2094",
+        "app_core/learning_visual_service.py:120",
+        "app_core/plan_service.py:50",
+        "app_core/roadmap_planning.py:657",
+        "app_core/roadmap_service.py:410"
+      ],
+      "count": 31
+    },
+    {
+      "name": "linked_study_session_ids",
+      "refs": [
+        "app_core/integrity_rules.py:2108",
+        "app_core/learning_visual_service.py:119",
+        "app_core/note_service.py:70",
+        "app_core/study_log_editor.py:397",
+        "data_utils.py:403",
+        "pages/04_ノート・知識ベース.py:139"
+      ],
+      "count": 24
+    },
+    {
+      "name": "linked_task_id",
+      "refs": [
+        "app_core/integrity_rules.py:2092",
+        "app_core/integrity_service.py:202",
+        "app_core/legacy_study_csv.py:271",
+        "app_core/legacy_study_import.py:277",
+        "app_core/roadmap_service.py:587",
+        "app_core/study_log_editor.py:439"
+      ],
+      "count": 26
+    },
+    {
+      "name": "material_id",
+      "refs": [
+        "app_core/consultation_proposal_contract.py:97",
+        "app_core/consultation_proposal_service.py:141",
+        "app_core/consultation_proposal_ui.py:205",
+        "app_core/consultation_report_service.py:127",
+        "app_core/consultation_report_ui.py:126",
+        "app_core/flashcard_service.py:94"
+      ],
+      "count": 169
+    },
+    {
+      "name": "material_ids",
+      "refs": [
+        "app_core/consultation_report_service.py:210",
+        "app_core/integrity_service.py:270"
+      ],
+      "count": 4
+    },
+    {
+      "name": "memo_id",
+      "refs": [
+        "app_core/audio_memo_ui.py:107",
+        "app_core/long_recording.py:247",
+        "app_core/long_recording_ui.py:159"
+      ],
+      "count": 6
+    },
+    {
+      "name": "metadataKey",
+      "refs": [
+        "app_core/google_sheets_client.py:450"
+      ],
+      "count": 4
+    },
+    {
+      "name": "milestone_id",
+      "refs": [
+        "app_core/roadmap_workspace.py:52",
+        "prolog_ui/roadmap_canvas.py:278"
+      ],
+      "count": 3
+    },
+    {
+      "name": "miniwindow_control_revision",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:230"
+      ],
+      "count": 1
+    },
+    {
+      "name": "model_revision",
+      "refs": [
+        "app_core/diary_service.py:28",
+        "app_core/substance_residual_service.py:71",
+        "app_core/substance_service.py:37",
+        "pages/98_ユーザー設定.py:238",
+        "app_core/integrity_rules.py:986"
+      ],
+      "count": 14
+    },
+    {
+      "name": "namedRangeId",
+      "refs": [
+        "app_core/google_docs_client.py:116"
+      ],
+      "count": 4
+    },
+    {
+      "name": "note_editor_active_id",
+      "refs": [
+        "pages/04_ノート・知識ベース.py:303"
+      ],
+      "count": 2
+    },
+    {
+      "name": "note_id",
+      "refs": [
+        "app_core/integrity_rules.py:740",
+        "app_core/integrity_service.py:181",
+        "app_core/learning_visual_service.py:77",
+        "app_core/note_editor.py:76",
+        "app_core/note_reference_guard.py:72",
+        "app_core/note_service.py:41"
+      ],
+      "count": 108
+    },
+    {
+      "name": "note_ids",
+      "refs": [
+        "app_core/integrity_service.py:188"
+      ],
+      "count": 2
+    },
+    {
+      "name": "note_notebook_id",
+      "refs": [
+        "pages/04_ノート・知識ベース.py:118"
+      ],
+      "count": 1
+    },
+    {
+      "name": "note_page_id",
+      "refs": [
+        "pages/04_ノート・知識ベース.py:122"
+      ],
+      "count": 6
+    },
+    {
+      "name": "note_section_id",
+      "refs": [
+        "pages/04_ノート・知識ベース.py:120"
+      ],
+      "count": 2
+    },
+    {
+      "name": "notebook_id",
+      "refs": [
+        "app_core/article_english_ui.py:316",
+        "app_core/article_english_worker.py:150",
+        "app_core/note_editor.py:84",
+        "pages/04_ノート・知識ベース.py:380"
+      ],
+      "count": 28
+    },
+    {
+      "name": "notebook_page_id",
+      "refs": [
+        "app_core/learning_visual_service.py:77"
+      ],
+      "count": 3
+    },
+    {
+      "name": "operation_id",
+      "refs": [
+        "app_core/audio_memo_service.py:591",
+        "app_core/consultation_proposal_contract.py:144",
+        "app_core/consultation_proposal_service.py:224",
+        "app_core/consultation_report_service.py:244",
+        "app_core/consultation_report_ui.py:65",
+        "app_core/form_snapshot.py:19"
+      ],
+      "count": 125
+    },
+    {
+      "name": "original_job_id",
+      "refs": [
+        "app_core/audio_memo_service.py:516"
+      ],
+      "count": 1
+    },
+    {
+      "name": "original_subject_id",
+      "refs": [
+        "app_core/rough_study_ui.py:168"
+      ],
+      "count": 2
+    },
+    {
+      "name": "original_versions",
+      "refs": [
+        "app_core/audio_memo_service.py:208"
+      ],
+      "count": 7
+    },
+    {
+      "name": "page_index",
+      "refs": [
+        "app_core/note_editor.py:294"
+      ],
+      "count": 2
+    },
+    {
+      "name": "parent_id",
+      "refs": [
+        "app_core/roadmap_planning.py:123"
+      ],
+      "count": 1
+    },
+    {
+      "name": "parent_notebook_id",
+      "refs": [
+        "app_core/export_service.py:295"
+      ],
+      "count": 3
+    },
+    {
+      "name": "parent_plan_id",
+      "refs": [
+        "app_core/export_service.py:483"
+      ],
+      "count": 1
+    },
+    {
+      "name": "parent_reminder_id",
+      "refs": [
+        "app_core/export_service.py:630"
+      ],
+      "count": 1
+    },
+    {
+      "name": "parent_schedule_id",
+      "refs": [
+        "app_core/export_service.py:630"
+      ],
+      "count": 1
+    },
+    {
+      "name": "parent_section_id",
+      "refs": [
+        "app_core/export_service.py:308"
+      ],
+      "count": 2
+    },
+    {
+      "name": "parent_unit_id",
+      "refs": [
+        "app_core/integrity_rules.py:1554",
+        "app_core/master_edit_service.py:15",
+        "data_utils.py:156",
+        "master_ui.py:184",
+        "pages/10_マスタ管理.py:204"
+      ],
+      "count": 12
+    },
+    {
+      "name": "payload_hash",
+      "refs": [
+        "app_core/consultation_report_service.py:67",
+        "app_core/google_docs_client.py:180",
+        "app_core/google_share_service.py:134",
+        "app_core/google_sheets_client.py:556"
+      ],
+      "count": 28
+    },
+    {
+      "name": "plan_id",
+      "refs": [
+        "app_core/integrity_rules.py:743",
+        "data_utils.py:736",
+        "pages/09_今日の学習プラン.py:775",
+        "app_core/export_service.py:476",
+        "app_core/note_editor.py:176"
+      ],
+      "count": 16
+    },
+    {
+      "name": "plan_revision",
+      "refs": [
+        "pages/09_今日の学習プラン.py:493"
+      ],
+      "count": 5
+    },
+    {
+      "name": "plan_revisions",
+      "refs": [
+        "app_core/roadmap_bulk.py:49",
+        "app_core/roadmap_planning.py:557",
+        "app_core/roadmap_planning_ui.py:449"
+      ],
+      "count": 7
+    },
+    {
+      "name": "positionedObjectIds",
+      "refs": [
+        "app_core/google_docs_client.py:83"
+      ],
+      "count": 1
+    },
+    {
+      "name": "predecessor_ids",
+      "refs": [
+        "app_core/roadmap_bulk.py:60",
+        "app_core/roadmap_chart.py:145",
+        "app_core/roadmap_import.py:494",
+        "app_core/roadmap_planning.py:46",
+        "app_core/roadmap_ui.py:267",
+        "app_core/roadmap_view.py:119"
+      ],
+      "count": 19
+    },
+    {
+      "name": "preview_hash",
+      "refs": [
+        "app_core/consultation_proposal_service.py:155",
+        "app_core/consultation_proposal_ui.py:163"
+      ],
+      "count": 6
+    },
+    {
+      "name": "problem_id",
+      "refs": [
+        "app_core/statistics_practice_service.py:1158",
+        "pages/05_高度AI分析.py:274",
+        "app_core/export_service.py:580",
+        "app_core/integrity_rules.py:1448"
+      ],
+      "count": 8
+    },
+    {
+      "name": "profile_revision",
+      "refs": [
+        "app_core/export_service.py:413",
+        "app_core/substance_service.py:340"
+      ],
+      "count": 5
+    },
+    {
+      "name": "project_id",
+      "refs": [
+        "app_core/flashcard_service.py:94",
+        "app_core/integrity_rules.py:1531",
+        "app_core/integrity_service.py:238",
+        "app_core/legacy_study_csv.py:270",
+        "app_core/master_edit_service.py:15",
+        "app_core/master_snapshot.py:45"
+      ],
+      "count": 167
+    },
+    {
+      "name": "project_ids",
+      "refs": [
+        "app_core/integrity_service.py:258"
+      ],
+      "count": 5
+    },
+    {
+      "name": "project_key",
+      "refs": [
+        "app_core/google_sheets_client.py:289"
+      ],
+      "count": 2
+    },
+    {
+      "name": "proposal_id",
+      "refs": [
+        "app_core/consultation_proposal_contract.py:119",
+        "app_core/consultation_proposal_service.py:98",
+        "app_core/consultation_proposal_ui.py:89",
+        "app_core/integrity_rules.py:1927"
+      ],
+      "count": 25
+    },
+    {
+      "name": "record_id",
+      "refs": [
+        "app_core/note_editor.py:210",
+        "app_core/rough_study_input.py:58",
+        "app_core/rough_study_service.py:156",
+        "app_core/rough_study_ui.py:95",
+        "app_core/rough_study_week_widgets.py:64",
+        "app_core/substance_service.py:401"
+      ],
+      "count": 36
+    },
+    {
+      "name": "recording_id",
+      "refs": [
+        "app_core/audio_memo_service.py:219",
+        "app_core/transcription.py:384"
+      ],
+      "count": 4
+    },
+    {
+      "name": "reminder_id",
+      "refs": [
+        "app_core/integrity_rules.py:1676",
+        "app_core/integrity_service.py:181",
+        "app_core/note_editor.py:418",
+        "app_core/reminder_service.py:99",
+        "data_utils.py:996",
+        "pages/04_ノート・知識ベース.py:275"
+      ],
+      "count": 40
+    },
+    {
+      "name": "reminder_ids",
+      "refs": [
+        "app_core/integrity_service.py:192"
+      ],
+      "count": 2
+    },
+    {
+      "name": "report_id",
+      "refs": [
+        "app_core/consultation_proposal_contract.py:83",
+        "app_core/consultation_proposal_ui.py:54"
+      ],
+      "count": 10
+    },
+    {
+      "name": "request_fingerprint",
+      "refs": [
+        "app_core/json_operations.py:218",
+        "app_core/legacy_study_import.py:439"
+      ],
+      "count": 6
+    },
+    {
+      "name": "requiredRevisionId",
+      "refs": [
+        "app_core/google_docs_client.py:218"
+      ],
+      "count": 2
+    },
+    {
+      "name": "revert_operation_id",
+      "refs": [
+        "app_core/consultation_proposal_contract.py:166",
+        "app_core/consultation_proposal_service.py:334"
+      ],
+      "count": 3
+    },
+    {
+      "name": "review_card_ids",
+      "refs": [
+        "data_utils.py:743",
+        "pages/09_今日の学習プラン.py:538",
+        "app_core/integrity_rules.py:760"
+      ],
+      "count": 7
+    },
+    {
+      "name": "review_note_ids",
+      "refs": [
+        "data_utils.py:742",
+        "pages/09_今日の学習プラン.py:533",
+        "app_core/note_editor.py:199",
+        "app_core/note_reference_guard.py:15",
+        "app_core/integrity_rules.py:759"
+      ],
+      "count": 9
+    },
+    {
+      "name": "revision",
+      "refs": [
+        "app_core/article_english.py:567",
+        "app_core/article_english_ui.py:51",
+        "app_core/article_english_worker.py:238",
+        "app_core/audio_memo_service.py:206",
+        "app_core/audio_memo_ui.py:38",
+        "app_core/consultation_proposal_service.py:86"
+      ],
+      "count": 133
+    },
+    {
+      "name": "revision_id",
+      "refs": [
+        "app_core/google_docs_client.py:125"
+      ],
+      "count": 3
+    },
+    {
+      "name": "revisionId",
+      "refs": [
+        "app_core/google_docs_client.py:54"
+      ],
+      "count": 3
+    },
+    {
+      "name": "revisions",
+      "refs": [
+        "app_core/consultation_proposal_service.py:231",
+        "app_core/form_snapshot.py:24",
+        "app_core/legacy_study_import.py:245",
+        "app_core/roadmap_import.py:307",
+        "app_core/roadmap_import_ui.py:409",
+        "app_core/roadmap_planning_ui.py:142"
+      ],
+      "count": 37
+    },
+    {
+      "name": "roadmap_allocation_id",
+      "refs": [
+        "app_core/integrity_rules.py:2122",
+        "app_core/roadmap_bulk.py:74",
+        "app_core/roadmap_planning.py:660",
+        "app_core/roadmap_service.py:389",
+        "pages/09_今日の学習プラン.py:149"
+      ],
+      "count": 13
+    },
+    {
+      "name": "roadmap_item_id",
+      "refs": [
+        "app_core/integrity_rules.py:2122",
+        "app_core/roadmap_bulk.py:73",
+        "app_core/roadmap_planning.py:659",
+        "app_core/roadmap_service.py:453",
+        "pages/09_今日の学習プラン.py:585"
+      ],
+      "count": 9
+    },
+    {
+      "name": "roadmap_revision",
+      "refs": [
+        "app_core/roadmap_bulk.py:108"
+      ],
+      "count": 2
+    },
+    {
+      "name": "rough_study_open_batch_id",
+      "refs": [
+        "app_core/rough_study_ui.py:42"
+      ],
+      "count": 1
+    },
+    {
+      "name": "schedule_id",
+      "refs": [
+        "app_core/integrity_rules.py:1692",
+        "app_core/integrity_service.py:314",
+        "app_core/reminder_service.py:100",
+        "app_core/export_service.py:629"
+      ],
+      "count": 7
+    },
+    {
+      "name": "schema_version",
+      "refs": [
+        "app_core/audio_memo_service.py:205",
+        "app_core/consultation_proposal_contract.py:171",
+        "app_core/consultation_proposal_service.py:61",
+        "app_core/consultation_proposal_ui.py:148",
+        "app_core/consultation_report_service.py:55",
+        "app_core/export_service.py:412"
+      ],
+      "count": 98
+    },
+    {
+      "name": "section_id",
+      "refs": [
+        "app_core/note_editor.py:84",
+        "pages/04_ノート・知識ベース.py:381"
+      ],
+      "count": 6
+    },
+    {
+      "name": "segmentId",
+      "refs": [
+        "app_core/google_docs_client.py:121"
+      ],
+      "count": 1
+    },
+    {
+      "name": "segments_sha256",
+      "refs": [
+        "app_core/transcription.py:108",
+        "app_core/transcription_worker.py:577"
+      ],
+      "count": 4
+    },
+    {
+      "name": "selected_id",
+      "refs": [
+        "app_core/study_log_editor_ui.py:371",
+        "prolog_ui/roadmap_canvas.py:354"
+      ],
+      "count": 6
+    },
+    {
+      "name": "selected_plan_task_id",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:238"
+      ],
+      "count": 5
+    },
+    {
+      "name": "session_id",
+      "refs": [
+        "app_core/google_share_snapshot.py:174",
+        "app_core/integrity_rules.py:674",
+        "app_core/integrity_service.py:181",
+        "app_core/learning_visual_service.py:270",
+        "app_core/legacy_study_import.py:145",
+        "app_core/legacy_study_import_ui.py:246"
+      ],
+      "count": 125
+    },
+    {
+      "name": "session_ids",
+      "refs": [
+        "app_core/integrity_service.py:189",
+        "pages/09_今日の学習プラン.py:616"
+      ],
+      "count": 6
+    },
+    {
+      "name": "settings_id",
+      "refs": [
+        "app_core/rough_study_ui.py:683"
+      ],
+      "count": 5
+    },
+    {
+      "name": "sha256",
+      "refs": [
+        "app_core/article_english_audio.py:33",
+        "app_core/audio_memo_service.py:386",
+        "app_core/long_recording.py:205",
+        "app_core/recording_worker.py:151"
+      ],
+      "count": 12
+    },
+    {
+      "name": "sheet_ids",
+      "refs": [
+        "app_core/google_sheets_client.py:436"
+      ],
+      "count": 2
+    },
+    {
+      "name": "sheetId",
+      "refs": [
+        "app_core/google_sheets_client.py:458"
+      ],
+      "count": 10
+    },
+    {
+      "name": "snapshot_id",
+      "refs": [
+        "app_core/consultation_report_service.py:56",
+        "app_core/consultation_report_ui.py:37",
+        "app_core/google_docs_client.py:179",
+        "app_core/google_share_service.py:63",
+        "app_core/google_share_snapshot.py:356",
+        "app_core/google_share_ui.py:61"
+      ],
+      "count": 45
+    },
+    {
+      "name": "source_card_id",
+      "refs": [
+        "app_core/integrity_service.py:224",
+        "app_core/reminder_service.py:175",
+        "data_utils.py:1007",
+        "pages/07_記憶フラッシュ.py:236",
+        "pages/08_忘却曲線リマインダー.py:155"
+      ],
+      "count": 6
+    },
+    {
+      "name": "source_fingerprint",
+      "refs": [
+        "app_core/roadmap_import.py:391"
+      ],
+      "count": 6
+    },
+    {
+      "name": "source_id",
+      "refs": [
+        "app_core/article_english_worker.py:148"
+      ],
+      "count": 6
+    },
+    {
+      "name": "source_key",
+      "refs": [
+        "app_core/statistics_practice_service.py:580",
+        "app_core/statistics_practice_supplement.py:37",
+        "app_core/statistics_practice_tests.py:133"
+      ],
+      "count": 21
+    },
+    {
+      "name": "source_note_id",
+      "refs": [
+        "app_core/flashcard_service.py:76",
+        "app_core/integrity_service.py:213",
+        "app_core/note_editor.py:274",
+        "app_core/reminder_service.py:167",
+        "data_utils.py:954",
+        "pages/04_ノート・知識ベース.py:462"
+      ],
+      "count": 31
+    },
+    {
+      "name": "source_report_id",
+      "refs": [
+        "app_core/consultation_proposal_contract.py:220",
+        "app_core/consultation_proposal_ui.py:148"
+      ],
+      "count": 4
+    },
+    {
+      "name": "source_revision",
+      "refs": [
+        "app_core/roadmap_planning_ui.py:67",
+        "app_core/roadmap_workspace.py:50",
+        "prolog_ui/roadmap_canvas.py:275",
+        "prolog_ui/roadmap_editor.py:228"
+      ],
+      "count": 7
+    },
+    {
+      "name": "source_sha256",
+      "refs": [
+        "app_core/audio_memo_service.py:624",
+        "app_core/legacy_study_csv.py:391",
+        "app_core/legacy_study_import.py:301",
+        "app_core/ocr_service.py:441",
+        "app_core/transcription.py:100",
+        "app_core/transcription_worker.py:322"
+      ],
+      "count": 24
+    },
+    {
+      "name": "source_snapshot_id",
+      "refs": [
+        "app_core/consultation_report_service.py:211"
+      ],
+      "count": 2
+    },
+    {
+      "name": "spreadsheet_id",
+      "refs": [
+        "app_core/google_share_service.py:94",
+        "app_core/google_share_ui.py:232",
+        "app_core/google_sheets_client.py:296"
+      ],
+      "count": 23
+    },
+    {
+      "name": "spreadsheetId",
+      "refs": [
+        "app_core/google_sheets_client.py:451"
+      ],
+      "count": 2
+    },
+    {
+      "name": "start_operation_id",
+      "refs": [
+        "app_core/audio_memo_service.py:217"
+      ],
+      "count": 13
+    },
+    {
+      "name": "startColumnIndex",
+      "refs": [
+        "app_core/google_sheets_client.py:577"
+      ],
+      "count": 2
+    },
+    {
+      "name": "startIndex",
+      "refs": [
+        "app_core/google_docs_client.py:76"
+      ],
+      "count": 8
+    },
+    {
+      "name": "startRowIndex",
+      "refs": [
+        "app_core/google_sheets_client.py:576"
+      ],
+      "count": 2
+    },
+    {
+      "name": "study_log_edit_selected_id",
+      "refs": [
+        "app_core/study_log_editor_ui.py:368"
+      ],
+      "count": 1
+    },
+    {
+      "name": "study_log_trash_selected_id",
+      "refs": [
+        "app_core/study_log_editor_ui.py:431"
+      ],
+      "count": 1
+    },
+    {
+      "name": "subject_id",
+      "refs": [
+        "app_core/analytics_service.py:353",
+        "app_core/flashcard_service.py:94",
+        "app_core/integrity_rules.py:1535",
+        "app_core/integrity_service.py:239",
+        "app_core/legacy_study_csv.py:270",
+        "app_core/master_edit_service.py:15"
+      ],
+      "count": 175
+    },
+    {
+      "name": "subject_ids",
+      "refs": [
+        "app_core/integrity_service.py:263"
+      ],
+      "count": 4
+    },
+    {
+      "name": "substance_editor_version",
+      "refs": [
+        "pages/18_カフェイン記録.py:245"
+      ],
+      "count": 1
+    },
+    {
+      "name": "substance_id",
+      "refs": [
+        "app_core/diary_service.py:22",
+        "app_core/export_service.py:402",
+        "app_core/integrity_rules.py:897",
+        "app_core/performance_analysis_service.py:272",
+        "app_core/substance_residual_service.py:173",
+        "app_core/substance_service.py:24"
+      ],
+      "count": 67
+    },
+    {
+      "name": "substance_quick_version",
+      "refs": [
+        "pages/18_カフェイン記録.py:198"
+      ],
+      "count": 1
+    },
+    {
+      "name": "substance_record_id",
+      "refs": [
+        "app_core/diary_service.py:233",
+        "app_core/export_service.py:385",
+        "app_core/integrity_rules.py:1050",
+        "app_core/performance_analysis_service.py:274",
+        "app_core/substance_residual_service.py:203",
+        "app_core/substance_service.py:400"
+      ],
+      "count": 34
+    },
+    {
+      "name": "substance_record_selected_id",
+      "refs": [
+        "pages/18_カフェイン記録.py:395"
+      ],
+      "count": 1
+    },
+    {
+      "name": "substance_records_schema_version",
+      "refs": [
+        "app_core/diary_service.py:67",
+        "app_core/export_service.py:379",
+        "app_core/performance_analysis_service.py:269",
+        "app_core/integrity_rules.py:1012"
+      ],
+      "count": 10
+    },
+    {
+      "name": "substance_residual_selected_ids",
+      "refs": [
+        "pages/16_カフェイン・運動分析.py:451"
+      ],
+      "count": 1
+    },
+    {
+      "name": "subtitle_index",
+      "refs": [
+        "app_core/video_conversion_ui.py:123"
+      ],
+      "count": 1
+    },
+    {
+      "name": "summary_sha256",
+      "refs": [
+        "app_core/legacy_study_csv.py:392",
+        "app_core/legacy_study_import.py:430"
+      ],
+      "count": 5
+    },
+    {
+      "name": "tab_id",
+      "refs": [
+        "app_core/google_docs_client.py:124"
+      ],
+      "count": 7
+    },
+    {
+      "name": "tabId",
+      "refs": [
+        "app_core/google_docs_client.py:62"
+      ],
+      "count": 4
+    },
+    {
+      "name": "tabIds",
+      "refs": [
+        "app_core/google_docs_client.py:253"
+      ],
+      "count": 1
+    },
+    {
+      "name": "tag_id",
+      "refs": [
+        "app_core/integrity_service.py:454",
+        "data_utils.py:101",
+        "pages/10_マスタ管理.py:221",
+        "app_core/export_service.py:636",
+        "app_core/integrity_rules.py:268"
+      ],
+      "count": 15
+    },
+    {
+      "name": "tag_ids",
+      "refs": [
+        "app_core/integrity_service.py:454"
+      ],
+      "count": 1
+    },
+    {
+      "name": "task_id",
+      "refs": [
+        "app_core/analytics_service.py:71",
+        "app_core/article_english_ui.py:287",
+        "app_core/article_english_worker.py:216",
+        "app_core/daily_task_service.py:72",
+        "app_core/integrity_rules.py:742",
+        "app_core/integrity_service.py:181"
+      ],
+      "count": 114
+    },
+    {
+      "name": "task_ids",
+      "refs": [
+        "app_core/integrity_service.py:190"
+      ],
+      "count": 2
+    },
+    {
+      "name": "task_keys",
+      "refs": [
+        "app_core/roadmap_planning.py:277",
+        "app_core/roadmap_service.py:172"
+      ],
+      "count": 7
+    },
+    {
+      "name": "template_id",
+      "refs": [
+        "app_core/statistics_practice_service.py:1132",
+        "pages/05_高度AI分析.py:274",
+        "app_core/export_service.py:581",
+        "app_core/integrity_rules.py:1448"
+      ],
+      "count": 16
+    },
+    {
+      "name": "text_key",
+      "refs": [
+        "app_core/audio_memo_ui.py:244"
+      ],
+      "count": 2
+    },
+    {
+      "name": "title_key",
+      "refs": [
+        "app_core/audio_memo_ui.py:244"
+      ],
+      "count": 2
+    },
+    {
+      "name": "trash_id",
+      "refs": [
+        "app_core/note_editor.py:293",
+        "app_core/study_log_editor.py:382",
+        "app_core/study_log_editor_ui.py:430",
+        "pages/04_ノート・知識ベース.py:739"
+      ],
+      "count": 8
+    },
+    {
+      "name": "unit_id",
+      "refs": [
+        "app_core/flashcard_service.py:94",
+        "app_core/integrity_rules.py:2058",
+        "app_core/integrity_service.py:241",
+        "app_core/legacy_study_csv.py:270",
+        "app_core/master_edit_service.py:86",
+        "app_core/master_snapshot.py:48"
+      ],
+      "count": 93
+    },
+    {
+      "name": "unit_ids",
+      "refs": [
+        "app_core/integrity_service.py:453"
+      ],
+      "count": 2
+    },
+    {
+      "name": "version",
+      "refs": [
+        "app_core/article_english.py:553",
+        "app_core/consultation_proposal_ui.py:186",
+        "app_core/form_snapshot.py:26",
+        "app_core/learning_context_ui.py:150",
+        "app_core/learning_visual_service.py:283",
+        "app_core/personalization_ui.py:37"
+      ],
+      "count": 23
+    },
+    {
+      "name": "video_index",
+      "refs": [
+        "app_core/video_conversion_ui.py:123"
+      ],
+      "count": 1
+    },
+    {
+      "name": "widget_id",
+      "refs": [
+        "app_core/learning_context_ui.py:64"
+      ],
+      "count": 2
+    },
+    {
+      "name": "x_key",
+      "refs": [
+        "app_core/statistics_practice_service.py:360"
+      ],
+      "count": 2
+    },
+    {
+      "name": "y_key",
+      "refs": [
+        "app_core/statistics_practice_service.py:363"
+      ],
+      "count": 2
+    }
+  ]
+}

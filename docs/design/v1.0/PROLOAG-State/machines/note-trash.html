@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ノートのごみ箱・復元 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>ノートのごみ箱・復元</h1><p>削除と復元はともに事前案と確認を通り、リンクの現況を照合してから多文書に反映する。</p><span class="count-line">7 状態 · 15 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>notes_data/notebooks.json、backups/note_trash.json.restored_at、session_state.note_delete_plan / note_restore_plan</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-04">ノート・知識ベース</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="live">現存するページ</option><option value="delete-preview">削除案を表示</option><option value="delete-approved">削除の確認済み</option><option value="trash">ごみ箱に保管</option><option value="restore-preview">復元案を表示</option><option value="restore-approved">復元の確認済み</option><option value="restored">復元済み</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="ノートのごみ箱・復元の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="live" data-to="delete-preview" data-types="user"
+      aria-label="01 削除を選ぶ" class="graph-edge normal"><title>01 削除を選ぶ</title>
+      <path class="hit" d="M 206.82832685482862 272 Q 259.08697386039825 243.76752164401336 292.69128885898226 168.81538868171376"/><path class="curve" d="M 206.82832685482862 272 Q 259.08697386039825 243.76752164401336 292.69128885898226 168.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="229.42339085865183" y="222.08760799243512" width="50" height="20" rx="6"/><text class="edge-num" x="254.42339085865183" y="236.08760799243512">01</text></a><a href="#t-02" data-graph-edge data-from="live" data-to="live" data-types="blocked"
+      aria-label="02 削除を拒否" class="graph-edge blocked"><title>02 削除を拒否</title>
+      <path class="hit" d="M 123 328 C 96 392 214 392 187 328"/><path class="curve" d="M 123 328 C 96 392 214 392 187 328" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="367" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="381">02</text></a><a href="#t-03" data-graph-edge data-from="delete-preview" data-to="delete-approved" data-types="user"
+      aria-label="03 変更内容を確認" class="graph-edge normal"><title>03 変更内容を確認</title>
+      <path class="hit" d="M 397.9866302472128 144.80525170456838 Q 483.26987808060045 153.2769060268481 555.2077126360554 128.26513844181704"/><path class="curve" d="M 397.9866302472128 144.80525170456838 Q 483.26987808060045 153.2769060268481 555.2077126360554 128.26513844181704" marker-end="url(#arrow-normal)"/>
+      <rect x="454.93352476111727" y="134.9060505500204" width="50" height="20" rx="6"/><text class="edge-num" x="479.93352476111727" y="148.9060505500204">03</text></a><a href="#t-04" data-graph-edge data-from="delete-approved" data-to="delete-preview" data-types="user"
+      aria-label="04 確認を外す" class="graph-edge normal"><title>04 確認を外す</title>
+      <path class="hit" d="M 559.6209782523073 86.27527541896244 Q 474.33773041891965 77.8036210966827 402.39989586346474 102.81538868171376"/><path class="curve" d="M 559.6209782523073 86.27527541896244 Q 474.33773041891965 77.8036210966827 402.39989586346474 102.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="452.6740837384028" y="76.17447657351039" width="50" height="20" rx="6"/><text class="edge-num" x="477.6740837384028" y="90.17447657351039">04</text></a><a href="#t-05" data-graph-edge data-from="delete-preview" data-to="live" data-types="user"
+      aria-label="05 キャンセル" class="graph-edge normal"><title>05 キャンセル</title>
+      <path class="hit" d="M 255.65830339238423 163.81538868171376 Q 203.39965638681457 192.04786703770043 169.79534138823058 267"/><path class="curve" d="M 255.65830339238423 163.81538868171376 Q 203.39965638681457 192.04786703770043 169.79534138823058 267" marker-end="url(#arrow-normal)"/>
+      <rect x="183.063239388561" y="193.72778068927866" width="50" height="20" rx="6"/><text class="edge-num" x="208.063239388561" y="207.72778068927866">05</text></a><a href="#t-06" data-graph-edge data-from="delete-approved" data-to="trash" data-types="user"
+      aria-label="06 ごみ箱へ移動を確定" class="graph-edge normal"><title>06 ごみ箱へ移動を確定</title>
+      <path class="hit" d="M 717.8348364860933 123.26513844181704 Q 787.5066848763936 152.0747766135649 845.0867728678033 175.88441478531274"/><path class="curve" d="M 717.8348364860933 123.26513844181704 Q 787.5066848763936 152.0747766135649 845.0867728678033 175.88441478531274" marker-end="url(#arrow-normal)"/>
+      <rect x="759.483744776671" y="140.8247766135649" width="50" height="20" rx="6"/><text class="edge-num" x="784.483744776671" y="154.8247766135649">06</text></a><a href="#t-07" data-graph-edge data-from="delete-approved" data-to="delete-approved" data-types="blocked"
+      aria-label="07 確定が失敗" class="graph-edge blocked"><title>07 確定が失敗</title>
+      <path class="hit" d="M 618.1209782523073 67.26513844181704 C 591.1209782523073 3.2651384418170437 709.1209782523073 3.2651384418170437 682.1209782523073 67.26513844181704"/><path class="curve" d="M 618.1209782523073 67.26513844181704 C 591.1209782523073 3.2651384418170437 709.1209782523073 3.2651384418170437 682.1209782523073 67.26513844181704" marker-end="url(#arrow-blocked)"/>
+      <rect x="625.1209782523073" y="8.265138441817044" width="50" height="20" rx="6"/><text class="edge-num" x="650.1209782523073" y="22.265138441817044">07</text></a><a href="#t-08" data-graph-edge data-from="trash" data-to="restore-preview" data-types="user"
+      aria-label="08 復元内容を確認" class="graph-edge normal"><title>08 復元内容を確認</title>
+      <path class="hit" d="M 913.2149161542699 236.88441478531274 Q 886.8923915004798 299.99999999999994 911.1296526995895 358.11558521468714"/><path class="curve" d="M 913.2149161542699 236.88441478531274 Q 886.8923915004798 299.99999999999994 911.1296526995895 358.11558521468714" marker-end="url(#arrow-normal)"/>
+      <rect x="874.5323379637048" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="899.5323379637048" y="302.74999999999994">08</text></a><a href="#t-09" data-graph-edge data-from="trash" data-to="trash" data-types="blocked"
+      aria-label="09 復元先を特定できない" class="graph-edge blocked"><title>09 復元先を特定できない</title>
+      <path class="hit" d="M 892.8923915004798 180.88441478531274 C 865.8923915004798 116.88441478531274 983.8923915004798 116.88441478531274 956.8923915004798 180.88441478531274"/><path class="curve" d="M 892.8923915004798 180.88441478531274 C 865.8923915004798 116.88441478531274 983.8923915004798 116.88441478531274 956.8923915004798 180.88441478531274" marker-end="url(#arrow-blocked)"/>
+      <rect x="899.8923915004798" y="121.88441478531274" width="50" height="20" rx="6"/><text class="edge-num" x="924.8923915004798" y="135.88441478531274">09</text></a><a href="#t-10" data-graph-edge data-from="restore-preview" data-to="restore-approved" data-types="user"
+      aria-label="10 変更内容を確認" class="graph-edge normal"><title>10 変更内容を確認</title>
+      <path class="hit" d="M 834.3923915004798 404.0396905166692 Q 772.9859636380432 412.8090069797929 694.2276611471807 471.73486155818296"/><path class="curve" d="M 834.3923915004798 404.0396905166692 Q 772.9859636380432 412.8090069797929 694.2276611471807 471.73486155818296" marker-end="url(#arrow-normal)"/>
+      <rect x="743.6479949809368" y="415.3481415086095" width="50" height="20" rx="6"/><text class="edge-num" x="768.6479949809368" y="429.3481415086095">10</text></a><a href="#t-11" data-graph-edge data-from="restore-approved" data-to="restore-preview" data-types="user"
+      aria-label="11 確認を外す" class="graph-edge normal"><title>11 確認を外す</title>
+      <path class="hit" d="M 740.6209782523074 491.8107562562009 Q 802.0274061147439 483.0414397930772 880.7857086056065 424.11558521468714"/><path class="curve" d="M 740.6209782523074 491.8107562562009 Q 802.0274061147439 483.0414397930772 880.7857086056065 424.11558521468714" marker-end="url(#arrow-normal)"/>
+      <rect x="781.3653747718504" y="460.5023052642606" width="50" height="20" rx="6"/><text class="edge-num" x="806.3653747718504" y="474.5023052642606">11</text></a><a href="#t-12" data-graph-edge data-from="restore-preview" data-to="trash" data-types="user"
+      aria-label="12 キャンセル" class="graph-edge normal"><title>12 キャンセル</title>
+      <path class="hit" d="M 936.5698668466897 363.11558521468714 Q 962.8923915004798 299.99999999999994 938.65513030137 241.88441478531274"/><path class="curve" d="M 936.5698668466897 363.11558521468714 Q 962.8923915004798 299.99999999999994 938.65513030137 241.88441478531274" marker-end="url(#arrow-normal)"/>
+      <rect x="925.2524450372548" y="291.24999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="950.2524450372548" y="305.24999999999994">12</text></a><a href="#t-13" data-graph-edge data-from="restore-approved" data-to="restored" data-types="user"
+      aria-label="13 復元を確定" class="graph-edge normal"><title>13 復元を確定</title>
+      <path class="hit" d="M 559.6209782523074 494.02432518587483 Q 478.8038042497602 484.45973643823464 402.98663024721304 475.486890031606"/><path class="curve" d="M 559.6209782523074 494.02432518587483 Q 478.8038042497602 484.45973643823464 402.98663024721304 475.486890031606" marker-end="url(#arrow-normal)"/>
+      <rect x="455.0538042497602" y="474.60767202348757" width="50" height="20" rx="6"/><text class="edge-num" x="480.0538042497602" y="488.60767202348757">13</text></a><a href="#t-14" data-graph-edge data-from="restore-approved" data-to="restore-approved" data-types="blocked"
+      aria-label="14 復元の保存失敗" class="graph-edge blocked"><title>14 復元の保存失敗</title>
+      <path class="hit" d="M 618.1209782523074 532.734861558183 C 591.1209782523074 596.734861558183 709.1209782523074 596.734861558183 682.1209782523074 532.734861558183"/><path class="curve" d="M 618.1209782523074 532.734861558183 C 591.1209782523074 596.734861558183 709.1209782523074 596.734861558183 682.1209782523074 532.734861558183" marker-end="url(#arrow-blocked)"/>
+      <rect x="625.1209782523074" y="571.734861558183" width="50" height="20" rx="6"/><text class="edge-num" x="650.1209782523074" y="585.734861558183">14</text></a><a href="#t-15" data-graph-edge data-from="restored" data-to="live" data-types="system"
+      aria-label="15 一覧に再表示" class="graph-edge normal"><title>15 一覧に再表示</title>
+      <path class="hit" d="M 281.4816008316065 436.18461131828633 Q 231.24331512360652 382.09230565914316 185.64878466839343 333"/><path class="curve" d="M 281.4816008316065 436.18461131828633 Q 231.24331512360652 382.09230565914316 185.64878466839343 333" marker-end="url(#arrow-normal)"/>
+      <rect x="207.40425393680323" y="373.34230565914316" width="50" height="20" rx="6"/><text class="edge-num" x="232.40425393680323" y="387.34230565914316">15</text></a></g><g class="graph-nodes"><a href="#s-live" data-graph-node data-state="live" class="graph-node g-stored" aria-label="現存するページ 保存値">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">現存するページ</tspan></text>
+      <text class="node-kind" x="155" y="319">保存値</text></a><a href="#s-delete-preview" data-graph-node data-state="delete-preview" class="graph-node g-session" aria-label="削除案を表示 画面・ブラウザー">
+      <rect class="node-box" x="216.98663024721282" y="107.81538868171376" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.4866302472128" y="133.81538868171376"><tspan x="307.4866302472128" dy="0">削除案を表示</tspan></text>
+      <text class="node-kind" x="307.4866302472128" y="154.81538868171376">画面・ブラウザー</text></a><a href="#s-delete-approved" data-graph-node data-state="delete-approved" class="graph-node g-session" aria-label="削除の確認済み 画面・ブラウザー">
+      <rect class="node-box" x="559.6209782523073" y="67.26513844181704" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523073" y="93.26513844181704"><tspan x="650.1209782523073" dy="0">削除の確認済み</tspan></text>
+      <text class="node-kind" x="650.1209782523073" y="114.26513844181704">画面・ブラウザー</text></a><a href="#s-trash" data-graph-node data-state="trash" class="graph-node g-stored" aria-label="ごみ箱に保管 保存値">
+      <rect class="node-box" x="834.3923915004798" y="180.88441478531274" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="206.88441478531274"><tspan x="924.8923915004798" dy="0">ごみ箱に保管</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="227.88441478531274">保存値</text></a><a href="#s-restore-preview" data-graph-node data-state="restore-preview" class="graph-node g-session" aria-label="復元案を表示 画面・ブラウザー">
+      <rect class="node-box" x="834.3923915004798" y="363.11558521468714" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="389.11558521468714"><tspan x="924.8923915004798" dy="0">復元案を表示</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="410.11558521468714">画面・ブラウザー</text></a><a href="#s-restore-approved" data-graph-node data-state="restore-approved" class="graph-node g-session" aria-label="復元の確認済み 画面・ブラウザー">
+      <rect class="node-box" x="559.6209782523074" y="476.73486155818296" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523074" y="502.73486155818296"><tspan x="650.1209782523074" dy="0">復元の確認済み</tspan></text>
+      <text class="node-kind" x="650.1209782523074" y="523.734861558183">画面・ブラウザー</text></a><a href="#s-restored" data-graph-node data-state="restored" class="graph-node g-stored" aria-label="復元済み 保存値">
+      <rect class="node-box" x="216.98663024721304" y="436.18461131828633" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.48663024721304" y="462.18461131828633"><tspan x="307.48663024721304" dy="0">復元済み</tspan></text>
+      <text class="node-kind" x="307.48663024721304" y="483.18461131828633">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="live" data-to="delete-preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 削除を選ぶ<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-live">現存するページ</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-delete-preview">削除案を表示</a></td>
+      <td>最終ページ・重複IDでなく読込が成功</td><td>対象文書・参照と削除案を提示</td><td class="refs"><code>app_core/note_editor.py:250</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a></div></td></tr><tr id="t-02" data-transition data-from="live" data-to="live" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 削除を拒否<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-live">現存するページ</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-live">現存するページ</a></td>
+      <td>セクション最後のページ／ノートID衝突</td><td>現存状態を保持。必要な条件を通知</td><td class="refs"><code>app_core/note_editor.py:253</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a></div></td></tr><tr id="t-03" data-transition data-from="delete-preview" data-to="delete-approved" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 変更内容を確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-delete-preview">削除案を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-delete-approved">削除の確認済み</a></td>
+      <td>確認チェックを入れた</td><td>確定が有効</td><td class="refs"><code>pages/04_ノート・知識ベース.py:367</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr><tr id="t-04" data-transition data-from="delete-approved" data-to="delete-preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 確認を外す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-delete-approved">削除の確認済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-delete-preview">削除案を表示</a></td>
+      <td>未確定</td><td>案は保持し確定を無効化</td><td class="refs"><code>pages/04_ノート・知識ベース.py:367</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr><tr id="t-05" data-transition data-from="delete-preview" data-to="live" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> キャンセル<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-delete-preview">削除案を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-live">現存するページ</a></td>
+      <td>案が未確定</td><td>削除案だけを破棄</td><td class="refs"><code>pages/04_ノート・知識ベース.py:389</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr><tr id="t-06" data-transition data-from="delete-approved" data-to="trash" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> ごみ箱へ移動を確定<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-delete-approved">削除の確認済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-trash">ごみ箱に保管</a></td>
+      <td>版・対象文書集合が案と一致</td><td>正本の参照解除とごみ箱記録を同操作に保存</td><td class="refs"><code>app_core/note_editor.py:374</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a></div></td></tr><tr id="t-07" data-transition data-from="delete-approved" data-to="delete-approved" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 確定が失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-delete-approved">削除の確認済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-delete-approved">削除の確認済み</a></td>
+      <td>版が変化または書込エラー</td><td>確定せず案と元記録を保持</td><td class="refs"><code>pages/04_ノート・知識ベース.py:371</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a></div></td></tr><tr id="t-08" data-transition data-from="trash" data-to="restore-preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 復元内容を確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-trash">ごみ箱に保管</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-restore-preview">復元案を表示</a></td>
+      <td>未復元、同じIDが現存せず元の親が一意</td><td>安全に戻せる参照のみを候補とし、不一致は警告</td><td class="refs"><code>app_core/note_editor.py:324</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr><tr id="t-09" data-transition data-from="trash" data-to="trash" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 復元先を特定できない<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-trash">ごみ箱に保管</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-trash">ごみ箱に保管</a></td>
+      <td>同じIDが生存、元の階層欠落、既復元等</td><td>正本に再追加しない</td><td class="refs"><code>app_core/note_editor.py:327</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr><tr id="t-10" data-transition data-from="restore-preview" data-to="restore-approved" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 変更内容を確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-restore-preview">復元案を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-restore-approved">復元の確認済み</a></td>
+      <td>確認チェックを入れた</td><td>確定が有効</td><td class="refs"><code>pages/04_ノート・知識ベース.py:367</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr><tr id="t-11" data-transition data-from="restore-approved" data-to="restore-preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 確認を外す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-restore-approved">復元の確認済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-restore-preview">復元案を表示</a></td>
+      <td>未確定</td><td>案を保持し確定を無効化</td><td class="refs"><code>pages/04_ノート・知識ベース.py:367</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr><tr id="t-12" data-transition data-from="restore-preview" data-to="trash" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> キャンセル<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-restore-preview">復元案を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-trash">ごみ箱に保管</a></td>
+      <td>案が未確定</td><td>候補だけを破棄</td><td class="refs"><code>pages/04_ノート・知識ベース.py:389</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr><tr id="t-13" data-transition data-from="restore-approved" data-to="restored" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-13">13</a> 復元を確定<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-restore-approved">復元の確認済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-restored">復元済み</a></td>
+      <td>文書版・対象集合が一致</td><td>元位置へ戻し安全な参照のみ復元、復元日時を保存</td><td class="refs"><code>app_core/note_editor.py:367</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr><tr id="t-14" data-transition data-from="restore-approved" data-to="restore-approved" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-14">14</a> 復元の保存失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-restore-approved">復元の確認済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-restore-approved">復元の確認済み</a></td>
+      <td>案の版に競合など</td><td>新たな復元を確定しない</td><td class="refs"><code>pages/04_ノート・知識ベース.py:371</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr><tr id="t-15" data-transition data-from="restored" data-to="live" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-15">15</a> 一覧に再表示<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-restored">復元済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-live">現存するページ</a></td>
+      <td>復元済みのページを再読込</td><td>現在の階層から閲覧・編集できる</td><td class="refs"><code>pages/04_ノート・知識ベース.py:376</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-live" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>live</code></span></div><h3>現存するページ</h3><p>元のノート階層に本文が存在する。</p></article><article id="s-delete-preview" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>delete-preview</code></span></div><h3>削除案を表示</h3><p>対象・関連解除・影響範囲を列挙し、文書の版を保存。</p></article><article id="s-delete-approved" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>delete-approved</code></span></div><h3>削除の確認済み</h3><p>チェック済みで確定ボタンを押せる。まだ未書込み。</p></article><article id="s-trash" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>trash</code></span></div><h3>ごみ箱に保管</h3><p>trash_id、本文、元位置、参照を保持。正本から対象を除去。</p></article><article id="s-restore-preview" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>restore-preview</code></span></div><h3>復元案を表示</h3><p>戻せる参照と戻さない参照を区別した候補を保持。</p></article><article id="s-restore-approved" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>restore-approved</code></span></div><h3>復元の確認済み</h3><p>チェック済み。現在の文書の版で確定を待つ。</p></article><article id="s-restored" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>restored</code></span></div><h3>復元済み</h3><p>ページが戻り、ごみ箱項目に restored_at を記録。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-note">ノートページ</a> <span class="loc"><code>notes_data/notebooks.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-section">ノートのセクション</a> <span class="loc"><code>notes_data/notebooks.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-note-trash">ノートのごみ箱</a> <span class="loc"><code>backups/note_trash.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-note-trash-5">deleted_at / restored_at</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-note-trash-reference">ごみ箱の参照記述</a> <span class="loc"><code>backups/note_trash.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/note-trash-plan.html">ノート削除を確認してごみ箱に移す</a></li><li><a href="../../PROLOAG-DFD/flows/note-trash-restore.html">ごみ箱のノートを復元する</a></li><li><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/note-edit.html">ノート本文の編集・外部変更</a><a href="../machines/note-create.html">ノート系の新規作成・再実行</a><a href="../machines/flashcard-registration.html">記憶カードの直接登録</a><a href="../machines/reminder-schedule.html">復習予定・反復系列の状態</a><a href="../machines/life-dated-forms.html">日記と今日の主要記録の編集基準</a><a href="../machines/form-edit-baseline.html">共通フォームの編集基準</a><a href="../machines/json-transaction.html">共通JSON保存台帳</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/04_ノート・知識ベース.py:353</code></li><li><code>pages/04_ノート・知識ベース.py:560</code></li><li><code>pages/04_ノート・知識ベース.py:741</code></li><li><code>app_core/note_editor.py:250</code></li><li><code>app_core/note_editor.py:324</code></li><li><code>app_core/note_editor.py:374</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

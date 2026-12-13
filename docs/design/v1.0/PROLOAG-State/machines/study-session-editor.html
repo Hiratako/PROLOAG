@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>保存済みログの編集候補と確定 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>保存済みログの編集候補と確定</h1><p>編集中の入力と差分確認を、記録への適用から分けて追う。</p><span class="count-line">5 状態 · 8 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>画面02 study_log_editor_ui の state.snapshot／state.plan。削除と復元にも差分を表示</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-02">勉強ログ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="choose">対象を選んでいない</option><option value="editing">変更値・操作意図を入力</option><option value="preview">差分と影響の確認</option><option value="applying">確認済みの操作を書込中</option><option value="held">失敗・操作案を確認</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="保存済みログの編集候補と確定の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="choose" data-to="editing" data-types="user"
+      aria-label="01 対象を選ぶ" class="graph-edge normal"><title>01 対象を選ぶ</title>
+      <path class="hit" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776"/><path class="curve" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876316" y="191.3890657890089" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876316" y="205.3890657890089">01</text></a><a href="#t-02" data-graph-edge data-from="editing" data-to="preview" data-types="user"
+      aria-label="02 修正・削除・復元の差分を確認" class="graph-edge normal"><title>02 修正・削除・復元の差分を確認</title>
+      <path class="hit" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724"/><path class="curve" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724" marker-end="url(#arrow-normal)"/>
+      <rect x="629.5928622585088" y="154.08867116645206" width="50" height="20" rx="6"/><text class="edge-num" x="654.5928622585088" y="168.08867116645206">02</text></a><a href="#t-03" data-graph-edge data-from="preview" data-to="editing" data-types="user"
+      aria-label="03 確認から戻る" class="graph-edge normal"><title>03 確認から戻る</title>
+      <path class="hit" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411"/><path class="curve" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411" marker-end="url(#arrow-normal)"/>
+      <rect x="642.9071377414912" y="102.7545574301463" width="50" height="20" rx="6"/><text class="edge-num" x="667.9071377414912" y="116.7545574301463">03</text></a><a href="#t-04" data-graph-edge data-from="preview" data-to="preview" data-types="blocked"
+      aria-label="04 確認しない状態で実行を求める" class="graph-edge blocked"><title>04 確認しない状態で実行を求める</title>
+      <path class="hit" d="M 855.6518827218537 148.5650970185806 C 828.6518827218537 84.56509701858059 946.6518827218537 84.56509701858059 919.6518827218537 148.5650970185806"/><path class="curve" d="M 855.6518827218537 148.5650970185806 C 828.6518827218537 84.56509701858059 946.6518827218537 84.56509701858059 919.6518827218537 148.5650970185806" marker-end="url(#arrow-blocked)"/>
+      <rect x="862.6518827218537" y="89.56509701858059" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218537" y="103.56509701858059">04</text></a><a href="#t-05" data-graph-edge data-from="preview" data-to="applying" data-types="user"
+      aria-label="05 確認した変更を実行" class="graph-edge normal"><title>05 確認した変更を実行</title>
+      <path class="hit" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193"/><path class="curve" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="862.6518827218538" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218538" y="302.74999999999994">05</text></a><a href="#t-06" data-graph-edge data-from="applying" data-to="choose" data-types="system"
+      aria-label="06 確定成功" class="graph-edge normal"><title>06 確定成功</title>
+      <path class="hit" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406"/><path class="curve" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406" marker-end="url(#arrow-normal)"/>
+      <rect x="497.5759413609269" y="351.9280475901199" width="50" height="20" rx="6"/><text class="edge-num" x="522.5759413609269" y="365.9280475901199">06</text></a><a href="#t-07" data-graph-edge data-from="applying" data-to="held" data-types="system"
+      aria-label="07 保存または比較に失敗" class="graph-edge normal"><title>07 保存または比較に失敗</title>
+      <path class="hit" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417"/><path class="curve" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417" marker-end="url(#arrow-normal)"/>
+      <rect x="637.5000000000001" y="451.36778960229054" width="50" height="20" rx="6"/><text class="edge-num" x="662.5000000000001" y="465.36778960229054">07</text></a><a href="#t-08" data-graph-edge data-from="held" data-to="editing" data-types="user"
+      aria-label="08 対象を読み直して検討" class="graph-edge normal"><title>08 対象を読み直して検討</title>
+      <path class="hit" d="M 434.84811727814645 471.72186842198226 Q 434.84811727814633 300 434.8481172781462 133.27813157801776"/><path class="curve" d="M 434.84811727814645 471.72186842198226 Q 434.84811727814633 300 434.8481172781462 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="409.84811727814633" y="291.25" width="50" height="20" rx="6"/><text class="edge-num" x="434.84811727814633" y="305.25">08</text></a></g><g class="graph-nodes"><a href="#s-choose" data-graph-node data-state="choose" class="graph-node g-session" aria-label="対象を選んでいない 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">対象を選んでいない</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-editing" data-graph-node data-state="editing" class="graph-node g-session" aria-label="変更値・操作意図を入力 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">変更値・操作意図を入力</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-preview" data-graph-node data-state="preview" class="graph-node g-session" aria-label="差分と影響の確認 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">差分と影響の確認</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">画面・ブラウザー</text></a><a href="#s-applying" data-graph-node data-state="applying" class="graph-node g-process" aria-label="確認済みの操作を書込中 実行中">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">確認済みの操作を書込中</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">実行中</text></a><a href="#s-held" data-graph-node data-state="held" class="graph-node g-session" aria-label="失敗・操作案を確認 画面・ブラウザー">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">失敗・操作案を確認</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="choose" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 対象を選ぶ<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-choose">対象を選んでいない</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">変更値・操作意図を入力</a></td>
+      <td>現行記録またはごみ箱項目が読める</td><td>対象の内容と元版を読む</td><td class="refs"><code>app_core/study_log_editor_ui.py:360</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr><tr id="t-02" data-transition data-from="editing" data-to="preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 修正・削除・復元の差分を確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">変更値・操作意図を入力</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">差分と影響の確認</a></td>
+      <td>対象の値と条件が妥当</td><td>現時点の対象と変更候補を固定する</td><td class="refs"><code>app_core/study_log_editor_ui.py:296</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr><tr id="t-03" data-transition data-from="preview" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 確認から戻る<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-preview">差分と影響の確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">変更値・操作意図を入力</a></td>
+      <td>候補を取り消すか入力をやり直す</td><td>対応する編集入力に戻る</td><td class="refs"><code>app_core/study_log_editor_ui.py:296</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr><tr id="t-04" data-transition data-from="preview" data-to="preview" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 確認しない状態で実行を求める<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-preview">差分と影響の確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">差分と影響の確認</a></td>
+      <td>確認チェックが未選択</td><td>確定の実行ボタンを無効化する</td><td class="refs"><code>app_core/study_log_editor_ui.py:332</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr><tr id="t-05" data-transition data-from="preview" data-to="applying" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 確認した変更を実行<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-preview">差分と影響の確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-applying">確認済みの操作を書込中</a></td>
+      <td>明示確認済み</td><td>変更前後と保存する関係を現在版と照合</td><td class="refs"><code>app_core/study_log_editor_ui.py:335</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr><tr id="t-06" data-transition data-from="applying" data-to="choose" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 確定成功<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-applying">確認済みの操作を書込中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-choose">対象を選んでいない</a></td>
+      <td>対象と版が一致</td><td>入力候補・選択状態を整理し最新結果へ</td><td class="refs"><code>app_core/study_log_editor_ui.py:341</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr><tr id="t-07" data-transition data-from="applying" data-to="held" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 保存または比較に失敗<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-applying">確認済みの操作を書込中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-held">失敗・操作案を確認</a></td>
+      <td>競合、または書込で異常</td><td>結果と再確認方法を表示する</td><td class="refs"><code>app_core/study_log_editor.py:679</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr><tr id="t-08" data-transition data-from="held" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 対象を読み直して検討<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-held">失敗・操作案を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">変更値・操作意図を入力</a></td>
+      <td>現在の対象が利用可能</td><td>変更前のデータを確認し、新たな候補で編集</td><td class="refs"><code>app_core/study_log_editor_ui.py:360</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-choose" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>choose</code></span></div><h3>対象を選んでいない</h3><p>現在の結果から通常セッションまたはごみ箱項目を選ぶ。</p></article><article id="s-editing" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>editing</code></span></div><h3>変更値・操作意図を入力</h3><p>対象のスナップショットを読んで入力を保持。</p></article><article id="s-preview" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>preview</code></span></div><h3>差分と影響の確認</h3><p>state.planで書き換える日付、金額や関連の変化を表示。</p></article><article id="s-applying" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>applying</code></span></div><h3>確認済みの操作を書込中</h3><p>確定時の版や関連を比較して編集ジャーナルを使う。</p></article><article id="s-held" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>held</code></span></div><h3>失敗・操作案を確認</h3><p>比較や書込が止まった結果を表示して再確認を求める。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-session">通常の勉強セッション</a> <span class="loc"><code>study_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-study-edit">勉強ログ編集の操作履歴</a> <span class="loc"><code>backups/study_log_edits/&lt;operation_id&gt;/transaction.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-study-edit-document">勉強ログ編集の変更対象</a> <span class="loc"><code>backups/study_log_edits/&lt;operation_id&gt;/transaction.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-form-baseline">未保存フォームの基準版</a> <span class="loc"><code>Streamlit session_state</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-session-trash">勉強ログのごみ箱</a> <span class="loc"><code>backups/study_log_trash.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></li><li><a href="../../PROLOAG-DFD/flows/study-session-trash.html">勉強セッションのごみ箱・復元・中断時の復旧</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-session-record.html">保存済みセッションの修正・削除・復元</a><a href="../machines/study-edit-journal.html">勉強ログ編集の履歴と復旧</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/study_log_editor_ui.py:101</code></li><li><code>app_core/study_log_editor_ui.py:107</code></li><li><code>app_core/study_log_editor_ui.py:296</code></li><li><code>app_core/study_log_editor_ui.py:360</code></li><li><code>app_core/study_log_editor_ui.py:420</code></li><li><code>app_core/study_log_editor.py:658</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

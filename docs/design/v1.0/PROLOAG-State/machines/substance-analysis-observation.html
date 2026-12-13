@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成分リズム比較の観測・未観測・欠測 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>成分リズム比較の観測・未観測・欠測</h1><p>同じ0mg表示でも、実際の記録と未記録の設定上の補完を区別し、未来は補完しない。</p><span class="count-line">6 状態 · 7 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>pages/16 DataFrame.caffeine_recorded / caffeine_imputed_zero / running_status_recorded。日記等へ書込みなし</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-16">成分リズム・コンディション分析</a><a href="../screens.html#screen-17">学習パフォーマンス・条件分析</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="candidate">分析対象日</option><option value="future">未来・未観測</option><option value="missing">日記なし／成分未明示</option><option value="imputed">未記録を0mgに補完</option><option value="known">観測済みの値</option><option value="time-unavailable">時刻付き履歴が無い</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="成分リズム比較の観測・未観測・欠測の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="candidate" data-to="future" data-types="system"
+      aria-label="01 基準日と照合" class="graph-edge normal"><title>01 基準日と照合</title>
+      <path class="hit" d="M 186.17691453623976 272 Q 256.2499999999999 209.06733260263394 320.75577929657436 151.1346652052679"/><path class="curve" d="M 186.17691453623976 272 Q 256.2499999999999 209.06733260263394 320.75577929657436 151.1346652052679" marker-end="url(#arrow-normal)"/>
+      <rect x="229.85817345820348" y="200.31733260263394" width="50" height="20" rx="6"/><text class="edge-num" x="254.85817345820348" y="214.31733260263394">01</text></a><a href="#t-02" data-graph-edge data-from="candidate" data-to="missing" data-types="system"
+      aria-label="02 観測した日の欄を確認" class="graph-edge normal"><title>02 観測した日の欄を確認</title>
+      <path class="hit" d="M 245.5 272.9073040346942 Q 458.7499999999999 209.06733260263388 666.9999999999998 146.72419520180594"/><path class="curve" d="M 245.5 272.9073040346942 Q 458.7499999999999 209.06733260263388 666.9999999999998 146.72419520180594" marker-end="url(#arrow-normal)"/>
+      <rect x="432.4999999999999" y="199.441541110442" width="50" height="20" rx="6"/><text class="edge-num" x="457.4999999999999" y="213.441541110442">02</text></a><a href="#t-03" data-graph-edge data-from="candidate" data-to="known" data-types="system"
+      aria-label="03 日別値を読み取る" class="graph-edge normal"><title>03 日別値を読み取る</title>
+      <path class="hit" d="M 219.39520632351287 328 Q 447.85192954821974 427.3364042993385 667.0000000000002 465.31505735354835"/><path class="curve" d="M 219.39520632351287 328 Q 447.85192954821974 427.3364042993385 667.0000000000002 465.31505735354835" marker-end="url(#arrow-normal)"/>
+      <rect x="420.5247663549882" y="401.99696648805633" width="50" height="20" rx="6"/><text class="edge-num" x="445.5247663549882" y="415.99696648805633">03</text></a><a href="#t-04" data-graph-edge data-from="missing" data-to="imputed" data-types="system"
+      aria-label="04 欠測を0mg扱い" class="graph-edge normal"><title>04 欠測を0mg扱い</title>
+      <path class="hit" d="M 780.3185564702392 146.1346652052678 Q 838.3590253331419 237.33919857336477 898.3051593842224 266.99999999999994"/><path class="curve" d="M 780.3185564702392 146.1346652052678 Q 838.3590253331419 237.33919857336477 898.3051593842224 266.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="813.8354416301863" y="211.95326558799934" width="50" height="20" rx="6"/><text class="edge-num" x="838.8354416301863" y="225.95326558799934">04</text></a><a href="#t-05" data-graph-edge data-from="imputed" data-to="missing" data-types="user"
+      aria-label="05 欠測を比較から除外" class="graph-edge normal"><title>05 欠測を比較から除外</title>
+      <path class="hit" d="M 947.1814435297606 271.99999999999994 Q 889.1409746668579 180.795466631903 829.1948406157773 151.1346652052678"/><path class="curve" d="M 947.1814435297606 271.99999999999994 Q 889.1409746668579 180.795466631903 829.1948406157773 151.1346652052678" marker-end="url(#arrow-normal)"/>
+      <rect x="863.6645583698134" y="186.18139961726843" width="50" height="20" rx="6"/><text class="edge-num" x="888.6645583698134" y="200.18139961726843">05</text></a><a href="#t-06" data-graph-edge data-from="known" data-to="time-unavailable" data-types="system"
+      aria-label="06 時刻付き履歴を表示" class="graph-edge normal"><title>06 時刻付き履歴を表示</title>
+      <path class="hit" d="M 672.0000000000002 481.86533479473206 Q 560 481.865334794732 452.99999999999966 481.865334794732"/><path class="curve" d="M 672.0000000000002 481.86533479473206 Q 560 481.865334794732 452.99999999999966 481.865334794732" marker-end="url(#arrow-normal)"/>
+      <rect x="536.25" y="471.865334794732" width="50" height="20" rx="6"/><text class="edge-num" x="561.25" y="485.865334794732">06</text></a><a href="#t-07" data-graph-edge data-from="known" data-to="candidate" data-types="system"
+      aria-label="07 期間や基準日時が変わる" class="graph-edge normal"><title>07 期間や基準日時が変わる</title>
+      <path class="hit" d="M 698.1047936764874 453.86533479473206 Q 469.6480704517805 354.5289304953935 250.5 316.5502774411837"/><path class="curve" d="M 698.1047936764874 453.86533479473206 Q 469.6480704517805 354.5289304953935 250.5 316.5502774411837" marker-end="url(#arrow-normal)"/>
+      <rect x="446.97523364501205" y="359.86836830667573" width="50" height="20" rx="6"/><text class="edge-num" x="471.97523364501205" y="373.86836830667573">07</text></a></g><g class="graph-nodes"><a href="#s-candidate" data-graph-node data-state="candidate" class="graph-node g-derived" aria-label="分析対象日 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">分析対象日</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-future" data-graph-node data-state="future" class="graph-node g-derived" aria-label="未来・未観測 派生判定">
+      <rect class="node-box" x="266.99999999999983" y="90.13466520526791" width="181" height="56" rx="11"/>
+      <text class="node-title" x="357.49999999999983" y="116.13466520526791"><tspan x="357.49999999999983" dy="0">未来・未観測</tspan></text>
+      <text class="node-kind" x="357.49999999999983" y="137.1346652052679">派生判定</text></a><a href="#s-missing" data-graph-node data-state="missing" class="graph-node g-derived" aria-label="日記なし／成分未明示 派生判定">
+      <rect class="node-box" x="671.9999999999998" y="90.1346652052678" width="181" height="56" rx="11"/>
+      <text class="node-title" x="762.4999999999998" y="116.1346652052678"><tspan x="762.4999999999998" dy="0">日記なし／成分未明示</tspan></text>
+      <text class="node-kind" x="762.4999999999998" y="137.1346652052678">派生判定</text></a><a href="#s-imputed" data-graph-node data-state="imputed" class="graph-node g-derived" aria-label="未記録を0mgに補完 派生判定">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">未記録を0mgに補完</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">派生判定</text></a><a href="#s-known" data-graph-node data-state="known" class="graph-node g-derived" aria-label="観測済みの値 派生判定">
+      <rect class="node-box" x="672.0000000000002" y="453.86533479473206" width="181" height="56" rx="11"/>
+      <text class="node-title" x="762.5000000000002" y="479.86533479473206"><tspan x="762.5000000000002" dy="0">観測済みの値</tspan></text>
+      <text class="node-kind" x="762.5000000000002" y="500.86533479473206">派生判定</text></a><a href="#s-time-unavailable" data-graph-node data-state="time-unavailable" class="graph-node g-derived" aria-label="時刻付き履歴が無い 派生判定">
+      <rect class="node-box" x="266.99999999999966" y="453.865334794732" width="181" height="56" rx="11"/>
+      <text class="node-title" x="357.49999999999966" y="479.865334794732"><tspan x="357.49999999999966" dy="0">時刻付き履歴が無い</tspan></text>
+      <text class="node-kind" x="357.49999999999966" y="500.865334794732">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="candidate" data-to="future" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 基準日と照合<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-candidate">分析対象日</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-future">未来・未観測</a></td>
+      <td>当日の対象日が基準日より後</td><td>未来日を補完・観測済みにしない</td><td class="refs"><code>app_core/caffeine_timing_service.py:135</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-rhythm-analysis.html">成分リズム・運動と条件の比較を作る</a><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-02" data-transition data-from="candidate" data-to="missing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 観測した日の欄を確認<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-candidate">分析対象日</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-missing">日記なし／成分未明示</a></td>
+      <td>日記無しか有効なカフェイン欄無し</td><td>日記記録なし／カフェイン未明示とする</td><td class="refs"><code>app_core/performance_analysis_service.py:301</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-03" data-transition data-from="candidate" data-to="known" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 日別値を読み取る<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-candidate">分析対象日</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-known">観測済みの値</a></td>
+      <td>対象日で有効な測定値あり</td><td>保存済み0か量帯へ分類</td><td class="refs"><code>app_core/performance_analysis_service.py:310</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-04" data-transition data-from="missing" data-to="imputed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 欠測を0mg扱い<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-missing">日記なし／成分未明示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-imputed">未記録を0mgに補完</a></td>
+      <td>基準日内かつ設定有効</td><td>比較用のデータフレームだけ0にし、caffeine_recorded とは区別</td><td class="refs"><code>app_core/caffeine_timing_service.py:137</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-rhythm-analysis.html">成分リズム・運動と条件の比較を作る</a></div></td></tr><tr id="t-05" data-transition data-from="imputed" data-to="missing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 欠測を比較から除外<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-imputed">未記録を0mgに補完</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-missing">日記なし／成分未明示</a></td>
+      <td>設定変更後の再計算</td><td>元記録が無い扱いに戻す</td><td class="refs"><code>pages/17_学習パフォーマンス・条件分析.py:434</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-06" data-transition data-from="known" data-to="time-unavailable" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 時刻付き履歴を表示<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-known">観測済みの値</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-time-unavailable">時刻付き履歴が無い</a></td>
+      <td>明示時刻の摂取行が無い</td><td>日次合計は維持し時刻付き履歴は空表示</td><td class="refs"><code>pages/16_カフェイン・運動分析.py:1344</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-rhythm-analysis.html">成分リズム・運動と条件の比較を作る</a></div></td></tr><tr id="t-07" data-transition data-from="known" data-to="candidate" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 期間や基準日時が変わる<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-known">観測済みの値</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-candidate">分析対象日</a></td>
+      <td>指定範囲を変更または日付更新</td><td>対象の観測状態を作り直す</td><td class="refs"><code>pages/16_カフェイン・運動分析.py:333</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-rhythm-analysis.html">成分リズム・運動と条件の比較を作る</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-candidate" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>candidate</code></span></div><h3>分析対象日</h3><p>前後の抽出範囲と基準日を決める。</p></article><article id="s-future" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>future</code></span></div><h3>未来・未観測</h3><p>未来日は observed=false。補完ルールの対象外。</p></article><article id="s-missing" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>missing</code></span></div><h3>日記なし／成分未明示</h3><p>当日の該当欄が存在しないか有効値が無い。</p></article><article id="s-imputed" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>imputed</code></span></div><h3>未記録を0mgに補完</h3><p>設定が許す観測対象日だけ。未記録フラグは保持。</p></article><article id="s-known" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>known</code></span></div><h3>観測済みの値</h3><p>元の日記が存在し成分欄から0または正の値が得られる。</p></article><article id="s-time-unavailable" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>time-unavailable</code></span></div><h3>時刻付き履歴が無い</h3><p>日別集計へ使う時刻不明の記録のみ等。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-diary">日記・生活の1日</a> <span class="loc"><code>diary_entries/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-substance-intake">時刻がある成分摂取</a> <span class="loc"><code>diary_entries/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-exercise-log">運動ログの1日</a> <span class="loc"><code>exercise_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-condition-day-features">学習パフォーマンス・条件分析の日次行</a> <span class="loc"><code>計算時の DataFrame</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-user-settings">ユーザー設定</a> <span class="loc"><code>settings/user_settings.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/substance-rhythm-analysis.html">成分リズム・運動と条件の比較を作る</a></li><li><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/performance-evidence.html">学習条件比較の証拠表示とキャッシュ</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/16_カフェイン・運動分析.py:303</code></li><li><code>pages/16_カフェイン・運動分析.py:365</code></li><li><code>pages/17_学習パフォーマンス・条件分析.py:434</code></li><li><code>app_core/caffeine_timing_service.py:129</code></li><li><code>app_core/performance_analysis_service.py:294</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

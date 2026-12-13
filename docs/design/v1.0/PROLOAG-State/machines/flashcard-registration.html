@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>記憶カードの直接登録 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>記憶カードの直接登録</h1><p>カードと関連ノートを同じ保存操作にし、保存失敗時に入力を保持する。</p><span class="count-line">5 状態 · 6 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>pages/07 の登録フォーム、flashcards.json、notes_data/notebooks.json</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-07">記憶フラッシュ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="form">カードを編集中</option><option value="invalid">入力の検証で停止</option><option value="save">カード登録操作を開始</option><option value="written">カード登録済み</option><option value="error">入力を保持した失敗</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="記憶カードの直接登録の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="form" data-to="invalid" data-types="blocked"
+      aria-label="01 追加を送信" class="graph-edge blocked"><title>01 追加を送信</title>
+      <path class="hit" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776"/><path class="curve" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776" marker-end="url(#arrow-blocked)"/>
+      <rect x="289.9790318775798" y="206.8544346674659" width="50" height="20" rx="6"/><text class="edge-num" x="314.9790318775798" y="220.8544346674659">01</text></a><a href="#t-02" data-graph-edge data-from="invalid" data-to="form" data-types="user"
+      aria-label="02 不足を修正" class="graph-edge normal"><title>02 不足を修正</title>
+      <path class="hit" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267"/><path class="curve" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267" marker-end="url(#arrow-normal)"/>
+      <rect x="249.8690854005664" y="173.42369691055188" width="50" height="20" rx="6"/><text class="edge-num" x="274.8690854005664" y="187.42369691055188">02</text></a><a href="#t-03" data-graph-edge data-from="form" data-to="save" data-types="user"
+      aria-label="03 追加を確定" class="graph-edge normal"><title>03 追加を確定</title>
+      <path class="hit" d="M 245.5 284.75284240270025 Q 521.3259413609269 238.28254850929028 792.1518827218537 192.65463901352118"/><path class="curve" d="M 245.5 284.75284240270025 Q 521.3259413609269 238.28254850929028 792.1518827218537 192.65463901352118" marker-end="url(#arrow-normal)"/>
+      <rect x="495.0759413609269" y="228.4931446087005" width="50" height="20" rx="6"/><text class="edge-num" x="520.0759413609269" y="242.4931446087005">03</text></a><a href="#t-04" data-graph-edge data-from="save" data-to="written" data-types="system"
+      aria-label="04 カードと逆参照を保存" class="graph-edge normal"><title>04 カードと逆参照を保存</title>
+      <path class="hit" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193"/><path class="curve" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="862.6518827218538" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218538" y="302.74999999999994">04</text></a><a href="#t-05" data-graph-edge data-from="save" data-to="error" data-types="blocked"
+      aria-label="05 書込みが失敗" class="graph-edge blocked"><title>05 書込みが失敗</title>
+      <path class="hit" d="M 848.4185862095642 204.5650970185806 Q 661.25 338.14348272028144 481.08735959620185 466.72186842198226"/><path class="curve" d="M 848.4185862095642 204.5650970185806 Q 661.25 338.14348272028144 481.08735959620185 466.72186842198226" marker-end="url(#arrow-blocked)"/>
+      <rect x="638.0014864514415" y="326.89348272028144" width="50" height="20" rx="6"/><text class="edge-num" x="663.0014864514415" y="340.89348272028144">05</text></a><a href="#t-06" data-graph-edge data-from="error" data-to="form" data-types="user"
+      aria-label="06 確認して再入力" class="graph-edge normal"><title>06 確認して再入力</title>
+      <path class="hit" d="M 395.61482076585696 471.72186842198226 Q 294.9240586390732 399.8609342109911 201.23924231805552 333"/><path class="curve" d="M 395.61482076585696 471.72186842198226 Q 294.9240586390732 399.8609342109911 201.23924231805552 333" marker-end="url(#arrow-normal)"/>
+      <rect x="271.67554509051473" y="391.1109342109911" width="50" height="20" rx="6"/><text class="edge-num" x="296.67554509051473" y="405.1109342109911">06</text></a></g><g class="graph-nodes"><a href="#s-form" data-graph-node data-state="form" class="graph-node g-session" aria-label="カードを編集中 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">カードを編集中</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-invalid" data-graph-node data-state="invalid" class="graph-node g-session" aria-label="入力の検証で停止 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">入力の検証で停止</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-save" data-graph-node data-state="save" class="graph-node g-process" aria-label="カード登録操作を開始 実行中">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">カード登録操作を開始</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">実行中</text></a><a href="#s-written" data-graph-node data-state="written" class="graph-node g-stored" aria-label="カード登録済み 保存値">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">カード登録済み</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">保存値</text></a><a href="#s-error" data-graph-node data-state="error" class="graph-node g-session" aria-label="入力を保持した失敗 画面・ブラウザー">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">入力を保持した失敗</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="form" data-to="invalid" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 追加を送信<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-form">カードを編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-invalid">入力の検証で停止</a></td>
+      <td>必須入力を満たさない</td><td>フォームの警告</td><td class="refs"><code>pages/07_記憶フラッシュ.py:297</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-direct-add.html">記憶フラッシュでカードを直接登録する</a></div></td></tr><tr id="t-02" data-transition data-from="invalid" data-to="form" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 不足を修正<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-invalid">入力の検証で停止</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-form">カードを編集中</a></td>
+      <td>同じフォーム</td><td>入力を再送できる</td><td class="refs"><code>pages/07_記憶フラッシュ.py:297</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-direct-add.html">記憶フラッシュでカードを直接登録する</a></div></td></tr><tr id="t-03" data-transition data-from="form" data-to="save" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 追加を確定<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-form">カードを編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-save">カード登録操作を開始</a></td>
+      <td>問題と解答が有効</td><td>元ノート・関連ノートとカードIDを確定</td><td class="refs"><code>pages/07_記憶フラッシュ.py:306</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-direct-add.html">記憶フラッシュでカードを直接登録する</a></div></td></tr><tr id="t-04" data-transition data-from="save" data-to="written" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> カードと逆参照を保存<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-save">カード登録操作を開始</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-written">カード登録済み</a></td>
+      <td>flashcard_add が成功</td><td>配列に新規カード、指定ノートに linked_flashcard_ids</td><td class="refs"><code>pages/07_記憶フラッシュ.py:326</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-05" data-transition data-from="save" data-to="error" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 書込みが失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-save">カード登録操作を開始</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-error">入力を保持した失敗</a></td>
+      <td>OSError / ValueError</td><td>入力保持メッセージ</td><td class="refs"><code>pages/07_記憶フラッシュ.py:329</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-direct-add.html">記憶フラッシュでカードを直接登録する</a></div></td></tr><tr id="t-06" data-transition data-from="error" data-to="form" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 確認して再入力<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-error">入力を保持した失敗</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-form">カードを編集中</a></td>
+      <td>フォーム再操作</td><td>現在の入力を使ってやり直せる</td><td class="refs"><code>pages/07_記憶フラッシュ.py:330</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-direct-add.html">記憶フラッシュでカードを直接登録する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-form" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>form</code></span></div><h3>カードを編集中</h3><p>問題・解答・分類・関連ノートを入力。</p></article><article id="s-invalid" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>invalid</code></span></div><h3>入力の検証で停止</h3><p>必須項目の条件を満たさない。</p></article><article id="s-save" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>save</code></span></div><h3>カード登録操作を開始</h3><p>card_id に互換IDを併記しカード・ノートを更新予定。</p></article><article id="s-written" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>written</code></span></div><h3>カード登録済み</h3><p>カード配列と指定ノートの逆参照を保存済み。</p></article><article id="s-error" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>error</code></span></div><h3>入力を保持した失敗</h3><p>保存エラーを示し、入力を捨てずに残す。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-card-file">記憶カード保存配列</a> <span class="loc"><code>flashcards.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-card">記憶カード</a> <span class="loc"><code>flashcards.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-note">ノートページ</a> <span class="loc"><code>notes_data/notebooks.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/flashcard-direct-add.html">記憶フラッシュでカードを直接登録する</a></li><li><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/note-edit.html">ノート本文の編集・外部変更</a><a href="../machines/note-trash.html">ノートのごみ箱・復元</a><a href="../machines/note-create.html">ノート系の新規作成・再実行</a><a href="../machines/reminder-schedule.html">復習予定・反復系列の状態</a><a href="../machines/life-dated-forms.html">日記と今日の主要記録の編集基準</a><a href="../machines/form-edit-baseline.html">共通フォームの編集基準</a><a href="../machines/json-transaction.html">共通JSON保存台帳</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/07_記憶フラッシュ.py:297</code></li><li><code>pages/07_記憶フラッシュ.py:306</code></li><li><code>pages/07_記憶フラッシュ.py:326</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

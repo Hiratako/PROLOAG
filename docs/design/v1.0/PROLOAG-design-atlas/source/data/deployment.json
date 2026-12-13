@@ -1,0 +1,266 @@
+{
+  "id": "deployment",
+  "title": "UML 配置図",
+  "tag": "UML・実行環境",
+  "summary": "Windows内の実行場所、成果物の配置、外部接続を示します。",
+  "scenes": [
+    {
+      "id": "local",
+      "title": "ローカル版の配置と通信",
+      "summary": "ブラウザーとPythonは同じWindows PCで動きます。別プロセスの処理、ファイル保存、外部サービスとの接続を分けて表示します。",
+      "refs": [
+        "run_app.ps1",
+        "app_core/startup_launcher.py:73",
+        "app_core/startup_launcher.py:110",
+        "app_core/transcription.py:659",
+        "app_core/ocr_service.py:465",
+        "app_core/article_english.py:190",
+        "app_core/article_english.py:462",
+        "docs/current-specification.md:621"
+      ],
+      "kind": "graph",
+      "W": 1248,
+      "H": 696,
+      "nodes": [
+        {
+          "id": "launcher",
+          "title": "起動スクリプト",
+          "kind": "artifact",
+          "x": 50,
+          "y": 88,
+          "w": 213,
+          "h": 92,
+          "features": [
+            "start"
+          ],
+          "lines": [
+            "run_app.ps1"
+          ]
+        },
+        {
+          "id": "browser",
+          "title": "ブラウザー",
+          "kind": "device",
+          "x": 50,
+          "y": 278,
+          "w": 213,
+          "h": 122,
+          "features": [
+            "start",
+            "session",
+            "article"
+          ],
+          "lines": [
+            "Streamlit UI・タイマー小窓"
+          ]
+        },
+        {
+          "id": "python",
+          "title": "Python／Streamlit",
+          "kind": "device",
+          "x": 358,
+          "y": 274,
+          "w": 229,
+          "h": 134,
+          "features": [
+            "start",
+            "plan",
+            "session",
+            "analytics",
+            "review",
+            "health",
+            "media",
+            "article",
+            "share",
+            "proposal",
+            "settings",
+            "recovery"
+          ],
+          "lines": [
+            "main.py、pages/、app_core/",
+            "localhost:8502"
+          ]
+        },
+        {
+          "id": "native",
+          "title": "ローカルの子プロセス",
+          "kind": "device",
+          "x": 673,
+          "y": 101,
+          "w": 252,
+          "h": 128,
+          "features": [
+            "media",
+            "article"
+          ],
+          "lines": [
+            "FFmpeg・文字起こし・OCR",
+            "記事音声ワーカー"
+          ]
+        },
+        {
+          "id": "workspace",
+          "title": "プロジェクトのデータ",
+          "kind": "store",
+          "x": 358,
+          "y": 522,
+          "w": 229,
+          "h": 132,
+          "features": [
+            "plan",
+            "session",
+            "analytics",
+            "review",
+            "health",
+            "media",
+            "share",
+            "proposal",
+            "settings",
+            "recovery"
+          ],
+          "lines": [
+            "JSON・操作履歴",
+            "メディア処理結果"
+          ]
+        },
+        {
+          "id": "library",
+          "title": "PC側の音声ライブラリ",
+          "kind": "store",
+          "x": 669,
+          "y": 522,
+          "w": 256,
+          "h": 132,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "%LOCALAPPDATA% 配下",
+            "版・形式ごとの成果物"
+          ]
+        },
+        {
+          "id": "providers",
+          "title": "NotebookLM",
+          "kind": "external",
+          "x": 1001,
+          "y": 102,
+          "w": 210,
+          "h": 112,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "生成・受付照合"
+          ]
+        },
+        {
+          "id": "google",
+          "title": "Google Sheets／Docs",
+          "kind": "external",
+          "x": 1001,
+          "y": 297,
+          "w": 210,
+          "h": 112,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "確認済み共有の送信先"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "launcher-browser",
+          "from": "launcher",
+          "to": "browser",
+          "label": "待機後に開く",
+          "kind": "flow",
+          "ports": "BT"
+        },
+        {
+          "id": "launcher-python",
+          "from": "launcher",
+          "to": "python",
+          "label": "プロセス起動",
+          "kind": "flow",
+          "ports": "RL"
+        },
+        {
+          "id": "browser-python",
+          "from": "browser",
+          "to": "python",
+          "label": "HTTP／ループバック",
+          "kind": "association",
+          "ports": "RL"
+        },
+        {
+          "id": "python-native",
+          "from": "python",
+          "to": "native",
+          "label": "子プロセス起動",
+          "kind": "flow"
+        },
+        {
+          "id": "python-workspace",
+          "from": "python",
+          "to": "workspace",
+          "label": "ローカルファイル",
+          "kind": "association",
+          "ports": "BT"
+        },
+        {
+          "id": "native-library",
+          "from": "native",
+          "to": "library",
+          "label": "音声・状態",
+          "kind": "flow",
+          "ports": "BT"
+        },
+        {
+          "id": "native-providers",
+          "from": "native",
+          "to": "providers",
+          "label": "ネットワーク",
+          "kind": "association",
+          "ports": "RL",
+          "features": [
+            "article"
+          ]
+        },
+        {
+          "id": "python-google",
+          "from": "python",
+          "to": "google",
+          "label": "明示共有／HTTPS",
+          "kind": "manual",
+          "ports": "RL",
+          "features": [
+            "share"
+          ]
+        }
+      ],
+      "regions": [
+        {
+          "title": "利用者の Windows PC",
+          "x": 24,
+          "y": 32,
+          "w": 926,
+          "h": 645,
+          "kind": "device"
+        }
+      ],
+      "notes": [
+        {
+          "title": "起動",
+          "text": "ランチャーは設定されたローカルURLの準備を確認してからブラウザーを開きます。"
+        },
+        {
+          "title": "同じPC上の保存",
+          "text": "復旧や出力に使う保存領域は用途ごとに分かれています。配置はこの開発用ローカル版を表します。"
+        }
+      ]
+    }
+  ]
+}

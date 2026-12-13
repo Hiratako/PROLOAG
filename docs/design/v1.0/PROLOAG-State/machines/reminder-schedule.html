@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>復習予定・反復系列の状態 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>復習予定・反復系列の状態</h1><p>完了状態と反復系列の稼働状態を区別し、延期・停止・再開・取消・最終回を表す。</p><span class="count-line">7 状態 · 16 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>reminders.json の status / schedule_status / scheduled_date / next_review_date / current_step</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-08">復習リマインダー</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="register">復習予定の入力</option><option value="active">対応待ち・有効</option><option value="due">今日の対応対象</option><option value="paused">系列一時停止</option><option value="cancelled">取消</option><option value="single-done">単発の終了</option><option value="completed">固定間隔の最終回を終了</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="復習予定・反復系列の状態の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="register" data-to="active" data-types="user"
+      aria-label="01 予定を登録" class="graph-edge normal"><title>01 予定を登録</title>
+      <path class="hit" d="M 181.00502941560654 272 Q 231.2433151236064 217.9076943408569 276.8378455788194 168.81538868171376"/><path class="curve" d="M 181.00502941560654 272 Q 231.2433151236064 217.9076943408569 276.8378455788194 168.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="205.0823763104097" y="209.1576943408569" width="50" height="20" rx="6"/><text class="edge-num" x="230.0823763104097" y="223.1576943408569">01</text></a><a href="#t-02" data-graph-edge data-from="register" data-to="register" data-types="blocked"
+      aria-label="02 登録条件に届かない" class="graph-edge blocked"><title>02 登録条件に届かない</title>
+      <path class="hit" d="M 123 328 C 96 392 214 392 187 328"/><path class="curve" d="M 123 328 C 96 392 214 392 187 328" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="367" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="381">02</text></a><a href="#t-03" data-graph-edge data-from="active" data-to="due" data-types="time"
+      aria-label="03 対象日へ到達" class="graph-edge normal"><title>03 対象日へ到達</title>
+      <path class="hit" d="M 397.9866302472128 144.80525170456838 Q 483.26987808060045 153.2769060268481 555.2077126360554 128.26513844181704"/><path class="curve" d="M 397.9866302472128 144.80525170456838 Q 483.26987808060045 153.2769060268481 555.2077126360554 128.26513844181704" marker-end="url(#arrow-normal)"/>
+      <rect x="454.93352476111727" y="134.9060505500204" width="50" height="20" rx="6"/><text class="edge-num" x="479.93352476111727" y="148.9060505500204">03</text></a><a href="#t-04" data-graph-edge data-from="due" data-to="active" data-types="user"
+      aria-label="04 延期を選択／14 次回のある反復を処理" class="graph-edge normal"><title>04 延期を選択／14 次回のある反復を処理</title>
+      <path class="hit" d="M 559.6209782523073 86.27527541896244 Q 474.33773041891965 77.8036210966827 402.39989586346474 102.81538868171376"/><path class="curve" d="M 559.6209782523073 86.27527541896244 Q 474.33773041891965 77.8036210966827 402.39989586346474 102.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="452.6740837384028" y="76.17447657351039" width="50" height="20" rx="6"/><text class="edge-num" x="477.6740837384028" y="90.17447657351039">04·14</text></a><a href="#t-05" data-graph-edge data-from="due" data-to="paused" data-types="user"
+      aria-label="05 一時停止" class="graph-edge normal"><title>05 一時停止</title>
+      <path class="hit" d="M 717.8348364860933 123.26513844181704 Q 787.5066848763936 152.0747766135649 845.0867728678033 175.88441478531274"/><path class="curve" d="M 717.8348364860933 123.26513844181704 Q 787.5066848763936 152.0747766135649 845.0867728678033 175.88441478531274" marker-end="url(#arrow-normal)"/>
+      <rect x="759.483744776671" y="140.8247766135649" width="50" height="20" rx="6"/><text class="edge-num" x="784.483744776671" y="154.8247766135649">05</text></a><a href="#t-06" data-graph-edge data-from="active" data-to="paused" data-types="user"
+      aria-label="06 系列の一時停止" class="graph-edge normal"><title>06 系列の一時停止</title>
+      <path class="hit" d="M 397.9866302472128 157.90850635892303 Q 611.7234370430059 210.08654419859596 829.3923915004798 209.25100080009645"/><path class="curve" d="M 397.9866302472128 157.90850635892303 Q 611.7234370430059 210.08654419859596 829.3923915004798 209.25100080009645" marker-end="url(#arrow-normal)"/>
+      <rect x="587.7064739584262" y="186.83314888905284" width="50" height="20" rx="6"/><text class="edge-num" x="612.7064739584262" y="200.83314888905284">06</text></a><a href="#t-07" data-graph-edge data-from="paused" data-to="active" data-types="user"
+      aria-label="07 系列を再開" class="graph-edge normal"><title>07 系列を再開</title>
+      <path class="hit" d="M 834.3923915004798 186.79129710810346 Q 620.6555847046867 134.61325926843057 402.9866302472128 135.44880266693005"/><path class="curve" d="M 834.3923915004798 186.79129710810346 Q 620.6555847046867 134.61325926843057 402.9866302472128 135.44880266693005" marker-end="url(#arrow-normal)"/>
+      <rect x="594.6725477892664" y="137.86665457797366" width="50" height="20" rx="6"/><text class="edge-num" x="619.6725477892664" y="151.86665457797366">07</text></a><a href="#t-08" data-graph-edge data-from="active" data-to="cancelled" data-types="user"
+      aria-label="08 系列を取消" class="graph-edge normal"><title>08 系列を取消</title>
+      <path class="hit" d="M 358.0935416306515 163.81538868171376 Q 601.668789635496 298.5817033548426 829.3923915004798 363.77542296593367"/><path class="curve" d="M 358.0935416306515 163.81538868171376 Q 601.668789635496 298.5817033548426 829.3923915004798 363.77542296593367" marker-end="url(#arrow-normal)"/>
+      <rect x="572.7058781005308" y="271.1885545893332" width="50" height="20" rx="6"/><text class="edge-num" x="597.7058781005308" y="285.1885545893332">08</text></a><a href="#t-09" data-graph-edge data-from="due" data-to="cancelled" data-types="user"
+      aria-label="09 今回の予定を取消" class="graph-edge normal"><title>09 今回の予定を取消</title>
+      <path class="hit" d="M 676.1260076679139 123.26513844181704 Q 787.5066848763936 243.1903618282521 894.2436068320864 358.11558521468714"/><path class="curve" d="M 676.1260076679139 123.26513844181704 Q 787.5066848763936 243.1903618282521 894.2436068320864 358.11558521468714" marker-end="url(#arrow-normal)"/>
+      <rect x="761.3457460631969" y="231.9403618282521" width="50" height="20" rx="6"/><text class="edge-num" x="786.3457460631969" y="245.9403618282521">09</text></a><a href="#t-10" data-graph-edge data-from="cancelled" data-to="active" data-types="user"
+      aria-label="10 系列を再開" class="graph-edge normal"><title>10 系列を再開</title>
+      <path class="hit" d="M 874.2854801170411 363.11558521468714 Q 630.7102321121966 228.34927054155833 402.9866302472128 163.15555093046723"/><path class="curve" d="M 874.2854801170411 363.11558521468714 Q 630.7102321121966 228.34927054155833 402.9866302472128 163.15555093046723" marker-end="url(#arrow-normal)"/>
+      <rect x="609.6731436471619" y="235.74241930706776" width="50" height="20" rx="6"/><text class="edge-num" x="634.6731436471619" y="249.74241930706776">10</text></a><a href="#t-11" data-graph-edge data-from="paused" data-to="cancelled" data-types="user"
+      aria-label="11 停止中の系列を取消" class="graph-edge normal"><title>11 停止中の系列を取消</title>
+      <path class="hit" d="M 924.8923915004798 236.88441478531274 Q 924.8923915004798 299.99999999999994 924.8923915004798 358.11558521468714"/><path class="curve" d="M 924.8923915004798 236.88441478531274 Q 924.8923915004798 299.99999999999994 924.8923915004798 358.11558521468714" marker-end="url(#arrow-normal)"/>
+      <rect x="899.8923915004798" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="924.8923915004798" y="302.74999999999994">11</text></a><a href="#t-12" data-graph-edge data-from="due" data-to="single-done" data-types="user"
+      aria-label="12 実施、またはスキップ" class="graph-edge normal"><title>12 実施、またはスキップ</title>
+      <path class="hit" d="M 650.1209782523073 123.26513844181704 Q 650.1209782523074 300 650.1209782523074 471.73486155818296"/><path class="curve" d="M 650.1209782523073 123.26513844181704 Q 650.1209782523074 300 650.1209782523074 471.73486155818296" marker-end="url(#arrow-normal)"/>
+      <rect x="625.1209782523074" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="650.1209782523074" y="302.75">12</text></a><a href="#t-13" data-graph-edge data-from="due" data-to="completed" data-types="user"
+      aria-label="13 固定間隔の最終回を処理" class="graph-edge normal"><title>13 固定間隔の最終回を処理</title>
+      <path class="hit" d="M 624.1159488367008 123.26513844181704 Q 478.80380424976016 279.7248748800517 338.1354149156065 431.18461131828633"/><path class="curve" d="M 624.1159488367008 123.26513844181704 Q 478.80380424976016 279.7248748800517 338.1354149156065 431.18461131828633" marker-end="url(#arrow-normal)"/>
+      <rect x="454.9647430629569" y="268.4748748800517" width="50" height="20" rx="6"/><text class="edge-num" x="479.9647430629569" y="282.4748748800517">13</text></a><a href="#t-15" data-graph-edge data-from="completed" data-to="active" data-types="user"
+      aria-label="15 完了系列を再開" class="graph-edge normal"><title>15 完了系列を再開</title>
+      <path class="hit" d="M 307.48663024721304 436.18461131828633 Q 307.48663024721293 300.00000000000006 307.4866302472128 168.81538868171376"/><path class="curve" d="M 307.48663024721304 436.18461131828633 Q 307.48663024721293 300.00000000000006 307.4866302472128 168.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="282.48663024721293" y="291.25000000000006" width="50" height="20" rx="6"/><text class="edge-num" x="307.48663024721293" y="305.25000000000006">15</text></a><a href="#t-16" data-graph-edge data-from="due" data-to="due" data-types="blocked"
+      aria-label="16 状態の変更が無効" class="graph-edge blocked"><title>16 状態の変更が無効</title>
+      <path class="hit" d="M 618.1209782523073 67.26513844181704 C 591.1209782523073 3.2651384418170437 709.1209782523073 3.2651384418170437 682.1209782523073 67.26513844181704"/><path class="curve" d="M 618.1209782523073 67.26513844181704 C 591.1209782523073 3.2651384418170437 709.1209782523073 3.2651384418170437 682.1209782523073 67.26513844181704" marker-end="url(#arrow-blocked)"/>
+      <rect x="625.1209782523073" y="8.265138441817044" width="50" height="20" rx="6"/><text class="edge-num" x="650.1209782523073" y="22.265138441817044">16</text></a></g><g class="graph-nodes"><a href="#s-register" data-graph-node data-state="register" class="graph-node g-session" aria-label="復習予定の入力 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">復習予定の入力</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-active" data-graph-node data-state="active" class="graph-node g-stored" aria-label="対応待ち・有効 保存値">
+      <rect class="node-box" x="216.98663024721282" y="107.81538868171376" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.4866302472128" y="133.81538868171376"><tspan x="307.4866302472128" dy="0">対応待ち・有効</tspan></text>
+      <text class="node-kind" x="307.4866302472128" y="154.81538868171376">保存値</text></a><a href="#s-due" data-graph-node data-state="due" class="graph-node g-derived" aria-label="今日の対応対象 派生判定">
+      <rect class="node-box" x="559.6209782523073" y="67.26513844181704" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523073" y="93.26513844181704"><tspan x="650.1209782523073" dy="0">今日の対応対象</tspan></text>
+      <text class="node-kind" x="650.1209782523073" y="114.26513844181704">派生判定</text></a><a href="#s-paused" data-graph-node data-state="paused" class="graph-node g-stored" aria-label="系列一時停止 保存値">
+      <rect class="node-box" x="834.3923915004798" y="180.88441478531274" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="206.88441478531274"><tspan x="924.8923915004798" dy="0">系列一時停止</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="227.88441478531274">保存値</text></a><a href="#s-cancelled" data-graph-node data-state="cancelled" class="graph-node g-stored" aria-label="取消 保存値">
+      <rect class="node-box" x="834.3923915004798" y="363.11558521468714" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="389.11558521468714"><tspan x="924.8923915004798" dy="0">取消</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="410.11558521468714">保存値</text></a><a href="#s-single-done" data-graph-node data-state="single-done" class="graph-node g-stored" aria-label="単発の終了 保存値">
+      <rect class="node-box" x="559.6209782523074" y="476.73486155818296" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523074" y="502.73486155818296"><tspan x="650.1209782523074" dy="0">単発の終了</tspan></text>
+      <text class="node-kind" x="650.1209782523074" y="523.734861558183">保存値</text></a><a href="#s-completed" data-graph-node data-state="completed" class="graph-node g-stored" aria-label="固定間隔の最終回を終了 保存値">
+      <rect class="node-box" x="216.98663024721304" y="436.18461131828633" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.48663024721304" y="462.18461131828633"><tspan x="307.48663024721304" dy="0">固定間隔の最終回を終了</tspan></text>
+      <text class="node-kind" x="307.48663024721304" y="483.18461131828633">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="register" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 予定を登録<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-register">復習予定の入力</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">対応待ち・有効</a></td>
+      <td>タイトルと間隔の入力が成立</td><td>reminder_id を発行、反復のときだけ schedule_id を発行</td><td class="refs"><code>pages/08_忘却曲線リマインダー.py:446</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-direct-add.html">復習リマインダーで予定を登録する</a></div></td></tr><tr id="t-02" data-transition data-from="register" data-to="register" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 登録条件に届かない<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-register">復習予定の入力</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-register">復習予定の入力</a></td>
+      <td>空タイトルまたは不正なカスタム間隔</td><td>保存せず警告</td><td class="refs"><code>pages/08_忘却曲線リマインダー.py:438</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-direct-add.html">復習リマインダーで予定を登録する</a></div></td></tr><tr id="t-03" data-transition data-from="active" data-to="due" data-trigger="time">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 対象日へ到達<br><span class="trigger time">時刻・経過</span></th>
+      <td><a href="#s-active">対応待ち・有効</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-due">今日の対応対象</a></td>
+      <td>予定日&lt;=アプリ基準日かつ未完了・有効</td><td>今日の対応リストへ入る。保存値は同じ</td><td class="refs"><code>app_core/reminder_service.py:179</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-direct-add.html">復習リマインダーで予定を登録する</a><a href="../../PROLOAG-DFD/flows/reminder-complete-skip.html">復習を実施またはスキップする</a><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr><tr id="t-04" data-transition data-from="due" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 延期を選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-due">今日の対応対象</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">対応待ち・有効</a></td>
+      <td>IDが一意、操作可能</td><td>旧予定日+日数へ移す。履歴を増やさない</td><td class="refs"><code>app_core/reminder_service.py:396</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr><tr id="t-05" data-transition data-from="due" data-to="paused" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 一時停止<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-due">今日の対応対象</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-paused">系列一時停止</a></td>
+      <td>IDが一意、操作可能</td><td>予定日と履歴を保ち、状態を paused にする</td><td class="refs"><code>app_core/reminder_service.py:406</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr><tr id="t-06" data-transition data-from="active" data-to="paused" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 系列の一時停止<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-active">対応待ち・有効</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-paused">系列一時停止</a></td>
+      <td>一覧にある反復系列でID一意</td><td>予定日と履歴を維持</td><td class="refs"><code>pages/08_忘却曲線リマインダー.py:582</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr><tr id="t-07" data-transition data-from="paused" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 系列を再開<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-paused">系列一時停止</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">対応待ち・有効</a></td>
+      <td>一覧で系列の再開を選択</td><td>active+pending に戻す。履歴・間隔は維持</td><td class="refs"><code>pages/08_忘却曲線リマインダー.py:579</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr><tr id="t-08" data-transition data-from="active" data-to="cancelled" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 系列を取消<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-active">対応待ち・有効</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">取消</a></td>
+      <td>系列一覧から取消</td><td>cancelled+done を保存</td><td class="refs"><code>pages/08_忘却曲線リマインダー.py:585</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr><tr id="t-09" data-transition data-from="due" data-to="cancelled" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 今回の予定を取消<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-due">今日の対応対象</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">取消</a></td>
+      <td>対応一覧から取消</td><td>cancelled+done を保存。実施履歴を増やさない</td><td class="refs"><code>pages/08_忘却曲線リマインダー.py:320</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr><tr id="t-10" data-transition data-from="cancelled" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 系列を再開<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-cancelled">取消</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">対応待ち・有効</a></td>
+      <td>単発でなく、系列一覧にありID一意</td><td>完了・取消を解除するが、履歴・段階は初期化しない</td><td class="refs"><code>pages/08_忘却曲線リマインダー.py:579</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr><tr id="t-11" data-transition data-from="paused" data-to="cancelled" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 停止中の系列を取消<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-paused">系列一時停止</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">取消</a></td>
+      <td>一覧の取消を選択</td><td>cancelled+done を保存</td><td class="refs"><code>pages/08_忘却曲線リマインダー.py:585</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr><tr id="t-12" data-transition data-from="due" data-to="single-done" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> 実施、またはスキップ<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-due">今日の対応対象</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-single-done">単発の終了</a></td>
+      <td>単発で表示した回に一致</td><td>今回の履歴を足し、単発を完了</td><td class="refs"><code>app_core/reminder_service.py:300</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-complete-skip.html">復習を実施またはスキップする</a></div></td></tr><tr id="t-13" data-transition data-from="due" data-to="completed" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-13">13</a> 固定間隔の最終回を処理<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-due">今日の対応対象</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-completed">固定間隔の最終回を終了</a></td>
+      <td>固定の段階が間隔数に到達</td><td>履歴を足し終了、次回日を空にする</td><td class="refs"><code>app_core/reminder_service.py:317</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-complete-skip.html">復習を実施またはスキップする</a></div></td></tr><tr id="t-14" data-transition data-from="due" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-14">14</a> 次回のある反復を処理<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-due">今日の対応対象</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">対応待ち・有効</a></td>
+      <td>固定に残りがある、またはSM-2</td><td>状態を対応待ちのまま維持して、新しい日付と履歴を保存</td><td class="refs"><code>app_core/reminder_service.py:303</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-complete-skip.html">復習を実施またはスキップする</a></div></td></tr><tr id="t-15" data-transition data-from="completed" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-15">15</a> 完了系列を再開<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-completed">固定間隔の最終回を終了</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">対応待ち・有効</a></td>
+      <td>反復系列でID一意、再開を選ぶ</td><td>active+pending に戻す。段階を巻き戻す処理は無い</td><td class="refs"><code>pages/08_忘却曲線リマインダー.py:579</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr><tr id="t-16" data-transition data-from="due" data-to="due" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-16">16</a> 状態の変更が無効<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-due">今日の対応対象</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-due">今日の対応対象</a></td>
+      <td>IDが重複・欠損、または表示時の回が古い</td><td>入力や既存記録を保持した上で警告</td><td class="refs"><code>pages/08_忘却曲線リマインダー.py:230</code><div class="chips"><a href="../../PROLOAG-DFD/flows/reminder-direct-add.html">復習リマインダーで予定を登録する</a><a href="../../PROLOAG-DFD/flows/reminder-complete-skip.html">復習を実施またはスキップする</a><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-register" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>register</code></span></div><h3>復習予定の入力</h3><p>単発または反復形式と先頭の予定日を選ぶ。</p></article><article id="s-active" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>active</code></span></div><h3>対応待ち・有効</h3><p>status=pending、schedule_status=active（未格納時も active 扱い）。</p></article><article id="s-due" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>due</code></span></div><h3>今日の対応対象</h3><p>有効・未完了で scheduled_date が当日以前。これは一覧用の判定。</p></article><article id="s-paused" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>paused</code></span></div><h3>系列一時停止</h3><p>schedule_status=paused。status は一時停止だけでは変わらない。</p></article><article id="s-cancelled" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>cancelled</code></span></div><h3>取消</h3><p>schedule_status=cancelled、status=done。</p></article><article id="s-single-done" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>single-done</code></span></div><h3>単発の終了</h3><p>status=done と completed_at。固定間隔の完了状態とは区別する。</p></article><article id="s-completed" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>completed</code></span></div><h3>固定間隔の最終回を終了</h3><p>status=done、schedule_status=completed、next_review_date を空にする。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-reminder">復習リマインダー</a> <span class="loc"><code>reminders.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-reminder-15">status</a><a href="../../PROLOAG-ER/dictionary.html#f-reminder-20">completed_at</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-review-schedule">反復スケジュール</a> <span class="loc"><code>reminders.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-review-schedule-9">schedule_status</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-review-history">復習実施・スキップ履歴</a> <span class="loc"><code>reminders.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-operation-3">status</a></div></li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/reminder-direct-add.html">復習リマインダーで予定を登録する</a></li><li><a href="../../PROLOAG-DFD/flows/reminder-complete-skip.html">復習を実施またはスキップする</a></li><li><a href="../../PROLOAG-DFD/flows/reminder-reschedule-state.html">延期・一時停止・再開・取消</a></li><li><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/note-edit.html">ノート本文の編集・外部変更</a><a href="../machines/note-trash.html">ノートのごみ箱・復元</a><a href="../machines/note-create.html">ノート系の新規作成・再実行</a><a href="../machines/flashcard-registration.html">記憶カードの直接登録</a><a href="../machines/review-occurrence.html">1回の復習を表示して確定する</a><a href="../machines/life-dated-forms.html">日記と今日の主要記録の編集基準</a><a href="../machines/form-edit-baseline.html">共通フォームの編集基準</a><a href="../machines/json-transaction.html">共通JSON保存台帳</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/08_忘却曲線リマインダー.py:230</code></li><li><code>pages/08_忘却曲線リマインダー.py:436</code></li><li><code>pages/08_忘却曲線リマインダー.py:579</code></li><li><code>app_core/reminder_service.py:111</code></li><li><code>app_core/reminder_service.py:297</code></li><li><code>app_core/reminder_service.py:396</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

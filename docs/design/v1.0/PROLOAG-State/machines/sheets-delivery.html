@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheets共有の送信・照合 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/administration.html">起動・外部連携・復旧</a></nav><header class="intro"><h1>Sheets共有の送信・照合</h1><p>固定した送信内容と、外部側の反映を照合して完了するまでの段階。</p><span class="count-line">4 状態 · 12 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>backups/google_share/pending.json の status・operation_id・固定した内容／backups/google_share/state.json</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-97">データエクスポート</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="none">未完了なし</option><option value="prepared">送信準備済み</option><option value="uncertain">結果未確認</option><option value="failed">送信失敗が確定</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="Sheets共有の送信・照合の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="none" data-to="prepared" data-types="user"
+      aria-label="01 送信を承認" class="graph-edge normal"><title>01 送信を承認</title>
+      <path class="hit" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123"/><path class="curve" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123" marker-end="url(#arrow-normal)"/>
+      <rect x="351.85294385157147" y="203.11733609752966" width="50" height="20" rx="6"/><text class="edge-num" x="376.85294385157147" y="217.11733609752966">01</text></a><a href="#t-02" data-graph-edge data-from="prepared" data-to="none" data-types="external"
+      aria-label="02 外部側を照合" class="graph-edge normal"><title>02 外部側を照合</title>
+      <path class="hit" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267"/><path class="curve" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267" marker-end="url(#arrow-normal)"/>
+      <rect x="313.1470561484284" y="166.88266390247034" width="50" height="20" rx="6"/><text class="edge-num" x="338.1470561484284" y="180.88266390247034">02</text></a><a href="#t-03" data-graph-edge data-from="prepared" data-to="uncertain" data-types="system"
+      aria-label="03 送信前に台帳を更新" class="graph-edge normal"><title>03 送信前に台帳を更新</title>
+      <path class="hit" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994"/><path class="curve" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="735.0892857142857" y="183.74999999999997" width="50" height="20" rx="6"/><text class="edge-num" x="760.0892857142857" y="197.74999999999997">03</text></a><a href="#t-04" data-graph-edge data-from="uncertain" data-to="none" data-types="external"
+      aria-label="04 書込結果を照合" class="graph-edge normal"><title>04 書込結果を照合</title>
+      <path class="hit" d="M 874.5 299.99999999999994 Q 560 300 250.5 300"/><path class="curve" d="M 874.5 299.99999999999994 Q 560 300 250.5 300" marker-end="url(#arrow-normal)"/>
+      <rect x="536.25" y="290" width="50" height="20" rx="6"/><text class="edge-num" x="561.25" y="304">04</text></a><a href="#t-05" data-graph-edge data-from="uncertain" data-to="uncertain" data-types="recovery user blocked"
+      aria-label="05 応答・照合が不成立／06 確認だけを実行／07 異なる内容の送信を要求／12 破棄を要求" class="graph-edge blocked"><title>05 応答・照合が不成立／06 確認だけを実行／07 異なる内容の送信を要求／12 破棄を要求</title>
+      <path class="hit" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994"/><path class="curve" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994" marker-end="url(#arrow-blocked)"/>
+      <rect x="940" y="212.99999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="965" y="226.99999999999994">05 +3</text></a><a href="#t-08" data-graph-edge data-from="uncertain" data-to="failed" data-types="blocked"
+      aria-label="08 初回要求の確定的失敗" class="graph-edge blocked"><title>08 初回要求の確定的失敗</title>
+      <path class="hit" d="M 878.5655773612667 327.99999999999994 Q 745.00794775071 371.2653278049407 604.0067517310274 477"/><path class="curve" d="M 878.5655773612667 327.99999999999994 Q 745.00794775071 371.2653278049407 604.0067517310274 477" marker-end="url(#arrow-blocked)"/>
+      <rect x="718.1470561484285" y="376.8826639024703" width="50" height="20" rx="6"/><text class="edge-num" x="743.1470561484285" y="390.8826639024703">08</text></a><a href="#t-09" data-graph-edge data-from="failed" data-to="uncertain" data-types="user"
+      aria-label="09 同じ内容を再送" class="graph-edge normal"><title>09 同じ内容を再送</title>
+      <path class="hit" d="M 646.4344226387335 482 Q 779.99205224929 438.7346721950593 920.9932482689727 332.99999999999994"/><path class="curve" d="M 646.4344226387335 482 Q 779.99205224929 438.7346721950593 920.9932482689727 332.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="756.8529438515716" y="413.1173360975297" width="50" height="20" rx="6"/><text class="edge-num" x="781.8529438515716" y="427.1173360975297">09</text></a><a href="#t-10" data-graph-edge data-from="failed" data-to="none" data-types="external user"
+      aria-label="10 照合で一致／11 明示的に取り消す" class="graph-edge normal"><title>10 照合で一致／11 明示的に取り消す</title>
+      <path class="hit" d="M 506.0000000000001 482 Q 357.50000000000006 405 218.64285714285717 333"/><path class="curve" d="M 506.0000000000001 482 Q 357.50000000000006 405 218.64285714285717 333" marker-end="url(#arrow-normal)"/>
+      <rect x="334.91071428571433" y="396.25" width="50" height="20" rx="6"/><text class="edge-num" x="359.91071428571433" y="410.25">10·11</text></a></g><g class="graph-nodes"><a href="#s-none" data-graph-node data-state="none" class="graph-node g-derived" aria-label="未完了なし 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">未完了なし</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-prepared" data-graph-node data-state="prepared" class="graph-node g-stored" aria-label="送信準備済み 保存値">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="88"><tspan x="559.9999999999999" dy="0">送信準備済み</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">保存値</text></a><a href="#s-uncertain" data-graph-node data-state="uncertain" class="graph-node g-stored" aria-label="結果未確認 保存値">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">結果未確認</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">保存値</text></a><a href="#s-failed" data-graph-node data-state="failed" class="graph-node g-stored" aria-label="送信失敗が確定 保存値">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">送信失敗が確定</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="none" data-to="prepared" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 送信を承認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-none">未完了なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-prepared">送信準備済み</a></td>
+      <td>有効な固定プレビュー・送信先・選択条件</td><td>操作IDとプレビューを未完了台帳へ保存</td><td class="refs"><code>app_core/google_share_service.py:206</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-02" data-transition data-from="prepared" data-to="none" data-trigger="external">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 外部側を照合<br><span class="trigger external">外部サービス</span></th>
+      <td><a href="#s-prepared">送信準備済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">未完了なし</a></td>
+      <td>期待した公開内容がすでに存在</td><td>公開履歴を記録して未完了を解消</td><td class="refs"><code>app_core/google_share_service.py:209</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-03" data-transition data-from="prepared" data-to="uncertain" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 送信前に台帳を更新<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-prepared">送信準備済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-uncertain">結果未確認</a></td>
+      <td>公開内容の一致が未確認で、確認だけの要求ではない</td><td>uncertain を保存してから固定内容を送信</td><td class="refs"><code>app_core/google_share_service.py:218</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-04" data-transition data-from="uncertain" data-to="none" data-trigger="external">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 書込結果を照合<br><span class="trigger external">外部サービス</span></th>
+      <td><a href="#s-uncertain">結果未確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">未完了なし</a></td>
+      <td>外部側の版・内容が期待値と一致</td><td>成功履歴を保存して未完了を解消</td><td class="refs"><code>app_core/google_share_service.py:159</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-05" data-transition data-from="uncertain" data-to="uncertain" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 応答・照合が不成立<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-uncertain">結果未確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-uncertain">結果未確認</a></td>
+      <td>反映済みの可能性が残る</td><td>未完了の固定内容を保持。同一内容を照合・再送できる</td><td class="refs"><code>app_core/google_share_service.py:233</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-06" data-transition data-from="uncertain" data-to="uncertain" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 確認だけを実行<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-uncertain">結果未確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-uncertain">結果未確認</a></td>
+      <td>外部側に期待する公開内容がまだ確認できない</td><td>現在の未完了状態を返す</td><td class="refs"><code>app_core/google_share_service.py:209</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-07" data-transition data-from="uncertain" data-to="uncertain" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 異なる内容の送信を要求<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-uncertain">結果未確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-uncertain">結果未確認</a></td>
+      <td>未完了が別の固定内容と結び付く</td><td>既存の送信を先に解消するよう案内</td><td class="refs"><code>app_core/google_share_service.py:206</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-08" data-transition data-from="uncertain" data-to="failed" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 初回要求の確定的失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-uncertain">結果未確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">送信失敗が確定</a></td>
+      <td>以前の結果未確認がなく、今回の失敗は送信済みの可能性を示さない</td><td>エラーの情報を未完了台帳へ書く</td><td class="refs"><code>app_core/google_share_service.py:225</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-09" data-transition data-from="failed" data-to="uncertain" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 同じ内容を再送<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-failed">送信失敗が確定</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-uncertain">結果未確認</a></td>
+      <td>未完了と同じ内容。外部側の一致が未確認</td><td>送信前に状態を更新して再試行</td><td class="refs"><code>app_core/google_share_service.py:218</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-10" data-transition data-from="failed" data-to="none" data-trigger="external">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 照合で一致<br><span class="trigger external">外部サービス</span></th>
+      <td><a href="#s-failed">送信失敗が確定</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">未完了なし</a></td>
+      <td>外部側に期待した公開内容を確認</td><td>台帳に成功履歴を記録</td><td class="refs"><code>app_core/google_share_service.py:209</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-11" data-transition data-from="failed" data-to="none" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 明示的に取り消す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-failed">送信失敗が確定</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">未完了なし</a></td>
+      <td>状態が failed で操作IDが一致</td><td>未完了と画面の固定プレビューを解除</td><td class="refs"><code>app_core/google_share_service.py:244</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-12" data-transition data-from="uncertain" data-to="uncertain" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> 破棄を要求<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-uncertain">結果未確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-uncertain">結果未確認</a></td>
+      <td>台帳が failed 以外</td><td>未完了の照合・再試行が必要</td><td class="refs"><code>app_core/google_share_service.py:244</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-none" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>none</code></span></div><h3>未完了なし</h3><p>未完了ファイルがない。成功後は公開履歴、明示取消後は未完了なしとして扱う。</p></article><article id="s-prepared" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>prepared</code></span></div><h3>送信準備済み</h3><p>prepared。選択した送信先と固定されたプレビューを操作IDに結び付ける。</p></article><article id="s-uncertain" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>uncertain</code></span></div><h3>結果未確認</h3><p>uncertain。送信済みの可能性がある。内容照合または同じ内容の再送が必要。</p></article><article id="s-failed" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>failed</code></span></div><h3>送信失敗が確定</h3><p>failed。再試行と明示取消が可能。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-sheets-pending">Sheetsの送信保留</a> <span class="loc"><code>backups/google_share/pending.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-sheets-pending-0">operation_id</a><a href="../../PROLOAG-ER/dictionary.html#f-sheets-pending-4">created_at／status</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-sheets-snapshot">学習共有のスナップショット</a> <span class="loc"><code>共有プレビュー。送信準備後はbackups/google_share/pending.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-sheets-manifest">Sheets公開内容の照合行</a> <span class="loc"><code>共有スプレッドシートのmanifestシート</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-sheets-publication">Sheets送信成功履歴</a> <span class="loc"><code>backups/google_share/state.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-sheets-publication-0">operation_id</a></div></li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></li></ul></div></section>
+
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/google_share_service.py:206</code></li><li><code>app_core/google_share_service.py:159</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

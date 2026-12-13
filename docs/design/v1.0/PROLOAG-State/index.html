@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全体図 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="assets/state.css"><script defer src="assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="index.html" aria-current="page">全体図</a><a href="index.html#domains">領域別</a><a href="screens.html">画面対応</a><a href="operations.html">操作対応</a><a href="state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame">
+    <section class="hero">
+      <div><h1>PROLOAGの<br>状態遷移図集</h1>
+      <p>入力してから確定するまで、処理が止まったとき、別の機能が動き出す条件をたどれます。</p>
+      <div class="chips"><a href="screens.html">画面から探す</a><a href="state-index.html">状態・イベントを検索</a><a href="operations.html">DFDの操作から探す</a></div></div>
+      <dl class="metrics">
+        <div><dt>詳細図</dt><dd>105</dd></div><div><dt>状態</dt><dd>499</dd></div><div><dt>遷移</dt><dd>881</dd></div><div><dt>DFD操作</dt><dd>92</dd></div><div><dt>画面・ホーム</dt><dd>32</dd></div><div><dt>共通サイドバー</dt><dd>1</dd></div></dl>
+    </section>
+    <section id="domains"><h2>領域別の詳細図</h2><div class="domain-grid"><article class="domain-card"><h3><a href="domains/study.html">学習・計画</a></h3><p>計測、記録、タスク、ロードマップ、学習分析</p><span>34 詳細図</span></article><article class="domain-card"><h3><a href="domains/knowledge-life.html">知識・生活</a></h3><p>ノート、カード、復習、日記、健康、時計と設定</p><span>24 詳細図</span></article><article class="domain-card"><h3><a href="domains/peripheral.html">録音・メディア</a></h3><p>PCワーカー、認識、成果物、NotebookLM</p><span>28 詳細図</span></article><article class="domain-card"><h3><a href="domains/administration.html">起動・外部連携・復旧</a></h3><p>共通保存、提案、Google共有、出力、検査</p><span>19 詳細図</span></article></div></section>
+    <section id="relations"><h2>機能をまたぐ状態変化</h2><section class="relation-group"><header><h3>記録と復習</h3><p>入力や操作が別の記録・予定に及ぼす変化</p></header>
+      <div class="relation">
+        <a href="operations.html#op-study-timer-commit" class="relation-node">タイマーの保存候補</a>
+        <div class="relation-edge"><span>有効なタスクへの記録を確定すると、未着手のタスクを進行中に進める。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-study-day-task-mutate" class="relation-node">日別タスク</a></div><div class="relation">
+        <a href="operations.html#op-study-day-plan-carry" class="relation-node">日別タスク</a>
+        <div class="relation-edge"><span>繰り越しを確定すると、移動先の日に別IDの未着手タスクを作る。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-study-day-task-mutate" class="relation-node">繰越先のタスク</a></div><div class="relation">
+        <a href="operations.html#op-note-linked-create" class="relation-node">ノートとカードの作成</a>
+        <div class="relation-edge"><span>カードを起点に復習系列を登録できる。既存の有効系列が重複操作を止める。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-flashcard-practice-link" class="relation-node">カードと復習系列</a></div><div class="relation">
+        <a href="operations.html#op-diary-edit-sync" class="relation-node">日記の保存</a>
+        <div class="relation-edge"><span>運動同期を選んだ場合、同日の同期由来の運動行を追加・更新・除去する。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-exercise-write" class="relation-node">運動ログ</a></div></section><section class="relation-group"><header><h3>処理・成果物・外部送信</h3><p>実行状態と、利用できる成果物の成立を追う</p></header>
+      <div class="relation">
+        <a href="operations.html#op-long-recording-capture" class="relation-node">PC長時間録音</a>
+        <div class="relation-edge"><span>確定した断片を回収して録音メモに取り込む。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-long-recording-import" class="relation-node">断片回収・メモ</a></div><div class="relation">
+        <a href="operations.html#op-memo-transcription" class="relation-node">文字起こしジョブ</a>
+        <div class="relation-edge"><span>結果をメモへ同期する。本文の保存とTXT生成は別の成否を持つ。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-memo-edit-text" class="relation-node">本文・TXT</a></div><div class="relation">
+        <a href="operations.html#op-article-generate-audio" class="relation-node">記事音声の生成</a>
+        <div class="relation-edge"><span>確認済みのPC音声を使い、指定先コピーだけ再実行できる。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-article-copy-repair" class="relation-node">コピー修復</a></div><div class="relation">
+        <a href="operations.html#op-sheets-publish" class="relation-node">Sheets・Docsの送信</a>
+        <div class="relation-edge"><span>どちらかの未完了が残るとGoogle接続解除を抑止する。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-google-connection-setup" class="relation-node">Google接続</a></div><div class="relation">
+        <a href="operations.html#op-proposal-apply" class="relation-node">相談提案の採用</a>
+        <div class="relation-edge"><span>日次メモを反映先に選んで確定すると、対象日の表示から読める。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-daily-consultation-readback" class="relation-node">日次の相談メモ</a></div></section><section class="relation-group"><header><h3>保存・競合・復旧</h3><p>操作が確定できる条件と復旧の入口</p></header>
+      <div class="relation">
+        <a href="operations.html#op-study-session-edit" class="relation-node">編集中の版</a>
+        <div class="relation-edge"><span>編集時点の版が古くなれば確認や再読込へ進み、保存を見合わせる。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-json-commit" class="relation-node">共通保存</a></div><div class="relation">
+        <a href="operations.html#op-json-commit" class="relation-node">未完了の保存台帳</a>
+        <div class="relation-edge"><span>未完了の操作が共通保存を抑止する。共通サイドバーから復旧を実行する。</span><span class="arrow-line" aria-hidden="true"></span></div>
+        <a href="operations.html#op-recover-operation" class="relation-node">保存操作の復旧</a></div></section></section>
+    <section><h2>状態の種類</h2><div class="legend-grid"><div><span class="state-kind stored">保存値</span><p>ファイルなどに記録する値、レコードまたは成果物の有無</p></div><div><span class="state-kind session">画面・ブラウザー</span><p>操作中に保持する入力、選択、表示。永続設定は保存値で表示</p></div><div><span class="state-kind process">実行中</span><p>実行中のランチャー、ワーカーまたは処理の段階</p></div><div><span class="state-kind derived">派生判定</span><p>時刻、現在の実行状況、記録や条件から計算</p></div><div><span class="state-kind legacy">読込互換</span><p>読み取り側の許容値。書き込み経路は実装根拠に従う</p></div><div><span class="state-kind external">外部側</span><p>外部サービスの状態・外部で受領する成果</p></div></div></section>
+    <section class="audit-summary"><h2>収録範囲と照合</h2>
+    <p>状態、実装参照、登録画面、DFD操作とER参照の検査結果を収録範囲ページで確認できます。</p>
+    <a href="coverage.html">収録範囲・照合結果を見る</a></section></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

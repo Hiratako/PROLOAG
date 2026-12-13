@@ -1,0 +1,3206 @@
+{
+  "domains": [
+    {
+      "id": "knowledge",
+      "title": "ノート・記憶・復習",
+      "summary": "ノートの保存階層、カードと復習の元記録、相互の関連ID、復習系列と履歴をたどる。"
+    },
+    {
+      "id": "life",
+      "title": "生活・健康・成分",
+      "summary": "日別に保存する日記・健康・運動と子明細、成分設定と摂取時の条件、分析に使う日別照合。"
+    },
+    {
+      "id": "preferences",
+      "title": "ユーザー設定・時計",
+      "summary": "サーバー側の設定文書、基準日、目標日の計算結果、ブラウザー側の時計設定。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "note-file",
+      "domain": "knowledge",
+      "title": "ノート保存文書",
+      "storage": "notes_data/notebooks.json",
+      "json": "$",
+      "kind": "file",
+      "summary": "全ノートを格納する共通のJSON。通常の読込や保存は階層を正規化し、各親に必要な子を補う。",
+      "fields": [
+        [
+          "notebooks",
+          "object[1..*]",
+          "attribute",
+          "ノートブックの配列。"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:356",
+        "data_utils.py:381",
+        "data_utils.py:415",
+        "data_utils.py:497",
+        "app_core/note_editor.py:63"
+      ]
+    },
+    {
+      "id": "notebook",
+      "domain": "knowledge",
+      "title": "ノートブック",
+      "storage": "notes_data/notebooks.json",
+      "json": "notebooks[]",
+      "kind": "record",
+      "summary": "最上位のノート分類。ノートブックIDの物理名は `id` で、ごみ箱の復元先では `notebook_id` として記録される。",
+      "fields": [
+        [
+          "id",
+          "string",
+          "id",
+          "ノートブックのID。同じノート文書中で予約集合を使い採番。"
+        ],
+        [
+          "name",
+          "string",
+          "attribute",
+          "ノートブック名。"
+        ],
+        [
+          "sections",
+          "object[1..*]",
+          "attribute",
+          "配下セクションの配列。"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:359",
+        "data_utils.py:424",
+        "pages/04_ノート・知識ベース.py:149",
+        "app_core/note_editor.py:292"
+      ]
+    },
+    {
+      "id": "section",
+      "domain": "knowledge",
+      "title": "ノートのセクション",
+      "storage": "notes_data/notebooks.json",
+      "json": "notebooks[].sections[]",
+      "kind": "record",
+      "summary": "ノートブックの中に入る分類。実際の保存はネストで、親IDは復元やCSVへの展開時に取り出す。",
+      "fields": [
+        [
+          "id",
+          "string",
+          "id",
+          "セクションのID。同じノート文書中で予約集合を使い採番。"
+        ],
+        [
+          "name",
+          "string",
+          "attribute",
+          "セクション名。"
+        ],
+        [
+          "pages",
+          "object[1..*]",
+          "attribute",
+          "配下のページ。最後のページの削除は拒否。"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:359",
+        "data_utils.py:432",
+        "pages/04_ノート・知識ベース.py:162",
+        "app_core/note_editor.py:250",
+        "app_core/export_service.py:294"
+      ]
+    },
+    {
+      "id": "note",
+      "domain": "knowledge",
+      "title": "ノートページ",
+      "storage": "notes_data/notebooks.json",
+      "json": "notebooks[].sections[].pages[]",
+      "kind": "record",
+      "summary": "本文の正本。通常は note_id がノート文書内で一意。一方で生の旧記録は別名や欠損を持ち得るため、参照の照合と削除の際に新旧のIDを確認する。",
+      "fields": [
+        [
+          "note_id",
+          "string",
+          "id",
+          "論理・現行のページID。新規作成は削除済みIDも予約済みとして扱う。"
+        ],
+        [
+          "id",
+          "string",
+          "legacy",
+          "旧ページID。正規化で note_id にそろえる。生データでは別名が残り得る。"
+        ],
+        [
+          "title",
+          "string",
+          "attribute",
+          "ページのタイトル。"
+        ],
+        [
+          "body",
+          "string",
+          "attribute",
+          "本文。"
+        ],
+        [
+          "content",
+          "string",
+          "legacy",
+          "本文の旧形式。"
+        ],
+        [
+          "tags",
+          "string[]",
+          "attribute",
+          "タグ名・自由記入の名前。マスタタグを選んだ場合も名称を保存。"
+        ],
+        [
+          "project_id",
+          "string｜空文字",
+          "ref",
+          "プロジェクトの管理ID。"
+        ],
+        [
+          "subject_id",
+          "string｜空文字",
+          "ref",
+          "科目の管理ID。"
+        ],
+        [
+          "material_id",
+          "string｜空文字",
+          "ref",
+          "教材の管理ID。"
+        ],
+        [
+          "unit_id",
+          "string｜空文字",
+          "ref",
+          "単元の管理ID。"
+        ],
+        [
+          "created_at",
+          "datetime文字列",
+          "attribute",
+          "作成日時。旧項目は読込で補完される場合がある。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列",
+          "attribute",
+          "最終更新日時。"
+        ],
+        [
+          "linked_study_session_ids",
+          "string[]",
+          "ref",
+          "関連する通常セッションのID。"
+        ],
+        [
+          "linked_flashcard_ids",
+          "string[]",
+          "ref",
+          "関連するカードIDへの逆参照。"
+        ],
+        [
+          "linked_reminder_ids",
+          "string[]",
+          "ref",
+          "関連する復習予定IDへの逆参照。"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:459",
+        "data_utils.py:556",
+        "data_utils.py:594",
+        "app_core/note_editor.py:226",
+        "app_core/note_editor.py:250",
+        "app_core/note_editor.py:391",
+        "pages/04_ノート・知識ベース.py:537"
+      ]
+    },
+    {
+      "id": "card-file",
+      "domain": "knowledge",
+      "title": "記憶カード保存配列",
+      "storage": "flashcards.json",
+      "json": "$",
+      "kind": "file",
+      "summary": "カードをルート配列として保存する共通JSON。包むオブジェクトのIDは持たない。",
+      "fields": [
+        [
+          "$",
+          "object[]",
+          "attribute",
+          "JSONのルート配列。各要素が1件の記録を表す。"
+        ],
+        [
+          "相対パス",
+          "固定ファイル名",
+          "key",
+          "保存領域内で文書を特定。文書を包むIDは持たない。"
+        ]
+      ],
+      "refs": [
+        "app_core/flashcard_service.py:14",
+        "app_core/flashcard_service.py:20"
+      ]
+    },
+    {
+      "id": "card",
+      "domain": "knowledge",
+      "title": "記憶カード",
+      "storage": "flashcards.json",
+      "json": "$[] の1行",
+      "kind": "record",
+      "summary": "問題と解答を持つカード。ノートから作ったときは双方の関連を更新する。",
+      "fields": [
+        [
+          "card_id",
+          "string",
+          "id",
+          "カードのID。旧データでは flashcard_id から補完。"
+        ],
+        [
+          "flashcard_id",
+          "string",
+          "legacy",
+          "互換IDで card_id と同じカード。"
+        ],
+        [
+          "question",
+          "string",
+          "attribute",
+          "問題。"
+        ],
+        [
+          "answer",
+          "string",
+          "attribute",
+          "解答。"
+        ],
+        [
+          "front",
+          "string",
+          "legacy",
+          "旧形式の問題欄。"
+        ],
+        [
+          "back",
+          "string",
+          "legacy",
+          "旧形式の解答欄。"
+        ],
+        [
+          "explanation",
+          "string",
+          "attribute",
+          "解説。"
+        ],
+        [
+          "genre",
+          "string｜省略可",
+          "attribute",
+          "ジャンルの表示用入力。"
+        ],
+        [
+          "tags",
+          "string[]",
+          "attribute",
+          "タグの文字列。"
+        ],
+        [
+          "importance",
+          "string",
+          "attribute",
+          "重要度コード。"
+        ],
+        [
+          "need_review",
+          "boolean",
+          "attribute",
+          "要復習フラグ。"
+        ],
+        [
+          "important",
+          "boolean",
+          "legacy",
+          "旧形式の要復習フラグ。"
+        ],
+        [
+          "source_note_id",
+          "string｜空文字",
+          "ref",
+          "元ノート1件。正規化では関連配列にも入る。"
+        ],
+        [
+          "linked_note_ids",
+          "string[]",
+          "ref",
+          "関連ノートのID。"
+        ],
+        [
+          "project_id",
+          "string｜空文字",
+          "ref",
+          "プロジェクトの管理ID。"
+        ],
+        [
+          "subject_id",
+          "string｜空文字",
+          "ref",
+          "科目の管理ID。"
+        ],
+        [
+          "material_id",
+          "string｜空文字",
+          "ref",
+          "教材の管理ID。"
+        ],
+        [
+          "unit_id",
+          "string｜空文字",
+          "ref",
+          "単元の管理ID。"
+        ],
+        [
+          "created_at",
+          "datetime文字列",
+          "attribute",
+          "作成日時。旧項目は読込で補完される場合がある。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列",
+          "attribute",
+          "最終更新日時。"
+        ]
+      ],
+      "refs": [
+        "data_utils.py:908",
+        "app_core/flashcard_service.py:31",
+        "app_core/flashcard_service.py:72",
+        "pages/07_記憶フラッシュ.py:306",
+        "app_core/note_editor.py:408"
+      ]
+    },
+    {
+      "id": "reminder-file",
+      "domain": "knowledge",
+      "title": "復習予定の保存配列",
+      "storage": "reminders.json",
+      "json": "$",
+      "kind": "file",
+      "summary": "リマインダーをルート配列として保存する共通JSON。実施履歴はその予定の行の中に入る。",
+      "fields": [
+        [
+          "$",
+          "object[]",
+          "attribute",
+          "JSONのルート配列。各要素が1件の記録を表す。"
+        ],
+        [
+          "相対パス",
+          "固定ファイル名",
+          "key",
+          "保存領域内で文書を特定。文書を包むIDは持たない。"
+        ]
+      ],
+      "refs": [
+        "app_core/reminder_service.py:53",
+        "app_core/reminder_service.py:59"
+      ]
+    },
+    {
+      "id": "reminder",
+      "domain": "knowledge",
+      "title": "復習リマインダー",
+      "storage": "reminders.json",
+      "json": "$[] の1行",
+      "kind": "record",
+      "summary": "単発・固定間隔・SM-2などの復習予定。任意の元ノート・元カードと関連配列を持ち、完了しても履歴を残す。",
+      "fields": [
+        [
+          "reminder_id",
+          "string",
+          "id",
+          "復習リマインダーの管理ID。"
+        ],
+        [
+          "schedule_id",
+          "string｜省略可",
+          "id",
+          "非単発に付く反復系列ID。同じ行に保存される別のID。"
+        ],
+        [
+          "source_type",
+          "string",
+          "attribute",
+          "作成元。card、note、manualなど。"
+        ],
+        [
+          "source_note_id",
+          "string｜空文字",
+          "ref",
+          "元ノート1件。"
+        ],
+        [
+          "source_card_id",
+          "string｜空文字",
+          "ref",
+          "元カード1件。"
+        ],
+        [
+          "linked_note_ids",
+          "string[]",
+          "ref",
+          "関連ノートの集合。"
+        ],
+        [
+          "linked_card_ids",
+          "string[]",
+          "ref",
+          "関連カードの集合。"
+        ],
+        [
+          "title",
+          "string",
+          "attribute",
+          "復習予定のタイトル。"
+        ],
+        [
+          "keyword",
+          "string",
+          "legacy",
+          "旧タイトルの互換項目。"
+        ],
+        [
+          "url",
+          "string",
+          "attribute",
+          "リンク。"
+        ],
+        [
+          "memo",
+          "string",
+          "attribute",
+          "備考。"
+        ],
+        [
+          "review_type",
+          "string",
+          "attribute",
+          "復習の分類コード。"
+        ],
+        [
+          "priority",
+          "string",
+          "attribute",
+          "優先度。"
+        ],
+        [
+          "scheduled_date",
+          "date文字列",
+          "key",
+          "現在の予定対象日。反復では次回日として更新される。"
+        ],
+        [
+          "registered",
+          "date文字列",
+          "legacy",
+          "旧レコードの予定日フォールバック。"
+        ],
+        [
+          "status",
+          "pending｜done",
+          "attribute",
+          "復習予定としての状態。"
+        ],
+        [
+          "review_history",
+          "object[]",
+          "attribute",
+          "履歴の配列。"
+        ],
+        [
+          "review_count",
+          "integer",
+          "attribute",
+          "復習回数。更新と互換補完に使用。"
+        ],
+        [
+          "last_reviewed_at",
+          "datetime文字列｜省略可",
+          "attribute",
+          "最終実施日時。"
+        ],
+        [
+          "last_review_result",
+          "string｜省略可",
+          "attribute",
+          "直近の実施結果。"
+        ],
+        [
+          "completed_at",
+          "datetime文字列｜省略可",
+          "attribute",
+          "完了日時。"
+        ],
+        [
+          "project_id",
+          "string｜空文字",
+          "ref",
+          "プロジェクトの管理ID。"
+        ],
+        [
+          "subject_id",
+          "string｜空文字",
+          "ref",
+          "科目の管理ID。"
+        ],
+        [
+          "material_id",
+          "string｜空文字",
+          "ref",
+          "教材の管理ID。"
+        ],
+        [
+          "unit_id",
+          "string｜空文字",
+          "ref",
+          "単元の管理ID。"
+        ],
+        [
+          "created_at",
+          "datetime文字列",
+          "attribute",
+          "作成日時。旧項目は読込で補完される場合がある。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列",
+          "attribute",
+          "最終更新日時。"
+        ]
+      ],
+      "refs": [
+        "app_core/reminder_service.py:87",
+        "app_core/reminder_service.py:163",
+        "app_core/reminder_service.py:262",
+        "data_utils.py:992",
+        "pages/08_忘却曲線リマインダー.py:446"
+      ]
+    },
+    {
+      "id": "review-schedule",
+      "domain": "knowledge",
+      "title": "反復スケジュール",
+      "storage": "reminders.json",
+      "json": "$[] の同じ行のスケジュール属性",
+      "kind": "record",
+      "summary": "schedule_id は非単発の反復系列に割り当てる。独立ファイル・独立配列ではなく、復習リマインダーと同じJSON行に平坦に保存する論理上の区分。",
+      "fields": [
+        [
+          "schedule_id",
+          "string",
+          "id",
+          "非単発の系列を識別。系列IDの重複は全予定から検査する。"
+        ],
+        [
+          "schedule_mode",
+          "string",
+          "attribute",
+          "light・standard・intensive・custom・sm2。単発側も single を保存。"
+        ],
+        [
+          "schedule_preset",
+          "string",
+          "attribute",
+          "間隔設定のプリセット名。"
+        ],
+        [
+          "intervals_days",
+          "integer[]",
+          "attribute",
+          "固定間隔を日数で列挙。"
+        ],
+        [
+          "current_step",
+          "integer",
+          "attribute",
+          "固定間隔の次の段階。"
+        ],
+        [
+          "algorithm",
+          "single｜fixed｜sm2",
+          "attribute",
+          "間隔計算の方式。"
+        ],
+        [
+          "repetition",
+          "integer",
+          "attribute",
+          "SM-2の繰返し回数。"
+        ],
+        [
+          "interval_days",
+          "integer",
+          "attribute",
+          "現在の間隔日数。"
+        ],
+        [
+          "ease_factor",
+          "number",
+          "attribute",
+          "SM-2の容易さ係数。"
+        ],
+        [
+          "schedule_status",
+          "active｜paused｜cancelled｜completed",
+          "attribute",
+          "系列の稼働状態。"
+        ],
+        [
+          "next_review_date",
+          "date文字列｜空文字",
+          "attribute",
+          "次回の予定日。"
+        ]
+      ],
+      "refs": [
+        "app_core/reminder_service.py:111",
+        "app_core/reminder_service.py:297",
+        "app_core/reminder_service.py:406",
+        "app_core/integrity_rules.py:1671",
+        "app_core/integrity_rules.py:1736"
+      ]
+    },
+    {
+      "id": "review-history",
+      "domain": "knowledge",
+      "title": "復習実施・スキップ履歴",
+      "storage": "reminders.json",
+      "json": "$[].review_history[]",
+      "kind": "history",
+      "summary": "予定1件の中に入る実施・スキップの履歴。個々の履歴には専用IDが無く、日付も一意なキーとは限らない。",
+      "fields": [
+        [
+          "reviewed_on",
+          "date文字列",
+          "attribute",
+          "実施した日。"
+        ],
+        [
+          "scheduled_date",
+          "date文字列",
+          "attribute",
+          "その回の予定日を履歴に写した値。"
+        ],
+        [
+          "result",
+          "string",
+          "attribute",
+          "実施結果、または skipped。"
+        ],
+        [
+          "quality",
+          "integer｜null",
+          "attribute",
+          "評価値。スキップ時は null。"
+        ],
+        [
+          "memo",
+          "string",
+          "attribute",
+          "実施時のメモ。"
+        ],
+        [
+          "duration_min",
+          "integer",
+          "attribute",
+          "実施時間、分。"
+        ],
+        [
+          "recorded_at",
+          "datetime文字列",
+          "attribute",
+          "履歴の記録時刻。"
+        ]
+      ],
+      "refs": [
+        "app_core/reminder_service.py:282",
+        "app_core/reminder_service.py:353",
+        "app_core/export_service.py:626"
+      ]
+    },
+    {
+      "id": "review-cycle",
+      "domain": "knowledge",
+      "title": "画面が確認する復習回",
+      "storage": "計算値・フォーム表示中",
+      "json": "(schedule_id, scheduled_date or registered, len(review_history))",
+      "kind": "runtime",
+      "summary": "表示していた復習回が古くなっていないか検証する複合値。同じ日へ延期・再設定されても履歴数で世代を識別する。",
+      "fields": [
+        [
+          "schedule_id",
+          "string｜空文字",
+          "key",
+          "反復系列のID。単発は空文字。"
+        ],
+        [
+          "scheduled_date / registered",
+          "string｜空文字",
+          "key",
+          "表示時の予定日または旧項目。"
+        ],
+        [
+          "len(review_history)",
+          "integer",
+          "derived",
+          "履歴の現在の件数。"
+        ]
+      ],
+      "refs": [
+        "app_core/reminder_service.py:200",
+        "app_core/reminder_service.py:210",
+        "pages/08_忘却曲線リマインダー.py:267"
+      ]
+    },
+    {
+      "id": "day",
+      "domain": "life",
+      "title": "暦日・日別照合の軸",
+      "storage": "計算値。日付マスタファイルなし",
+      "json": "YYYY-MM-DD（派生キー）",
+      "kind": "derived",
+      "summary": "独立する日別文書を照合する暦日。分析では先に必要な日を生成し、記録のあった日と欠測の日を区別する。セッションの開始日、タスクの所有日、カレンダー表示日は用途で異なる。",
+      "fields": [
+        [
+          "date",
+          "ISO date",
+          "key",
+          "日別JSONの内容・正規ファイル名や計算済みの日次行で使う照合キー。"
+        ],
+        [
+          "weekday",
+          "integer",
+          "derived",
+          "曜日。分析日次行で Python の曜日番号を算出。"
+        ],
+        [
+          "is_weekend",
+          "boolean",
+          "derived",
+          "分析日次行の週末判定。"
+        ]
+      ],
+      "refs": [
+        "app_core/performance_analysis_service.py:398",
+        "app_core/life_health_service.py:97",
+        "app_core/study_log_service.py:36"
+      ]
+    },
+    {
+      "id": "diary",
+      "domain": "life",
+      "title": "日記・生活の1日",
+      "storage": "diary_entries/YYYY/MM/YYYYMMDD.json",
+      "json": "$",
+      "kind": "record",
+      "summary": "指定日ごと最大1個の正本。日記、自己投資費、服薬・成分摂取を同じ日別文書に置き、健康・運動は別系統の文書へ保存する。",
+      "fields": [
+        [
+          "date",
+          "ISO date",
+          "key",
+          "日記の自然キー。日付が保存先に対応。"
+        ],
+        [
+          "title",
+          "string",
+          "attribute",
+          "日記の見出し。"
+        ],
+        [
+          "body",
+          "string",
+          "attribute",
+          "日記本文。"
+        ],
+        [
+          "mood",
+          "string",
+          "attribute",
+          "日記の気分。"
+        ],
+        [
+          "weather",
+          "string",
+          "attribute",
+          "日記の天気。"
+        ],
+        [
+          "good_seat_status",
+          "yes｜so_so｜no｜null",
+          "attribute",
+          "席が取れた状態。null は未記録。"
+        ],
+        [
+          "good_seat_obtained",
+          "boolean｜null｜省略可",
+          "legacy",
+          "旧二値フィールド。現行の三段階が正本。"
+        ],
+        [
+          "cost_records",
+          "object[]",
+          "attribute",
+          "自己投資費用の明細。"
+        ],
+        [
+          "substance_records",
+          "object[]",
+          "attribute",
+          "時刻のある成分摂取明細の正本。"
+        ],
+        [
+          "substance_records_schema_version",
+          "integer",
+          "version",
+          "成分の汎用スキーマの版。旧カフェイン記録の取り込み判断に使う。"
+        ],
+        [
+          "caffeine_records",
+          "object[]",
+          "legacy",
+          "汎用摂取のカフェイン部分を同じIDで投影する互換配列。"
+        ],
+        [
+          "caffeine_untimed_mg",
+          "number",
+          "attribute",
+          "時刻なしの量。摂取明細とは別の数値。"
+        ],
+        [
+          "caffeine_mg",
+          "number",
+          "derived",
+          "時間付きの合計＋時間なしの量。正規化時に計算して保存。"
+        ],
+        [
+          "caffeine_cups",
+          "number｜省略可",
+          "legacy",
+          "旧形式を読み込む際の杯数。"
+        ],
+        [
+          "running_distance_km",
+          "number",
+          "attribute",
+          "日記側のランニング距離。任意選択で運動記録へ転記。"
+        ],
+        [
+          "running_time_min",
+          "number",
+          "attribute",
+          "日記側のランニング時間。"
+        ],
+        [
+          "created_at",
+          "datetime文字列",
+          "attribute",
+          "作成日時。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列",
+          "attribute",
+          "更新日時。"
+        ]
+      ],
+      "refs": [
+        "app_core/diary_service.py:49",
+        "app_core/diary_service.py:84",
+        "app_core/diary_service.py:169",
+        "app_core/diary_service.py:229",
+        "app_core/diary_service.py:305",
+        "pages/06_日記.py:234"
+      ]
+    },
+    {
+      "id": "diary-cost",
+      "domain": "life",
+      "title": "自己投資費の明細",
+      "storage": "diary_entries/YYYY/MM/YYYYMMDD.json",
+      "json": "cost_records[]",
+      "kind": "record",
+      "summary": "日記の中の費用明細。独立IDは発行されず、監査で使う仮の位置は日付＋配列位置。日次ハブの入力だけは同日に最大1件の専用行として更新。",
+      "fields": [
+        [
+          "name",
+          "string",
+          "attribute",
+          "費用項目名。"
+        ],
+        [
+          "item",
+          "string｜省略可",
+          "legacy",
+          "旧形式の費用項目名。name のフォールバック。"
+        ],
+        [
+          "amount",
+          "number",
+          "attribute",
+          "金額。"
+        ],
+        [
+          "source",
+          "string｜省略可",
+          "key",
+          "入力経路。daily_hub は明示時に同日の該当行を入れ替える用途キー。"
+        ]
+      ],
+      "refs": [
+        "app_core/diary_service.py:84",
+        "app_core/diary_service.py:413",
+        "pages/06_日記.py:199",
+        "app_core/integrity_rules.py:837"
+      ]
+    },
+    {
+      "id": "health-log",
+      "domain": "life",
+      "title": "睡眠・体調の1日",
+      "storage": "health_logs/YYYY/MM/YYYYMMDD.json",
+      "json": "$",
+      "kind": "record",
+      "summary": "健康専用画面と今日の記録が共用する日別正本。欠損時に入力への既定値を作れるが、分析はファイルと観測の有無を区別。",
+      "fields": [
+        [
+          "date",
+          "ISO date",
+          "key",
+          "日別健康ログの自然キー。"
+        ],
+        [
+          "sleep",
+          "object",
+          "attribute",
+          "当日の睡眠記録。"
+        ],
+        [
+          "condition",
+          "object",
+          "attribute",
+          "当日の体調記録。"
+        ],
+        [
+          "created_at",
+          "datetime文字列",
+          "attribute",
+          "作成日時。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列",
+          "attribute",
+          "更新日時。"
+        ]
+      ],
+      "refs": [
+        "app_core/health_service.py:58",
+        "app_core/health_service.py:63",
+        "app_core/health_service.py:118",
+        "app_core/health_service.py:124",
+        "app_core/performance_analysis_service.py:346"
+      ]
+    },
+    {
+      "id": "health-sleep",
+      "domain": "life",
+      "title": "日別健康ログ内の睡眠",
+      "storage": "health_logs/YYYY/MM/YYYYMMDD.json",
+      "json": "sleep",
+      "kind": "record",
+      "summary": "日付で特定される健康文書内の値オブジェクト。独立した睡眠IDはなく、物理的に親文書に内包。",
+      "fields": [
+        [
+          "bed_time",
+          "HH:MM文字列",
+          "attribute",
+          "就寝時刻。"
+        ],
+        [
+          "wake_time",
+          "HH:MM文字列",
+          "attribute",
+          "起床時刻。"
+        ],
+        [
+          "sleep_duration_min",
+          "integer",
+          "attribute",
+          "睡眠時間、分。"
+        ],
+        [
+          "sleep_quality",
+          "integer 1..5",
+          "attribute",
+          "睡眠の質。"
+        ],
+        [
+          "morning_sleepiness",
+          "integer 1..5",
+          "attribute",
+          "起床時の眠気。"
+        ],
+        [
+          "midnight_awakenings",
+          "integer ≥0",
+          "attribute",
+          "夜間の覚醒回数。"
+        ],
+        [
+          "nap_minutes",
+          "integer ≥0",
+          "attribute",
+          "昼寝時間、分。"
+        ]
+      ],
+      "refs": [
+        "app_core/health_service.py:68",
+        "app_core/health_service.py:91",
+        "app_core/health_service.py:145",
+        "pages/12_睡眠・体調ログ.py:308"
+      ]
+    },
+    {
+      "id": "health-condition",
+      "domain": "life",
+      "title": "日別健康ログ内の体調",
+      "storage": "health_logs/YYYY/MM/YYYYMMDD.json",
+      "json": "condition",
+      "kind": "record",
+      "summary": "日別健康ログ内の体調・飲酒状態。前日飲酒は対象日の中の属性であり、前日の日記IDを参照しない。",
+      "fields": [
+        [
+          "physical_score",
+          "integer 1..5",
+          "attribute",
+          "体調。"
+        ],
+        [
+          "fatigue",
+          "integer 1..5",
+          "attribute",
+          "疲労。"
+        ],
+        [
+          "stress",
+          "integer 1..5",
+          "attribute",
+          "ストレス。"
+        ],
+        [
+          "focus_score",
+          "integer 1..5",
+          "attribute",
+          "集中しやすさ。"
+        ],
+        [
+          "mood_score",
+          "integer 1..5",
+          "attribute",
+          "気分。"
+        ],
+        [
+          "alcohol_yesterday",
+          "あり｜なし｜空文字",
+          "attribute",
+          "その対象日から見た前日に飲酒があったか。未入力の別健康フォームでは既存値を保持する。"
+        ],
+        [
+          "memo",
+          "string",
+          "attribute",
+          "体調の備考。"
+        ]
+      ],
+      "refs": [
+        "app_core/health_service.py:14",
+        "app_core/health_service.py:77",
+        "app_core/health_service.py:130",
+        "pages/09_今日の学習プラン.py:373"
+      ]
+    },
+    {
+      "id": "exercise-log",
+      "domain": "life",
+      "title": "運動ログの1日",
+      "storage": "exercise_logs/YYYY/MM/YYYYMMDD.json",
+      "json": "$",
+      "kind": "record",
+      "summary": "指定日ごと最大1ファイル。複数の運動明細と文書の時刻を持つ。",
+      "fields": [
+        [
+          "date",
+          "ISO date",
+          "key",
+          "運動文書の自然キー。"
+        ],
+        [
+          "records",
+          "object[]",
+          "attribute",
+          "空配列を取り得る運動明細。"
+        ],
+        [
+          "created_at",
+          "datetime文字列",
+          "attribute",
+          "作成日時。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列",
+          "attribute",
+          "更新日時。"
+        ]
+      ],
+      "refs": [
+        "app_core/exercise_service.py:56",
+        "app_core/exercise_service.py:109",
+        "app_core/exercise_service.py:139",
+        "app_core/integrity_rules.py:1287"
+      ]
+    },
+    {
+      "id": "exercise",
+      "domain": "life",
+      "title": "運動明細",
+      "storage": "exercise_logs/YYYY/MM/YYYYMMDD.json",
+      "json": "records[]",
+      "kind": "record",
+      "summary": "登録・削除は対象日＋exercise_id。新規は当日の予約集合で採番し、監査は別日を含む重複も検出する。日記同期と日次ハブ系列はそれぞれ決定的な別ID。",
+      "fields": [
+        [
+          "exercise_id",
+          "string",
+          "id",
+          "運動行のID。日記同期は exercise_<YYYYMMDD>_diary_running、日次ハブは exercise_<YYYYMMDD>_daily_hub。"
+        ],
+        [
+          "type",
+          "running｜walking｜strength｜stretch｜other",
+          "attribute",
+          "画面の運動種目コード。"
+        ],
+        [
+          "title",
+          "string",
+          "attribute",
+          "表示タイトル。"
+        ],
+        [
+          "start_time",
+          "HH:MM文字列｜空文字",
+          "attribute",
+          "その日中の開始時刻。"
+        ],
+        [
+          "duration_min",
+          "integer",
+          "attribute",
+          "運動時間、分。"
+        ],
+        [
+          "distance_km",
+          "number",
+          "attribute",
+          "距離、km。"
+        ],
+        [
+          "pace_min_per_km",
+          "number",
+          "attribute",
+          "ペース、分/km。正規化で時間と距離から補える。"
+        ],
+        [
+          "intensity",
+          "integer 1..10",
+          "attribute",
+          "強度。"
+        ],
+        [
+          "fatigue_after",
+          "integer 1..5",
+          "attribute",
+          "運動後の疲労。"
+        ],
+        [
+          "memo",
+          "string",
+          "attribute",
+          "運動の備考。"
+        ],
+        [
+          "source",
+          "string｜空文字",
+          "key",
+          "diary・daily_hub など作成経路を識別する値。"
+        ],
+        [
+          "created_at",
+          "datetime文字列",
+          "attribute",
+          "作成日時。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列",
+          "attribute",
+          "更新日時。"
+        ]
+      ],
+      "refs": [
+        "app_core/exercise_service.py:80",
+        "app_core/exercise_service.py:156",
+        "app_core/exercise_service.py:167",
+        "app_core/exercise_service.py:180",
+        "app_core/exercise_service.py:226",
+        "app_core/integrity_rules.py:1289",
+        "pages/13_運動ログ.py:43"
+      ]
+    },
+    {
+      "id": "substance-profile-file",
+      "domain": "life",
+      "title": "成分設定文書",
+      "storage": "settings/substance_profiles.json",
+      "json": "$",
+      "kind": "file",
+      "summary": "現行の設定は profiles 配列と文書の版・更新時刻を持つ。旧のルート配列も読め、組み込み分は欠損時に補う。",
+      "fields": [
+        [
+          "schema_version",
+          "integer",
+          "version",
+          "外側のプロフィール保存形式の版。"
+        ],
+        [
+          "profiles",
+          "object[]",
+          "attribute",
+          "成分プロファイルの配列。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列",
+          "attribute",
+          "設定文書の更新時刻。"
+        ]
+      ],
+      "refs": [
+        "config.py:22",
+        "app_core/substance_service.py:172",
+        "app_core/substance_service.py:181",
+        "app_core/substance_service.py:273"
+      ]
+    },
+    {
+      "id": "substance-profile",
+      "domain": "life",
+      "title": "成分プロファイル",
+      "storage": "settings/substance_profiles.json",
+      "json": "profiles[]",
+      "kind": "setting",
+      "summary": "固定成分と利用者作成成分の設定。非アクティブ化しても成分IDを保持し、既存摂取と関連づけられる。",
+      "fields": [
+        [
+          "substance_id",
+          "string",
+          "id",
+          "成分の固定ID。利用者作成分は custom_ で始まる。"
+        ],
+        [
+          "name",
+          "string",
+          "attribute",
+          "表示名。保存時に重複を検査。"
+        ],
+        [
+          "unit",
+          "mg",
+          "attribute",
+          "単位。"
+        ],
+        [
+          "default_amount_mg",
+          "number",
+          "attribute",
+          "入力時の既定量。"
+        ],
+        [
+          "default_label",
+          "string",
+          "attribute",
+          "入力時の既定ラベル。"
+        ],
+        [
+          "amount_step_mg",
+          "number",
+          "attribute",
+          "入力欄の刻み。"
+        ],
+        [
+          "half_life_hours",
+          "number",
+          "attribute",
+          "残存推定の係数。"
+        ],
+        [
+          "peak_delay_minutes",
+          "integer",
+          "attribute",
+          "ピークまでの分。"
+        ],
+        [
+          "residual_cutoff_hours",
+          "number",
+          "attribute",
+          "残存推定を打ち切る時間。"
+        ],
+        [
+          "color",
+          "string",
+          "attribute",
+          "表示色。"
+        ],
+        [
+          "fill_enabled",
+          "boolean",
+          "attribute",
+          "グラフの塗りつぶし設定。"
+        ],
+        [
+          "is_active",
+          "boolean",
+          "attribute",
+          "利用可否、またはアーカイブの状態。"
+        ],
+        [
+          "sort_order",
+          "integer",
+          "attribute",
+          "表示順位。"
+        ],
+        [
+          "model_revision",
+          "integer",
+          "version",
+          "同じ成分ID内で推定モデルが変わったときに増える版。モデルの履歴行を別立てでは維持しない。"
+        ],
+        [
+          "created_at",
+          "datetime文字列｜省略可",
+          "attribute",
+          "作成日時。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列｜省略可",
+          "attribute",
+          "更新日時。"
+        ]
+      ],
+      "refs": [
+        "app_core/substance_service.py:140",
+        "app_core/substance_service.py:235",
+        "app_core/substance_service.py:265",
+        "app_core/substance_service.py:305"
+      ]
+    },
+    {
+      "id": "substance-intake",
+      "domain": "life",
+      "title": "時刻がある成分摂取",
+      "storage": "diary_entries/YYYY/MM/YYYYMMDD.json",
+      "json": "substance_records[]",
+      "kind": "record",
+      "summary": "日記に内包される服薬・カフェイン等の時刻付き記録。服薬画面は当日のIDで編集し、整合性監査では同じIDの文書横断重複を検出。",
+      "fields": [
+        [
+          "substance_record_id",
+          "string",
+          "id",
+          "摂取記録のID。"
+        ],
+        [
+          "record_id",
+          "string｜省略可",
+          "legacy",
+          "生の旧記録からIDを復元する際に参考にする別名。"
+        ],
+        [
+          "substance_id",
+          "string",
+          "ref",
+          "成分プロファイルのID。設定で見つからないときも旧データを読み込める。"
+        ],
+        [
+          "taken_at",
+          "ISO datetime",
+          "key",
+          "時刻付き摂取日時。分析や日付との整合性チェックに使用。"
+        ],
+        [
+          "amount_mg",
+          "number >0",
+          "attribute",
+          "記録した量。"
+        ],
+        [
+          "unit",
+          "mg",
+          "attribute",
+          "単位。"
+        ],
+        [
+          "source",
+          "string",
+          "attribute",
+          "入力経路。"
+        ],
+        [
+          "label",
+          "string",
+          "attribute",
+          "入力ラベル。"
+        ],
+        [
+          "memo",
+          "string",
+          "attribute",
+          "摂取時のメモ。"
+        ],
+        [
+          "model_snapshot",
+          "object",
+          "attribute",
+          "摂取時の推定条件を保持する値オブジェクト。"
+        ],
+        [
+          "created_at",
+          "datetime文字列｜省略可",
+          "attribute",
+          "作成日時。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列｜省略可",
+          "attribute",
+          "更新日時。"
+        ]
+      ],
+      "refs": [
+        "app_core/substance_service.py:372",
+        "app_core/substance_service.py:486",
+        "app_core/substance_service.py:552",
+        "app_core/diary_service.py:365",
+        "app_core/integrity_rules.py:1222",
+        "pages/18_カフェイン記録.py:1"
+      ]
+    },
+    {
+      "id": "substance-model-snapshot",
+      "domain": "life",
+      "title": "摂取行に残す推定モデル条件",
+      "storage": "diary_entries/YYYY/MM/YYYYMMDD.json",
+      "json": "substance_records[].model_snapshot",
+      "kind": "record",
+      "summary": "当時の推定モデルの条件値。現行設定の係数は値が欠けているときの補完に使う。残存推定は摂取ごとのスナップショットを優先。",
+      "fields": [
+        [
+          "schema_version",
+          "integer",
+          "version",
+          "モデルスナップショットの保存形式の版。"
+        ],
+        [
+          "profile_revision",
+          "integer",
+          "version",
+          "作成時のプロファイルのモデル版。"
+        ],
+        [
+          "unit",
+          "mg",
+          "attribute",
+          "摂取時の単位。"
+        ],
+        [
+          "half_life_hours",
+          "number",
+          "attribute",
+          "付随する係数。"
+        ],
+        [
+          "peak_delay_minutes",
+          "integer",
+          "attribute",
+          "付随するピークまでの時間、分。"
+        ],
+        [
+          "residual_cutoff_hours",
+          "number",
+          "attribute",
+          "付随する打切り時間。"
+        ]
+      ],
+      "refs": [
+        "app_core/substance_service.py:337",
+        "app_core/substance_service.py:350",
+        "app_core/substance_residual_service.py:52"
+      ]
+    },
+    {
+      "id": "caffeine-intake-compat",
+      "domain": "life",
+      "title": "カフェイン摂取の互換投影",
+      "storage": "diary_entries/YYYY/MM/YYYYMMDD.json",
+      "json": "caffeine_records[]",
+      "kind": "derived",
+      "summary": "日記に併記する互換配列。現行スキーマでは成分摂取のうちカフェイン分を再構成し、旧形式では逆方向に取り込む。二重の摂取として集計しない。",
+      "fields": [
+        [
+          "caffeine_id",
+          "string",
+          "legacy",
+          "同じ摂取の substance_record_id を投影した互換ID。"
+        ],
+        [
+          "taken_at",
+          "ISO datetime",
+          "attribute",
+          "摂取時刻。"
+        ],
+        [
+          "amount_mg",
+          "number",
+          "attribute",
+          "摂取量。"
+        ],
+        [
+          "source",
+          "string",
+          "attribute",
+          "記録経路。"
+        ],
+        [
+          "label",
+          "string",
+          "attribute",
+          "表示ラベル。"
+        ],
+        [
+          "memo",
+          "string",
+          "attribute",
+          "備考。"
+        ],
+        [
+          "model_snapshot",
+          "object",
+          "attribute",
+          "互換行にも写す推定モデル条件。"
+        ],
+        [
+          "created_at",
+          "datetime文字列｜省略可",
+          "attribute",
+          "作成日時。"
+        ],
+        [
+          "updated_at",
+          "datetime文字列｜省略可",
+          "attribute",
+          "更新日時。"
+        ]
+      ],
+      "refs": [
+        "app_core/diary_service.py:120",
+        "app_core/diary_service.py:229",
+        "app_core/diary_service.py:261",
+        "app_core/diary_service.py:305"
+      ]
+    },
+    {
+      "id": "life-day-summary",
+      "domain": "life",
+      "title": "生活・健康ダッシュボードの日次行",
+      "storage": "描画時の集計結果",
+      "json": "date ごとの派生行",
+      "kind": "derived",
+      "summary": "健康・運動・勉強・計画を日付で照合したダッシュボード上の行。日別正本とは別の読み取り結果。",
+      "fields": [
+        [
+          "date",
+          "ISO date",
+          "key",
+          "表示行の照合日。"
+        ],
+        [
+          "has_health_log",
+          "boolean",
+          "derived",
+          "健康ログの観測有無。"
+        ],
+        [
+          "sleep_duration_min",
+          "integer",
+          "derived",
+          "その日の睡眠時間、分。"
+        ],
+        [
+          "study_duration_sec",
+          "number",
+          "derived",
+          "その日の学習時間、秒。"
+        ],
+        [
+          "study_hours",
+          "number",
+          "derived",
+          "その日の学習時間、時間。"
+        ],
+        [
+          "study_session_count",
+          "integer",
+          "derived",
+          "通常セッション件数。"
+        ],
+        [
+          "completed_task_count",
+          "integer",
+          "derived",
+          "完了タスク数。"
+        ],
+        [
+          "task_count",
+          "integer",
+          "derived",
+          "タスク合計数。"
+        ],
+        [
+          "task_completion_rate",
+          "number｜null",
+          "derived",
+          "対象タスクがある場合の達成率。"
+        ]
+      ],
+      "refs": [
+        "app_core/life_health_service.py:77",
+        "app_core/life_health_service.py:97",
+        "app_core/health_service.py:322"
+      ]
+    },
+    {
+      "id": "condition-day-features",
+      "domain": "life",
+      "title": "学習パフォーマンス・条件分析の日次行",
+      "storage": "計算時の DataFrame",
+      "json": "date ごとの派生行",
+      "kind": "derived",
+      "summary": "勉強・日別計画・日記・健康・運動を暦日で照合。前後の日を足して計算し表示範囲に切り戻す。実績が未観測なら欠損を保持。",
+      "fields": [
+        [
+          "date",
+          "date",
+          "key",
+          "分析日。"
+        ],
+        [
+          "weekday",
+          "integer",
+          "derived",
+          "曜日番号。"
+        ],
+        [
+          "is_weekend",
+          "boolean",
+          "derived",
+          "週末か。"
+        ],
+        [
+          "study_recorded",
+          "boolean",
+          "derived",
+          "学習実績が観測済みか。"
+        ],
+        [
+          "health_recorded",
+          "boolean",
+          "derived",
+          "健康ログが観測済みか。"
+        ],
+        [
+          "caffeine_imputed_zero",
+          "boolean",
+          "derived",
+          "欠測を設定により0として補ったか。"
+        ],
+        [
+          "plan_execution_rate",
+          "number｜NaN",
+          "derived",
+          "観測された学習と正の計画時間が揃った場合の実行率。"
+        ],
+        [
+          "study_plan_gap_hours",
+          "number｜NaN",
+          "derived",
+          "予定時間と学習実績の差、時間。"
+        ],
+        [
+          "prior_7d_study_hours",
+          "number｜NaN",
+          "derived",
+          "当日より前の7日間の学習実績に基づく値。"
+        ]
+      ],
+      "refs": [
+        "app_core/performance_analysis_service.py:328",
+        "app_core/performance_analysis_service.py:346",
+        "app_core/performance_analysis_service.py:398",
+        "app_core/performance_analysis_service.py:457"
+      ]
+    },
+    {
+      "id": "user-settings",
+      "domain": "preferences",
+      "title": "ユーザー設定",
+      "storage": "settings/user_settings.json",
+      "json": "$",
+      "kind": "setting",
+      "summary": "プロジェクト直下の固定パスで識別する単一文書。user_id を持たず、未入力はコードで定義する既定値とマージ。部分更新で別セクションと未知キーを保持する。",
+      "fields": [
+        [
+          "timer",
+          "object",
+          "attribute",
+          "秒給カウンターの入力既定値。コード内に定義。"
+        ],
+        [
+          "timer.hourly_rate",
+          "number",
+          "attribute",
+          "既定の時給。"
+        ],
+        [
+          "timer.goal_minutes",
+          "integer",
+          "attribute",
+          "目標時間、分。"
+        ],
+        [
+          "timer.overtime_enabled",
+          "boolean",
+          "attribute",
+          "超過の設定。"
+        ],
+        [
+          "timer.overtime_multiplier",
+          "number",
+          "attribute",
+          "超過の倍率。"
+        ],
+        [
+          "timer.overtime_threshold_hours",
+          "number",
+          "attribute",
+          "超過を判定する時間。"
+        ],
+        [
+          "timer.interleaving_enabled",
+          "boolean",
+          "attribute",
+          "交互学習の合図の設定。"
+        ],
+        [
+          "timer.interleaving_minutes",
+          "integer",
+          "attribute",
+          "交互学習の間隔、分。"
+        ],
+        [
+          "health",
+          "object",
+          "attribute",
+          "睡眠・疲労・集中などの入力既定値。"
+        ],
+        [
+          "health.bed_time",
+          "HH:MM文字列",
+          "attribute",
+          "既定就寝時刻。"
+        ],
+        [
+          "health.wake_time",
+          "HH:MM文字列",
+          "attribute",
+          "既定起床時刻。"
+        ],
+        [
+          "health.sleep_quality",
+          "integer",
+          "attribute",
+          "既定睡眠の質。"
+        ],
+        [
+          "health.morning_sleepiness",
+          "integer",
+          "attribute",
+          "既定起床時眠気。"
+        ],
+        [
+          "health.midnight_awakenings",
+          "integer",
+          "attribute",
+          "既定夜間覚醒回数。"
+        ],
+        [
+          "health.nap_minutes",
+          "integer",
+          "attribute",
+          "既定昼寝時間、分。"
+        ],
+        [
+          "health.physical_score",
+          "integer",
+          "attribute",
+          "既定体調。"
+        ],
+        [
+          "health.fatigue",
+          "integer",
+          "attribute",
+          "既定疲労。"
+        ],
+        [
+          "health.stress",
+          "integer",
+          "attribute",
+          "既定ストレス。"
+        ],
+        [
+          "health.focus_score",
+          "integer",
+          "attribute",
+          "既定集中しやすさ。"
+        ],
+        [
+          "health.mood_score",
+          "integer",
+          "attribute",
+          "既定気分値。"
+        ],
+        [
+          "exercise",
+          "object",
+          "attribute",
+          "運動入力の既定値。"
+        ],
+        [
+          "exercise.type",
+          "string",
+          "attribute",
+          "既定運動種目。"
+        ],
+        [
+          "exercise.start_time",
+          "HH:MM文字列",
+          "attribute",
+          "既定開始時刻。"
+        ],
+        [
+          "exercise.duration_min",
+          "integer",
+          "attribute",
+          "既定運動時間、分。"
+        ],
+        [
+          "exercise.distance_km",
+          "number",
+          "attribute",
+          "既定距離、km。"
+        ],
+        [
+          "exercise.intensity",
+          "integer",
+          "attribute",
+          "既定強度。"
+        ],
+        [
+          "exercise.fatigue_after",
+          "integer",
+          "attribute",
+          "既定運動後疲労。"
+        ],
+        [
+          "diary",
+          "object",
+          "attribute",
+          "日記入力の既定値。"
+        ],
+        [
+          "diary.investment_row_count",
+          "integer",
+          "attribute",
+          "初期表示する費用の行数。"
+        ],
+        [
+          "diary.caffeine_mg",
+          "number",
+          "attribute",
+          "既定カフェイン量。"
+        ],
+        [
+          "display",
+          "object",
+          "attribute",
+          "表示の既定値。"
+        ],
+        [
+          "display.period_label",
+          "string",
+          "attribute",
+          "既定の期間ラベル。"
+        ],
+        [
+          "display.theme_mode",
+          "string",
+          "attribute",
+          "アプリの表示テーマ。"
+        ],
+        [
+          "display.show_task_metrics",
+          "boolean",
+          "attribute",
+          "タスク指標を表示するか。"
+        ],
+        [
+          "display.hidden_sidebar_pages",
+          "string[]",
+          "ref",
+          "コードで登録された画面の相対ファイルパスの配列。"
+        ],
+        [
+          "analysis",
+          "object",
+          "attribute",
+          "分析オプション。"
+        ],
+        [
+          "analysis.caffeine_missing_as_zero",
+          "boolean",
+          "attribute",
+          "カフェイン未記録を分析上は0として扱うか。"
+        ],
+        [
+          "countdown",
+          "object",
+          "attribute",
+          "目標日カウントダウンの値オブジェクト。"
+        ]
+      ],
+      "refs": [
+        "config.py:21",
+        "app_core/settings_service.py:10",
+        "app_core/settings_service.py:62",
+        "app_core/settings_service.py:83",
+        "app_core/settings_edit_service.py:12",
+        "pages/98_ユーザー設定.py:65"
+      ]
+    },
+    {
+      "id": "countdown-settings",
+      "domain": "preferences",
+      "title": "目標日カウントダウン設定",
+      "storage": "settings/user_settings.json",
+      "json": "countdown",
+      "kind": "setting",
+      "summary": "設定文書内の1オブジェクト。日を指定すると、その日とアプリ基準日を比較して残り日数を計算する。",
+      "fields": [
+        [
+          "enabled",
+          "boolean",
+          "attribute",
+          "表示設定。"
+        ],
+        [
+          "title",
+          "string",
+          "attribute",
+          "目標日の表示名。"
+        ],
+        [
+          "target_date",
+          "YYYY-MM-DD文字列｜null",
+          "attribute",
+          "任意の暦日。学習ロードマップの工程・節目や日別計画のIDは保持しない。"
+        ]
+      ],
+      "refs": [
+        "app_core/settings_service.py:54",
+        "app_core/countdown_service.py:7",
+        "app_core/personalization_ui.py:37"
+      ]
+    },
+    {
+      "id": "demo-clock-settings",
+      "domain": "preferences",
+      "title": "アプリ基準日の固定設定",
+      "storage": "settings/demo_mode.json",
+      "json": "$",
+      "kind": "setting",
+      "summary": "デモモードで画面の基準日を固定するときの任意ファイル。通常は実際のローカル日付を返し、デモ時の時刻は実時刻と固定日を組み合わせる。時計の見た目の設定とは別領域。",
+      "fields": [
+        [
+          "enabled",
+          "boolean｜省略可",
+          "attribute",
+          "固定日を使うか。"
+        ],
+        [
+          "fixed_today",
+          "date文字列｜省略可",
+          "attribute",
+          "有効な固定日がある場合に基準日となる。"
+        ],
+        [
+          "demo_name",
+          "string｜省略可",
+          "attribute",
+          "表示するデモ名称。"
+        ]
+      ],
+      "refs": [
+        "app_core/app_clock.py:10",
+        "app_core/app_clock.py:19",
+        "app_core/app_clock.py:30",
+        "app_core/app_clock.py:49"
+      ]
+    },
+    {
+      "id": "clock-pref",
+      "domain": "preferences",
+      "title": "時計の見た目の保存",
+      "storage": "ブラウザー localStorage",
+      "json": "固定キー proloag-clock-preferences-v1",
+      "kind": "setting",
+      "summary": "ブラウザー・オリジンの保存領域で固定キーにJSON値を入れる。設定JSONや個人の学習データへの参照はない。",
+      "fields": [
+        [
+          "proloag-clock-preferences-v1",
+          "Storage key",
+          "key",
+          "localStorage で設定の値を探すキー。JSON内の属性ではない。"
+        ],
+        [
+          "theme",
+          "simple｜london｜room",
+          "attribute",
+          "時計のデザイン。"
+        ],
+        [
+          "london",
+          "day｜fog",
+          "attribute",
+          "ロンドンの背景。"
+        ],
+        [
+          "room",
+          "rose｜mint｜lavender｜cream",
+          "attribute",
+          "部屋デザインの配色。"
+        ],
+        [
+          "display",
+          "analog｜digital",
+          "attribute",
+          "表示方式。"
+        ],
+        [
+          "seconds",
+          "boolean",
+          "attribute",
+          "秒の表示有無。"
+        ]
+      ],
+      "refs": [
+        "prolog_ui/clock/clock.js:1",
+        "prolog_ui/clock/clock.js:8",
+        "prolog_ui/clock/clock.js:24",
+        "prolog_ui/clock_page.py:24",
+        "pages/24_時計.py:16"
+      ]
+    },
+    {
+      "id": "countdown-display",
+      "domain": "preferences",
+      "title": "目標日までの日数の表示",
+      "storage": "描画時の計算結果",
+      "json": "get_countdown() の返り値",
+      "kind": "derived",
+      "summary": "有効な目標日と当日を受け取り、残り日数を計算する。設定が無効または不正なら表示値を返さない。",
+      "fields": [
+        [
+          "title",
+          "string",
+          "derived",
+          "設定で与えた表示名。"
+        ],
+        [
+          "target_date",
+          "ISO date文字列",
+          "derived",
+          "画面に出す目標日。"
+        ],
+        [
+          "days_remaining",
+          "integer",
+          "derived",
+          "目標日までの日差。経過後は負数。"
+        ],
+        [
+          "value",
+          "string",
+          "derived",
+          "未来・今日・過去に応じた表示文。"
+        ]
+      ],
+      "refs": [
+        "app_core/countdown_service.py:7",
+        "app_core/countdown_service.py:28",
+        "app_core/countdown_service.py:37"
+      ]
+    },
+    {
+      "id": "clock-reading",
+      "domain": "preferences",
+      "title": "ブラウザーの時計表示",
+      "storage": "ブラウザー内の実行時データ",
+      "json": "clockReading(now, showSeconds) の結果",
+      "kind": "runtime",
+      "summary": "ブラウザーの現在時刻を使って時計を描画する。デモの固定日とは別に動く。保存されるのは見た目の設定。",
+      "fields": [
+        [
+          "text",
+          "string",
+          "derived",
+          "設定に応じた時刻の文字列。"
+        ],
+        [
+          "hourAngle",
+          "number",
+          "derived",
+          "時針の角度。"
+        ],
+        [
+          "minuteAngle",
+          "number",
+          "derived",
+          "分針の角度。"
+        ],
+        [
+          "secondAngle",
+          "number",
+          "derived",
+          "秒針の角度。"
+        ]
+      ],
+      "refs": [
+        "prolog_ui/clock/clock.js:56",
+        "prolog_ui/clock/clock.js:134"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "note-file",
+      "to": "notebook",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1..*",
+      "keys": "notebooks[]",
+      "note": "通常の正規化後。ファイル欠損時も画面に既定階層を用意する。",
+      "refs": [
+        "data_utils.py:381",
+        "data_utils.py:415"
+      ]
+    },
+    {
+      "from": "notebook",
+      "to": "section",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1..*",
+      "keys": "notebooks[].sections[]",
+      "note": "保存のネストが親を示す。セクションはそれ自身の id を持つ。",
+      "refs": [
+        "data_utils.py:424",
+        "data_utils.py:432"
+      ]
+    },
+    {
+      "from": "section",
+      "to": "note",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1..*",
+      "keys": "sections[].pages[]",
+      "note": "保存のネストで所属を表現。操作は最後のページ削除を拒む。",
+      "refs": [
+        "data_utils.py:432",
+        "app_core/note_editor.py:250"
+      ]
+    },
+    {
+      "from": "card-file",
+      "to": "card",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "$[]",
+      "note": "ルート配列のカード行。",
+      "refs": [
+        "app_core/flashcard_service.py:14",
+        "app_core/flashcard_service.py:20"
+      ]
+    },
+    {
+      "from": "reminder-file",
+      "to": "reminder",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "$[]",
+      "note": "ルート配列の復習予定行。",
+      "refs": [
+        "app_core/reminder_service.py:53",
+        "app_core/reminder_service.py:59"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "review-schedule",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "同じ行の schedule_id と反復属性",
+      "note": "非単発に反復系列を保持する。独立行や別ファイルへのFKではない。",
+      "refs": [
+        "app_core/reminder_service.py:98",
+        "app_core/reminder_service.py:111"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "review-history",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "review_history[]",
+      "note": "実施・スキップのたびに履歴行を内包する。履歴を独立IDで参照する箇所はない。",
+      "refs": [
+        "app_core/reminder_service.py:282",
+        "app_core/reminder_service.py:353"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "review-cycle",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "schedule_id, scheduled_date または registered, len(review_history)",
+      "note": "画面の表示時点の回を照合する。保存実行時の最新予定・履歴件数と比較する。",
+      "refs": [
+        "app_core/reminder_service.py:200",
+        "app_core/reminder_service.py:210"
+      ]
+    },
+    {
+      "from": "note",
+      "to": "session",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "note.linked_study_session_ids[] → session.session_id",
+      "note": "ノート側に通常セッションのIDを格納。タイマーで関連ノートを指定する経路では双方に書く。",
+      "refs": [
+        "data_utils.py:556",
+        "app_core/note_service.py:120",
+        "pages/01_時は金なり｜秒給カウンター.py:776"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "note",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "session.linked_note_ids[] → note.note_id",
+      "note": "セッション側のノートID配列。欠損・不明IDもあり得るので実在は別に確認する。",
+      "refs": [
+        "data_utils.py:639",
+        "app_core/note_editor.py:179",
+        "app_core/integrity_service.py:206"
+      ]
+    },
+    {
+      "from": "card",
+      "to": "note",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "card.source_note_id → note.note_id",
+      "note": "元のノート1件への参照。読むときには関連ノート配列にも補う。",
+      "refs": [
+        "data_utils.py:953",
+        "app_core/flashcard_service.py:72"
+      ]
+    },
+    {
+      "from": "card",
+      "to": "note",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "card.linked_note_ids[] → note.note_id",
+      "note": "カードが関連づけるノート。値があって元ノートが空なら先頭から補完する。",
+      "refs": [
+        "data_utils.py:953",
+        "pages/07_記憶フラッシュ.py:304"
+      ]
+    },
+    {
+      "from": "note",
+      "to": "card",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "note.linked_flashcard_ids[] → card.card_id",
+      "note": "ノート側の逆参照。ノート編集画面からの作成では同時に保存する。",
+      "refs": [
+        "app_core/note_editor.py:391",
+        "app_core/note_editor.py:412"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "note",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "reminder.source_note_id → note.note_id",
+      "note": "予定の元ノートへの任意参照。",
+      "refs": [
+        "data_utils.py:1006",
+        "app_core/reminder_service.py:163"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "note",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "reminder.linked_note_ids[] → note.note_id",
+      "note": "関連ノートの配列。元ノートのIDも正規化で配列に統合する。",
+      "refs": [
+        "data_utils.py:1008",
+        "app_core/reminder_service.py:163"
+      ]
+    },
+    {
+      "from": "note",
+      "to": "reminder",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "note.linked_reminder_ids[] → reminder.reminder_id",
+      "note": "ノート側に記録する逆参照。",
+      "refs": [
+        "app_core/note_editor.py:418",
+        "app_core/note_service.py:116"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "card",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "reminder.source_card_id → card.card_id",
+      "note": "元になるカード1件への任意参照。",
+      "refs": [
+        "app_core/reminder_service.py:171",
+        "pages/07_記憶フラッシュ.py:235"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "card",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "reminder.linked_card_ids[] → card.card_id",
+      "note": "関連カードの配列。検索は元カードと関連配列の双方を参照する。",
+      "refs": [
+        "data_utils.py:1009",
+        "app_core/reminder_service.py:171"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "note",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "day-plan.review_note_ids[] → note.note_id",
+      "note": "日別計画の復習対象に挙げたノート。タスクの関連ノートと別用途。",
+      "refs": [
+        "pages/09_今日の学習プラン.py:533",
+        "pages/09_今日の学習プラン.py:545",
+        "app_core/note_editor.py:266"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "card",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "day-plan.review_card_ids[] → card.card_id",
+      "note": "日別計画の復習対象に挙げたカード。指定により復習予定が自動生成されるわけではない。",
+      "refs": [
+        "pages/09_今日の学習プラン.py:538",
+        "pages/09_今日の学習プラン.py:546",
+        "pages/09_今日の学習プラン.py:768"
+      ]
+    },
+    {
+      "from": "task",
+      "to": "note",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "task.linked_note_ids[] → note.note_id",
+      "note": "日別タスクの参照資料。日計画の復習予定欄とは別。",
+      "refs": [
+        "pages/09_今日の学習プラン.py:662",
+        "app_core/note_editor.py:173",
+        "app_core/note_editor.py:266"
+      ]
+    },
+    {
+      "from": "note",
+      "to": "tag",
+      "kind": "match",
+      "fromCard": "0..*",
+      "toCard": "0..*",
+      "keys": "note.tags[] の文字列 ↔ tag.name",
+      "note": "マスタタグの候補は名前で表示・保存し、自由入力タグも同じ配列に入る。tag_id は保存しない。",
+      "refs": [
+        "pages/04_ノート・知識ベース.py:537",
+        "pages/04_ノート・知識ベース.py:549",
+        "pages/10_マスタ管理.py:216"
+      ]
+    },
+    {
+      "from": "note",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "note.project_id → project.project_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "app_core/note_editor.py:22",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "note",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "note.subject_id → subject.subject_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "app_core/note_editor.py:22",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "note",
+      "to": "material",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "note.material_id → material.material_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "app_core/note_editor.py:22",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "note",
+      "to": "unit",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "note.unit_id → unit.unit_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "app_core/note_editor.py:22",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "card",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "card.project_id → project.project_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "data_utils.py:962",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "card",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "card.subject_id → subject.subject_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "data_utils.py:962",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "card",
+      "to": "material",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "card.material_id → material.material_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "data_utils.py:962",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "card",
+      "to": "unit",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "card.unit_id → unit.unit_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "data_utils.py:962",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "project",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "reminder.project_id → project.project_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "data_utils.py:1035",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "subject",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "reminder.subject_id → subject.subject_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "data_utils.py:1035",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "material",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "reminder.material_id → material.material_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "data_utils.py:1035",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "reminder",
+      "to": "unit",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "reminder.unit_id → unit.unit_id",
+      "note": "選択済みの学習分類ID。未分類の場合は空文字を許す。",
+      "refs": [
+        "data_utils.py:1035",
+        "data_utils.py:104"
+      ]
+    },
+    {
+      "from": "day",
+      "to": "diary",
+      "kind": "match",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "date ↔ 日記の date／YYYYMMDD",
+      "note": "選択日に対応する日記文書の照合。暦日の実体は保存されない。",
+      "refs": [
+        "app_core/diary_service.py:49",
+        "app_core/performance_analysis_service.py:429"
+      ]
+    },
+    {
+      "from": "day",
+      "to": "health-log",
+      "kind": "match",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "date ↔ 健康の date／YYYYMMDD",
+      "note": "日別に0件または1件。未観測の日には分析値を欠損とする。",
+      "refs": [
+        "app_core/health_service.py:58",
+        "app_core/performance_analysis_service.py:346"
+      ]
+    },
+    {
+      "from": "day",
+      "to": "exercise-log",
+      "kind": "match",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "date ↔ 運動の date／YYYYMMDD",
+      "note": "明細ではなく外側の運動ログを日付で照合する。",
+      "refs": [
+        "app_core/exercise_service.py:56",
+        "app_core/performance_analysis_service.py:431"
+      ]
+    },
+    {
+      "from": "day",
+      "to": "day-plan",
+      "kind": "match",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "date ↔ 計画の date／YYYYMMDD",
+      "note": "学習パフォーマンス分析でその日付の計画を読む。",
+      "refs": [
+        "app_core/performance_analysis_service.py:428",
+        "app_core/health_service.py:187"
+      ]
+    },
+    {
+      "from": "day",
+      "to": "session",
+      "kind": "match",
+      "fromCard": "0..1",
+      "toCard": "0..*",
+      "keys": "date ↔ start_at のローカル開始日",
+      "note": "通常の学習日の解決では開始日のほか旧ログファイル名を参照する経路がある。解析手法が日時有効値だけを使う場合と区別。",
+      "refs": [
+        "app_core/study_log_service.py:23",
+        "app_core/study_log_service.py:36",
+        "app_core/performance_analysis_service.py:411"
+      ]
+    },
+    {
+      "from": "day",
+      "to": "rough-row",
+      "kind": "match",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "date ↔ rough-row.study_date",
+      "note": "開始・終了時刻のない学習実績も対象日の分析に含められる。集計では時間ありの分を使う。",
+      "refs": [
+        "app_core/rough_study_service.py:81",
+        "app_core/performance_analysis_service.py:412"
+      ]
+    },
+    {
+      "from": "diary",
+      "to": "diary-cost",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "cost_records[]",
+      "note": "1件の日記に複数費用を内包。費用明細の組織的なIDは発行しない。",
+      "refs": [
+        "app_core/diary_service.py:71",
+        "app_core/diary_service.py:84"
+      ]
+    },
+    {
+      "from": "diary",
+      "to": "substance-intake",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "substance_records[]",
+      "note": "その日の時刻付き摂取の正本。",
+      "refs": [
+        "app_core/diary_service.py:223",
+        "app_core/diary_service.py:255"
+      ]
+    },
+    {
+      "from": "diary",
+      "to": "caffeine-intake-compat",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "caffeine_records[]",
+      "note": "互換配列として日記に併記。元の汎用摂取と同じ記録を表す。",
+      "refs": [
+        "app_core/diary_service.py:258",
+        "app_core/diary_service.py:273"
+      ]
+    },
+    {
+      "from": "substance-intake",
+      "to": "caffeine-intake-compat",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "caffeine_id ← substance_record_id（成分がカフェイン）",
+      "note": "現行保存は投影、旧保存はこれを汎用形式へ取り込む。二重に一覧・集計へ加えない。",
+      "refs": [
+        "app_core/diary_service.py:229",
+        "app_core/diary_service.py:258"
+      ]
+    },
+    {
+      "from": "health-log",
+      "to": "health-sleep",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1",
+      "keys": "sleep",
+      "note": "通常の正規化では欠けた値を補う。分析は物理的記録で観測の有無を判断。",
+      "refs": [
+        "app_core/health_service.py:63",
+        "app_core/health_service.py:91",
+        "app_core/performance_analysis_service.py:346"
+      ]
+    },
+    {
+      "from": "health-log",
+      "to": "health-condition",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1",
+      "keys": "condition",
+      "note": "同じ対象日を持つ子オブジェクト。飲酒は別フォーム保存時も必要に応じて保持。",
+      "refs": [
+        "app_core/health_service.py:77",
+        "app_core/health_service.py:130"
+      ]
+    },
+    {
+      "from": "exercise-log",
+      "to": "exercise",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "records[]",
+      "note": "1日の運動文書は0または複数の運動明細を含む。",
+      "refs": [
+        "app_core/exercise_service.py:61",
+        "app_core/exercise_service.py:109"
+      ]
+    },
+    {
+      "from": "diary",
+      "to": "exercise",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "running_distance_km, running_time_min → source=diary の運動行",
+      "note": "日記で同期を選んだ場合、当日の決定的IDの行を更新する。運動文書から常時参照する仕組みではない。",
+      "refs": [
+        "pages/06_日記.py:234",
+        "app_core/daily_save_service.py:44",
+        "app_core/exercise_service.py:180"
+      ]
+    },
+    {
+      "from": "health-sleep",
+      "to": "session",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "sleep.sleep_duration_min → セッション condition.sleep_hours",
+      "note": "分から時間へ変換して初期入力を用意。フォームで選んだセッション条件を保存。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:130",
+        "pages/01_時は金なり｜秒給カウンター.py:266",
+        "pages/01_時は金なり｜秒給カウンター.py:755"
+      ]
+    },
+    {
+      "from": "health-condition",
+      "to": "session",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "condition.alcohol_yesterday → セッション condition.alcohol_yesterday",
+      "note": "未保存セッションがあると日付変更後も当初の対象日を保持。手動修正を優先した値をセッション側へ保存する。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:281",
+        "pages/01_時は金なり｜秒給カウンター.py:607",
+        "pages/01_時は金なり｜秒給カウンター.py:755"
+      ]
+    },
+    {
+      "from": "substance-profile-file",
+      "to": "substance-profile",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "profiles[]",
+      "note": "現行設定の物理配列。ファイル欠損時などは論理上の組み込みプロファイルをロードする。",
+      "refs": [
+        "app_core/substance_service.py:172",
+        "app_core/substance_service.py:195",
+        "app_core/substance_service.py:273"
+      ]
+    },
+    {
+      "from": "substance-intake",
+      "to": "substance-profile",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "substance-intake.substance_id → substance-profile.substance_id",
+      "note": "設定に同じIDがあれば照合する。旧記録などで不明ならフォールバックする。",
+      "refs": [
+        "app_core/substance_service.py:387",
+        "app_core/substance_service.py:394",
+        "app_core/substance_service.py:507"
+      ]
+    },
+    {
+      "from": "substance-intake",
+      "to": "substance-model-snapshot",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1",
+      "keys": "model_snapshot",
+      "note": "正規化した摂取明細は自身の推定条件を内包。旧記録では設定値などで補う。",
+      "refs": [
+        "app_core/substance_service.py:350",
+        "app_core/substance_service.py:413"
+      ]
+    },
+    {
+      "from": "substance-profile",
+      "to": "substance-model-snapshot",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "model_revision → profile_revision と推定係数",
+      "note": "新規の摂取行に推定条件をコピー。元プロファイルが更新されても過去行の条件が保持される。",
+      "refs": [
+        "app_core/substance_service.py:254",
+        "app_core/substance_service.py:337",
+        "app_core/substance_service.py:507",
+        "app_core/substance_residual_service.py:52"
+      ]
+    },
+    {
+      "from": "day",
+      "to": "condition-day-features",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "date",
+      "note": "その日の分析用の集計欄へ反映。保存文書への追記はしない。",
+      "refs": [
+        "app_core/performance_analysis_service.py:417"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "condition-day-features",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "date：planned_hours・タスク",
+      "note": "その日の分析用の集計欄へ反映。保存文書への追記はしない。",
+      "refs": [
+        "app_core/performance_analysis_service.py:428"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "condition-day-features",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "対象日：学習実績",
+      "note": "その日の分析用の集計欄へ反映。保存文書への追記はしない。",
+      "refs": [
+        "app_core/performance_analysis_service.py:411",
+        "app_core/performance_analysis_service.py:424"
+      ]
+    },
+    {
+      "from": "rough-row",
+      "to": "condition-day-features",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "study_date：時間ありの実績",
+      "note": "その日の分析用の集計欄へ反映。保存文書への追記はしない。",
+      "refs": [
+        "app_core/performance_analysis_service.py:412",
+        "app_core/performance_analysis_service.py:424"
+      ]
+    },
+    {
+      "from": "diary",
+      "to": "condition-day-features",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "date：成分・座席",
+      "note": "その日の分析用の集計欄へ反映。保存文書への追記はしない。",
+      "refs": [
+        "app_core/performance_analysis_service.py:429"
+      ]
+    },
+    {
+      "from": "health-log",
+      "to": "condition-day-features",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "date：睡眠・体調",
+      "note": "その日の分析用の集計欄へ反映。保存文書への追記はしない。",
+      "refs": [
+        "app_core/performance_analysis_service.py:430"
+      ]
+    },
+    {
+      "from": "exercise-log",
+      "to": "condition-day-features",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "date：運動",
+      "note": "その日の分析用の集計欄へ反映。保存文書への追記はしない。",
+      "refs": [
+        "app_core/performance_analysis_service.py:431"
+      ]
+    },
+    {
+      "from": "day",
+      "to": "life-day-summary",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "date",
+      "note": "その日の生活・健康ダッシュボード用の表示集計に使う。",
+      "refs": [
+        "app_core/life_health_service.py:98"
+      ]
+    },
+    {
+      "from": "health-log",
+      "to": "life-day-summary",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "date：睡眠・体調",
+      "note": "その日の生活・健康ダッシュボード用の表示集計に使う。",
+      "refs": [
+        "app_core/life_health_service.py:77",
+        "app_core/life_health_service.py:106"
+      ]
+    },
+    {
+      "from": "exercise-log",
+      "to": "life-day-summary",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "date：活動度・運動明細",
+      "note": "その日の生活・健康ダッシュボード用の表示集計に使う。",
+      "refs": [
+        "app_core/life_health_service.py:84",
+        "app_core/life_health_service.py:95"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "life-day-summary",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "対象日：学習実績",
+      "note": "その日の生活・健康ダッシュボード用の表示集計に使う。",
+      "refs": [
+        "app_core/health_service.py:169",
+        "app_core/life_health_service.py:115"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "life-day-summary",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "date：タスク達成",
+      "note": "その日の生活・健康ダッシュボード用の表示集計に使う。",
+      "refs": [
+        "app_core/health_service.py:187",
+        "app_core/life_health_service.py:118"
+      ]
+    },
+    {
+      "from": "user-settings",
+      "to": "countdown-settings",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1",
+      "keys": "countdown",
+      "note": "読込モデルは既定値を補った設定オブジェクトを持つ。",
+      "refs": [
+        "app_core/settings_service.py:54",
+        "app_core/settings_service.py:74"
+      ]
+    },
+    {
+      "from": "demo-clock-settings",
+      "to": "day",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "enabled, fixed_today → app_today()",
+      "note": "有効な固定日がある場合にアプリが扱う今日を返す。通常時はシステムのローカル日付。",
+      "refs": [
+        "app_core/app_clock.py:19"
+      ]
+    },
+    {
+      "from": "day",
+      "to": "countdown-display",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "app_today() と target_date の日差",
+      "note": "アプリ基準日は表示する残り日数の入力で、設定ファイル参照のIDではない。",
+      "refs": [
+        "app_core/countdown_service.py:7",
+        "app_core/countdown_service.py:30"
+      ]
+    },
+    {
+      "from": "user-settings",
+      "to": "condition-day-features",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "analysis.caffeine_missing_as_zero",
+      "note": "分析でカフェインの未記録を補うかを決める設定値。",
+      "refs": [
+        "app_core/settings_service.py:124",
+        "app_core/performance_analysis_service.py:404"
+      ]
+    },
+    {
+      "from": "user-settings",
+      "to": "health-log",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "health の初期値 → 入力欄",
+      "note": "新規日付の初期入力では設定を使い、保存済みの日では既存ログを優先する。",
+      "refs": [
+        "pages/09_今日の学習プラン.py:268",
+        "pages/09_今日の学習プラン.py:444"
+      ]
+    },
+    {
+      "from": "user-settings",
+      "to": "exercise",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "exercise の初期値 → 入力欄",
+      "note": "運動フォームの初期値。保存時に選ばれた値を運動明細に記録する。",
+      "refs": [
+        "pages/13_運動ログ.py:275",
+        "pages/13_運動ログ.py:295"
+      ]
+    },
+    {
+      "from": "countdown-settings",
+      "to": "countdown-display",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "enabled, title, target_date",
+      "note": "表示用の結果を作る。設定文書には残り日数を保存しない。",
+      "refs": [
+        "app_core/countdown_service.py:7",
+        "app_core/countdown_service.py:37"
+      ]
+    },
+    {
+      "from": "clock-pref",
+      "to": "clock-reading",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "theme, london, room, display, seconds",
+      "note": "ブラウザー設定の値を描画で使う。サーバー側のユーザー設定やデモ基準日とは別。",
+      "refs": [
+        "prolog_ui/clock/clock.js:8",
+        "prolog_ui/clock/clock.js:70",
+        "prolog_ui/clock/clock.js:134"
+      ]
+    }
+  ]
+}

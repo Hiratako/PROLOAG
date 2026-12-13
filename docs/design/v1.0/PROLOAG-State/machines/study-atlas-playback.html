@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学習アトラスの日付再生と空表示 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>学習アトラスの日付再生と空表示</h1><p>描画対象がある時に日付を一巡でき、表示条件の操作やモーション設定に応じて再生を止める。</p><span class="count-line">4 状態 · 8 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>prolog_ui/learning_visuals.py の state.timer、state.days、state.day、state.nodes</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-11">学習蓄積ビジュアライザー</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="empty">選択中に描画対象なし</option><option value="ready">日付指定・再生可能</option><option value="playing">日付を順送り</option><option value="last">最終日に到達</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="学習アトラスの日付再生と空表示の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="ready" data-to="empty" data-types="user"
+      aria-label="01 条件で描画対象を抽出" class="graph-edge normal"><title>01 条件で描画対象を抽出</title>
+      <path class="hit" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267"/><path class="curve" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267" marker-end="url(#arrow-normal)"/>
+      <rect x="313.1470561484284" y="166.88266390247034" width="50" height="20" rx="6"/><text class="edge-num" x="338.1470561484284" y="180.88266390247034">01</text></a><a href="#t-02" data-graph-edge data-from="empty" data-to="ready" data-types="recovery"
+      aria-label="02 条件を変更する" class="graph-edge recovery"><title>02 条件を変更する</title>
+      <path class="hit" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123"/><path class="curve" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123" marker-end="url(#arrow-recovery)"/>
+      <rect x="351.85294385157147" y="203.11733609752966" width="50" height="20" rx="6"/><text class="edge-num" x="376.85294385157147" y="217.11733609752966">02</text></a><a href="#t-03" data-graph-edge data-from="ready" data-to="playing" data-types="user"
+      aria-label="03 期間を再生" class="graph-edge normal"><title>03 期間を再生</title>
+      <path class="hit" d="M 597.339062074811 118 Q 745.00794775071 228.7346721950593 869.5 269.06325144119467"/><path class="curve" d="M 597.339062074811 118 Q 745.00794775071 228.7346721950593 869.5 269.06325144119467" marker-end="url(#arrow-normal)"/>
+      <rect x="714.2137393940577" y="201.13314895782833" width="50" height="20" rx="6"/><text class="edge-num" x="739.2137393940577" y="215.13314895782833">03</text></a><a href="#t-04" data-graph-edge data-from="ready" data-to="last" data-types="user"
+      aria-label="04 期間を再生" class="graph-edge normal"><title>04 期間を再生</title>
+      <path class="hit" d="M 554.9333333333333 118 Q 522 300 554.0285714285715 477"/><path class="curve" d="M 554.9333333333333 118 Q 522 300 554.0285714285715 477" marker-end="url(#arrow-normal)"/>
+      <rect x="513.2404761904762" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="538.2404761904762" y="302.75">04</text></a><a href="#t-05" data-graph-edge data-from="playing" data-to="playing" data-types="time"
+      aria-label="05 再生タイマーの刻み" class="graph-edge normal"><title>05 再生タイマーの刻み</title>
+      <path class="hit" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994"/><path class="curve" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="940" y="212.99999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="965" y="226.99999999999994">05</text></a><a href="#t-06" data-graph-edge data-from="playing" data-to="last" data-types="time"
+      aria-label="06 再生タイマーの刻み" class="graph-edge normal"><title>06 再生タイマーの刻み</title>
+      <path class="hit" d="M 911 327.99999999999994 Q 762.5 405 623.6428571428572 477"/><path class="curve" d="M 911 327.99999999999994 Q 762.5 405 623.6428571428572 477" marker-end="url(#arrow-normal)"/>
+      <rect x="739.9107142857143" y="393.75" width="50" height="20" rx="6"/><text class="edge-num" x="764.9107142857143" y="407.75">06</text></a><a href="#t-07" data-graph-edge data-from="playing" data-to="ready" data-types="user"
+      aria-label="07 再生停止・日付指定・表示切替" class="graph-edge normal"><title>07 再生停止・日付指定・表示切替</title>
+      <path class="hit" d="M 927.6609379251889 271.99999999999994 Q 779.99205224929 161.26532780494065 655.4999999999999 120.93674855880523"/><path class="curve" d="M 927.6609379251889 271.99999999999994 Q 779.99205224929 161.26532780494065 655.4999999999999 120.93674855880523" marker-end="url(#arrow-normal)"/>
+      <rect x="760.7862606059423" y="168.86685104217162" width="50" height="20" rx="6"/><text class="edge-num" x="785.7862606059423" y="182.86685104217162">07</text></a><a href="#t-08" data-graph-edge data-from="last" data-to="ready" data-types="user"
+      aria-label="08 日付を選ぶ" class="graph-edge normal"><title>08 日付を選ぶ</title>
+      <path class="hit" d="M 565.0666666666667 482 Q 598 300 565.9714285714285 123"/><path class="curve" d="M 565.0666666666667 482 Q 598 300 565.9714285714285 123" marker-end="url(#arrow-normal)"/>
+      <rect x="556.7595238095238" y="291.25" width="50" height="20" rx="6"/><text class="edge-num" x="581.7595238095238" y="305.25">08</text></a></g><g class="graph-nodes"><a href="#s-empty" data-graph-node data-state="empty" class="graph-node g-derived" aria-label="選択中に描画対象なし 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">選択中に描画対象なし</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-ready" data-graph-node data-state="ready" class="graph-node g-session" aria-label="日付指定・再生可能 画面・ブラウザー">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="88"><tspan x="559.9999999999999" dy="0">日付指定・再生可能</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">画面・ブラウザー</text></a><a href="#s-playing" data-graph-node data-state="playing" class="graph-node g-session" aria-label="日付を順送り 画面・ブラウザー">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">日付を順送り</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">画面・ブラウザー</text></a><a href="#s-last" data-graph-node data-state="last" class="graph-node g-session" aria-label="最終日に到達 画面・ブラウザー">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">最終日に到達</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="ready" data-to="empty" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 条件で描画対象を抽出<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-ready">日付指定・再生可能</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-empty">選択中に描画対象なし</a></td>
+      <td>現在の科目・教材・月の候補が無い</td><td>空表示と再生無効を反映</td><td class="refs"><code>prolog_ui/learning_visuals.py:375</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-02" data-transition data-from="empty" data-to="ready" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 条件を変更する<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-empty">選択中に描画対象なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-ready">日付指定・再生可能</a></td>
+      <td>描画できる日付と候補が揃う</td><td>現在のモードと日付で表示</td><td class="refs"><code>prolog_ui/learning_visuals.py:390</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-03" data-transition data-from="ready" data-to="playing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 期間を再生<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-ready">日付指定・再生可能</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-playing">日付を順送り</a></td>
+      <td>再生可能でモーション軽減設定に非該当</td><td>初日を表示し interval を開始</td><td class="refs"><code>prolog_ui/learning_visuals.py:441</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-04" data-transition data-from="ready" data-to="last" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 期間を再生<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-ready">日付指定・再生可能</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-last">最終日に到達</a></td>
+      <td>モーション軽減設定が有効</td><td>タイマーなしで最終日に移動</td><td class="refs"><code>prolog_ui/learning_visuals.py:443</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-05" data-transition data-from="playing" data-to="playing" data-trigger="time">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 再生タイマーの刻み<br><span class="trigger time">時刻・経過</span></th>
+      <td><a href="#s-playing">日付を順送り</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-playing">日付を順送り</a></td>
+      <td>最終日に未到達</td><td>再生位置を先へ進める</td><td class="refs"><code>prolog_ui/learning_visuals.py:447</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-06" data-transition data-from="playing" data-to="last" data-trigger="time">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 再生タイマーの刻み<br><span class="trigger time">時刻・経過</span></th>
+      <td><a href="#s-playing">日付を順送り</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-last">最終日に到達</a></td>
+      <td>最終日に到達</td><td>最後を表示して interval を解除</td><td class="refs"><code>prolog_ui/learning_visuals.py:449</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-07" data-transition data-from="playing" data-to="ready" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 再生停止・日付指定・表示切替<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-playing">日付を順送り</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-ready">日付指定・再生可能</a></td>
+      <td>再生中に停止、日付指定、またはモード・フィルターを変更</td><td>タイマーを解除し新しい表示状態を評価</td><td class="refs"><code>prolog_ui/learning_visuals.py:427</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-08" data-transition data-from="last" data-to="ready" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 日付を選ぶ<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-last">最終日に到達</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-ready">日付指定・再生可能</a></td>
+      <td>スライダーを操作</td><td>再生を止めたまま選んだ日付を表示</td><td class="refs"><code>prolog_ui/learning_visuals.py:440</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-empty" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>empty</code></span></div><h3>選択中に描画対象なし</h3><p>表示候補なし、または日付かノードが無く再生が無効</p></article><article id="s-ready" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>ready</code></span></div><h3>日付指定・再生可能</h3><p>再生タイマー無し。描画対象の日付と単元あり</p></article><article id="s-playing" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>playing</code></span></div><h3>日付を順送り</h3><p>ブラウザの interval が日付を先へ進める</p></article><article id="s-last" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>last</code></span></div><h3>最終日に到達</h3><p>最後の日付に移動しタイマーは停止済み</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-learning-view">学習蓄積ビジュアライザーのノード</a> <span class="loc"><code>画面で生成</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-learning-display.html">学習蓄積の集計と案内</a><a href="../machines/study-atlas-mode.html">学習アトラスの三つの表示モード</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>prolog_ui/learning_visuals.py:129</code></li><li><code>prolog_ui/learning_visuals.py:375</code></li><li><code>prolog_ui/learning_visuals.py:390</code></li><li><code>prolog_ui/learning_visuals.py:436</code></li><li><code>prolog_ui/learning_visuals.py:441</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

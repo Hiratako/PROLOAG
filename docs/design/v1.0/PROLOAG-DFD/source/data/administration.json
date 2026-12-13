@@ -1,0 +1,866 @@
+[
+  {
+    "id": "home-settings",
+    "title": "入口・時計・設定・ガイド",
+    "summary": "ホームの当日表示、ブラウザー時計、共通設定、使い方の導線が、どの値を読むかを確認します。",
+    "flows": [
+      {
+        "id": "home-summary",
+        "title": "ホームの今日の集計",
+        "summary": "当日分を読み、表示する時間・金額・日記の状態を算出する。",
+        "screens": [
+          "home"
+        ],
+        "steps": [
+          {
+            "id": "collect",
+            "title": "当日分の記録を取得",
+            "detail": "アプリの基準日で通常ログ・日記を読み、ざっくり記録から同日分を選ぶ。",
+            "inputs": [
+              [
+                "clock",
+                "アプリ基準日"
+              ],
+              [
+                "demo-clock-settings",
+                "基準日の任意上書き"
+              ],
+              [
+                "session",
+                "当日の日別ログ"
+              ],
+              [
+                "rough-row",
+                "学習日と確認済みの秒数"
+              ],
+              [
+                "diary",
+                "日記と自己投資費用"
+              ]
+            ],
+            "outputs": [
+              [
+                "step:sum",
+                "当日分の記録と学習秒数"
+              ]
+            ],
+            "refs": [
+              "main.py:44",
+              "main.py:50",
+              "app_core/app_clock.py:19"
+            ],
+            "when": "ホームを表示"
+          },
+          {
+            "id": "sum",
+            "title": "画面用の値を算出",
+            "detail": "通常の換算金額と、対象日のざっくり時間を含む累計を画面用に整形する。",
+            "inputs": [],
+            "outputs": [
+              [
+                "study-day-total",
+                "通常＋ざっくりの学習時間"
+              ],
+              [
+                "display",
+                "今日の学習・日記・自己投資の表示"
+              ]
+            ],
+            "refs": [
+              "main.py:50",
+              "main.py:60"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "ざっくり行に時間の記録がない",
+            "当日の学習秒数に加えない。"
+          ]
+        ]
+      },
+      {
+        "id": "home-navigation",
+        "title": "ホームとサイドバーの入口",
+        "summary": "登録済み画面へのリンクを組み立て、共通サイドバーでは表示設定を使う。",
+        "screens": [
+          "home",
+          "sidebar"
+        ],
+        "steps": [
+          {
+            "id": "nav",
+            "title": "ナビゲーションを組み立てる",
+            "detail": "ポータルは登録画面を案内する。共通サイドバー側は設定の非表示指定を使う。",
+            "inputs": [
+              [
+                "user-settings",
+                "非表示にしたページの相対パス"
+              ],
+              [
+                "user",
+                "選んだページ"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "ポータルまたはサイドバーのページリンク"
+              ],
+              [
+                "browser",
+                "選択したページへの遷移要求"
+              ]
+            ],
+            "refs": [
+              "main.py:67",
+              "app_core/navigation.py:13",
+              "app_core/navigation.py:90",
+              "prolog_ui/components.py:368"
+            ]
+          }
+        ],
+        "branches": []
+      },
+      {
+        "id": "clock-view",
+        "title": "ただの時計の表示",
+        "summary": "端末の現在時刻とブラウザー内の表示選択で時計を描く。",
+        "screens": [
+          "24"
+        ],
+        "steps": [
+          {
+            "id": "draw",
+            "title": "時計を描画する",
+            "detail": "時刻と表示形式を読み直し、針・デジタル表示・アクセシブルな時刻を更新。",
+            "inputs": [
+              [
+                "clock",
+                "ブラウザーの現在時刻"
+              ],
+              [
+                "clock-pref",
+                "表示形式・秒表示・テーマ"
+              ]
+            ],
+            "outputs": [
+              [
+                "clock-reading",
+                "画面用の針位置・整形時刻"
+              ],
+              [
+                "display",
+                "時刻表示"
+              ]
+            ],
+            "refs": [
+              "prolog_ui/clock/clock.js:1",
+              "prolog_ui/clock/clock.js:134"
+            ]
+          }
+        ],
+        "branches": []
+      },
+      {
+        "id": "clock-preferences",
+        "title": "時計の表示設定を保存",
+        "summary": "テーマなどの選択をブラウザーのローカルストレージに保存する。",
+        "screens": [
+          "24"
+        ],
+        "steps": [
+          {
+            "id": "store",
+            "title": "時計の表示設定を更新",
+            "detail": "ブラウザー内の固定キーを使用し、時計の描画へ反映する。",
+            "inputs": [
+              [
+                "user",
+                "テーマ・形式・秒表示などの選択"
+              ],
+              [
+                "clock-pref",
+                "保存済みの設定"
+              ]
+            ],
+            "outputs": [
+              [
+                "clock-pref",
+                "proloag-clock-preferences-v1 の設定オブジェクト"
+              ],
+              [
+                "display",
+                "更新後の時計表示"
+              ]
+            ],
+            "refs": [
+              "prolog_ui/clock/clock.js:1",
+              "prolog_ui/clock/clock.js:26"
+            ]
+          }
+        ],
+        "branches": []
+      },
+      {
+        "id": "user-preferences",
+        "title": "ユーザー設定の確認・保存",
+        "summary": "初期値、タイマー・表示・目標日などを読み、編集開始時に確認した版で設定を更新する。",
+        "screens": [
+          "98"
+        ],
+        "steps": [
+          {
+            "id": "show",
+            "title": "既存設定をフォームへ開く",
+            "detail": "既存の設定と編集開始時の文書版を保持する。",
+            "inputs": [
+              [
+                "user-settings",
+                "保存済みの設定"
+              ]
+            ],
+            "outputs": [
+              [
+                "form-baseline",
+                "編集開始時の設定とファイル版"
+              ],
+              [
+                "display",
+                "初期値、表示、カウントダウン等の設定欄"
+              ]
+            ],
+            "refs": [
+              "pages/98_ユーザー設定.py:63",
+              "app_core/settings_edit_service.py:12"
+            ]
+          },
+          {
+            "id": "apply",
+            "title": "編集した値を検証して反映",
+            "detail": "編集対象の項目を整え、観測した文書版を確認してから設定を更新する。",
+            "inputs": [
+              [
+                "user",
+                "変更項目、目標日、表示対象と保存操作"
+              ],
+              [
+                "form-baseline",
+                "フォームを開いたときの版"
+              ]
+            ],
+            "outputs": [
+              [
+                "user-settings",
+                "検証済みの設定値"
+              ],
+              [
+                "countdown-settings",
+                "同じ設定ファイル内の目標日・表示名"
+              ],
+              [
+                "display",
+                "保存または再読み込み案内"
+              ]
+            ],
+            "refs": [
+              "pages/98_ユーザー設定.py:157",
+              "app_core/settings_edit_service.py:12"
+            ],
+            "when": "利用者が利用者設定を保存"
+          }
+        ],
+        "branches": [
+          [
+            "保存前にファイルの版が変わった",
+            "別の更新を保護し、保存を中止する。編集を破棄して再読込する導線がある。"
+          ]
+        ]
+      },
+      {
+        "id": "user-guide",
+        "title": "使い方ガイドを読む",
+        "summary": "選んだテーマに応じ、ローカル版の機能と入口を表示する。",
+        "screens": [
+          "95"
+        ],
+        "steps": [
+          {
+            "id": "show",
+            "title": "機能案内を表示",
+            "detail": "案内に表示する説明、図、関連画面リンクを表示する。",
+            "inputs": [
+              [
+                "user",
+                "使い方のテーマ選択"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "説明・使い方の図・画面リンク"
+              ]
+            ],
+            "refs": [
+              "app_core/user_guide_ui.py:41",
+              "app_core/user_guide_ui.py:255"
+            ]
+          }
+        ],
+        "branches": []
+      },
+      {
+        "id": "google-guide",
+        "title": "Google連携のガイドを読む",
+        "summary": "設定、Sheets、Docs、相談提案の案内を開く。実際の接続や送信はデータエクスポート画面の専用処理へ進む。",
+        "screens": [
+          "96"
+        ],
+        "steps": [
+          {
+            "id": "show",
+            "title": "設定・操作手順を表示",
+            "detail": "利用者の参照したいテーマに応じ、準備手順と実際の操作場所を案内する。",
+            "inputs": [
+              [
+                "user",
+                "ガイドのテーマ選択"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "Google連携・相談の説明と関連画面への案内"
+              ]
+            ],
+            "refs": [
+              "app_core/google_guide_ui.py:108",
+              "app_core/google_guide_ui.py:219"
+            ]
+          }
+        ],
+        "branches": []
+      },
+      {
+        "id": "daily-countdown",
+        "title": "選んだ日から目標日までを表示する",
+        "summary": "今日の記録・計画で、個人設定にある目標日と画面で選んだ日との差を計算する。",
+        "screens": [
+          "09"
+        ],
+        "steps": [
+          {
+            "id": "display",
+            "title": "設定した目標日を表示用に計算",
+            "detail": "設定が有効で目標日が有効な場合、画面の対象日との差を表示用に整形する。",
+            "inputs": [
+              [
+                "day",
+                "画面で選んだ日"
+              ],
+              [
+                "countdown-settings",
+                "指定した目標日・表示名・有効状態"
+              ]
+            ],
+            "outputs": [
+              [
+                "countdown-display",
+                "対象日から目標日までの日数と表示情報"
+              ],
+              [
+                "display",
+                "目標日までの残り日数"
+              ]
+            ],
+            "refs": [
+              "pages/09_今日の学習プラン.py:247",
+              "pages/09_今日の学習プラン.py:852",
+              "app_core/countdown_service.py:7"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "無効な設定または有効化されていない",
+            "残り日数の表示を作らない。"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "maintenance",
+    "title": "出力・整合性チェック・保存復旧",
+    "summary": "ローカルのCSV／ZIPや診断結果の生成、複数文書の更新中に中断したときの復旧をたどります。",
+    "flows": [
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "summary": "保存済みの記録を集め、元ファイルや親を追える列を加えたブラウザー配布用データを作る。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "read",
+            "title": "対象を読み込み、展開する",
+            "detail": "学習・計画・生活・知識・マスタ・設定・統計など、出力対象を読み取り、入れ子を行に展開する。",
+            "inputs": [
+              [
+                "user",
+                "作成または更新の指定"
+              ],
+              [
+                "study-log-file",
+                "日別学習ファイルとコンテナの情報"
+              ],
+              [
+                "day-plan",
+                "日別計画・タスク・相談メモ"
+              ],
+              [
+                "diary",
+                "日記と成分、費用明細"
+              ],
+              [
+                "health-log",
+                "睡眠・体調の日別記録"
+              ],
+              [
+                "exercise-log",
+                "運動の日別ファイルと明細"
+              ],
+              [
+                "note-file",
+                "ノート階層と参照"
+              ],
+              [
+                "card-file",
+                "記憶カード配列"
+              ],
+              [
+                "reminder-file",
+                "復習予定と履歴"
+              ],
+              [
+                "master-file",
+                "分類階層とタグ"
+              ],
+              [
+                "rough-file",
+                "ざっくり記録"
+              ],
+              [
+                "roadmap-file",
+                "工程・節目・割当"
+              ],
+              [
+                "stat-practice-day",
+                "採点履歴"
+              ],
+              [
+                "user-settings",
+                "出力対象の設定"
+              ]
+            ],
+            "outputs": [
+              [
+                "step:pack",
+                "データ種別の行・列と警告一覧"
+              ],
+              [
+                "csv-row",
+                "__source_file、__record_index、親行を追える列"
+              ]
+            ],
+            "refs": [
+              "app_core/export_service.py:434",
+              "app_core/export_service.py:249",
+              "app_core/export_service.py:646"
+            ]
+          },
+          {
+            "id": "pack",
+            "title": "ブラウザー用の出力を生成",
+            "detail": "CSVをZIPにまとめ、マニフェストと必要時の警告CSVを含める。",
+            "inputs": [],
+            "outputs": [
+              [
+                "csv-bundle",
+                "CSV、manifest.csv、任意の警告CSV"
+              ],
+              [
+                "display",
+                "生成日時、件数、個別CSVの選択"
+              ]
+            ],
+            "refs": [
+              "app_core/export_service.py:692",
+              "app_core/export_ui.py:68"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "ある入力ファイルを読み込めない",
+            "警告一覧に出所が現れる。読めた範囲で出力を確認できる。"
+          ]
+        ]
+      },
+      {
+        "id": "csv-bundle-download",
+        "title": "生成済みファイルをダウンロード",
+        "summary": "ZIP全体または指定したCSVのバイト列を、利用者側の保存先へ渡す。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "download",
+            "title": "選んだ出力を渡す",
+            "detail": "生成済みのZIPや選択したCSVをブラウザーへ渡す。再生成は更新の操作で行う。",
+            "inputs": [
+              [
+                "user",
+                "一括または個別CSVを選択"
+              ],
+              [
+                "csv-bundle",
+                "生成済みの出力バイト列"
+              ]
+            ],
+            "outputs": [
+              [
+                "local-output",
+                "ZIPファイル、または個別のCSV"
+              ]
+            ],
+            "refs": [
+              "app_core/export_ui.py:76",
+              "app_core/export_ui.py:101"
+            ]
+          }
+        ],
+        "branches": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "summary": "記録を読み取り、必須値、重複、参照、日付、階層や版を検査する。",
+        "screens": [
+          "99"
+        ],
+        "steps": [
+          {
+            "id": "scan",
+            "title": "設定と記録の整合性を検査",
+            "detail": "読込時点のファイルを走査する。標準検査と詳細検査は確認するルールを切り替える。",
+            "inputs": [
+              [
+                "user",
+                "標準・詳細検査の実行"
+              ],
+              [
+                "study-log-file",
+                "学習ファイルとセッションID"
+              ],
+              [
+                "day-plan",
+                "日付、タスクと参照"
+              ],
+              [
+                "master-file",
+                "分類階層との対応"
+              ],
+              [
+                "note-file",
+                "ノート階層と関連ID"
+              ],
+              [
+                "card-file",
+                "カードIDと元ノート"
+              ],
+              [
+                "reminder-file",
+                "予定と反復履歴"
+              ],
+              [
+                "diary",
+                "日記、費用と成分"
+              ],
+              [
+                "health-log",
+                "日付・睡眠記録"
+              ],
+              [
+                "exercise-log",
+                "日付・運動明細"
+              ],
+              [
+                "user-settings",
+                "設定の値"
+              ],
+              [
+                "roadmap-file",
+                "工程・割当とタスクの参照"
+              ]
+            ],
+            "outputs": [
+              [
+                "integrity-audit",
+                "検出した問題、ファイル、対象ID、重要度"
+              ],
+              [
+                "display",
+                "検査結果と絞り込み可能な一覧"
+              ]
+            ],
+            "refs": [
+              "pages/99_データ整合性チェック.py:29",
+              "app_core/integrity_service.py:459",
+              "app_core/integrity_rules.py:2143"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "異常・読み取れないデータがある",
+            "検査の結果と対象ファイルを表示する。正本の修正は対応する画面や復旧の処理へ進む。"
+          ]
+        ]
+      },
+      {
+        "id": "integrity-export",
+        "title": "整合性チェック結果を出力",
+        "summary": "表示中の診断結果や警告をCSVとして取り出す。",
+        "screens": [
+          "99"
+        ],
+        "steps": [
+          {
+            "id": "output",
+            "title": "結果一覧をCSVにする",
+            "detail": "検査結果のうち表示する項目を整形してダウンロードに渡す。",
+            "inputs": [
+              [
+                "user",
+                "重大度・分類の選択と出力操作"
+              ],
+              [
+                "integrity-audit",
+                "検査した時点の結果一覧"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "絞り込んだ結果"
+              ],
+              [
+                "local-output",
+                "診断結果CSV"
+              ]
+            ],
+            "refs": [
+              "pages/99_データ整合性チェック.py:75",
+              "pages/99_データ整合性チェック.py:111"
+            ]
+          }
+        ],
+        "branches": []
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴",
+        "summary": "更新候補を検証し、変更前後の記録を残したうえで複数の正本へ反映する。",
+        "screens": [
+          "01",
+          "04",
+          "06",
+          "09",
+          "19",
+          "94",
+          "97",
+          "sidebar"
+        ],
+        "steps": [
+          {
+            "id": "prepare",
+            "title": "対象と変更前の版を照合",
+            "detail": "操作の候補から変更対象を決め、フォーマット、参照、編集時の版を再確認する。",
+            "inputs": [
+              [
+                "form-baseline",
+                "編集時に観測した版（対応する操作）"
+              ],
+              [
+                "user",
+                "確定した編集・取込・採用操作"
+              ],
+              [
+                "operation",
+                "既に確定した操作IDの照合結果"
+              ]
+            ],
+            "outputs": [
+              [
+                "step:journal",
+                "操作ID、対象の相対パス、変更前後、期待版"
+              ]
+            ],
+            "refs": [
+              "app_core/json_operations.py:184",
+              "app_core/json_operations.py:297"
+            ]
+          },
+          {
+            "id": "journal",
+            "title": "変更前後を操作履歴に保存",
+            "detail": "変更前データと変更後ハッシュを正本の置換前に記録する。",
+            "inputs": [],
+            "outputs": [
+              [
+                "operation",
+                "prepared の履歴行"
+              ],
+              [
+                "operation-document",
+                "path、before_raw、after、after_revision"
+              ],
+              [
+                "step:apply",
+                "照合済みの変更内容"
+              ]
+            ],
+            "refs": [
+              "app_core/json_operations.py:197",
+              "app_core/json_operations.py:215"
+            ]
+          },
+          {
+            "id": "apply",
+            "title": "対象文書を保存し操作を確定",
+            "detail": "対象フォルダー・ファイルへ書き込み、履歴状態を更新する。世代バックアップは対象に旧版がある場合に保存する。",
+            "inputs": [],
+            "outputs": [
+              [
+                "operation",
+                "committed または失敗時の履歴"
+              ],
+              [
+                "file-generation",
+                "旧版がある場合の自動世代"
+              ],
+              [
+                "display",
+                "確定結果または中断の通知"
+              ]
+            ],
+            "refs": [
+              "app_core/json_operations.py:225",
+              "app_core/json_store.py:283"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "観測した版と異なる",
+            "現在の文書を保護し、対応画面へ再読込を案内。"
+          ],
+          [
+            "同じ操作IDが確定済み",
+            "処理により履歴を照合し、再送で同じ変更を重ねない。"
+          ],
+          [
+            "途中で停止",
+            "操作履歴を共通サイドバーの復旧画面へ引き継ぐ。"
+          ]
+        ]
+      },
+      {
+        "id": "recover-operation",
+        "title": "保存中断後に変更前へ戻す",
+        "summary": "操作履歴の対象を現在の文書と照合して、確認された操作を変更前の状態へ戻す。",
+        "screens": [
+          "sidebar"
+        ],
+        "steps": [
+          {
+            "id": "pending",
+            "title": "未完了の操作を表示",
+            "detail": "対象パスと操作の状態を列挙して選択可能にする。",
+            "inputs": [
+              [
+                "operation",
+                "prepared／needs_recovery の操作"
+              ],
+              [
+                "study-edit",
+                "勉強ログ編集専用の未完了履歴"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "未完了操作と復旧対象"
+              ],
+              [
+                "step:restore",
+                "復旧可能な操作IDと種類"
+              ]
+            ],
+            "refs": [
+              "app_core/save_recovery_ui.py:11",
+              "app_core/json_operations.py:79"
+            ]
+          },
+          {
+            "id": "restore",
+            "title": "現物と版を比べて復旧",
+            "detail": "共通と勉強ログ編集専用の履歴に応じ、変更前後の版と現状を検査し、履歴の元バイトを戻す。",
+            "inputs": [
+              [
+                "user",
+                "対象操作の復旧確認"
+              ],
+              [
+                "operation-document",
+                "変更前後の版、パス、変更前の値"
+              ],
+              [
+                "study-edit-document",
+                "勉強ログ編集専用の変更前後とパス"
+              ]
+            ],
+            "outputs": [
+              [
+                "operation",
+                "共通履歴を rolled_back に更新"
+              ],
+              [
+                "study-edit",
+                "専用履歴を rolled_back に更新"
+              ],
+              [
+                "display",
+                "復旧結果、現況が変わった場合の警告"
+              ]
+            ],
+            "refs": [
+              "app_core/json_operations.py:267",
+              "app_core/json_operations.py:337",
+              "app_core/study_log_editor.py:709"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "第三の版を検出",
+            "元データを保護して復旧を止め、警告を表示。"
+          ]
+        ]
+      }
+    ]
+  }
+]

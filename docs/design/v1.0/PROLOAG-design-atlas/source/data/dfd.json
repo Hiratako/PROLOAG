@@ -1,0 +1,752 @@
+{
+  "id": "dfd",
+  "title": "データフロー図",
+  "tag": "DFD・入出力",
+  "summary": "データが入力・検証・保存・集計・共有を通る経路を示します。線の名前は渡るデータです。",
+  "scenes": [
+    {
+      "id": "local-records",
+      "title": "学習・生活・知識のデータフロー",
+      "summary": "各画面から来たデータが、どの正本に書かれ、日付やIDでどう集計されるかを追います。",
+      "refs": [
+        "docs/current-specification.md:117",
+        "docs/current-specification.md:146",
+        "docs/current-specification.md:156",
+        "docs/current-specification.md:202",
+        "docs/current-specification.md:352",
+        "docs/current-specification.md:473",
+        "app_core/json_operations.py:184",
+        "app_core/health_service.py:322",
+        "data_utils.py:232",
+        "app_core/master_snapshot.py:30"
+      ],
+      "kind": "graph",
+      "W": 1275,
+      "H": 720,
+      "nodes": [
+        {
+          "id": "user",
+          "title": "利用者",
+          "kind": "external",
+          "x": 39,
+          "y": 315,
+          "w": 152,
+          "h": 100,
+          "features": [
+            "start",
+            "plan",
+            "session",
+            "health",
+            "review",
+            "analytics"
+          ],
+          "lines": [
+            "画面から入力"
+          ]
+        },
+        {
+          "id": "learning",
+          "title": "学習入力を検証",
+          "kind": "process",
+          "x": 294,
+          "y": 68,
+          "w": 232,
+          "h": 108,
+          "features": [
+            "plan",
+            "session"
+          ],
+          "lines": [
+            "計画、セッション、ざっくり記録"
+          ]
+        },
+        {
+          "id": "living",
+          "title": "生活入力を検証",
+          "kind": "process",
+          "x": 294,
+          "y": 316,
+          "w": 232,
+          "h": 108,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "選択日、睡眠・食事や運動など"
+          ]
+        },
+        {
+          "id": "knowledge",
+          "title": "知識の関連を保存",
+          "kind": "process",
+          "x": 294,
+          "y": 565,
+          "w": 232,
+          "h": 108,
+          "features": [
+            "review"
+          ],
+          "lines": [
+            "ノート、カード、復習予定"
+          ]
+        },
+        {
+          "id": "studystore",
+          "title": "学習の正本",
+          "kind": "dfd-store",
+          "x": 672,
+          "y": 68,
+          "w": 231,
+          "h": 101,
+          "features": [
+            "plan",
+            "session",
+            "analytics"
+          ],
+          "lines": [
+            "日別計画・勉強ログ"
+          ]
+        },
+        {
+          "id": "healthstore",
+          "title": "生活の正本",
+          "kind": "dfd-store",
+          "x": 672,
+          "y": 316,
+          "w": 231,
+          "h": 101,
+          "features": [
+            "health",
+            "analytics"
+          ],
+          "lines": [
+            "日記・睡眠・運動"
+          ]
+        },
+        {
+          "id": "knowstore",
+          "title": "知識の正本",
+          "kind": "dfd-store",
+          "x": 672,
+          "y": 565,
+          "w": 231,
+          "h": 101,
+          "features": [
+            "review"
+          ],
+          "lines": [
+            "ノート・カード・復習予定"
+          ]
+        },
+        {
+          "id": "analysis",
+          "title": "指標を集計",
+          "kind": "process",
+          "x": 1002,
+          "y": 181,
+          "w": 233,
+          "h": 108,
+          "features": [
+            "analytics",
+            "session",
+            "health",
+            "plan",
+            "review"
+          ],
+          "lines": [
+            "日付・分類・参照ID"
+          ]
+        },
+        {
+          "id": "master",
+          "title": "分類マスタ",
+          "kind": "dfd-store",
+          "x": 1002,
+          "y": 457,
+          "w": 233,
+          "h": 101,
+          "features": [
+            "settings"
+          ],
+          "lines": [
+            "プロジェクト・科目・教材・単元"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "user-learning",
+          "from": "user",
+          "to": "learning",
+          "label": "日付・分類・計測値",
+          "kind": "flow"
+        },
+        {
+          "id": "user-living",
+          "from": "user",
+          "to": "living",
+          "label": "睡眠・日記・運動",
+          "kind": "flow"
+        },
+        {
+          "id": "user-knowledge",
+          "from": "user",
+          "to": "knowledge",
+          "label": "ノート本文と関連ID",
+          "kind": "flow"
+        },
+        {
+          "id": "learning-studystore",
+          "from": "learning",
+          "to": "studystore",
+          "label": "検証済み学習記録",
+          "kind": "flow"
+        },
+        {
+          "id": "living-healthstore",
+          "from": "living",
+          "to": "healthstore",
+          "label": "検証済み生活記録",
+          "kind": "flow"
+        },
+        {
+          "id": "knowledge-knowstore",
+          "from": "knowledge",
+          "to": "knowstore",
+          "label": "本文・カード・予定",
+          "kind": "flow"
+        },
+        {
+          "id": "studystore-analysis",
+          "from": "studystore",
+          "to": "analysis",
+          "label": "学習・タスク実績",
+          "kind": "flow"
+        },
+        {
+          "id": "healthstore-analysis",
+          "from": "healthstore",
+          "to": "analysis",
+          "label": "日別の生活指標",
+          "kind": "flow"
+        },
+        {
+          "id": "knowstore-analysis",
+          "from": "knowstore",
+          "to": "analysis",
+          "label": "日付別の件数等",
+          "kind": "flow"
+        },
+        {
+          "id": "master-analysis",
+          "from": "master",
+          "to": "analysis",
+          "label": "分類名",
+          "kind": "flow",
+          "ports": "TT",
+          "via": [
+            [
+              1129,
+              372
+            ],
+            [
+              1254,
+              372
+            ],
+            [
+              1254,
+              146
+            ],
+            [
+              1110,
+              146
+            ]
+          ]
+        },
+        {
+          "id": "analysis-user",
+          "from": "analysis",
+          "to": "user",
+          "label": "集計表示・比較",
+          "kind": "flow",
+          "ports": "TL",
+          "via": [
+            [
+              1113,
+              29
+            ],
+            [
+              20,
+              29
+            ],
+            [
+              20,
+              365
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "健康との接続",
+          "text": "当日または対象日の健康ログをタイマーの初期表示に使い、分析は暦日で記録を突き合わせます。"
+        },
+        {
+          "title": "科目・教材の表示順",
+          "text": "マスタから候補を読み、科目はプロジェクト内、教材は科目内で名称順に並べる。学習記録を保存するときは既存の分類IDを使う。"
+        }
+      ]
+    },
+    {
+      "id": "sharing",
+      "title": "外部共有と相談提案",
+      "summary": "外部に渡すデータは確認済みの共有プレビューから作られます。手動で持ち込む提案も、確認してから正本へ反映します。",
+      "refs": [
+        "docs/current-specification.md:621",
+        "docs/current-specification.md:635",
+        "docs/current-specification.md:651",
+        "app_core/google_share_snapshot.py:243",
+        "app_core/google_share_service.py:177",
+        "app_core/consultation_proposal_service.py:243"
+      ],
+      "kind": "graph",
+      "W": 1414,
+      "H": 780,
+      "nodes": [
+        {
+          "id": "source",
+          "title": "通常ログ・分類・教材補足",
+          "kind": "dfd-store",
+          "x": 42,
+          "y": 70,
+          "w": 240,
+          "h": 101,
+          "features": [
+            "session",
+            "settings",
+            "proposal"
+          ],
+          "lines": [
+            "PC内の正本"
+          ]
+        },
+        {
+          "id": "build",
+          "title": "共有プレビューを作る",
+          "kind": "process",
+          "x": 397,
+          "y": 70,
+          "w": 247,
+          "h": 108,
+          "features": [
+            "share",
+            "analytics"
+          ],
+          "lines": [
+            "期間と任意の内容を選ぶ",
+            "集計・比較・プレビュー"
+          ]
+        },
+        {
+          "id": "send",
+          "title": "承認済みの内容を送る",
+          "kind": "process",
+          "x": 792,
+          "y": 70,
+          "w": 247,
+          "h": 108,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "操作ID・ハッシュを保持"
+          ]
+        },
+        {
+          "id": "google",
+          "title": "Google Sheets／Docs",
+          "kind": "external",
+          "x": 1157,
+          "y": 70,
+          "w": 214,
+          "h": 100,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "管理対象の共有先"
+          ]
+        },
+        {
+          "id": "person",
+          "title": "利用者",
+          "kind": "external",
+          "x": 42,
+          "y": 346,
+          "w": 240,
+          "h": 100,
+          "features": [
+            "share",
+            "proposal"
+          ],
+          "lines": [
+            "確認・承認、提案を貼り付け"
+          ]
+        },
+        {
+          "id": "pending",
+          "title": "保留・送信履歴",
+          "kind": "dfd-store",
+          "x": 792,
+          "y": 346,
+          "w": 247,
+          "h": 101,
+          "features": [
+            "share",
+            "recovery"
+          ],
+          "lines": [
+            "ローカルの操作状態"
+          ]
+        },
+        {
+          "id": "import",
+          "title": "提案を確認・採用する",
+          "kind": "process",
+          "x": 397,
+          "y": 616,
+          "w": 247,
+          "h": 108,
+          "features": [
+            "proposal",
+            "plan",
+            "recovery"
+          ],
+          "lines": [
+            "受け入れ条件、反映前の差分"
+          ]
+        },
+        {
+          "id": "inbox",
+          "title": "相談提案箱",
+          "kind": "dfd-store",
+          "x": 792,
+          "y": 616,
+          "w": 247,
+          "h": 101,
+          "features": [
+            "proposal"
+          ],
+          "lines": [
+            "提案・採否・反映履歴"
+          ]
+        },
+        {
+          "id": "target",
+          "title": "教材補足／日別計画",
+          "kind": "dfd-store",
+          "x": 1157,
+          "y": 616,
+          "w": 214,
+          "h": 101,
+          "features": [
+            "proposal",
+            "plan"
+          ],
+          "lines": [
+            "next_step / consultation_memos"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "source-build",
+          "from": "source",
+          "to": "build",
+          "label": "選択期間の記録",
+          "kind": "flow"
+        },
+        {
+          "id": "build-send",
+          "from": "build",
+          "to": "send",
+          "label": "確認済みの内容",
+          "kind": "flow"
+        },
+        {
+          "id": "send-google",
+          "from": "send",
+          "to": "google",
+          "label": "共有データ",
+          "kind": "flow"
+        },
+        {
+          "id": "build-person",
+          "from": "build",
+          "to": "person",
+          "label": "確認用プレビュー",
+          "kind": "flow",
+          "ports": "BL"
+        },
+        {
+          "id": "person-send",
+          "from": "person",
+          "to": "send",
+          "label": "送信の承認",
+          "kind": "manual",
+          "ports": "RT"
+        },
+        {
+          "id": "send-pending",
+          "from": "send",
+          "to": "pending",
+          "label": "操作ID・結果",
+          "kind": "flow",
+          "ports": "BT"
+        },
+        {
+          "id": "person-import",
+          "from": "person",
+          "to": "import",
+          "label": "テキスト／JSON・採用先",
+          "kind": "manual"
+        },
+        {
+          "id": "import-inbox",
+          "from": "import",
+          "to": "inbox",
+          "label": "提案と採否",
+          "kind": "flow"
+        },
+        {
+          "id": "import-target",
+          "from": "import",
+          "to": "target",
+          "label": "承認済みの反映内容",
+          "kind": "flow",
+          "ports": "BT",
+          "via": [
+            [
+              514,
+              743
+            ],
+            [
+              1264,
+              743
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "共有範囲",
+          "text": "共有プレビューには対象期間の学習集計が入ります。明細・学習メモ・教材の補足は対象の操作と選択条件を満たす場合に含めます。"
+        }
+      ]
+    },
+    {
+      "id": "media-data",
+      "title": "メディア処理と記事音声",
+      "summary": "PC内のメディア加工と、NotebookLMを使う記事音声の経路を対応づけます。",
+      "refs": [
+        "docs/current-specification.md:69",
+        "docs/current-specification.md:81",
+        "docs/current-specification.md:89",
+        "docs/current-specification.md:99",
+        "docs/article-english.md:6",
+        "app_core/article_english_worker.py:347",
+        "app_core/article_english_worker.py:383",
+        "app_core/article_english_worker.py:416",
+        "app_core/article_english_ui.py:120",
+        "app_core/article_english_ui.py:136"
+      ],
+      "kind": "graph",
+      "W": 1314,
+      "H": 741,
+      "nodes": [
+        {
+          "id": "person",
+          "title": "利用者",
+          "kind": "external",
+          "x": 42,
+          "y": 275,
+          "w": 169,
+          "h": 100,
+          "features": [
+            "media",
+            "article"
+          ],
+          "lines": [
+            "原本や書誌情報"
+          ]
+        },
+        {
+          "id": "media",
+          "title": "ローカル処理",
+          "kind": "process",
+          "x": 329,
+          "y": 91,
+          "w": 229,
+          "h": 108,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "FFmpeg、音声認識、OCR"
+          ]
+        },
+        {
+          "id": "mediaout",
+          "title": "履歴と成果物",
+          "kind": "dfd-store",
+          "x": 731,
+          "y": 91,
+          "w": 244,
+          "h": 101,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "変換後のファイル、原文・修正"
+          ]
+        },
+        {
+          "id": "article",
+          "title": "記事の版・形式を照合",
+          "kind": "process",
+          "x": 329,
+          "y": 465,
+          "w": 229,
+          "h": 108,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "抜粋を使う／手動取込"
+          ]
+        },
+        {
+          "id": "nb",
+          "title": "NotebookLM",
+          "kind": "external",
+          "x": 731,
+          "y": 338,
+          "w": 244,
+          "h": 100,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "記事ソースの英語音声"
+          ]
+        },
+        {
+          "id": "local",
+          "title": "PC側の音声",
+          "kind": "dfd-store",
+          "x": 731,
+          "y": 566,
+          "w": 244,
+          "h": 101,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "検証済み音声、形式別状態"
+          ]
+        },
+        {
+          "id": "output",
+          "title": "指定保存先",
+          "kind": "dfd-store",
+          "x": 1061,
+          "y": 566,
+          "w": 200,
+          "h": 101,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "コピーされた音声"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "person-media",
+          "from": "person",
+          "to": "media",
+          "label": "入力ファイル・録音",
+          "kind": "flow"
+        },
+        {
+          "id": "media-mediaout",
+          "from": "media",
+          "to": "mediaout",
+          "label": "結果・原本・履歴",
+          "kind": "flow"
+        },
+        {
+          "id": "person-article",
+          "from": "person",
+          "to": "article",
+          "label": "記事・抜粋・形式",
+          "kind": "manual"
+        },
+        {
+          "id": "article-nb",
+          "from": "article",
+          "to": "nb",
+          "label": "選択記事のソース",
+          "kind": "flow"
+        },
+        {
+          "id": "nb-article",
+          "from": "nb",
+          "to": "article",
+          "label": "生成ID・生成音声",
+          "kind": "return"
+        },
+        {
+          "id": "article-local",
+          "from": "article",
+          "to": "local",
+          "label": "検証済み音声と状態",
+          "kind": "flow"
+        },
+        {
+          "id": "article-output",
+          "from": "article",
+          "to": "output",
+          "label": "指定先への音声コピー",
+          "kind": "flow",
+          "ports": "BR",
+          "via": [
+            [
+              452,
+              697
+            ],
+            [
+              1296,
+              697
+            ],
+            [
+              1296,
+              618
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "メディアの出力",
+          "text": "手動で修正した文章と元の認識結果を保持し、出力は保存済みの結果を参照します。"
+        },
+        {
+          "title": "読書計画の作成支援",
+          "text": "記事音声の入口ではテンプレートとAI向け指示書を取得できる。作成したMarkdownは利用者がパスを指定して読み込む。"
+        }
+      ]
+    }
+  ]
+}

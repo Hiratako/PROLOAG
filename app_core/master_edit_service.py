@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from app_core.json_store import JsonConflictError, JsonStoreError
+from data_utils import master_items_in_display_order
 
 
 _FIELDS = {
@@ -19,6 +20,7 @@ def reference_choices(data: dict, collection: str, id_key: str, current_id: str 
     """ID -> label, always retaining the saved value, including blank/orphan IDs."""
     parents = parents or {}
     choices = {"": "未設定"}
+    eligible = []
     existing = None
     for item in data.get(collection, []):
         identifier = item.get(id_key, "")
@@ -29,6 +31,10 @@ def reference_choices(data: dict, collection: str, id_key: str, current_id: str 
         if (identifier != exclude_id and item.get("is_active", True)
                 and all(item.get(key, "") == value for key, value in parents.items())):
             choices[identifier] = f"{item.get('name') or '名称未設定'} [{identifier}]"
+            eligible.append(item)
+    if collection in ("subjects", "materials"):
+        ordered = master_items_in_display_order(data, collection, eligible)
+        choices = {"": "未設定", **{item[id_key]: choices[item[id_key]] for item in ordered}}
     if current_id and current_id not in choices:
         name = existing.get("name") or "名称未設定" if existing else "未登録"
         reason = "未登録" if existing is None else "無効" if not existing.get("is_active", True) else "所属不一致"

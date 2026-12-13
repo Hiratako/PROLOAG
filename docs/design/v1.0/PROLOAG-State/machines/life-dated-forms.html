@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日記と今日の主要記録の編集基準 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>日記と今日の主要記録の編集基準</h1><p>別画面から同じ日の文書を更新できるため、画面に表示した版と送信時点を照合する。</p><span class="count-line">5 状態 · 9 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>Streamlit form_baseline:{key}・form_version:{key} と対象文書それぞれの expected_revisions</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-06">日記・ライフログ</a><a href="../screens.html#screen-09">今日の記録・計画</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="open">対象日の入力を表示</option><option value="draft">入力中</option><option value="validate">送信・版の照合</option><option value="held">入力を保持したエラー</option><option value="saved">同日の更新を確定</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="日記と今日の主要記録の編集基準の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="open" data-to="draft" data-types="user"
+      aria-label="01 入力を始める" class="graph-edge normal"><title>01 入力を始める</title>
+      <path class="hit" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776"/><path class="curve" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="289.9790318775798" y="206.8544346674659" width="50" height="20" rx="6"/><text class="edge-num" x="314.9790318775798" y="220.8544346674659">01</text></a><a href="#t-02" data-graph-edge data-from="draft" data-to="validate" data-types="user"
+      aria-label="02 日記を保存／03 今日の主要記録を保存" class="graph-edge normal"><title>02 日記を保存／03 今日の主要記録を保存</title>
+      <path class="hit" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003"/><path class="curve" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003" marker-end="url(#arrow-normal)"/>
+      <rect x="635" y="128.21101819888895" width="50" height="20" rx="6"/><text class="edge-num" x="660" y="142.21101819888895">02·03</text></a><a href="#t-04" data-graph-edge data-from="validate" data-to="saved" data-types="system recovery"
+      aria-label="04 更新が確定／05 同じ操作を再送" class="graph-edge recovery"><title>04 更新が確定／05 同じ操作を再送</title>
+      <path class="hit" d="M 848.4185862095642 204.5650970185806 Q 661.25 338.14348272028144 481.08735959620185 466.72186842198226"/><path class="curve" d="M 848.4185862095642 204.5650970185806 Q 661.25 338.14348272028144 481.08735959620185 466.72186842198226" marker-end="url(#arrow-recovery)"/>
+      <rect x="638.0014864514415" y="326.89348272028144" width="50" height="20" rx="6"/><text class="edge-num" x="663.0014864514415" y="340.89348272028144">04·05</text></a><a href="#t-06" data-graph-edge data-from="validate" data-to="held" data-types="blocked"
+      aria-label="06 競合・保存失敗" class="graph-edge blocked"><title>06 競合・保存失敗</title>
+      <path class="hit" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193"/><path class="curve" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193" marker-end="url(#arrow-blocked)"/>
+      <rect x="862.6518827218538" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218538" y="302.74999999999994">06</text></a><a href="#t-07" data-graph-edge data-from="held" data-to="open" data-types="user"
+      aria-label="07 入力を破棄して再読込" class="graph-edge normal"><title>07 入力を破棄して再読込</title>
+      <path class="hit" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406"/><path class="curve" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406" marker-end="url(#arrow-normal)"/>
+      <rect x="497.5759413609269" y="351.9280475901199" width="50" height="20" rx="6"/><text class="edge-num" x="522.5759413609269" y="365.9280475901199">07</text></a><a href="#t-08" data-graph-edge data-from="draft" data-to="open" data-types="user"
+      aria-label="08 入力を破棄して再読込" class="graph-edge normal"><title>08 入力を破棄して再読込</title>
+      <path class="hit" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267"/><path class="curve" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267" marker-end="url(#arrow-normal)"/>
+      <rect x="249.8690854005664" y="173.42369691055188" width="50" height="20" rx="6"/><text class="edge-num" x="274.8690854005664" y="187.42369691055188">08</text></a><a href="#t-09" data-graph-edge data-from="saved" data-to="open" data-types="system"
+      aria-label="09 保存後に再描画" class="graph-edge normal"><title>09 保存後に再描画</title>
+      <path class="hit" d="M 395.61482076585696 471.72186842198226 Q 294.9240586390732 399.8609342109911 201.23924231805552 333"/><path class="curve" d="M 395.61482076585696 471.72186842198226 Q 294.9240586390732 399.8609342109911 201.23924231805552 333" marker-end="url(#arrow-normal)"/>
+      <rect x="271.67554509051473" y="391.1109342109911" width="50" height="20" rx="6"/><text class="edge-num" x="296.67554509051473" y="405.1109342109911">09</text></a></g><g class="graph-nodes"><a href="#s-open" data-graph-node data-state="open" class="graph-node g-session" aria-label="対象日の入力を表示 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">対象日の入力を表示</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-draft" data-graph-node data-state="draft" class="graph-node g-session" aria-label="入力中 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">入力中</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-validate" data-graph-node data-state="validate" class="graph-node g-process" aria-label="送信・版の照合 実行中">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">送信・版の照合</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">実行中</text></a><a href="#s-held" data-graph-node data-state="held" class="graph-node g-session" aria-label="入力を保持したエラー 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">入力を保持したエラー</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">画面・ブラウザー</text></a><a href="#s-saved" data-graph-node data-state="saved" class="graph-node g-stored" aria-label="同日の更新を確定 保存値">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">同日の更新を確定</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="open" data-to="draft" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 入力を始める<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-open">対象日の入力を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-draft">入力中</a></td>
+      <td>対象日が決定</td><td>現在のフォーム基準で入力</td><td class="refs"><code>app_core/form_snapshot.py:15</code><div class="chips"><a href="../../PROLOAG-DFD/flows/diary-edit-sync.html">日記を保存し、選んだ場合は運動へ同期する</a><a href="../../PROLOAG-DFD/flows/daily-hub-living-save.html">今日の主要記録をまとめて保存する</a><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-02" data-transition data-from="draft" data-to="validate" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 日記を保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-draft">入力中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-validate">送信・版の照合</a></td>
+      <td>06 の日記フォームを送信</td><td>同期の選択によって日記と運動の期待版を渡す</td><td class="refs"><code>pages/06_日記.py:233</code><div class="chips"><a href="../../PROLOAG-DFD/flows/diary-edit-sync.html">日記を保存し、選んだ場合は運動へ同期する</a></div></td></tr><tr id="t-03" data-transition data-from="draft" data-to="validate" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 今日の主要記録を保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-draft">入力中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-validate">送信・版の照合</a></td>
+      <td>09 の主要記録フォームを送信</td><td>日記・健康・運動の期待版を渡す</td><td class="refs"><code>pages/09_今日の学習プラン.py:467</code><div class="chips"><a href="../../PROLOAG-DFD/flows/daily-hub-living-save.html">今日の主要記録をまとめて保存する</a></div></td></tr><tr id="t-04" data-transition data-from="validate" data-to="saved" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 更新が確定<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-validate">送信・版の照合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-saved">同日の更新を確定</a></td>
+      <td>版が一致し、操作をコミット</td><td>指定した日付別の記録を保存</td><td class="refs"><code>app_core/daily_save_service.py:31</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-05" data-transition data-from="validate" data-to="saved" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 同じ操作を再送<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-validate">送信・版の照合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-saved">同日の更新を確定</a></td>
+      <td>既コミットの operation_id</td><td>操作済みとして返し、再度書き込まない</td><td class="refs"><code>app_core/daily_save_service.py:35</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-06" data-transition data-from="validate" data-to="held" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 競合・保存失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-validate">送信・版の照合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-held">入力を保持したエラー</a></td>
+      <td>期待版または書込み条件が成立しない</td><td>入力を保持してエラーを表示</td><td class="refs"><code>pages/09_今日の学習プラン.py:471</code><div class="chips"><a href="../../PROLOAG-DFD/flows/daily-hub-living-save.html">今日の主要記録をまとめて保存する</a></div></td></tr><tr id="t-07" data-transition data-from="held" data-to="open" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 入力を破棄して再読込<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-held">入力を保持したエラー</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-open">対象日の入力を表示</a></td>
+      <td>利用者が明示ボタンを選択</td><td>旧基準を外し、次の版で読み直す</td><td class="refs"><code>pages/09_今日の学習プラン.py:292</code><div class="chips"><a href="../../PROLOAG-DFD/flows/daily-hub-living-save.html">今日の主要記録をまとめて保存する</a></div></td></tr><tr id="t-08" data-transition data-from="draft" data-to="open" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 入力を破棄して再読込<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-draft">入力中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-open">対象日の入力を表示</a></td>
+      <td>利用者が明示ボタンを選択</td><td>既存記録に書くことなく新しい入力を開始</td><td class="refs"><code>pages/06_日記.py:150</code><div class="chips"><a href="../../PROLOAG-DFD/flows/diary-edit-sync.html">日記を保存し、選んだ場合は運動へ同期する</a></div></td></tr><tr id="t-09" data-transition data-from="saved" data-to="open" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 保存後に再描画<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-saved">同日の更新を確定</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-open">対象日の入力を表示</a></td>
+      <td>保存完了</td><td>旧基準を捨て、フォーム版を加算</td><td class="refs"><code>pages/06_日記.py:241</code><div class="chips"><a href="../../PROLOAG-DFD/flows/diary-edit-sync.html">日記を保存し、選んだ場合は運動へ同期する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-open" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>open</code></span></div><h3>対象日の入力を表示</h3><p>既存値または未記録時の入力用既定値を表示。操作IDと文書版を固定。</p></article><article id="s-draft" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>draft</code></span></div><h3>入力中</h3><p>未保存の文章、費用、健康・運動などを画面に保持。</p></article><article id="s-validate" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>validate</code></span></div><h3>送信・版の照合</h3><p>対象日と期待版を使って書き込む文書を確定。</p></article><article id="s-held" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>held</code></span></div><h3>入力を保持したエラー</h3><p>最新と版が違うか保存失敗。古い入力を上書きしない。</p></article><article id="s-saved" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>saved</code></span></div><h3>同日の更新を確定</h3><p>当該操作で指定した文書のみを変更。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-form-baseline">未保存フォームの基準版</a> <span class="loc"><code>Streamlit session_state</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-operation-0">operation_id</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-diary">日記・生活の1日</a> <span class="loc"><code>diary_entries/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-health-log">睡眠・体調の1日</a> <span class="loc"><code>health_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-exercise-log">運動ログの1日</a> <span class="loc"><code>exercise_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/diary-edit-sync.html">日記を保存し、選んだ場合は運動へ同期する</a></li><li><a href="../../PROLOAG-DFD/flows/daily-hub-living-save.html">今日の主要記録をまとめて保存する</a></li><li><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/note-edit.html">ノート本文の編集・外部変更</a><a href="../machines/note-trash.html">ノートのごみ箱・復元</a><a href="../machines/note-create.html">ノート系の新規作成・再実行</a><a href="../machines/flashcard-registration.html">記憶カードの直接登録</a><a href="../machines/reminder-schedule.html">復習予定・反復系列の状態</a><a href="../machines/life-exercise-sources.html">日記同期と今日の運動の独立した行</a><a href="../machines/health-edit.html">睡眠・体調の入力と日別保存</a><a href="../machines/form-edit-baseline.html">共通フォームの編集基準</a><a href="../machines/json-transaction.html">共通JSON保存台帳</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/06_日記.py:143</code></li><li><code>pages/06_日記.py:233</code></li><li><code>pages/09_今日の学習プラン.py:288</code></li><li><code>pages/09_今日の学習プラン.py:467</code></li><li><code>app_core/form_snapshot.py:15</code></li><li><code>app_core/daily_save_service.py:18</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

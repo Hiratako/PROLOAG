@@ -28,6 +28,7 @@ PUBLIC_GUIDES = (
     "transcription.md", "audio-memos.md", "ocr.md", "google-sheets-setup.md",
     "google-docs-reports.md", "consultation-proposals.md",
     "roadmap-ai-import.md", "ai-roadmap-import-prompt.md",
+    "article-english.md", "rough-study-logs.md",
 )
 COMMON_DISTRIBUTION_DOCS = (
     "README_FIRST.md", "RELEASE_NOTES.md", "UPDATE_GUIDE.md",

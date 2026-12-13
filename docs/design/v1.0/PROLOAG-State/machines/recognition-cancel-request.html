@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字起こし・OCRの中止要求 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/peripheral.html">録音・メディア</a></nav><header class="intro"><h1>文字起こし・OCRの中止要求</h1><p>中止ボタンの要求ファイルと、ワーカーが終端状態を書き込むタイミングを追う。</p><span class="count-line">3 状態 · 6 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>transcription_data/jobs/&lt;job_id&gt;/cancel と ocr_data/jobs/&lt;job_id&gt;/cancel の有無、対応する state.json.status。</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-21">音声・動画の文字起こし</a><a href="../screens.html#screen-22">画像・PDFの文字読み取り</a><a href="../screens.html#screen-23">録音・文字起こしメモ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="none">中止要求なし</option><option value="marker">中止要求あり</option><option value="acknowledged">中止を終端に記録</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 365" width="940" height="365" aria-label="文字起こし・OCRの中止要求の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="none" data-to="marker" data-types="user"
+      aria-label="01 文字起こしを中止／02 OCRを中止／03 メモから認識を中止" class="graph-edge normal"><title>01 文字起こしを中止／02 OCRを中止／03 メモから認識を中止</title>
+      <path class="hit" d="M 245.5 167.15668748903602 Q 391.2499999999999 142.4463250749697 531.9999999999998 118.58365948471355"/><path class="curve" d="M 245.5 167.15668748903602 Q 391.2499999999999 142.4463250749697 531.9999999999998 118.58365948471355" marker-end="url(#arrow-normal)"/>
+      <rect x="364.9999999999999" y="132.65824928092223" width="50" height="20" rx="6"/><text class="edge-num" x="389.9999999999999" y="146.65824928092223">01·02·03</text></a><a href="#t-04" data-graph-edge data-from="marker" data-to="acknowledged" data-types="worker"
+      aria-label="04 認識ワーカーが停止／05 OCRワーカーが停止" class="graph-edge normal"><title>04 認識ワーカーが停止／05 OCRワーカーが停止</title>
+      <path class="hit" d="M 627.4999999999999 130.39265014993939 Q 627.5 182.49999999999994 627.5000000000001 229.60734985006053"/><path class="curve" d="M 627.4999999999999 130.39265014993939 Q 627.5 182.49999999999994 627.5000000000001 229.60734985006053" marker-end="url(#arrow-normal)"/>
+      <rect x="602.5" y="171.24999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="627.5" y="185.24999999999994">04·05</text></a><a href="#t-06" data-graph-edge data-from="none" data-to="none" data-types="blocked"
+      aria-label="06 終端ジョブで中止を押す" class="graph-edge blocked"><title>06 終端ジョブで中止を押す</title>
+      <path class="hit" d="M 123 210.5 C 96 274.5 214 274.5 187 210.5"/><path class="curve" d="M 123 210.5 C 96 274.5 214 274.5 187 210.5" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="249.5" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="263.5">06</text></a></g><g class="graph-nodes"><a href="#s-none" data-graph-node data-state="none" class="graph-node g-derived" aria-label="中止要求なし 派生判定">
+      <rect class="node-box" x="64.5" y="154.5" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="180.5"><tspan x="155" dy="0">中止要求なし</tspan></text>
+      <text class="node-kind" x="155" y="201.5">派生判定</text></a><a href="#s-marker" data-graph-node data-state="marker" class="graph-node g-stored" aria-label="中止要求あり 保存値">
+      <rect class="node-box" x="536.9999999999998" y="74.39265014993939" width="181" height="56" rx="11"/>
+      <text class="node-title" x="627.4999999999998" y="100.39265014993939"><tspan x="627.4999999999998" dy="0">中止要求あり</tspan></text>
+      <text class="node-kind" x="627.4999999999998" y="121.39265014993939">保存値</text></a><a href="#s-acknowledged" data-graph-node data-state="acknowledged" class="graph-node g-stored" aria-label="中止を終端に記録 保存値">
+      <rect class="node-box" x="537.0000000000002" y="234.60734985006053" width="181" height="56" rx="11"/>
+      <text class="node-title" x="627.5000000000002" y="260.60734985006053"><tspan x="627.5000000000002" dy="0">中止を終端に記録</tspan></text>
+      <text class="node-kind" x="627.5000000000002" y="281.60734985006053">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="none" data-to="marker" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 文字起こしを中止<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-none">中止要求なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-marker">中止要求あり</a></td>
+      <td>認識ジョブがACTIVE</td><td>ジョブのcancelファイルを作成する。</td><td class="refs"><code>app_core/transcription.py:684</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-02" data-transition data-from="none" data-to="marker" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> OCRを中止<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-none">中止要求なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-marker">中止要求あり</a></td>
+      <td>読み取りジョブがACTIVE</td><td>ジョブに中止要求を置く。</td><td class="refs"><code>app_core/ocr_service.py:484</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-03" data-transition data-from="none" data-to="marker" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> メモから認識を中止<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-none">中止要求なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-marker">中止要求あり</a></td>
+      <td>メモが追跡しているジョブへ要求できる</td><td>対応する認識ジョブへ中止を伝える。</td><td class="refs"><code>app_core/audio_memo_service.py:779</code><div class="chips"><a href="../../PROLOAG-DFD/flows/memo-transcription.html">録音メモの認識開始・再試行</a></div></td></tr><tr id="t-04" data-transition data-from="marker" data-to="acknowledged" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 認識ワーカーが停止<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-marker">中止要求あり</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-acknowledged">中止を終端に記録</a></td>
+      <td>中止フラグを認識中の監視が見つける</td><td>中止を保存し、可能ならメモ状態を同期して終了する。</td><td class="refs"><code>app_core/transcription_worker.py:295</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-05" data-transition data-from="marker" data-to="acknowledged" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> OCRワーカーが停止<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-marker">中止要求あり</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-acknowledged">中止を終端に記録</a></td>
+      <td>確認処理または監視がキャンセルを検知</td><td>読み取り済み頁を保って中止済みを記録する。</td><td class="refs"><code>app_core/ocr_worker.py:486</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-06" data-transition data-from="none" data-to="none" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 終端ジョブで中止を押す<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-none">中止要求なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">中止要求なし</a></td>
+      <td>当該状態がACTIVEではない</td><td>現ジョブの結果を維持する。</td><td class="refs"><code>app_core/ocr_service.py:484</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-none" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>none</code></span></div><h3>中止要求なし</h3><p>現行ジョブにcancelマーカーファイルが存在しない。</p></article><article id="s-marker" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>marker</code></span></div><h3>中止要求あり</h3><p>cancelマーカーを置いた。state.jsonの認識状態はワーカーの処理が追い付くまで保持される。</p></article><article id="s-acknowledged" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>acknowledged</code></span></div><h3>中止を終端に記録</h3><p>ワーカーがstatus=cancelledを保存した。既に保存した有効な区間・ページは履歴で利用できる。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-transcription-job">文字起こしジョブ</a> <span class="loc"><code>transcription_data/jobs/&lt;job_id&gt;/{request,state}.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-transcription-job-6">status</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-ocr-job">OCRジョブ</a> <span class="loc"><code>ocr_data/jobs/&lt;job_id&gt;/{request,state}.json と原本コピー</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-ocr-job-6">status</a></div></li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></li><li><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></li><li><a href="../../PROLOAG-DFD/flows/memo-transcription.html">録音メモの認識開始・再試行</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/transcription-job-status.html">文字起こしジョブの進行状態</a><a href="../machines/transcription-checkpoint-status.html">文字起こしの確定区間とチェックポイント</a><a href="../machines/ocr-job-status.html">OCRジョブと部分完了の判定</a><a href="../machines/ocr-page-and-edits.html">OCRの頁確定・修正の版・出力</a><a href="../machines/memo-status.html">録音メモの認識ジョブと再試行</a><a href="../machines/memo-original-and-text.html">録音メモの認識原文を採用する条件</a><a href="../machines/memo-text-origin.html">録音メモ本文の由来と編集済みフラグ</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/transcription.py:684</code></li><li><code>app_core/transcription_worker.py:295</code></li><li><code>app_core/ocr_service.py:484</code></li><li><code>app_core/ocr_worker.py:414</code></li><li><code>app_core/ocr_worker.py:486</code></li><li><code>app_core/audio_memo_service.py:779</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

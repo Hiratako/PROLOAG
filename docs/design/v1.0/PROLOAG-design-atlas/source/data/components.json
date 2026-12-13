@@ -1,0 +1,448 @@
+{
+  "id": "components",
+  "title": "UML コンポーネント図",
+  "tag": "UML・責務",
+  "summary": "画面、処理サービス、保存サービス、ワーカーが担う役割を示します。",
+  "scenes": [
+    {
+      "id": "core",
+      "title": "通常の記録と可視化",
+      "summary": "画面は利用者の操作を受け、機能ごとの処理が共通保存と集計を呼びます。",
+      "refs": [
+        "docs/current-specification.md:685",
+        "app_core/daily_save_service.py:18",
+        "app_core/study_log_service.py:252",
+        "app_core/roadmap_service.py:503",
+        "app_core/json_operations.py:184",
+        "app_core/json_store.py",
+        "prolog_ui/components.py:368"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 630,
+      "nodes": [
+        {
+          "id": "pages",
+          "title": "画面とポータル",
+          "kind": "component",
+          "x": 35,
+          "y": 223,
+          "w": 200,
+          "h": 155,
+          "features": [
+            "start",
+            "plan",
+            "session",
+            "analytics",
+            "review",
+            "health",
+            "settings",
+            "recovery"
+          ],
+          "lines": [
+            "main.py、pages/",
+            "画面入力・表示"
+          ]
+        },
+        {
+          "id": "ui",
+          "title": "共通UI",
+          "kind": "component",
+          "x": 35,
+          "y": 469,
+          "w": 200,
+          "h": 112,
+          "features": [
+            "start",
+            "session",
+            "settings"
+          ],
+          "lines": [
+            "サイドバー・リンク",
+            "フォームと小窓"
+          ]
+        },
+        {
+          "id": "domain",
+          "title": "記録の処理",
+          "kind": "component",
+          "x": 330,
+          "y": 97,
+          "w": 235,
+          "h": 128,
+          "features": [
+            "plan",
+            "session",
+            "review",
+            "health",
+            "settings"
+          ],
+          "lines": [
+            "日別計画、セッション、ノート",
+            "入力検証・関連ID"
+          ]
+        },
+        {
+          "id": "analysis",
+          "title": "集計の処理",
+          "kind": "component",
+          "x": 330,
+          "y": 321,
+          "w": 235,
+          "h": 118,
+          "features": [
+            "analytics",
+            "plan",
+            "health",
+            "session"
+          ],
+          "lines": [
+            "日次合計、工程実績",
+            "条件比較・統計演習"
+          ]
+        },
+        {
+          "id": "save",
+          "title": "JSON保存・操作履歴",
+          "kind": "component",
+          "x": 687,
+          "y": 108,
+          "w": 239,
+          "h": 133,
+          "features": [
+            "session",
+            "review",
+            "plan",
+            "health",
+            "settings",
+            "recovery",
+            "proposal"
+          ],
+          "lines": [
+            "json_store と json_operations",
+            "ロック・競合検知・復旧"
+          ]
+        },
+        {
+          "id": "read",
+          "title": "読取・互換処理",
+          "kind": "component",
+          "x": 687,
+          "y": 319,
+          "w": 239,
+          "h": 128,
+          "features": [
+            "plan",
+            "session",
+            "analytics",
+            "health",
+            "settings"
+          ],
+          "lines": [
+            "旧形式の読み取り",
+            "分類ID・日付の解決"
+          ]
+        },
+        {
+          "id": "records",
+          "title": "業務記録の正本",
+          "kind": "store",
+          "x": 999,
+          "y": 206,
+          "w": 164,
+          "h": 150,
+          "features": [
+            "plan",
+            "session",
+            "health",
+            "review",
+            "settings",
+            "recovery"
+          ],
+          "lines": [
+            "JSON・履歴"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "pages-domain",
+          "from": "pages",
+          "to": "domain",
+          "label": "入力を処理",
+          "kind": "dependency"
+        },
+        {
+          "id": "pages-analysis",
+          "from": "pages",
+          "to": "analysis",
+          "label": "集計を要求",
+          "kind": "dependency"
+        },
+        {
+          "id": "pages-ui",
+          "from": "pages",
+          "to": "ui",
+          "label": "表示を共用",
+          "kind": "dependency",
+          "ports": "BT"
+        },
+        {
+          "id": "domain-save",
+          "from": "domain",
+          "to": "save",
+          "label": "整合した保存",
+          "kind": "dependency"
+        },
+        {
+          "id": "analysis-read",
+          "from": "analysis",
+          "to": "read",
+          "label": "記録の読取",
+          "kind": "dependency"
+        },
+        {
+          "id": "save-records",
+          "from": "save",
+          "to": "records",
+          "label": "書き込み",
+          "kind": "flow"
+        },
+        {
+          "id": "read-records",
+          "from": "read",
+          "to": "records",
+          "label": "読み取り",
+          "kind": "dependency"
+        },
+        {
+          "id": "save-read",
+          "from": "save",
+          "to": "read",
+          "label": "変更確認",
+          "kind": "dependency",
+          "ports": "BT"
+        }
+      ],
+      "notes": [
+        {
+          "title": "共有の処理",
+          "text": "日別計画、ノート、勉強ログなどにまたがる処理は保存サービスの同じ経路を利用します。"
+        }
+      ]
+    },
+    {
+      "id": "connections",
+      "title": "ワーカーと外部連携",
+      "summary": "実行に時間がかかる処理と、外部にデータを送る処理の責務を示します。",
+      "refs": [
+        "app_core/audio_memo_service.py:154",
+        "app_core/transcription.py:659",
+        "app_core/ocr_service.py:465",
+        "app_core/article_english.py:462",
+        "app_core/article_english_worker.py:321",
+        "app_core/google_share_service.py:177",
+        "app_core/consultation_report_service.py:288",
+        "docs/current-specification.md:651"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 630,
+      "nodes": [
+        {
+          "id": "tools",
+          "title": "メディア画面",
+          "kind": "component",
+          "x": 35,
+          "y": 82,
+          "w": 226,
+          "h": 122,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "変換・OCR・文字起こし・録音"
+          ]
+        },
+        {
+          "id": "art",
+          "title": "記事で英語",
+          "kind": "component",
+          "x": 35,
+          "y": 261,
+          "w": 226,
+          "h": 122,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "選択記事と形式",
+            "確認・再生・修復"
+          ]
+        },
+        {
+          "id": "export",
+          "title": "データエクスポート",
+          "kind": "component",
+          "x": 35,
+          "y": 452,
+          "w": 226,
+          "h": 119,
+          "features": [
+            "share",
+            "proposal"
+          ],
+          "lines": [
+            "CSV／ZIP・Google共有",
+            "相談提案の手動取り込み"
+          ]
+        },
+        {
+          "id": "jobs",
+          "title": "メディアのジョブ管理",
+          "kind": "component",
+          "x": 375,
+          "y": 82,
+          "w": 253,
+          "h": 122,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "ファイルの検査、子プロセス起動",
+            "録音メモも文字起こしを利用"
+          ]
+        },
+        {
+          "id": "articlejob",
+          "title": "記事の音声ライブラリ",
+          "kind": "component",
+          "x": 375,
+          "y": 261,
+          "w": 253,
+          "h": 122,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "抜粋・版・状態管理",
+            "背景ジョブと音声のコピー"
+          ]
+        },
+        {
+          "id": "publication",
+          "title": "共有・提案のサービス",
+          "kind": "component",
+          "x": 375,
+          "y": 452,
+          "w": 253,
+          "h": 119,
+          "features": [
+            "share",
+            "proposal",
+            "recovery"
+          ],
+          "lines": [
+            "プレビュー、保留操作",
+            "採用の差分・記録更新"
+          ]
+        },
+        {
+          "id": "exec",
+          "title": "メディアのワーカー",
+          "kind": "component",
+          "x": 799,
+          "y": 80,
+          "w": 320,
+          "h": 122,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "FFmpeg・文字起こし・OCR",
+            "成果物と履歴はPCに保存"
+          ]
+        },
+        {
+          "id": "nbworker",
+          "title": "NotebookLM連携ワーカー",
+          "kind": "component",
+          "x": 799,
+          "y": 261,
+          "w": 320,
+          "h": 122,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "生成・取得・照合",
+            "PC側音声と指定先"
+          ]
+        },
+        {
+          "id": "clients",
+          "title": "Google Sheets／Docs クライアント",
+          "kind": "component",
+          "x": 799,
+          "y": 452,
+          "w": 320,
+          "h": 119,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "明示された共有データを送る",
+            "応答消失時はマーカー等を照合"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "tools-jobs",
+          "from": "tools",
+          "to": "jobs",
+          "label": "ジョブの依頼",
+          "kind": "dependency"
+        },
+        {
+          "id": "jobs-exec",
+          "from": "jobs",
+          "to": "exec",
+          "label": "音声・画像等を処理",
+          "kind": "dependency"
+        },
+        {
+          "id": "art-articlejob",
+          "from": "art",
+          "to": "articlejob",
+          "label": "版と形式を指定",
+          "kind": "dependency"
+        },
+        {
+          "id": "articlejob-nbworker",
+          "from": "articlejob",
+          "to": "nbworker",
+          "label": "実行・結果参照",
+          "kind": "dependency"
+        },
+        {
+          "id": "export-publication",
+          "from": "export",
+          "to": "publication",
+          "label": "確認・採用",
+          "kind": "dependency"
+        },
+        {
+          "id": "publication-clients",
+          "from": "publication",
+          "to": "clients",
+          "label": "確認済み共有",
+          "kind": "manual",
+          "features": [
+            "share"
+          ]
+        }
+      ]
+    }
+  ]
+}

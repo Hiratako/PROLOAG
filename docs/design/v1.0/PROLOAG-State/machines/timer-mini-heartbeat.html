@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小窓の同期・鮮度 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>小窓の同期・鮮度</h1><p>最終受信時刻と操作版を別に追い、同期途中の表示を示す。</p><span class="count-line">2 状態 · 4 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>小窓 JS の snapshot、receivedAt、elapsedAt()。Pythonは heartbeat を別フィールドで供給</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-01">秒給カウンター</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="fresh">同期中</option><option value="stale">同期が途切れた</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 365" width="940" height="365" aria-label="小窓の同期・鮮度の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="fresh" data-to="fresh" data-types="system"
+      aria-label="01 heartbeatを受信" class="graph-edge normal"><title>01 heartbeatを受信</title>
+      <path class="hit" d="M 123 210.5 C 96 274.5 214 274.5 187 210.5"/><path class="curve" d="M 123 210.5 C 96 274.5 214 274.5 187 210.5" marker-end="url(#arrow-normal)"/>
+      <rect x="130" y="249.5" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="263.5">01</text></a><a href="#t-02" data-graph-edge data-from="fresh" data-to="stale" data-types="time"
+      aria-label="02 15秒を超える" class="graph-edge normal"><title>02 15秒を超える</title>
+      <path class="hit" d="M 245.5 193.41746031746032 Q 470 220.5 689.5 194.0206349206349"/><path class="curve" d="M 245.5 193.41746031746032 Q 470 220.5 689.5 194.0206349206349" marker-end="url(#arrow-normal)"/>
+      <rect x="443.75" y="197.1095238095238" width="50" height="20" rx="6"/><text class="edge-num" x="468.75" y="211.1095238095238">02</text></a><a href="#t-03" data-graph-edge data-from="stale" data-to="stale" data-types="blocked"
+      aria-label="03 小窓から操作を試みる" class="graph-edge blocked"><title>03 小窓から操作を試みる</title>
+      <path class="hit" d="M 753 154.49999999999997 C 726 90.49999999999997 844 90.49999999999997 817 154.49999999999997"/><path class="curve" d="M 753 154.49999999999997 C 726 90.49999999999997 844 90.49999999999997 817 154.49999999999997" marker-end="url(#arrow-blocked)"/>
+      <rect x="760" y="95.49999999999997" width="50" height="20" rx="6"/><text class="edge-num" x="785" y="109.49999999999997">03</text></a><a href="#t-04" data-graph-edge data-from="stale" data-to="fresh" data-types="system"
+      aria-label="04 新しい状態を受信" class="graph-edge normal"><title>04 新しい状態を受信</title>
+      <path class="hit" d="M 694.5 171.58253968253968 Q 470 144.5 250.5 170.97936507936507"/><path class="curve" d="M 694.5 171.58253968253968 Q 470 144.5 250.5 170.97936507936507" marker-end="url(#arrow-normal)"/>
+      <rect x="446.25" y="147.8904761904762" width="50" height="20" rx="6"/><text class="edge-num" x="471.25" y="161.8904761904762">04</text></a></g><g class="graph-nodes"><a href="#s-fresh" data-graph-node data-state="fresh" class="graph-node g-session" aria-label="同期中 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="154.5" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="180.5"><tspan x="155" dy="0">同期中</tspan></text>
+      <text class="node-kind" x="155" y="201.5">画面・ブラウザー</text></a><a href="#s-stale" data-graph-node data-state="stale" class="graph-node g-derived" aria-label="同期が途切れた 派生判定">
+      <rect class="node-box" x="694.5" y="154.49999999999997" width="181" height="56" rx="11"/>
+      <text class="node-title" x="785" y="180.49999999999997"><tspan x="785" dy="0">同期が途切れた</tspan></text>
+      <text class="node-kind" x="785" y="201.49999999999997">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="fresh" data-to="fresh" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> heartbeatを受信<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-fresh">同期中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-fresh">同期中</a></td>
+      <td>Pythonの描画更新</td><td>時刻を更新する。計測の停止時もheartbeat自体は更新できる</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:284</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-02" data-transition data-from="fresh" data-to="stale" data-trigger="time">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 15秒を超える<br><span class="trigger time">時刻・経過</span></th>
+      <td><a href="#s-fresh">同期中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stale">同期が途切れた</a></td>
+      <td>最終受信からの経過が15000ms超</td><td>補間の進行を制限し、同期警告を出す</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:69</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-03" data-transition data-from="stale" data-to="stale" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 小窓から操作を試みる<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-stale">同期が途切れた</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stale">同期が途切れた</a></td>
+      <td>表示が古い</td><td>操作は本体に送らない</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:138</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-04" data-transition data-from="stale" data-to="fresh" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 新しい状態を受信<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-stale">同期が途切れた</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-fresh">同期中</a></td>
+      <td>再描画でスナップショットを受信</td><td>受信時刻と計測表示を更新して操作可否を再評価</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:284</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-fresh" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>fresh</code></span></div><h3>同期中</h3><p>最後の受信から15秒以内。計測中のみ経過を補間する。</p></article><article id="s-stale" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>stale</code></span></div><h3>同期が途切れた</h3><p>15秒超。補間を上限15秒で止め、小窓操作は無効。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-timer-runtime">計測中・未保存セッション</a> <span class="loc"><code>Streamlit session_state</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-timer-control">タイマー小窓との通信</a> <span class="loc"><code>ブラウザーDocument Picture-in-Picture／Streamlit状態</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/timer-running.html">秒給カウンターの計測</a><a href="../machines/timer-candidate.html">未保存セッションと確定・破棄</a><a href="../machines/timer-mini-window.html">小窓を開く・閉じる</a><a href="../machines/timer-mini-command.html">小窓コマンドの反映と再操作</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>prolog_ui/timer_miniwindow.py:58</code></li><li><code>prolog_ui/timer_miniwindow.py:69</code></li><li><code>prolog_ui/timer_miniwindow.py:110</code></li><li><code>prolog_ui/timer_miniwindow.py:284</code></li><li><code>prolog_ui/timer_miniwindow.py:346</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

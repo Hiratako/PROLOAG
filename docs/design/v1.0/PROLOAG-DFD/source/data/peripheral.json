@@ -1,0 +1,3001 @@
+[
+  {
+    "id": "media-conversion",
+    "title": "メディア変換",
+    "summary": "素材と出力条件を確認し、ローカルで変換して出力する。ジョブは変換マネージャーが一時管理する。",
+    "flows": [
+      {
+        "id": "mp3-conversion",
+        "title": "動画からMP3を抽出",
+        "summary": "素材と音声トラックを確認し、選択した条件で変換した結果を取得する。",
+        "screens": [
+          "20"
+        ],
+        "steps": [
+          {
+            "id": "inspect",
+            "title": "素材とトラックを確認",
+            "detail": "ローカルパスまたはアップロードを調べ、入力版と音声トラックを一時状態に保持する。",
+            "inputs": [
+              [
+                "local-input",
+                "動画パスまたはアップロードのバイト列"
+              ],
+              [
+                "user",
+                "素材確認の要求"
+              ]
+            ],
+            "outputs": [
+              [
+                "media-conversion-source",
+                "選択素材・入力の版・音声トラック"
+              ],
+              [
+                "display",
+                "選択可能なトラックと素材の情報"
+              ]
+            ],
+            "refs": [
+              "app_core/media_conversion_ui.py:137",
+              "app_core/media_conversion.py:168"
+            ]
+          },
+          {
+            "id": "convert",
+            "title": "変換を開始",
+            "detail": "トラック・ビットレート・開始操作IDを照合し、ローカル変換を開始する。",
+            "inputs": [
+              [
+                "media-conversion-source",
+                "確認した素材版と音声トラック"
+              ],
+              [
+                "user",
+                "対象トラックとビットレート"
+              ]
+            ],
+            "outputs": [
+              [
+                "media-conversion",
+                "操作ID、条件、状態"
+              ],
+              [
+                "local-worker",
+                "元動画・対象トラック・ビットレート"
+              ]
+            ],
+            "refs": [
+              "app_core/media_conversion.py:462",
+              "app_core/media_conversion.py:538"
+            ]
+          },
+          {
+            "id": "deliver",
+            "title": "完成したMP3を取得",
+            "detail": "変換結果をダウンロードするか、指定先に保存する。",
+            "inputs": [
+              [
+                "media-conversion",
+                "完了ジョブの一時出力"
+              ],
+              [
+                "user",
+                "ダウンロードまたは保存先・名前"
+              ]
+            ],
+            "outputs": [
+              [
+                "media-conversion-output",
+                "完成したMP3"
+              ],
+              [
+                "local-output",
+                "ダウンロードまたは指定先のMP3"
+              ]
+            ],
+            "refs": [
+              "app_core/media_conversion_ui.py:274",
+              "app_core/media_conversion_ui.py:311",
+              "app_core/media_conversion.py:719"
+            ],
+            "when": "変換完了"
+          }
+        ],
+        "branches": [
+          [
+            "素材が確認後に変わった",
+            "古い選択で処理を始めず、素材を再確認する。"
+          ],
+          [
+            "指定先に同名ファイルがある",
+            "既存ファイルを保持し、保存先または名前を選び直せる。"
+          ]
+        ]
+      },
+      {
+        "id": "mp4-conversion",
+        "title": "MKVを確認・計画してMP4に変換",
+        "summary": "動画・音声・字幕の選択と出力条件を計画として固定する。",
+        "screens": [
+          "20"
+        ],
+        "steps": [
+          {
+            "id": "inspect",
+            "title": "MKVのトラックを確認",
+            "detail": "入力を検査し、確認できた情報を選択候補にする。",
+            "inputs": [
+              [
+                "local-input",
+                "MKVのパスまたはアップロード素材"
+              ],
+              [
+                "user",
+                "素材確認の要求"
+              ]
+            ],
+            "outputs": [
+              [
+                "media-conversion-source",
+                "映像・音声・字幕のトラック候補、入力の版"
+              ],
+              [
+                "display",
+                "選択可能なトラック"
+              ]
+            ],
+            "refs": [
+              "app_core/video_conversion_ui.py:55",
+              "app_core/video_conversion.py:189",
+              "app_core/video_conversion.py:348"
+            ]
+          },
+          {
+            "id": "plan",
+            "title": "出力計画を作る",
+            "detail": "予定トラック・方式・保存先を決め、見込みと警告を表示する。",
+            "inputs": [
+              [
+                "media-conversion-source",
+                "入力IDとトラック情報"
+              ],
+              [
+                "user",
+                "トラック・方式・保存先"
+              ]
+            ],
+            "outputs": [
+              [
+                "mp4-plan",
+                "計画ID・条件・保存先の照合情報"
+              ],
+              [
+                "display",
+                "出力見込みと落とすトラック・警告"
+              ]
+            ],
+            "refs": [
+              "app_core/video_conversion.py:507",
+              "app_core/video_conversion.py:593"
+            ]
+          },
+          {
+            "id": "run",
+            "title": "確認した計画で変換",
+            "detail": "素材・保存先を再確認し、固定済みの計画で開始。完成ファイルを指定先に確定する。",
+            "inputs": [
+              [
+                "mp4-plan",
+                "承認済みの計画IDと出力条件"
+              ],
+              [
+                "user",
+                "出力計画の承認"
+              ]
+            ],
+            "outputs": [
+              [
+                "media-conversion",
+                "開始操作ID・計画・ジョブ状態"
+              ],
+              [
+                "local-worker",
+                "確定した素材と変換計画"
+              ],
+              [
+                "media-conversion-output",
+                "完成したMP4"
+              ],
+              [
+                "local-output",
+                "指定先のMP4"
+              ]
+            ],
+            "refs": [
+              "app_core/video_conversion.py:617",
+              "app_core/video_conversion.py:733"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "操作に別の計画が指定された",
+            "重複起動せず、確認済みの計画を求める。"
+          ],
+          [
+            "素材・保存先・容量に問題がある",
+            "変換を始めず、入力や既存保存先の内容を維持する。"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "media-recognition",
+    "title": "音声・画像の認識と修正",
+    "summary": "ローカルで生成する原文、編集時に保存する修正、利用者に渡す出力を区別する。",
+    "flows": [
+      {
+        "id": "transcription-run",
+        "title": "音声・動画を文字起こし",
+        "summary": "選択した入力と設定から認識ジョブを作り、時刻付き原文と再開に使う情報を保存する。",
+        "screens": [
+          "21"
+        ],
+        "steps": [
+          {
+            "id": "choose",
+            "title": "認識対象を選ぶ",
+            "detail": "素材のトラックを確認し、言語やモデル等の設定と対象を確定する。",
+            "inputs": [
+              [
+                "local-input",
+                "ローカルの音声・動画パスまたはアップロード素材"
+              ],
+              [
+                "user",
+                "トラック・言語・認識モデルの選択"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "入力情報とトラック"
+              ],
+              [
+                "step:start",
+                "確認済み素材、トラック、認識設定"
+              ]
+            ],
+            "refs": [
+              "app_core/transcription_ui.py:124",
+              "app_core/transcription_ui.py:202"
+            ]
+          },
+          {
+            "id": "start",
+            "title": "ジョブを保存しワーカーへ渡す",
+            "detail": "条件を再確認し、アップロード素材はコピー、ローカルの入力はパスを保持する。",
+            "inputs": [
+              [
+                "user",
+                "認識開始の操作"
+              ]
+            ],
+            "outputs": [
+              [
+                "transcription-job",
+                "ジョブID、要求・状態、入力参照またはコピー"
+              ],
+              [
+                "local-worker",
+                "固定した素材・対象トラックと設定"
+              ]
+            ],
+            "refs": [
+              "app_core/transcription.py:509",
+              "app_core/transcription.py:581",
+              "app_core/transcription.py:641"
+            ]
+          },
+          {
+            "id": "receive",
+            "title": "原文区間と再開情報を保存",
+            "detail": "時刻付き認識結果と確定した処理範囲を別に記録する。",
+            "inputs": [
+              [
+                "local-worker",
+                "区間ID・時刻・原文・確定範囲"
+              ],
+              [
+                "transcription-job",
+                "ジョブIDと設定"
+              ]
+            ],
+            "outputs": [
+              [
+                "transcription-segment",
+                "認識区間の開始・終了と原文"
+              ],
+              [
+                "transcription-checkpoint",
+                "入力と条件の署名・確定時刻・ハッシュ"
+              ],
+              [
+                "display",
+                "進捗と処理済み区間"
+              ]
+            ],
+            "refs": [
+              "app_core/transcription_worker.py:181",
+              "app_core/transcription_worker.py:573",
+              "app_core/transcription.py:688"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "開始条件が変わった",
+            "同じ操作IDでジョブを二重作成せず、入力条件の確認を求める。"
+          ],
+          [
+            "取り消し・中断",
+            "保存済みの原文区間と実行状態を確認できる。"
+          ]
+        ]
+      },
+      {
+        "id": "transcription-edit-export",
+        "title": "文字起こしの修正と字幕出力",
+        "summary": "認識原文、修正文、出力ファイルをジョブIDと区間番号で対応させる。",
+        "screens": [
+          "21"
+        ],
+        "steps": [
+          {
+            "id": "open",
+            "title": "原文と修正を表示",
+            "detail": "原文区間を読み、対応する修正文があれば表示に優先する。",
+            "inputs": [
+              [
+                "transcription-job",
+                "ジョブIDと処理状態"
+              ],
+              [
+                "transcription-segment",
+                "時刻付き原文"
+              ],
+              [
+                "transcription-edits",
+                "修正文・版"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "原文・修正文と再生位置"
+              ],
+              [
+                "step:edit",
+                "編集開始時の版と対象区間"
+              ]
+            ],
+            "refs": [
+              "app_core/transcription.py:688",
+              "app_core/transcription_ui.py:225"
+            ]
+          },
+          {
+            "id": "edit",
+            "title": "修正文だけを保存",
+            "detail": "版と区間番号を照合し、原文を保持したまま修正を保存する。",
+            "inputs": [
+              [
+                "user",
+                "編集した区間テキスト"
+              ],
+              [
+                "transcription-edits",
+                "保存時点の版と既存修正"
+              ]
+            ],
+            "outputs": [
+              [
+                "transcription-edits",
+                "区間IDと新本文、更新版"
+              ]
+            ],
+            "refs": [
+              "app_core/transcription.py:718",
+              "app_core/transcription_ui.py:313"
+            ]
+          },
+          {
+            "id": "export",
+            "title": "テキスト・字幕を出力",
+            "detail": "時刻付き原文と修正文から選択形式へ変換する。",
+            "inputs": [
+              [
+                "transcription-segment",
+                "区間・時刻・原文"
+              ],
+              [
+                "transcription-edits",
+                "区間ごとの修正"
+              ],
+              [
+                "user",
+                "TXT／JSON／SRT／VTTの選択"
+              ]
+            ],
+            "outputs": [
+              [
+                "transcription-export",
+                "選択形式の生成結果"
+              ],
+              [
+                "local-output",
+                "ダウンロードファイル"
+              ]
+            ],
+            "refs": [
+              "app_core/transcription.py:423",
+              "app_core/transcription_ui.py:337"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "保存時の版が一致しない",
+            "原文と他の画面の修正を維持し、保存結果を確認し直す。"
+          ]
+        ]
+      },
+      {
+        "id": "ocr-run",
+        "title": "画像・PDFから原文を読み取る",
+        "summary": "選択ページ、角度等の補正、読み取り方を固定し、ページごとの原文を蓄積する。",
+        "screens": [
+          "22"
+        ],
+        "steps": [
+          {
+            "id": "prepare",
+            "title": "入力を選びページを確認",
+            "detail": "画像やPDFを調べ、対象ページ・調整・読み取り方を選ぶ。",
+            "inputs": [
+              [
+                "local-input",
+                "画像・PDFのパスまたはアップロード素材"
+              ],
+              [
+                "user",
+                "ページ、調整、読み取り方と精度"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "枚数とページプレビュー"
+              ],
+              [
+                "step:start",
+                "確認済み素材とページ・読取条件"
+              ]
+            ],
+            "refs": [
+              "app_core/ocr_ui.py:102",
+              "app_core/ocr_service.py:213",
+              "app_core/ocr_service.py:280"
+            ]
+          },
+          {
+            "id": "start",
+            "title": "原本コピーと処理要求を固定",
+            "detail": "選んだ素材の版と開始操作を照合してジョブを作る。",
+            "inputs": [
+              [
+                "user",
+                "読み取り開始の操作"
+              ]
+            ],
+            "outputs": [
+              [
+                "ocr-job",
+                "原本コピー、要求、状態と入力ハッシュ"
+              ],
+              [
+                "local-worker",
+                "原本、ページ番号・変換設定・読み取り方法"
+              ]
+            ],
+            "refs": [
+              "app_core/ocr_ui.py:290",
+              "app_core/ocr_service.py:418",
+              "app_core/ocr_service.py:435"
+            ]
+          },
+          {
+            "id": "read",
+            "title": "ページごとに原文を保存",
+            "detail": "PDF文字層や画像認識から結果・位置・確認画像を保存する。",
+            "inputs": [
+              [
+                "local-worker",
+                "認識文字列・座標・処理方法・確認画像"
+              ],
+              [
+                "ocr-job",
+                "対象ページとジョブID"
+              ]
+            ],
+            "outputs": [
+              [
+                "ocr-page",
+                "処理済みページの情報・確認画像"
+              ],
+              [
+                "ocr-block",
+                "ブロック番号・原文・座標"
+              ],
+              [
+                "display",
+                "完了ページと進行状況"
+              ]
+            ],
+            "refs": [
+              "app_core/ocr_worker.py:423",
+              "app_core/ocr_worker.py:453",
+              "app_core/ocr_service.py:488"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "取り消し・中断",
+            "既に確定したページだけを再表示できる。"
+          ],
+          [
+            "素材が確認後に変わった",
+            "その確認状態でジョブを始めず、入力を再確認する。"
+          ]
+        ]
+      },
+      {
+        "id": "ocr-edit-export",
+        "title": "OCRの原文を確認し修正・出力",
+        "summary": "原文ブロックの修正を分けて保存し、必要な形式へ変換する。",
+        "screens": [
+          "22"
+        ],
+        "steps": [
+          {
+            "id": "review",
+            "title": "画像と原文・修正を並べる",
+            "detail": "保存済みのページ番号とブロックIDから表示を作る。",
+            "inputs": [
+              [
+                "ocr-page",
+                "処理済みページ・確認画像"
+              ],
+              [
+                "ocr-block",
+                "原文と領域"
+              ],
+              [
+                "ocr-edits",
+                "保存済み修正と版"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "ページ画像、原文と修正テキスト"
+              ],
+              [
+                "step:edit",
+                "編集開始時の版とブロックID"
+              ]
+            ],
+            "refs": [
+              "app_core/ocr_service.py:488",
+              "app_core/ocr_service.py:518",
+              "app_core/ocr_ui.py:318"
+            ]
+          },
+          {
+            "id": "edit",
+            "title": "修正した文を保存",
+            "detail": "版が一致しブロックが既知であることを確認し、修正ファイルに書く。",
+            "inputs": [
+              [
+                "user",
+                "ブロックの修正文"
+              ],
+              [
+                "ocr-edits",
+                "最新の版と修正文"
+              ]
+            ],
+            "outputs": [
+              [
+                "ocr-edits",
+                "更新版とブロック別の修正文"
+              ]
+            ],
+            "refs": [
+              "app_core/ocr_service.py:529",
+              "app_core/ocr_ui.py:414"
+            ]
+          },
+          {
+            "id": "export",
+            "title": "選んだ形式の結果を返す",
+            "detail": "認識原文と現在の修正から出力データを作る。",
+            "inputs": [
+              [
+                "ocr-page",
+                "ページと認識原文"
+              ],
+              [
+                "ocr-edits",
+                "保存済み修正"
+              ],
+              [
+                "user",
+                "TXT／Markdown／JSONの選択"
+              ]
+            ],
+            "outputs": [
+              [
+                "ocr-export",
+                "選択形式の結果"
+              ],
+              [
+                "local-output",
+                "ダウンロードファイル"
+              ]
+            ],
+            "refs": [
+              "app_core/ocr_service.py:574",
+              "app_core/ocr_ui.py:447"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "他の画面で修正を保存済み",
+            "版不一致で保存を止め、原文と既存の修正を維持する。"
+          ]
+        ]
+      },
+      {
+        "id": "transcription-history-delete",
+        "title": "文字起こしを中止し認識履歴を整理する",
+        "summary": "中止要求と、非実行中の認識履歴の削除を分けて処理する。録音メモとの関連も確認する。",
+        "screens": [
+          "21"
+        ],
+        "steps": [
+          {
+            "id": "cancel",
+            "title": "実行中の文字起こしに中止を指示",
+            "detail": "選択したジョブが動いている場合は中止を選べる。完了済み部分や処理の状態は履歴から確認できる。",
+            "inputs": [
+              [
+                "user",
+                "選択中のジョブと中止操作"
+              ],
+              [
+                "transcription-job",
+                "選択したジョブIDと状態"
+              ]
+            ],
+            "outputs": [
+              [
+                "local-worker",
+                "対象ジョブの停止要求"
+              ],
+              [
+                "display",
+                "中止要求後の履歴表示"
+              ]
+            ],
+            "refs": [
+              "app_core/transcription_ui.py:422",
+              "app_core/transcription.py:684"
+            ]
+          },
+          {
+            "id": "delete",
+            "title": "削除確認後に認識履歴を取り除く",
+            "detail": "処理が動いていないことと録音メモとの関連を確認し、認識ジョブフォルダーを削除する。",
+            "inputs": [
+              [
+                "user",
+                "履歴削除の明示確認"
+              ],
+              [
+                "transcription-job",
+                "対象の状態と audio_memo_id"
+              ],
+              [
+                "audio-memo",
+                "関連メモの存在"
+              ]
+            ],
+            "outputs": [
+              [
+                "transcription-job",
+                "条件を満たす対象の履歴削除"
+              ],
+              [
+                "transcription-segment",
+                "対象履歴内の原文を削除"
+              ],
+              [
+                "transcription-edits",
+                "対象履歴内の編集結果を削除"
+              ],
+              [
+                "transcription-checkpoint",
+                "対象履歴内の再開用情報を削除"
+              ],
+              [
+                "display",
+                "削除結果"
+              ]
+            ],
+            "refs": [
+              "app_core/transcription_ui.py:436",
+              "app_core/transcription.py:795"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "ジョブが実行中",
+            "履歴の削除を保留し、先に中止を求める。"
+          ],
+          [
+            "関連する録音メモが残っている",
+            "履歴を保持し、録音メモ側での確認を案内する。"
+          ]
+        ]
+      },
+      {
+        "id": "ocr-history-delete",
+        "title": "OCRを中止し読み取り履歴を整理する",
+        "summary": "読み取りの中止と、対象の原本コピー・結果・修正の削除を分けて扱う。",
+        "screens": [
+          "22"
+        ],
+        "steps": [
+          {
+            "id": "cancel",
+            "title": "実行中の読み取りに中止を指示",
+            "detail": "選択された読み取りジョブを対象に停止を要求し、処理状態を表示する。",
+            "inputs": [
+              [
+                "user",
+                "対象ジョブと中止操作"
+              ],
+              [
+                "ocr-job",
+                "対象ジョブIDと状態"
+              ]
+            ],
+            "outputs": [
+              [
+                "local-worker",
+                "読み取りの停止要求"
+              ],
+              [
+                "display",
+                "中止後の履歴表示"
+              ]
+            ],
+            "refs": [
+              "app_core/ocr_ui.py:532",
+              "app_core/ocr_service.py:484"
+            ]
+          },
+          {
+            "id": "delete",
+            "title": "削除確認後にOCRの履歴を整理",
+            "detail": "対象が実行中でないことを確認し、原本のコピーとジョブ内の読み取り結果や修正を取り除く。",
+            "inputs": [
+              [
+                "user",
+                "履歴削除の明示確認"
+              ],
+              [
+                "ocr-job",
+                "削除対象のジョブIDと状態"
+              ]
+            ],
+            "outputs": [
+              [
+                "ocr-job",
+                "該当ジョブと管理していた入力コピーを削除"
+              ],
+              [
+                "ocr-page",
+                "同じジョブのページ成果を削除"
+              ],
+              [
+                "ocr-block",
+                "ページ内の原文ブロックを削除"
+              ],
+              [
+                "ocr-edits",
+                "ジョブ内の修正ファイルを削除"
+              ],
+              [
+                "display",
+                "削除結果"
+              ]
+            ],
+            "refs": [
+              "app_core/ocr_ui.py:545",
+              "app_core/ocr_service.py:560"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "読み取りが実行中",
+            "原本コピーと履歴を保持し、先に処理の中止を案内する。"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "recording-memos",
+    "title": "Windows録音・録音メモ",
+    "summary": "マイクからの音声と操作要求を別に取り扱い、原音・認識原文・編集本文をそれぞれ保持する。",
+    "flows": [
+      {
+        "id": "browser-recording",
+        "title": "ブラウザーで録音してメモを作る",
+        "summary": "短い録音を原音として保持し、本文編集・文字起こしに使えるメモを作る。",
+        "screens": [
+          "23"
+        ],
+        "steps": [
+          {
+            "id": "capture",
+            "title": "ブラウザーの録音を受け取る",
+            "detail": "録音の形式と長さを確かめ、同じ録音の再送をIDと内容ハッシュで照合する。",
+            "inputs": [
+              [
+                "browser",
+                "ブラウザー録音のWAVバイト列"
+              ],
+              [
+                "user",
+                "録音タイトルと保存要求"
+              ]
+            ],
+            "outputs": [
+              [
+                "step:save",
+                "確認済みWAV・capture ID・ハッシュ・タイトル"
+              ],
+              [
+                "audio-memo-capture",
+                "ウィジェット上の録音内容に対応する capture_id"
+              ]
+            ],
+            "refs": [
+              "app_core/audio_memo_ui.py:96",
+              "app_core/audio_memo_service.py:305"
+            ]
+          },
+          {
+            "id": "save",
+            "title": "原音・メモ・初期TXTを保存",
+            "detail": "原音を置き、同じ識別子でメモを作る。本文は録音直後の値からTXTを生成する。",
+            "inputs": [
+              [
+                "audio-memo",
+                "同じIDの既存メモ"
+              ],
+              [
+                "audio-memo-deleted",
+                "同じ録音IDが既に削除されたことを示す記録"
+              ]
+            ],
+            "outputs": [
+              [
+                "audio-memo-wav",
+                "保存した原音WAV"
+              ],
+              [
+                "audio-memo",
+                "録音ID、タイトル、原音ハッシュ、初期本文"
+              ],
+              [
+                "audio-memo-text",
+                "初期本文から作成したTXT"
+              ],
+              [
+                "display",
+                "保存結果とメモの表示"
+              ]
+            ],
+            "refs": [
+              "app_core/audio_memo_service.py:312",
+              "app_core/audio_memo_service.py:328",
+              "app_core/audio_memo_service.py:242"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "同じcapture IDで異なる音声",
+            "既に保存した原音は保持する。録音のやり直しまたは元のWAVダウンロードを案内する。"
+          ],
+          [
+            "原音は保存済みだがTXT反映が失敗",
+            "原音とメモ本文を保持し、TXTは別に再生成できる。"
+          ]
+        ]
+      },
+      {
+        "id": "long-recording-capture",
+        "title": "Windowsマイクの長時間録音",
+        "summary": "マイクの音声と一時停止・再開・停止の制御値を別々に扱う。",
+        "screens": [
+          "23"
+        ],
+        "steps": [
+          {
+            "id": "start",
+            "title": "録音開始を確定",
+            "detail": "マイク・最大時間等を選び、開始状態と制御要求を保存する。",
+            "inputs": [
+              [
+                "user",
+                "入力マイク・最大時間・開始操作"
+              ]
+            ],
+            "outputs": [
+              [
+                "recording",
+                "録音IDと開始条件・状態"
+              ],
+              [
+                "recording-control",
+                "録音ID、最初の制御版、録音要求"
+              ],
+              [
+                "local-worker",
+                "録音設定と対象録音ID"
+              ]
+            ],
+            "refs": [
+              "app_core/long_recording_ui.py:108",
+              "app_core/long_recording.py:270",
+              "app_core/long_recording.py:299"
+            ]
+          },
+          {
+            "id": "control",
+            "title": "現在の操作意図を渡す",
+            "detail": "利用者の操作を進行状態と区別して、ワーカー用の制御ファイルに書く。",
+            "inputs": [
+              [
+                "user",
+                "一時停止・再開・停止の要求"
+              ],
+              [
+                "recording",
+                "現在の録音状態"
+              ],
+              [
+                "recording-control",
+                "現在の制御版"
+              ]
+            ],
+            "outputs": [
+              [
+                "recording-control",
+                "予約した最新の意図と更新版"
+              ],
+              [
+                "local-worker",
+                "次に適用する制御要求"
+              ]
+            ],
+            "refs": [
+              "app_core/long_recording.py:324",
+              "app_core/recording_worker.py:421",
+              "app_core/recording_worker.py:434"
+            ]
+          },
+          {
+            "id": "capture",
+            "title": "マイク音声を区間へ保存",
+            "detail": "ローカルワーカーがマイクの音声をWAV断片に区切り、台帳を更新する。",
+            "inputs": [
+              [
+                "windows-mic",
+                "PCM音声"
+              ],
+              [
+                "recording-control",
+                "一時停止・再開・停止の現在値"
+              ]
+            ],
+            "outputs": [
+              [
+                "recording-chunk",
+                "確定済みWAV断片とフレーム・ハッシュ"
+              ],
+              [
+                "recording",
+                "区間一覧・保存済みフレーム・状態"
+              ],
+              [
+                "display",
+                "録音状態と保存済み時間"
+              ]
+            ],
+            "refs": [
+              "app_core/recording_worker.py:110",
+              "app_core/recording_worker.py:150",
+              "app_core/recording_worker.py:421"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "処理が途中で止まった",
+            "完了済み断片と台帳を保持する。録音履歴から復旧を選べる。"
+          ]
+        ]
+      },
+      {
+        "id": "long-recording-import",
+        "title": "録音区間を復旧・結合してメモへ取り込む",
+        "summary": "正常停止後の取り込みと中断時の復旧で、録音原本を照合しメモのWAVとして確定する。",
+        "screens": [
+          "23"
+        ],
+        "steps": [
+          {
+            "id": "validate",
+            "title": "録音台帳と保存済み区間を照合",
+            "detail": "録音の区間情報と実ファイルを比較し、元の内容を確認する。",
+            "inputs": [
+              [
+                "recording",
+                "録音ID、台帳、保存済み区間一覧"
+              ],
+              [
+                "recording-chunk",
+                "WAV断片とハッシュ"
+              ],
+              [
+                "user",
+                "中断時に履歴から選んだ復旧要求"
+              ]
+            ],
+            "outputs": [
+              [
+                "step:import",
+                "確認済み録音ID・断片列・台帳の署名"
+              ]
+            ],
+            "refs": [
+              "app_core/long_recording_ui.py:186",
+              "app_core/long_recording.py:351",
+              "app_core/audio_memo_service.py:401"
+            ]
+          },
+          {
+            "id": "import",
+            "title": "原音を結合しメモを確定",
+            "detail": "録音断片を結合してメモ用WAVにし、取り込み結果とメモIDを残す。",
+            "inputs": [
+              [
+                "recording",
+                "録音の状態・既存のメモID"
+              ],
+              [
+                "audio-memo-deleted",
+                "削除済みメモの再作成を検知するための記録"
+              ]
+            ],
+            "outputs": [
+              [
+                "audio-memo-wav",
+                "照合済み断片を結合した原音WAV"
+              ],
+              [
+                "audio-memo",
+                "録音と同じID、原音ハッシュ、タイトル"
+              ],
+              [
+                "recording",
+                "取り込んだメモIDまたは取込エラー"
+              ],
+              [
+                "display",
+                "取り込み結果"
+              ]
+            ],
+            "refs": [
+              "app_core/recording_worker.py:299",
+              "app_core/audio_memo_service.py:415",
+              "app_core/audio_memo_service.py:472"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "台帳と断片が一致しない、または取り込みに失敗",
+            "原音・断片・録音台帳を保持し、取込状態から再試行できる。"
+          ]
+        ]
+      },
+      {
+        "id": "memo-transcription",
+        "title": "録音メモの認識開始・再試行",
+        "summary": "保存したメモWAVを入力とし、認識を依頼する。条件に合う確定済み区間があれば再開に利用する。",
+        "screens": [
+          "23",
+          "21"
+        ],
+        "steps": [
+          {
+            "id": "request",
+            "title": "原音と認識条件を確定",
+            "detail": "原音WAVをハッシュで照合し、同じ開始操作なら既存ジョブを探す。",
+            "inputs": [
+              [
+                "audio-memo",
+                "メモID、原音ハッシュ、開始操作ID、現在のジョブ"
+              ],
+              [
+                "audio-memo-wav",
+                "保存済み原音"
+              ],
+              [
+                "user",
+                "言語・モデル・認識設定と開始または再試行"
+              ]
+            ],
+            "outputs": [
+              [
+                "audio-memo",
+                "予約した開始操作IDと認識条件"
+              ],
+              [
+                "step:resume",
+                "原音パスと確定した要求・操作ID"
+              ]
+            ],
+            "refs": [
+              "app_core/audio_memo_ui.py:232",
+              "app_core/audio_memo_service.py:580",
+              "app_core/audio_memo_service.py:645"
+            ]
+          },
+          {
+            "id": "resume",
+            "title": "ジョブを選択または新しく開始",
+            "detail": "失敗・中断から再試行するとき、同一の条件と完了区間を照合し、利用できるチェックポイントを引き継ぐ。",
+            "inputs": [
+              [
+                "transcription-job",
+                "既存ジョブIDと要求・状態"
+              ],
+              [
+                "transcription-checkpoint",
+                "開始元の条件と確定範囲・区間ハッシュ"
+              ],
+              [
+                "transcription-segment",
+                "旧ジョブの確定済み区間"
+              ]
+            ],
+            "outputs": [
+              [
+                "transcription-job",
+                "新しいジョブID・元ジョブID・メモとの対応"
+              ],
+              [
+                "local-worker",
+                "生成条件、再開位置と確定済み部分"
+              ]
+            ],
+            "refs": [
+              "app_core/audio_memo_service.py:613",
+              "app_core/audio_memo_service.py:645",
+              "app_core/transcription.py:636"
+            ]
+          },
+          {
+            "id": "sync",
+            "title": "終了した原文をメモへ取り込む",
+            "detail": "終了結果をジョブID別に控える。本文が編集済みならその本文を維持する。",
+            "inputs": [
+              [
+                "transcription-job",
+                "ジョブIDと終了状態"
+              ],
+              [
+                "transcription-segment",
+                "認識された時刻付き原文"
+              ],
+              [
+                "audio-memo",
+                "既存本文と編集有無"
+              ]
+            ],
+            "outputs": [
+              [
+                "audio-memo-original",
+                "ジョブID別の認識原文履歴"
+              ],
+              [
+                "audio-memo",
+                "現在のジョブ、原文、必要な場合のみ更新した本文"
+              ],
+              [
+                "display",
+                "認識結果とメモ状態"
+              ]
+            ],
+            "refs": [
+              "app_core/audio_memo_service.py:729",
+              "app_core/audio_memo_service.py:740"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "開始結果が不明",
+            "同一メモIDと開始操作IDで既存ジョブを照合する。"
+          ],
+          [
+            "再開の照合条件が違う",
+            "無効な区間は引き継がず、同じ音声を新しく処理するか状態を確認する。"
+          ]
+        ]
+      },
+      {
+        "id": "memo-edit-text",
+        "title": "録音メモの編集とTXT取得",
+        "summary": "メモの現在本文、ジョブ別認識原文、生成TXTを区別する。",
+        "screens": [
+          "23"
+        ],
+        "steps": [
+          {
+            "id": "display-note",
+            "title": "メモ本文と原音・記録を表示",
+            "detail": "メモの現在の版を取得し、原音や認識原文と並べる。",
+            "inputs": [
+              [
+                "audio-memo",
+                "メモの版・タイトル・本文"
+              ],
+              [
+                "audio-memo-wav",
+                "保存済み原音"
+              ],
+              [
+                "audio-memo-original",
+                "ジョブ別の認識原文"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "原音の再生、現在の本文、認識原文"
+              ],
+              [
+                "step:save",
+                "画面で確認した編集版とメモID"
+              ]
+            ],
+            "refs": [
+              "app_core/audio_memo_ui.py:240",
+              "app_core/audio_memo_service.py:486",
+              "app_core/audio_memo_service.py:514"
+            ]
+          },
+          {
+            "id": "save",
+            "title": "編集したタイトル・本文を保存",
+            "detail": "表示版を照合し、編集済みの本文を保存する。そこからTXTを反映する。",
+            "inputs": [
+              [
+                "user",
+                "修正した本文とタイトル"
+              ],
+              [
+                "audio-memo",
+                "現在保存している編集版"
+              ]
+            ],
+            "outputs": [
+              [
+                "audio-memo",
+                "保存した本文と更新版"
+              ],
+              [
+                "audio-memo-text",
+                "編集済み本文を反映したTXT"
+              ]
+            ],
+            "refs": [
+              "app_core/audio_memo_service.py:546",
+              "app_core/audio_memo_service.py:242"
+            ]
+          },
+          {
+            "id": "download",
+            "title": "本文または認識原文を取得",
+            "detail": "保存済みTXTや、時刻付き認識原文を用途に応じ生成して渡す。",
+            "inputs": [
+              [
+                "audio-memo-text",
+                "本文TXT"
+              ],
+              [
+                "transcription-segment",
+                "ジョブ区間の原文と時刻"
+              ],
+              [
+                "user",
+                "取得対象の選択"
+              ]
+            ],
+            "outputs": [
+              [
+                "local-output",
+                "メモ本文TXTまたは時刻付き認識原文"
+              ]
+            ],
+            "refs": [
+              "app_core/audio_memo_ui.py:296",
+              "app_core/audio_memo_ui.py:319",
+              "app_core/audio_memo_service.py:514"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "TXTの反映に失敗",
+            "原音と保存した本文を保持し、TXTだけ再生成できる。"
+          ],
+          [
+            "版が変更された",
+            "既存本文を上書きせず、履歴の再読み込みを求める。"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "article-english",
+    "title": "記事で英語・NotebookLM",
+    "summary": "読書計画と記事の版を固定し、外部生成の状態、PCに残した音声、選択した保存先への複写を分ける。",
+    "flows": [
+      {
+        "id": "article-plan-resources",
+        "title": "読書計画テンプレート・AI向け指示書を取得",
+        "summary": "設定欄の2つのMarkdownをブラウザーへ渡す。利用者が計画を作成し、用意したファイルは設定フォームから別に指定する。",
+        "screens": ["25"],
+        "steps": [
+          {"id":"provide-docs","title":"作成用のMarkdownを取得する","detail":"「接続と保存先」のダウンロードボタンを選ぶと、内蔵の見本またはAI向け指示書をUTF-8で取得できる。計画と出力先を設定する操作は別に行う。","inputs":[["user","取得するファイルを選択"],["article-plan-downloads","2つのMarkdown定数"]],"outputs":[["local-output","テンプレートまたはAI向け指示書の.md"],["step:prepare-plan","利用者が取得した見本・指示書"]],"refs":["app_core/article_english_templates.py:4","app_core/article_english_templates.py:20","app_core/article_english_ui.py:120","app_core/article_english_ui.py:126","app_core/article_english_ui.py:131"]},
+          {"id":"prepare-plan","title":"利用者が計画を作成する","detail":"見本の記事を差し替えるか、指示書を手動でAIに渡して作った計画を保存する。計画作成後は、アプリの設定欄にファイルのパスを入力できる。","inputs":[["step:provide-docs","編集する見本またはAI向け指示書"],["user","予定日、テーマ、英語記事の情報"]],"outputs":[["reading-plan","利用者が作成して設定欄から指定するUTF-8のMarkdown"]],"refs":["app_core/article_english_templates.py:4","app_core/article_english_templates.py:20","app_core/article_english_ui.py:136","docs/article-english.md:13"]}
+        ],
+        "branches": [["テンプレートを選ぶ","見本のDayブロック内の値を差し替え、読書計画を作る。"],["AI向け指示書を選ぶ","希望の期間・テーマなどを添えて利用者がAIに渡す。出力された計画本文をMarkdownとして保存する。"],["作成した計画を使う","「読書計画のMarkdown」にパスを指定して保存すると、読書予定を読み込む操作に進む。"]]
+      },
+      {
+        "id": "article-plan-load",
+        "title": "読書計画を選び日付の記事を表示",
+        "summary": "作成済みMarkdownのパス設定、読込、PC側にある最後の完全な控え、日付による表示を扱う。テンプレート・指示書の取得は別の操作図から確認できる。",
+        "screens": [
+          "25"
+        ],
+        "steps": [
+          {
+            "id": "choose",
+            "title": "計画と保存先を選ぶ",
+            "detail": "指定されたMarkdownを検査し、利用可能な計画と保存先を設定する。",
+            "inputs": [
+              [
+                "user",
+                "読書計画のパス・任意の出力先"
+              ],
+              [
+                "local-input",
+                "指定されたMarkdown"
+              ]
+            ],
+            "outputs": [
+              [
+                "article-settings",
+                "計画のパスと出力指定"
+              ],
+              [
+                "step:parse",
+                "選択された計画と検証済みの読込結果"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_ui.py:145",
+              "app_core/article_english.py:253",
+              "app_core/article_english.py:264"
+            ]
+          },
+          {
+            "id": "parse",
+            "title": "Markdownから予定を読む",
+            "detail": "日付・記事ID・URL・読む範囲を解析し、最後にエラーなく読み取れた予定をPCに控える。",
+            "inputs": [
+              [
+                "reading-plan",
+                "Dayブロック、記事リンクと読む範囲"
+              ],
+              [
+                "reading-plan-cache",
+                "同じファイルパスの最後の控え"
+              ]
+            ],
+            "outputs": [
+              [
+                "reading-plan-cache",
+                "全体を正常に読めた場合の予定スナップショット"
+              ],
+              [
+                "reading-plan-entry",
+                "解析した予定日と記事の組"
+              ],
+              [
+                "step:select",
+                "有効な読書予定と記事情報"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english.py:79",
+              "app_core/article_english.py:134",
+              "app_core/article_english.py:209"
+            ]
+          },
+          {
+            "id": "select",
+            "title": "日付から記事と保存版を選ぶ",
+            "detail": "予定から記事を選び、URL・範囲・抜粋から現在の版を決めて音声を照会する。",
+            "inputs": [
+              [
+                "user",
+                "表示する予定日"
+              ],
+              [
+                "article-excerpt",
+                "記事キーに対応する現在の抜粋"
+              ],
+              [
+                "article-audio-file",
+                "現在版と保存済みの音声索引"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "記事・予定日と利用できる形式別音声"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_ui.py:159",
+              "app_core/article_english_ui.py:422",
+              "app_core/article_english.py:65"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "指定先の計画を読めない",
+            "条件に合うPC上の計画の控え、または既に保存した音声を使用できる。"
+          ],
+          [
+            "予定日重複または同一IDに異なるURL・範囲",
+            "該当予定をエラーとし、有効な残りの予定と警告を表示する。"
+          ]
+        ]
+      },
+      {
+        "id": "article-connect",
+        "title": "NotebookLMの接続を準備",
+        "summary": "PC側で行うログイン操作と接続状態を、記事の資料・音声の流れから分ける。",
+        "screens": [
+          "25"
+        ],
+        "steps": [
+          {
+            "id": "launch",
+            "title": "接続ワーカーを開始",
+            "detail": "選択ブラウザーで接続を開始し、処理識別子を記録する。",
+            "inputs": [
+              [
+                "user",
+                "接続・再接続の要求、使用ブラウザー"
+              ]
+            ],
+            "outputs": [
+              [
+                "article-worker-job",
+                "接続ワーカーのIDと状態"
+              ],
+              [
+                "local-worker",
+                "接続要求と使用するブラウザー"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_ui.py:88",
+              "app_core/article_english.py:428",
+              "app_core/article_english_worker.py:74"
+            ]
+          },
+          {
+            "id": "connect",
+            "title": "接続結果を確認して画面へ返す",
+            "detail": "利用者がブラウザーでログインする。ワーカーは利用可能か確認し、接続状態を返す。",
+            "inputs": [
+              [
+                "browser",
+                "利用者が許可したログインの結果"
+              ],
+              [
+                "notebooklm",
+                "接続確認の応答"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "接続可否や再接続の案内"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_worker.py:74",
+              "app_core/article_english_worker.py:123",
+              "app_core/article_english_worker.py:127"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "接続を確認できない",
+            "接続の案内を表示する。既に保存してある音声はローカルライブラリーで照会できる。"
+          ]
+        ]
+      },
+      {
+        "id": "article-source-preview",
+        "title": "記事URL・抜粋を取り込んだ範囲を確認",
+        "summary": "版はURL・読む範囲・現在の抜粋で決まる。取り込んだ本文を利用者が確認できる。",
+        "screens": [
+          "25"
+        ],
+        "steps": [
+          {
+            "id": "save",
+            "title": "任意の抜粋を保存",
+            "detail": "記事キーに対する現在の抜粋として保存する。URLと範囲にもとづく記事キーと抜粋から対象版を選ぶ。",
+            "inputs": [
+              [
+                "article",
+                "記事ID・URL・読む範囲"
+              ],
+              [
+                "user",
+                "任意の入力本文"
+              ]
+            ],
+            "outputs": [
+              [
+                "article-excerpt",
+                "記事キーに対応する現在の抜粋"
+              ],
+              [
+                "step:preview",
+                "対象記事と選択する版"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_ui.py:207",
+              "app_core/article_english.py:65",
+              "app_core/article_english.py:270"
+            ]
+          },
+          {
+            "id": "preview",
+            "title": "NotebookLMに資料を渡す",
+            "detail": "利用者が確認を選んだ場合、対象記事のURLまたは保存した抜粋をソースとして取り込むか、既存ソースを照会する。",
+            "inputs": [
+              [
+                "user",
+                "取り込んだ本文の確認要求"
+              ],
+              [
+                "article",
+                "記事URLと範囲"
+              ],
+              [
+                "article-excerpt",
+                "現在の抜粋"
+              ],
+              [
+                "article-revision",
+                "版に対応している外部ソースの控え"
+              ]
+            ],
+            "outputs": [
+              [
+                "notebooklm",
+                "対象記事のURLまたは抜粋本文とソース取得要求"
+              ],
+              [
+                "article-revision",
+                "版に対応するノートブック・資料ID"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_ui.py:223",
+              "app_core/article_english_worker.py:147",
+              "app_core/article_english_worker.py:189",
+              "app_core/article_english_worker.py:236"
+            ]
+          },
+          {
+            "id": "show",
+            "title": "読めた本文の概要を表示",
+            "detail": "選択した版について、外部側が取り込んだ本文の長さと先頭部分を表示する。",
+            "inputs": [
+              [
+                "notebooklm",
+                "登録ソースから取得した本文"
+              ],
+              [
+                "article-worker-job",
+                "プレビュー要求に対応する版"
+              ],
+              [
+                "notebooklm-notebook",
+                "資料が属する外部ノートブック"
+              ],
+              [
+                "notebooklm-source",
+                "取得結果と選んだ資料の source ID"
+              ]
+            ],
+            "outputs": [
+              [
+                "article-worker-job",
+                "確認用の文字数と抜粋"
+              ],
+              [
+                "display",
+                "本文の文字数と先頭部分"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_worker.py:245",
+              "app_core/article_english_worker.py:256",
+              "app_core/article_english_ui.py:225"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "URLだけで意図した範囲を取り込めない",
+            "利用者が本文の抜粋を保存し、版を変えて確認できる。"
+          ]
+        ]
+      },
+      {
+        "id": "article-generate-audio",
+        "title": "記事から選択形式の英語音声を生成",
+        "summary": "対象記事のソース、生成タスク、音声を形式別に照合しPCへ保存する。",
+        "screens": [
+          "25"
+        ],
+        "steps": [
+          {
+            "id": "request",
+            "title": "記事版と要求形式を指定",
+            "detail": "選択した記事と版の対応・形式別状態を確認して、外部側に選択ソース1件と英語・形式を渡す。",
+            "inputs": [
+              [
+                "user",
+                "概要・詳細・議論から選んだ形式"
+              ],
+              [
+                "article-revision",
+                "版とNotebookLMノートブック・ソースID"
+              ],
+              [
+                "article-mode",
+                "形式の準備状態と既知のタスクID"
+              ]
+            ],
+            "outputs": [
+              [
+                "notebooklm",
+                "指定ノートブック・ソースID1件、言語en、形式と生成指示"
+              ],
+              [
+                "article-mode",
+                "受付照合用の資料・タスク情報、提出前のIDの控え"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_ui.py:257",
+              "app_core/article_english_worker.py:319",
+              "app_core/article_english_worker.py:348",
+              "app_core/article_english_worker.py:530"
+            ]
+          },
+          {
+            "id": "receive",
+            "title": "外部応答と音声を照合",
+            "detail": "外部のタスクIDと状態を比較し、取得できたデータは端末上で形式と内容を検査する。",
+            "inputs": [
+              [
+                "notebooklm",
+                "生成タスクID・処理状態・取得した音声データ"
+              ],
+              [
+                "article-mode",
+                "期待するノートブック・形式別タスクID"
+              ],
+              [
+                "notebooklm-task",
+                "外部で生成した音声タスクとその状態"
+              ]
+            ],
+            "outputs": [
+              [
+                "article-mode",
+                "確認したタスクIDと処理結果"
+              ],
+              [
+                "article-audio-file",
+                "検証済みのPC側音声と索引"
+              ],
+              [
+                "step:copy",
+                "PC側で確定した音声と対象版・形式"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_worker.py:370",
+              "app_core/article_english_worker.py:383",
+              "app_core/article_english.py:317"
+            ]
+          },
+          {
+            "id": "copy",
+            "title": "保存先に音声と一覧を出力",
+            "detail": "PC側で確認した音声を指定先へ複写し、対応する記事一覧を更新する。",
+            "inputs": [
+              [
+                "article-settings",
+                "指定された出力先"
+              ],
+              [
+                "reading-plan",
+                "表示する計画と記事"
+              ]
+            ],
+            "outputs": [
+              [
+                "article-audio-file",
+                "指定先の音声コピーと索引"
+              ],
+              [
+                "article-output-index",
+                "音声リンク付きの記事一覧Markdown"
+              ],
+              [
+                "display",
+                "再生可能か・指定先へ反映されたか"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english.py:498",
+              "app_core/article_english.py:509",
+              "app_core/article_english_worker.py:416"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "受付結果が不明",
+            "送る前に控えた外部ID・現在のタスクを照合。判別できない場合は利用者がStudioで確認し、当該形式だけ再依頼できる。"
+          ],
+          [
+            "PC保存後、指定先へのコピーが失敗",
+            "PC側音声を保持して再生でき、コピーだけ修復できる。"
+          ]
+        ]
+      },
+      {
+        "id": "article-copy-repair",
+        "title": "PCにある音声から保存先を修復",
+        "summary": "指定先の音声のみ欠落・不正な場合に、PC上の検証済み音声で再作成する。",
+        "screens": [
+          "25"
+        ],
+        "steps": [
+          {
+            "id": "compare",
+            "title": "保存済み音声を版・形式で照合",
+            "detail": "該当版と形式についてPCと指定先の音声を別々に検査し、どちらが利用可能か表示する。",
+            "inputs": [
+              [
+                "article-revision",
+                "対象版と音声名の幹"
+              ],
+              [
+                "article-audio-file",
+                "PCと指定先の音声・索引"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "再生可能な音声とコピー待ち"
+              ],
+              [
+                "step:repair",
+                "利用可能なPC側の音声・形式"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english.py:293",
+              "app_core/article_english_ui.py:249",
+              "app_core/article_english_ui.py:266"
+            ]
+          },
+          {
+            "id": "repair",
+            "title": "指定先へコピーし直す",
+            "detail": "利用者の修復要求で指定先の音声を再確認し、PC側の音声を基に出力する。",
+            "inputs": [
+              [
+                "user",
+                "保存先へコピー・修復の要求"
+              ],
+              [
+                "article-settings",
+                "現在の出力先"
+              ]
+            ],
+            "outputs": [
+              [
+                "article-audio-file",
+                "指定先に再作成した音声と索引"
+              ],
+              [
+                "article-output-index",
+                "更新した記事一覧"
+              ],
+              [
+                "article-mode",
+                "コピー確認の状態"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_ui.py:274",
+              "app_core/article_english_worker.py:450",
+              "app_core/article_english_worker.py:416"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "再試行でも書き込めない",
+            "PC側の音声を残し、保存先の確認を案内する。"
+          ]
+        ]
+      },
+      {
+        "id": "article-audio-import",
+        "title": "用意した音声を記事の版に手動で取り込む",
+        "summary": "外部生成を通さず選択記事に音声ファイルを割り当てる。",
+        "screens": [
+          "25"
+        ],
+        "steps": [
+          {
+            "id": "accept",
+            "title": "版と取り込む形式を指定",
+            "detail": "選択した記事・版・形式と、利用者がアップロードした音声を一時ジョブへ渡す。",
+            "inputs": [
+              [
+                "user",
+                "対象記事の版と音声形式の選択"
+              ],
+              [
+                "local-input",
+                "利用者が用意した音声ファイル"
+              ]
+            ],
+            "outputs": [
+              [
+                "article-worker-job",
+                "対象版・形式・検査用一時音声のパス"
+              ],
+              [
+                "local-worker",
+                "検査する音声と割り当て対象"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_ui.py:326",
+              "app_core/article_english.py:452"
+            ]
+          },
+          {
+            "id": "store",
+            "title": "音声を検証して保存・公開コピー",
+            "detail": "確認した音声をPC側へ保存し、指定先の音声・記事一覧へ反映を試みる。",
+            "inputs": [
+              [
+                "local-worker",
+                "検証済み音声、記事版・形式"
+              ],
+              [
+                "article-settings",
+                "音声の指定保存先"
+              ]
+            ],
+            "outputs": [
+              [
+                "article-audio-file",
+                "PC側音声と指定先コピー・索引"
+              ],
+              [
+                "article-mode",
+                "手動取り込みの結果"
+              ],
+              [
+                "article-output-index",
+                "更新した記事一覧"
+              ]
+            ],
+            "refs": [
+              "app_core/article_english_worker.py:467",
+              "app_core/article_english.py:317",
+              "app_core/article_english_worker.py:416"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "音声の実形式が不正、または対象版が変わった",
+            "他の版・形式の音声を変更せず、取込結果を確認する。"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "google-publications",
+    "title": "Google Sheets・Docsへの共有",
+    "summary": "Googleの接続と専用送信先を登録する。共有する期間・内容の確認と、外部への確定送信を独立に扱う。",
+    "flows": [
+      {
+        "id": "google-connection-setup",
+        "title": "Googleに接続し専用の共有先を登録",
+        "summary": "接続の許可と送信先登録を、学習内容を後で送信する操作から切り分ける。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "connect",
+            "title": "OAuthで接続を許可",
+            "detail": "クライアント設定を検査し、ブラウザーで利用者が許可した接続をPC側の暗号化された状態として保存する。",
+            "inputs": [
+              [
+                "local-input",
+                "OAuthクライアント設定JSON"
+              ],
+              [
+                "browser",
+                "ブラウザーで利用者が許可した認証結果"
+              ],
+              [
+                "user",
+                "Googleに接続する要求"
+              ]
+            ],
+            "outputs": [
+              [
+                "google-connection",
+                "暗号化保存した接続情報と接続ID"
+              ],
+              [
+                "display",
+                "認証結果と接続状態"
+              ]
+            ],
+            "refs": [
+              "app_core/google_share_ui.py:98",
+              "app_core/google_share_ui.py:109",
+              "app_core/google_sheets_client.py:335",
+              "app_core/google_sheets_client.py:352"
+            ]
+          },
+          {
+            "id": "register",
+            "title": "専用のSheets／Docs送信先を用意",
+            "detail": "Sheetsは接続時に、Docsは利用者が種別の送信先作成を選んだ時に登録する。ここで外部へ渡すのは作成と所有確認の情報。",
+            "inputs": [
+              [
+                "google-connection",
+                "接続ID・現在の登録先"
+              ],
+              [
+                "user",
+                "専用共有先の作成要求やDocsの日次／週次選択"
+              ],
+              [
+                "google-sheets",
+                "外部で発行された表と管理タブの識別子"
+              ],
+              [
+                "google-docs",
+                "外部で発行された文書IDと所有状態"
+              ]
+            ],
+            "outputs": [
+              [
+                "google-sheets",
+                "専用表作成・管理タブ・所有マーカーの要求"
+              ],
+              [
+                "google-docs",
+                "選択した種別の専用文書作成・所有マーカーの要求"
+              ],
+              [
+                "google-connection",
+                "Google発行の送信先識別子"
+              ],
+              [
+                "display",
+                "利用可能な専用共有先との接続表示"
+              ],
+              [
+                "google-spreadsheet",
+                "Sheetsの専用表作成・登録（対象モードで使う）"
+              ]
+            ],
+            "refs": [
+              "app_core/google_share_ui.py:110",
+              "app_core/google_sheets_client.py:480",
+              "app_core/consultation_report_ui.py:102",
+              "app_core/consultation_report_service.py:252"
+            ]
+          },
+          {
+            "id": "disconnect",
+            "title": "このPCでの接続を解除",
+            "detail": "未完了の共有が無いことを確認し、このPCの暗号化された接続情報を消す。送信先や外部にある掲載内容を削除する操作は行わない。",
+            "inputs": [
+              [
+                "user",
+                "接続を解除する要求と確認"
+              ],
+              [
+                "sheets-pending",
+                "Sheets送信の保留状態"
+              ],
+              [
+                "docs-pending",
+                "Docs送信の保留状態"
+              ]
+            ],
+            "outputs": [
+              [
+                "google-connection",
+                "ローカルの接続登録を解除"
+              ],
+              [
+                "display",
+                "解除または未完了共有の案内"
+              ]
+            ],
+            "refs": [
+              "app_core/google_share_ui.py:125",
+              "app_core/google_sheets_client.py:321"
+            ],
+            "when": "解除を明示的に確認"
+          }
+        ],
+        "branches": [
+          [
+            "保留中の送信がある",
+            "照合に使う接続を保持し、接続解除を保留する。"
+          ],
+          [
+            "共有先作成の結果が不明",
+            "外部に重複して作成せず、送信先の確認を求める。"
+          ]
+        ]
+      },
+      {
+        "id": "sheets-preview",
+        "title": "Sheetsで共有する表をプレビュー",
+        "summary": "通常セッションと分類から比較期間・対象項目の固定プレビューを作る。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "select",
+            "title": "期間と項目を指定",
+            "detail": "日付と期間、明細、学習メモ、任意の相談メモを選ぶ。",
+            "inputs": [
+              [
+                "user",
+                "対象期間、明細・本文の選択、任意の相談メモ"
+              ],
+              [
+                "sheets-preferences",
+                "前回の項目選択"
+              ]
+            ],
+            "outputs": [
+              [
+                "step:build",
+                "プレビュー条件と入力した相談メモ"
+              ]
+            ],
+            "refs": [
+              "app_core/google_share_ui.py:203"
+            ]
+          },
+          {
+            "id": "build",
+            "title": "対象の正本を固定して表に変換",
+            "detail": "同じ長さの前期間も読み、通常セッション・分類を比較表と当期表に整形する。判定に使った正本の版が変わっていないことを確認する。",
+            "inputs": [
+              [
+                "session",
+                "通常の学習セッション"
+              ],
+              [
+                "category",
+                "学習カテゴリの定義"
+              ],
+              [
+                "material",
+                "教材分類のID・表示名"
+              ]
+            ],
+            "outputs": [
+              [
+                "sheets-snapshot",
+                "snapshot_id、期間・項目、日別・分類別・任意明細などの表"
+              ],
+              [
+                "sheets-preferences",
+                "使用した項目の既定値"
+              ],
+              [
+                "display",
+                "送る予定の表と範囲・送信先の確認欄"
+              ]
+            ],
+            "refs": [
+              "app_core/google_share_snapshot.py:110",
+              "app_core/google_share_snapshot.py:243",
+              "app_core/google_share_snapshot.py:332",
+              "app_core/google_share_ui.py:217"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "読込中に正本の版が変わった／不明な形式があった",
+            "不完全なプレビューで送信せず、再作成または整合性確認へ進む。"
+          ],
+          [
+            "明細を選ばない",
+            "学習メモを選んでいても本文を送信表へ含めない。"
+          ]
+        ]
+      },
+      {
+        "id": "sheets-publish",
+        "title": "Sheetsへ送信し結果を照合",
+        "summary": "送信前に専用の送信先と内容を固定し、応答が不明な場合は表のmanifestと照合する。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "queue",
+            "title": "承認した内容を送信保留にする",
+            "detail": "画面内のプレビューと送信先の承認を確認し、操作ID・固定版・宛先を先に保存する。",
+            "inputs": [
+              [
+                "user",
+                "プレビューと登録した送信先の承認"
+              ],
+              [
+                "sheets-snapshot",
+                "確認した共有表の固定版"
+              ],
+              [
+                "google-connection",
+                "接続ID・登録先spreadsheet ID"
+              ]
+            ],
+            "outputs": [
+              [
+                "sheets-pending",
+                "操作ID・固定内容・payload hash・宛先"
+              ],
+              [
+                "step:send",
+                "承認済み保留の識別子"
+              ]
+            ],
+            "refs": [
+              "app_core/google_share_ui.py:226",
+              "app_core/google_share_service.py:177",
+              "app_core/google_share_service.py:205"
+            ]
+          },
+          {
+            "id": "send",
+            "title": "専用表の管理タブを更新",
+            "detail": "所有者・管理タブを確認して固定の表とmanifestを反映する。自分で追加した別タブは保持する。",
+            "inputs": [
+              [
+                "sheets-pending",
+                "送信先ID・固定した表・同一性情報"
+              ],
+              [
+                "google-connection",
+                "登録された接続と送信先"
+              ],
+              [
+                "google-sheets",
+                "専用表と管理タブの照合結果"
+              ],
+              [
+                "google-spreadsheet",
+                "対象のスプレッドシートIDと所有マーカー"
+              ],
+              [
+                "google-sheet",
+                "役割に対応する外部管理タブのID"
+              ]
+            ],
+            "outputs": [
+              [
+                "google-sheets",
+                "期間・項目に対応する管理タブの表とmanifest"
+              ],
+              [
+                "sheets-manifest",
+                "送信ID・payload hash・期間等の外部照合情報"
+              ],
+              [
+                "google-sheet",
+                "日次・分類別の管理タブへ確定した表を保存"
+              ]
+            ],
+            "refs": [
+              "app_core/google_sheets_client.py:447",
+              "app_core/google_sheets_client.py:545",
+              "app_core/google_share_ui.py:230"
+            ]
+          },
+          {
+            "id": "reconcile",
+            "title": "結果確認・同じ内容の再送を扱う",
+            "detail": "現在のmanifestと保存済み送信内容を比べる。成功を確定したら履歴へ記録し、保留を空にする。",
+            "inputs": [
+              [
+                "user",
+                "結果確認または同じ内容の再送の選択"
+              ],
+              [
+                "sheets-pending",
+                "未解決の操作ID・snapshot_id・payload hash"
+              ],
+              [
+                "sheets-manifest",
+                "外部から読み取った公開内容の識別子"
+              ]
+            ],
+            "outputs": [
+              [
+                "sheets-publication",
+                "確認できた成功の操作ID・公開日時・宛先"
+              ],
+              [
+                "sheets-pending",
+                "成功時はnull、確認できなければ状態と同じ固定内容"
+              ],
+              [
+                "display",
+                "確定結果と続行できる操作"
+              ]
+            ],
+            "refs": [
+              "app_core/google_share_ui.py:180",
+              "app_core/google_share_service.py:159",
+              "app_core/google_share_service.py:213",
+              "app_core/google_share_service.py:230"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "通信結果が不明",
+            "現在の正本から再生成せず、保存した送信内容を保持する。"
+          ],
+          [
+            "別の送信先や違う内容",
+            "既存の保留を維持し、同じ宛先・内容での照合を求める。"
+          ]
+        ]
+      },
+      {
+        "id": "docs-report-preview",
+        "title": "日次・週次のGoogle Docs相談レポートを作る",
+        "summary": "通常ログの比較とざっくり時間、任意の教材引き継ぎをレポートへまとめる。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "select",
+            "title": "日次・週次と掲載項目を決める",
+            "detail": "対象日、任意に掲載する資料リンク、再開メモ、学習メモ、相談メモを指定する。",
+            "inputs": [
+              [
+                "user",
+                "レポート種別・期間・教材と各掲載項目"
+              ],
+              [
+                "material",
+                "選択可能な教材ID・表示名"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "選択対象の教材・項目"
+              ],
+              [
+                "step:build",
+                "利用者の掲載条件と任意の相談メモ"
+              ]
+            ],
+            "refs": [
+              "app_core/consultation_report_ui.py:121",
+              "app_core/consultation_report_ui.py:127"
+            ]
+          },
+          {
+            "id": "build",
+            "title": "時間と教材情報から文章にする",
+            "detail": "通常ログのスナップショットに対象・比較期間のざっくり時間を加算する。選択した教材情報だけ添付して文書本文を固定する。",
+            "inputs": [
+              [
+                "session",
+                "通常セッションの対象・比較期間データ"
+              ],
+              [
+                "rough-row",
+                "日ごとのざっくり記録の時間"
+              ],
+              [
+                "learning-context",
+                "選択した教材の再開メモ・資料"
+              ]
+            ],
+            "outputs": [
+              [
+                "docs-report",
+                "レポートID、元の集計ID、本文と掲載条件"
+              ],
+              [
+                "display",
+                "固定された送信用プレビュー"
+              ],
+              [
+                "local-output",
+                "希望時に取得する相談レポートのテキスト"
+              ]
+            ],
+            "refs": [
+              "app_core/consultation_report_service.py:117",
+              "app_core/consultation_report_service.py:132",
+              "app_core/consultation_report_service.py:211",
+              "app_core/consultation_report_ui.py:137",
+              "app_core/consultation_report_ui.py:40"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "選択した教材が削除された",
+            "本文を作成せず、共有教材の選び直しを求める。"
+          ],
+          [
+            "Googleに未接続",
+            "固定プレビューやローカルのテキスト取得を利用できる。"
+          ]
+        ]
+      },
+      {
+        "id": "docs-report-publish",
+        "title": "相談レポートをDocsへ送信し確認",
+        "summary": "固定した本文と専用文書を保留し、文書の版とマーカーで送信の成否を判断する。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "queue",
+            "title": "文書IDと本文を固定",
+            "detail": "利用者が見たプレビューと日次・週次の送信先を照合し、固定内容を先に保留する。",
+            "inputs": [
+              [
+                "user",
+                "レポート本文と送信先の承認"
+              ],
+              [
+                "docs-report",
+                "固定プレビュー、レポートID、条件"
+              ],
+              [
+                "docs-destination",
+                "日次または週次のdocument_id"
+              ]
+            ],
+            "outputs": [
+              [
+                "docs-pending",
+                "操作ID・文書ID・本文・payload hash"
+              ],
+              [
+                "step:send",
+                "確認した送信操作"
+              ]
+            ],
+            "refs": [
+              "app_core/consultation_report_ui.py:146",
+              "app_core/consultation_report_ui.py:155",
+              "app_core/consultation_report_service.py:300"
+            ]
+          },
+          {
+            "id": "send",
+            "title": "外部文書を確認して本文を書き込む",
+            "detail": "アプリ所有の専用文書で本文と現在の版を検査し、版一致を条件に本文・公開マーカーを書き込む。",
+            "inputs": [
+              [
+                "docs-pending",
+                "送信先・固定した本文とハッシュ"
+              ],
+              [
+                "google-docs",
+                "外部の文書の版・本文・名前付き範囲"
+              ]
+            ],
+            "outputs": [
+              [
+                "google-docs",
+                "版の条件付き更新、承認した本文と公開マーカー"
+              ],
+              [
+                "docs-publication-marker",
+                "外部保存したレポートID・payload hash・本文ハッシュ"
+              ]
+            ],
+            "refs": [
+              "app_core/google_docs_client.py:167",
+              "app_core/google_docs_client.py:235",
+              "app_core/google_docs_client.py:277",
+              "app_core/consultation_report_service.py:324"
+            ]
+          },
+          {
+            "id": "reconcile",
+            "title": "外部結果を照合して履歴へ回す",
+            "detail": "同じ文書と公開内容が確認できれば成功履歴へ記録し、保留を空にする。確認と同一内容の再送は別の選択。",
+            "inputs": [
+              [
+                "user",
+                "送信済みの確認または同じ内容の再送"
+              ],
+              [
+                "docs-pending",
+                "固定済み操作・文書・送信内容"
+              ],
+              [
+                "docs-publication-marker",
+                "外部で確認できる公開内容の識別子"
+              ]
+            ],
+            "outputs": [
+              [
+                "docs-publication",
+                "確定した成功履歴と日次／週次の最新結果"
+              ],
+              [
+                "docs-pending",
+                "未完了の状態または成功時のnull"
+              ],
+              [
+                "display",
+                "送信結果確認と次の操作"
+              ]
+            ],
+            "refs": [
+              "app_core/consultation_report_ui.py:63",
+              "app_core/consultation_report_service.py:272",
+              "app_core/consultation_report_service.py:310"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "外部本文が編集されている／外部版が変わった",
+            "その文書を上書きせず、送信結果と文書を確認する。"
+          ],
+          [
+            "通信結果が不明",
+            "外部公開マーカーを確認する。保留の同じ本文を維持する。"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "consultation-proposals",
+    "title": "教材の引き継ぎ・相談提案の取り込み",
+    "summary": "外部相談の返答は利用者が持ち込み、提案箱で確認する。採用先と採用取消の条件を図でたどる。",
+    "flows": [
+      {
+        "id": "learning-context-edit",
+        "title": "教材の資料リンク・再開メモを更新",
+        "summary": "教材マスタのIDに対応する、資料と次回再開時のメモを保存する。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "read",
+            "title": "教材を選んで現在内容を開く",
+            "detail": "教材の候補と既存リンク・メモを確認し、比較する版を取得する。",
+            "inputs": [
+              [
+                "material",
+                "教材IDと表示名"
+              ],
+              [
+                "learning-context",
+                "教材別の再開メモと版"
+              ],
+              [
+                "learning-resource",
+                "既存の資料リンク"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "選んだ教材、現在のリンクとメモ"
+              ],
+              [
+                "step:save",
+                "選択教材と確認した版"
+              ]
+            ],
+            "refs": [
+              "app_core/learning_context_ui.py:117",
+              "app_core/learning_context_service.py:169"
+            ]
+          },
+          {
+            "id": "save",
+            "title": "リンクとメモを更新",
+            "detail": "教材と確認した版の整合を検査し、既存リンクIDを引き継ぎ、新規リンクにIDを発行する。",
+            "inputs": [
+              [
+                "user",
+                "保存するURL・リンク名・再開メモ"
+              ],
+              [
+                "material",
+                "保存時点で存在する教材ID"
+              ],
+              [
+                "learning-context",
+                "書き込み時の対象ファイルの版"
+              ]
+            ],
+            "outputs": [
+              [
+                "learning-context",
+                "教材別の再開メモ・保存時刻"
+              ],
+              [
+                "learning-resource",
+                "教材IDとリンクIDごとのリンク情報"
+              ],
+              [
+                "operation",
+                "教材引き継ぎを更新した操作"
+              ],
+              [
+                "display",
+                "保存または確認エラー"
+              ]
+            ],
+            "refs": [
+              "app_core/learning_context_ui.py:231",
+              "app_core/learning_context_service.py:181",
+              "app_core/learning_context_service.py:199"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "他の画面で内容が更新された／教材を選べなくなった",
+            "既存の情報を保持し、現在の内容を確認してから変更を確定する。"
+          ]
+        ]
+      },
+      {
+        "id": "proposal-import",
+        "title": "外部相談の返答を提案箱へ取り込む",
+        "summary": "`source.report_id` 等は利用者が手で渡す出典。返答を直接アプリの計画や教材へ適用しない。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "review",
+            "title": "貼り付けた提案を検査",
+            "detail": "利用者が書いた本文や外部相談から貼り付けた提案を解析し、候補の出典・本文・対象を表示する。",
+            "inputs": [
+              [
+                "clipboard",
+                "利用者が貼り付けた提案JSON"
+              ],
+              [
+                "user",
+                "手書きの提案・出典メモや元レポートID"
+              ],
+              [
+                "proposal",
+                "現在の提案箱の版"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "出典・提案本文・反映候補と検査結果"
+              ],
+              [
+                "step:import",
+                "検査済みの提案と確認した提案箱の版"
+              ]
+            ],
+            "refs": [
+              "app_core/consultation_proposal_ui.py:123",
+              "app_core/consultation_proposal_ui.py:148",
+              "app_core/consultation_proposal_contract.py:216"
+            ]
+          },
+          {
+            "id": "import",
+            "title": "確認した提案を採否待ちで保存",
+            "detail": "確認した版と既存提案IDを比べ、新規のみ提案箱へ保存する。",
+            "inputs": [
+              [
+                "user",
+                "候補を提案箱に保存する確認"
+              ],
+              [
+                "proposal",
+                "既存提案・版"
+              ]
+            ],
+            "outputs": [
+              [
+                "proposal",
+                "出典・原文・候補対象を持つ未確認提案"
+              ],
+              [
+                "display",
+                "追加数と重複した件数"
+              ]
+            ],
+            "refs": [
+              "app_core/consultation_proposal_ui.py:175",
+              "app_core/consultation_proposal_service.py:89",
+              "app_core/consultation_proposal_contract.py:109"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "出典と提案内容が同一",
+            "同じ提案IDの保存済み項目を維持し、重複として報告する。"
+          ],
+          [
+            "不正形式・提案箱の版が変わった",
+            "提案を保存せず、入力または最新の提案箱を確認する。"
+          ]
+        ]
+      },
+      {
+        "id": "proposal-apply",
+        "title": "提案の反映前後を確認し採用",
+        "summary": "採否を選ぶ操作と、選択教材の再開メモまたは日別の相談メモへの適用を分ける。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "plan",
+            "title": "反映先を選び採用内容を比較",
+            "detail": "提案箱と選択した適用先の版を読み、変更前後を表示する。教材と日別計画の片方を選ぶ。",
+            "inputs": [
+              [
+                "proposal",
+                "提案ID・原文・採否と版"
+              ],
+              [
+                "learning-context",
+                "教材の既存再開メモ"
+              ],
+              [
+                "day-plan",
+                "選択日の計画と既存メモ"
+              ],
+              [
+                "user",
+                "採用する文・教材または日付の選択"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "採用内容と前後の値、選んだ反映先"
+              ],
+              [
+                "step:apply",
+                "提案ID・固定した採用候補・確認済みの版"
+              ]
+            ],
+            "refs": [
+              "app_core/consultation_proposal_ui.py:279",
+              "app_core/consultation_proposal_service.py:137",
+              "app_core/consultation_proposal_service.py:171"
+            ]
+          },
+          {
+            "id": "apply",
+            "title": "確定した反映と履歴を保存",
+            "detail": "確認した版を再照合し、反映先のJSONと提案箱の適用履歴を同じ操作で確定する。",
+            "inputs": [
+              [
+                "user",
+                "プレビューされた反映を採用する操作"
+              ],
+              [
+                "proposal",
+                "採用可能な状態と版"
+              ],
+              [
+                "material",
+                "対象が教材の場合は現在も有効な教材ID"
+              ]
+            ],
+            "outputs": [
+              [
+                "learning-context",
+                "教材を選んだ場合の再開メモ"
+              ],
+              [
+                "plan-consultation-memo",
+                "日付を選んだ場合の提案ID付き相談メモ"
+              ],
+              [
+                "proposal-application",
+                "採用操作ID・対象・変更前・反映後の版"
+              ],
+              [
+                "proposal",
+                "採用状態"
+              ],
+              [
+                "operation",
+                "提案箱と反映先を同時に保存する操作"
+              ]
+            ],
+            "refs": [
+              "app_core/consultation_proposal_ui.py:298",
+              "app_core/consultation_proposal_service.py:214",
+              "app_core/consultation_proposal_service.py:243"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "教材または日別計画が確認後に更新された",
+            "変更先と提案箱を維持し、最新内容で採用を確認し直す。"
+          ],
+          [
+            "保留・却下など状態だけを選んだ",
+            "提案箱の状態のみを更新し、教材や計画へ反映しない。"
+          ]
+        ]
+      },
+      {
+        "id": "proposal-revert",
+        "title": "提案の採用を取り消す",
+        "summary": "採用時に記録した以前の値を調べ、採用後に追記された変更がない場合に元へ戻す。",
+        "screens": [
+          "97"
+        ],
+        "steps": [
+          {
+            "id": "review",
+            "title": "採用記録と現在の対象を照合",
+            "detail": "採用操作が作った変更後の版と今の対象を比べ、戻したときの差を表示する。",
+            "inputs": [
+              [
+                "proposal-application",
+                "過去の反映先・以前の値・変更後の版"
+              ],
+              [
+                "learning-context",
+                "対象が教材の場合の現在値"
+              ],
+              [
+                "day-plan",
+                "対象が日別メモの場合の現在値"
+              ],
+              [
+                "user",
+                "取り消す提案の指定"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "現在と戻す内容の比較"
+              ],
+              [
+                "step:rollback",
+                "状態を照合した取消候補と対象の版"
+              ]
+            ],
+            "refs": [
+              "app_core/consultation_proposal_ui.py:198",
+              "app_core/consultation_proposal_service.py:286"
+            ]
+          },
+          {
+            "id": "rollback",
+            "title": "反映前の値へ戻して取消を記録",
+            "detail": "取消の確認を受け、対象を戻す操作とInboxの変更を一緒に確定する。採用履歴に取消日時と操作IDを残す。",
+            "inputs": [
+              [
+                "user",
+                "取消内容の確認"
+              ],
+              [
+                "proposal",
+                "取消できる採用済み状態と現在の版"
+              ]
+            ],
+            "outputs": [
+              [
+                "learning-context",
+                "採用前の教材情報、または対象項目の削除"
+              ],
+              [
+                "plan-consultation-memo",
+                "採用前の日別計画内の相談メモ"
+              ],
+              [
+                "proposal-application",
+                "取消の日時と別の操作ID"
+              ],
+              [
+                "proposal",
+                "取消済みの状態"
+              ],
+              [
+                "operation",
+                "対象ファイルを戻した取消操作"
+              ]
+            ],
+            "refs": [
+              "app_core/consultation_proposal_ui.py:296",
+              "app_core/consultation_proposal_service.py:329"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "採用後に反映先が変更された",
+            "現在の内容を維持し、以前の値による上書きは行わない。"
+          ]
+        ]
+      },
+      {
+        "id": "daily-consultation-readback",
+        "title": "日別計画に採用済みの相談メモを表示",
+        "summary": "データエクスポート側の採用処理で保存したメモを、今日の記録・計画の対象日から読み出す。",
+        "screens": [
+          "09"
+        ],
+        "steps": [
+          {
+            "id": "read",
+            "title": "対象日の日別計画からメモを取得",
+            "detail": "日別計画の相対パスを確かめ、保存されている相談メモのID・本文・採用日時を確認する。",
+            "inputs": [
+              [
+                "day",
+                "対象日"
+              ],
+              [
+                "day-plan",
+                "対象日の保存済みの日別計画"
+              ],
+              [
+                "plan-consultation-memo",
+                "consultation_memos の proposal_id、title、text、adopted_at"
+              ]
+            ],
+            "outputs": [
+              [
+                "display",
+                "採用済みのメモ・タイトル・採用日時"
+              ]
+            ],
+            "refs": [
+              "pages/09_今日の学習プラン.py:514",
+              "app_core/consultation_proposal_ui.py:350"
+            ]
+          }
+        ],
+        "branches": [
+          [
+            "メモがない、または記録形式が不正",
+            "空の表示またはエラーを出す。表示時に日別計画を書き換えない。"
+          ]
+        ]
+      }
+    ]
+  }
+]

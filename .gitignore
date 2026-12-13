@@ -27,6 +27,9 @@ reminders.json
 transcription_data/
 ocr_data/
 data/
+# Design diagram data definitions
+!/docs/design/v1.0/PROLOAG-*/source/data/
+!/docs/design/v1.0/PROLOAG-*/source/overview/data/
 logs/
 backups/
 integrity_check/

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC側音声・指定先コピー・手動取り込み | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/peripheral.html">録音・メディア</a></nav><header class="intro"><h1>PC側音声・指定先コピー・手動取り込み</h1><p>形式の処理結果に加え、実ファイルを検査して再生・修復・取り込みの可否を判断する。</p><span class="count-line">4 状態 · 8 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>PC側ArticleEnglish/audioと指定出力先にある記事版・形式の音声ファイルと .proloag-audio.json。手動取込一時ファイルはArticleEnglish/uploads。</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-25">記事で英語</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="missing">当該版・形式の有効な音声なし</option><option value="spooled">手動取込の一時音声を受付</option><option value="pc-only">PC側で再生できる</option><option value="published">指定先にも音声が存在</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="PC側音声・指定先コピー・手動取り込みの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="missing" data-to="pc-only" data-types="external"
+      aria-label="01 外部から完成音声を取り込む" class="graph-edge normal"><title>01 外部から完成音声を取り込む</title>
+      <path class="hit" d="M 245.5 300 Q 560 300 869.5 299.99999999999994"/><path class="curve" d="M 245.5 300 Q 560 300 869.5 299.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="533.75" y="290" width="50" height="20" rx="6"/><text class="edge-num" x="558.75" y="304">01</text></a><a href="#t-02" data-graph-edge data-from="missing" data-to="spooled" data-types="user"
+      aria-label="02 手動で音声ファイルを選ぶ" class="graph-edge normal"><title>02 手動で音声ファイルを選ぶ</title>
+      <path class="hit" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123"/><path class="curve" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123" marker-end="url(#arrow-normal)"/>
+      <rect x="351.85294385157147" y="203.11733609752966" width="50" height="20" rx="6"/><text class="edge-num" x="376.85294385157147" y="217.11733609752966">02</text></a><a href="#t-03" data-graph-edge data-from="spooled" data-to="pc-only" data-types="worker"
+      aria-label="03 一時音声を検証してPCへ保存" class="graph-edge normal"><title>03 一時音声を検証してPCへ保存</title>
+      <path class="hit" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994"/><path class="curve" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="735.0892857142857" y="183.74999999999997" width="50" height="20" rx="6"/><text class="edge-num" x="760.0892857142857" y="197.74999999999997">03</text></a><a href="#t-04" data-graph-edge data-from="spooled" data-to="missing" data-types="worker"
+      aria-label="04 取り込みに失敗" class="graph-edge normal"><title>04 取り込みに失敗</title>
+      <path class="hit" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267"/><path class="curve" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267" marker-end="url(#arrow-normal)"/>
+      <rect x="313.1470561484284" y="166.88266390247034" width="50" height="20" rx="6"/><text class="edge-num" x="338.1470561484284" y="180.88266390247034">04</text></a><a href="#t-05" data-graph-edge data-from="pc-only" data-to="published" data-types="recovery"
+      aria-label="05 指定先にコピーして一覧を更新" class="graph-edge recovery"><title>05 指定先にコピーして一覧を更新</title>
+      <path class="hit" d="M 878.5655773612667 327.99999999999994 Q 745.00794775071 371.2653278049407 604.0067517310274 477"/><path class="curve" d="M 878.5655773612667 327.99999999999994 Q 745.00794775071 371.2653278049407 604.0067517310274 477" marker-end="url(#arrow-recovery)"/>
+      <rect x="718.1470561484285" y="376.8826639024703" width="50" height="20" rx="6"/><text class="edge-num" x="743.1470561484285" y="390.8826639024703">05</text></a><a href="#t-06" data-graph-edge data-from="pc-only" data-to="pc-only" data-types="worker"
+      aria-label="06 指定先にコピーできない" class="graph-edge normal"><title>06 指定先にコピーできない</title>
+      <path class="hit" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994"/><path class="curve" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="940" y="212.99999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="965" y="226.99999999999994">06</text></a><a href="#t-07" data-graph-edge data-from="published" data-to="published" data-types="blocked"
+      aria-label="07 同形式の手動上書きを試す" class="graph-edge blocked"><title>07 同形式の手動上書きを試す</title>
+      <path class="hit" d="M 528.0000000000001 538 C 501.0000000000001 602 619.0000000000001 602 592.0000000000001 538"/><path class="curve" d="M 528.0000000000001 538 C 501.0000000000001 602 619.0000000000001 602 592.0000000000001 538" marker-end="url(#arrow-blocked)"/>
+      <rect x="535.0000000000001" y="577" width="50" height="20" rx="6"/><text class="edge-num" x="560.0000000000001" y="591">07</text></a><a href="#t-08" data-graph-edge data-from="published" data-to="pc-only" data-types="system"
+      aria-label="08 指定先が利用できなくなった" class="graph-edge normal"><title>08 指定先が利用できなくなった</title>
+      <path class="hit" d="M 646.4344226387335 482 Q 779.99205224929 438.7346721950593 920.9932482689727 332.99999999999994"/><path class="curve" d="M 646.4344226387335 482 Q 779.99205224929 438.7346721950593 920.9932482689727 332.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="756.8529438515716" y="413.1173360975297" width="50" height="20" rx="6"/><text class="edge-num" x="781.8529438515716" y="427.1173360975297">08</text></a></g><g class="graph-nodes"><a href="#s-missing" data-graph-node data-state="missing" class="graph-node g-derived" aria-label="当該版・形式の有効な音声なし 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="292"><tspan x="155" dy="0">当該版・形式の有効な音声</tspan><tspan x="155" dy="16">なし</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-spooled" data-graph-node data-state="spooled" class="graph-node g-process" aria-label="手動取込の一時音声を受付 実行中">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="88"><tspan x="559.9999999999999" dy="0">手動取込の一時音声を受付</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">実行中</text></a><a href="#s-pc-only" data-graph-node data-state="pc-only" class="graph-node g-derived" aria-label="PC側で再生できる 派生判定">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">PC側で再生できる</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">派生判定</text></a><a href="#s-published" data-graph-node data-state="published" class="graph-node g-derived" aria-label="指定先にも音声が存在 派生判定">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">指定先にも音声が存在</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="missing" data-to="pc-only" data-trigger="external">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 外部から完成音声を取り込む<br><span class="trigger external">外部サービス</span></th>
+      <td><a href="#s-missing">当該版・形式の有効な音声なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pc-only">PC側で再生できる</a></td>
+      <td>生成済みタスクの音声が取得でき、実形式・内容を検証できる</td><td>PCへ保存し索引を作る。</td><td class="refs"><code>app_core/article_english_worker.py:383</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-copy-repair.html">PCにある音声から保存先を修復</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-02" data-transition data-from="missing" data-to="spooled" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 手動で音声ファイルを選ぶ<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-missing">当該版・形式の有効な音声なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-spooled">手動取込の一時音声を受付</a></td>
+      <td>当該版・形式に検証できる音声がなく、入力を受理できる</td><td>現在のジョブに対応する一時音声を控える。</td><td class="refs"><code>app_core/article_english_ui.py:326</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-copy-repair.html">PCにある音声から保存先を修復</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-03" data-transition data-from="spooled" data-to="pc-only" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 一時音声を検証してPCへ保存<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-spooled">手動取込の一時音声を受付</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pc-only">PC側で再生できる</a></td>
+      <td>一時ファイルの場所・記事版・形式・内容が一致</td><td>PC側の音声と索引に入れ、取込一時音声を片づける。</td><td class="refs"><code>app_core/article_english_worker.py:467</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-copy-repair.html">PCにある音声から保存先を修復</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-04" data-transition data-from="spooled" data-to="missing" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 取り込みに失敗<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-spooled">手動取込の一時音声を受付</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-missing">当該版・形式の有効な音声なし</a></td>
+      <td>対象版が変わった、または検証した結果、実形式・入力が適合しない</td><td>許可された一時ファイルはfinallyで片づけ、別版の音声に影響させない。</td><td class="refs"><code>app_core/article_english_worker.py:478</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-copy-repair.html">PCにある音声から保存先を修復</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-05" data-transition data-from="pc-only" data-to="published" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 指定先にコピーして一覧を更新<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-pc-only">PC側で再生できる</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-published">指定先にも音声が存在</a></td>
+      <td>保存先へ検証済みPC側音声を複写できる</td><td>指定先の索引・一覧に反映する。</td><td class="refs"><code>app_core/article_english.py:498</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-copy-repair.html">PCにある音声から保存先を修復</a></div></td></tr><tr id="t-06" data-transition data-from="pc-only" data-to="pc-only" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 指定先にコピーできない<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-pc-only">PC側で再生できる</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pc-only">PC側で再生できる</a></td>
+      <td>アクセス・保存先等に問題がある</td><td>PC側音声を保持し、再生や修復ができる。</td><td class="refs"><code>app_core/article_english_worker.py:422</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-copy-repair.html">PCにある音声から保存先を修復</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-07" data-transition data-from="published" data-to="published" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 同形式の手動上書きを試す<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-published">指定先にも音声が存在</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-published">指定先にも音声が存在</a></td>
+      <td>すでに有効な音声がPC側か指定先にある</td><td>同じ版の音声を保持し、取り込む形式を確認してもらう。</td><td class="refs"><code>app_core/article_english_worker.py:484</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-copy-repair.html">PCにある音声から保存先を修復</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-08" data-transition data-from="published" data-to="pc-only" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 指定先が利用できなくなった<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-published">指定先にも音声が存在</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pc-only">PC側で再生できる</a></td>
+      <td>指定先を検証できないが、PC側の音声は残る</td><td>PC再生とコピー修復を案内する。</td><td class="refs"><code>app_core/article_english_ui.py:257</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-copy-repair.html">PCにある音声から保存先を修復</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-missing" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>missing</code></span></div><h3>当該版・形式の有効な音声なし</h3><p>PC側と指定先のどちらにも検証を通った音声が無い。</p></article><article id="s-spooled" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>spooled</code></span></div><h3>手動取込の一時音声を受付</h3><p>現在のジョブIDに対応するuploads配下のファイルを検査する。</p></article><article id="s-pc-only" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>pc-only</code></span></div><h3>PC側で再生できる</h3><p>PC側で検証済みの音声を読み取れ、指定先を利用できないか未保存。</p></article><article id="s-published" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>published</code></span></div><h3>指定先にも音声が存在</h3><p>指定先の対応する版・形式の実ファイルを検証できる。PC側は独立に可否を判断する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-article-audio-file">保存済み音声と索引</a> <span class="loc"><code>%LOCALAPPDATA%/PROLOAG/ArticleEnglish/&lt;project_root_hash&gt;/audio/ または指定の出力先それぞれの article-&lt;article_id&gt;/&lt;revision&gt;/</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-article-mode">形式別の音声処理状態</a> <span class="loc"><code>%LOCALAPPDATA%/PROLOAG/ArticleEnglish/&lt;project_root_hash&gt;/audio/article-&lt;article_id&gt;/&lt;revision&gt;/state.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-article-output-index">出力先の記事一覧</a> <span class="loc"><code>指定の出力先/記事一覧.md</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-article-worker-job">記事音声ワーカーの現在ジョブ</a> <span class="loc"><code>%LOCALAPPDATA%/PROLOAG/ArticleEnglish/&lt;project_root_hash&gt;/job.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a></li><li><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a></li><li><a href="../../PROLOAG-DFD/flows/article-copy-repair.html">PCにある音声から保存先を修復</a></li><li><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/article-plan-reading.html">読書計画の読み取りとPC上の控え</a><a href="../machines/article-worker-stage.html">記事で英語のPCワーカージョブ</a><a href="../machines/article-source-version.html">記事の版とNotebookLMソース</a><a href="../machines/article-remote-task.html">NotebookLMの形式別タスク照合</a><a href="../machines/article-mode-stage.html">記事の版×形式で管理する処理状態</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/article_english.py:293</code></li><li><code>app_core/article_english.py:317</code></li><li><code>app_core/article_english.py:330</code></li><li><code>app_core/article_english.py:498</code></li><li><code>app_core/article_english.py:509</code></li><li><code>app_core/article_english_worker.py:383</code></li><li><code>app_core/article_english_worker.py:450</code></li><li><code>app_core/article_english_worker.py:467</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

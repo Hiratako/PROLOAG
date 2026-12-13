@@ -1,0 +1,305 @@
+const launcher="app_core/startup_launcher.py", tx="app_core/json_operations.py", form="app_core/form_snapshot.py";
+const sheet="app_core/google_share_service.py", docs="app_core/consultation_report_service.py";
+const sheetUI="app_core/google_share_ui.py", docsUI="app_core/consultation_report_ui.py";
+const gc="app_core/google_sheets_client.py", gd="app_core/google_docs_client.py";
+const prop="app_core/consultation_proposal_service.py", propUI="app_core/consultation_proposal_ui.py";
+const ex="app_core/export_ui.py", integrity="pages/99_データ整合性チェック.py";
+const exportPage="pages/97_データエクスポート.py", recoveryUi="app_core/save_recovery_ui.py";
+const guide="app_core/google_guide_ui.py", context="app_core/learning_context_ui.py";
+const screen=(xs)=>xs.split(" ");
+const e=(a,b,event,guard,effect,kind,ref,op)=>[a,b,event,guard,effect,kind,ref,...(op?[op]:[])];
+const withMeta=(id,title,summary,owner,screens,ops,er,refs,states,transitions)=>
+  ({id,domain:"administration",title,summary,owner,screens:screen(screens),ops:screen(ops).filter(Boolean),er:screen(er).filter(Boolean),refs,states,transitions});
+const filePending=(cfg)=>{
+  const {id,title,api,prep,pendingName,history,publish,er,lines}=cfg;
+  const [match,armed,uncertain,failure,discard,saved]=lines;
+  return withMeta(id,title,"固定した送信内容と、外部側の反映を照合して完了するまでの段階。",
+    pendingName+" の status・operation_id・固定した内容／"+history,"97",publish,er,[api+":"+prep,api+":"+saved],
+    [
+      ["none","未完了なし","derived","未完了ファイルがない。成功後は公開履歴、明示取消後は未完了なしとして扱う。"],
+      ["prepared","送信準備済み","stored","prepared。選択した送信先と固定されたプレビューを操作IDに結び付ける。"],
+      ["uncertain","結果未確認","stored","uncertain。送信済みの可能性がある。内容照合または同じ内容の再送が必要。"],
+      ["failed","送信失敗が確定","stored","failed。再試行と明示取消が可能。"],
+    ],[
+      e("none","prepared","送信を承認","有効な固定プレビュー・送信先・選択条件","操作IDとプレビューを未完了台帳へ保存","user",api+":"+prep,publish),
+      e("prepared","none","外部側を照合","期待した公開内容がすでに存在","公開履歴を記録して未完了を解消","external",api+":"+match,publish),
+      e("prepared","uncertain","送信前に台帳を更新","公開内容の一致が未確認で、確認だけの要求ではない","uncertain を保存してから固定内容を送信","system",api+":"+armed,publish),
+      e("uncertain","none","書込結果を照合","外部側の版・内容が期待値と一致","成功履歴を保存して未完了を解消","external",api+":"+saved,publish),
+      e("uncertain","uncertain","応答・照合が不成立","反映済みの可能性が残る","未完了の固定内容を保持。同一内容を照合・再送できる","recovery",api+":"+uncertain,publish),
+      e("uncertain","uncertain","確認だけを実行","外部側に期待する公開内容がまだ確認できない","現在の未完了状態を返す","user",api+":"+match,publish),
+      e("uncertain","uncertain","異なる内容の送信を要求","未完了が別の固定内容と結び付く","既存の送信を先に解消するよう案内","blocked",api+":"+prep,publish),
+      e("uncertain","failed","初回要求の確定的失敗","以前の結果未確認がなく、今回の失敗は送信済みの可能性を示さない","エラーの情報を未完了台帳へ書く","blocked",api+":"+failure,publish),
+      e("failed","uncertain","同じ内容を再送","未完了と同じ内容。外部側の一致が未確認","送信前に状態を更新して再試行","user",api+":"+armed,publish),
+      e("failed","none","照合で一致","外部側に期待した公開内容を確認","台帳に成功履歴を記録","external",api+":"+match,publish),
+      e("failed","none","明示的に取り消す","状態が failed で操作IDが一致","未完了と画面の固定プレビューを解除","user",api+":"+discard,publish),
+      e("uncertain","uncertain","破棄を要求","台帳が failed 以外","未完了の照合・再試行が必要","blocked",api+":"+discard,publish),
+    ]);
+};
+const previews=(id,title,ui,prepare,stale,send,op,sendOp,storage,detail,entities)=>withMeta(
+  id,title,"条件と送信対象を確認する画面上のプレビュー。",storage,"97",op,entities,[ui+":"+prepare,ui+":"+stale],
+  [
+    ["empty","プレビューなし","session","現条件に対して表示できる固定候補がない。"],
+    ["preview","プレビューあり","session",detail],
+  ],[
+    e("empty","preview","プレビューを作成","入力条件と作成処理が有効","その時点の内容を画面に保持","user",ui+":"+prepare,op),
+    e("preview","empty","選択条件・送信先に差が出る","以前の条件で作った候補が現条件に合わない","前の候補を解除する","system",ui+":"+stale,op),
+    e("preview","empty","送信成功・照合完了","公開履歴の記録が成功","固定候補を解除する","external",ui+":"+send,sendOp),
+    e("empty","empty","生成エラー","データ読み込みまたは形式確認に失敗","エラーを画面へ表示する","blocked",ui+":"+prepare,op),
+  ]
+);
+export default [
+  withMeta("app-launch","アプリの起動とヘルスチェック","既存プロセスを使うか、新しく起動して準備完了を待つ。",
+    "ランチャープロセスの待機結果 ready／exited／timeout と子プロセス","home","home-navigation","",
+    [launcher+":106",launcher+":33"],
+    [
+      ["check","起動前確認","process","アプリのパスと URL を確認し、既存のヘルス応答を調べる。"],
+      ["waiting","応答待ち","process","Streamlit を子プロセスとして開始し、ヘルス応答または終了を待つ。"],
+      ["ready","準備完了","process","正常なヘルス応答を受け、ブラウザーを開ける状態。"],
+      ["exited","起動不能・異常終了","process","子プロセスの作成に失敗、または準備完了前に子プロセスが終了した。"],
+      ["timeout","待機期限切れ","process","指定時間内に準備を確認できなかった。"],
+      ["interrupted","起動待ち・実行を中断","process","KeyboardInterrupt。起動した子プロセスの停止へ進む。"],
+    ],[
+      e("check","ready","既存アプリのヘルス確認","すでに応答する","既存アプリをブラウザーで開く","system",launcher+":128"),
+      e("check","waiting","子プロセスを起動","既存の準備完了応答が得られない","Streamlit を起動する","system",launcher+":133"),
+      e("check","exited","実行ファイル・プロセスの起動失敗","アプリファイルが見つからない、または開始時にOSエラー","ヘルス応答待ちへ進まず終了","blocked",launcher+":118"),
+      e("waiting","ready","ヘルス応答","期限内に準備が整う","ブラウザーを開く","system",launcher+":43"),
+      e("waiting","exited","子プロセスの終了","ヘルス準備前に終了コードが得られる","終了として報告する","system",launcher+":43"),
+      e("waiting","timeout","起動待ちの期限","準備を確認できない","待機期限切れとして扱う","time",launcher+":43"),
+      e("waiting","interrupted","割り込み","KeyboardInterrupt","子プロセスを停止する","recovery",launcher+":165"),
+      e("ready","interrupted","実行中に割り込み","ランチャーの子プロセスを待機中","子プロセスを停止する","recovery",launcher+":165"),
+    ]),
+  withMeta("help-guide","使い方ガイド","使い方ガイドを開き、説明を参照する。",
+    "ガイドページの描画・画面内表示","95","user-guide","",["pages/95_使い方ガイド.py:17"],
+    [
+      ["other","他の画面にいる","session","ガイドページを開く前。"],
+      ["view","使い方を表示","session","ガイドの説明が画面に表示される。"],
+    ],[
+      e("other","view","使い方ガイドを開く","ナビゲーションからガイドへ移動","ガイドの内容を描画","user","pages/95_使い方ガイド.py:17","user-guide"),
+      e("view","other","別の画面へ移動","機能への入口を選択","選択した画面を開く","user","app_core/navigation.py:1","user-guide"),
+    ]),
+  withMeta("google-guide-view","Google連携ガイド","知りたい項目・セットアップ手順を表示する。",
+    "Streamlit ウィジェット google_guide_topic・google_guide_environment","96","google-guide","",
+    [guide+":219",guide+":114"],
+    [
+      ["topic","項目別の説明","session","知りたいことを切り替え、対応する説明を表示する。"],
+      ["setup","環境別のセットアップ説明","session","セットアップ項目では利用しているアプリ環境ごとの手順を表示する。"],
+    ],[
+      e("topic","topic","ガイド項目を変更","セットアップ以外の項目","選んだ説明に切り替え","user",guide+":222","google-guide"),
+      e("topic","setup","セットアップを選択","初回接続の手順を表示","環境選択を表示","user",guide+":219","google-guide"),
+      e("setup","setup","アプリ環境を変更","環境選択が表示中","対応する手順に切り替え","user",guide+":114","google-guide"),
+      e("setup","topic","別の説明項目を選択","選択したガイド項目が変わる","対応する説明を表示","user",guide+":222","google-guide"),
+    ]),
+  withMeta("form-edit-baseline","共通フォームの編集基準","編集開始時の文書版と入力を保持し、保存、やり直し、競合の分岐を追う。",
+    "Streamlit session_state のフォームスナップショット・revision・operation_id／対象JSONの expected revisions",
+    "04 06 09 18 98 sidebar","json-commit diary-edit-sync daily-hub-living-save substance-intake-entry user-preferences","form-baseline operation",
+    [form+":13",form+":30",form+":37",tx+":184"],
+    [
+      ["closed","編集基準なし","session","フォームの基準が未作成、または破棄された。"],
+      ["editing","編集中","session","対象JSONの版、基準データ、操作IDを保持。再描画で既存基準を使う。"],
+      ["stale","版の競合","derived","保存時のファイル版が編集基準から進んでいる。入力を保持して対処できる。"],
+    ],[
+      e("closed","editing","フォームを表示","基準の未作成","版・操作ID・基準データを保存","system",form+":13","json-commit"),
+      e("editing","editing","再描画","同じフォームの既存基準がある","編集基準を再利用","system",form+":13","json-commit"),
+      e("editing","editing","自身の別フォームで保存","同じ文書で、保存直前と既存の基準版が一致","基準を進めて個別フォームの入力を保持","system",form+":37","json-commit"),
+      e("editing","stale","保存を試みる","対象JSONの現在版と開始時の版が不一致","保存を拒否して版の更新を案内","blocked",tx+":184","json-commit"),
+      e("editing","closed","保存が確定する","対応ページが成功後に基準を破棄","保存したデータを再読込する入口へ","user","app_core/settings_edit_service.py:12","json-commit"),
+      e("editing","closed","編集を明示的にやり直す","ページに再読込操作がある","スナップショットを解放しフォーム版を進める","user",form+":30","json-commit"),
+      e("stale","closed","最新内容からやり直す","利用者が再読込を選択","前の基準を破棄する","recovery",form+":30","json-commit"),
+    ]),
+  withMeta("json-transaction","共通JSON保存台帳","複数文書の保存、同じ操作の再送と中断後の復旧を扱う。",
+    "backups/json_operations/<operation_id>/transaction.json の status、documents[]、request_fingerprint",
+    "01 04 06 09 19 94 97 sidebar","json-commit recover-operation","operation operation-document file-generation form-baseline",
+    [tx+":184",tx+":215",tx+":267",tx+":297",tx+":337"],
+    [
+      ["none","台帳作成前","derived","操作IDに対する台帳が未作成。更新対象のファイル版と変更内容の確認を行う。"],
+      ["prepared","準備済み・復旧候補","stored","prepared。ファイル更新前の内容、予定する更新、各版を記録する。"],
+      ["committed","確定済み","stored","committed。書き込みと台帳の確定が完了した履歴。"],
+      ["rolled","巻き戻し済み","stored","rolled_back。開始前の状態に戻したことを記録する。"],
+      ["needs","復旧が必要な受入値","legacy","needs_recovery。読込側で未完了として認識する。"],
+    ],[
+      e("none","prepared","保存の準備","保存開始時の版・操作IDの検査が通る","変更前・変更後を含む台帳を先に保存","system",tx+":215","json-commit"),
+      e("none","none","版競合・先行操作の未完了","ファイル版が異なる、または未完了保存が先に存在する","対象文書への保存を抑止","blocked",tx+":184","json-commit"),
+      e("prepared","committed","文書更新を確定","全ての書き込みが完了","台帳を committed にし、操作結果を返す","system",tx+":225","json-commit"),
+      e("prepared","rolled","保存エラー後に巻き戻す","復旧対象の検査と変更前の復元が成功","rolled_back を記録","recovery",tx+":233","json-commit"),
+      e("prepared","prepared","保存途中で中断","コミットまたは巻き戻しの確定前","次回起動で準備済み台帳を検出","recovery",tx+":215","recover-operation"),
+      e("prepared","rolled","手動の復旧","現在版が記録した変更前または変更後の内容と合う","対象ファイルを巻き戻し、状態を更新","recovery",tx+":337","recover-operation"),
+      e("needs","rolled","手動の復旧","読込側が認識した台帳で版検査を通る","対象文書を復旧し rolled_back を記録","recovery",tx+":337","recover-operation"),
+      e("prepared","prepared","手動復旧を停止","現在値が記録した変更前・後のどちらにも対応しない","第三の版を検出して巻き戻しを停止","blocked",tx+":267","recover-operation"),
+      e("committed","committed","同じ操作IDを再送","操作の種類と記録済みの内容が対応する","再送結果を扱い、確定した書き込みを重複実行しない","system",tx+":297","json-commit"),
+    ]),
+  withMeta("recovery-entry","共通サイドバーの復旧操作","未完了の共通保存台帳を検出し、確認した操作を保存前へ戻す。",
+    "共通サイドバー／アプリ共通JSON台帳と確認チェック",
+    "sidebar","recover-operation","operation operation-document",
+    [recoveryUi+":11",tx+":79",tx+":337"],
+    [
+      ["clear","未完了なし","derived","対象の復旧台帳がない。"],
+      ["unreadable","台帳を確認できない","derived","読み取りや台帳の検査が不成立。エラーを表示する。"],
+      ["pending","未完了を表示","derived","共通JSON保存台帳を点検し、未完了の操作を画面に示す。"],
+      ["confirmed","復旧対象を確認","session","対象の操作IDに対応するチェックを選び、復旧操作が可能になる。"],
+      ["blocked","復旧できない","session","対象文書の版が合わないなど、復旧処理の不成立を報告する。"],
+    ],[
+      e("clear","pending","未完了台帳を検出","準備済みなどの未完了操作がある","サイドバーに復旧候補を提示","system",recoveryUi+":11","recover-operation"),
+      e("clear","unreadable","台帳の読込に失敗","保存操作の状態を検査できない","読み取りエラーを表示","blocked",recoveryUi+":12","recover-operation"),
+      e("unreadable","pending","再表示で照合に成功","未完了の操作を読み取れる","サイドバーに復旧候補を提示","recovery",recoveryUi+":11","recover-operation"),
+      e("unreadable","clear","再表示で照合に成功","未完了の操作が無いことを確認","通常のサイドバーを表示","recovery",recoveryUi+":17","recover-operation"),
+      e("pending","confirmed","復旧対象の確認を選ぶ","候補の操作IDに対応するチェック","復旧ボタンを利用できる","user",recoveryUi+":26","recover-operation"),
+      e("confirmed","pending","確認の選択を外す","復旧を実行する前に選択を解除","確認が必要な状態へ戻る","user",recoveryUi+":26","recover-operation"),
+      e("confirmed","clear","復旧を実行","巻き戻しが成功し、他に未完了がない","台帳更新後の状態を反映","recovery",recoveryUi+":29","recover-operation"),
+      e("confirmed","pending","復旧後に未完了を再検出","選択分の巻き戻しが成功し、他の未完了が残る","再描画で残りの候補を提示","recovery",recoveryUi+":34","recover-operation"),
+      e("confirmed","blocked","復旧処理を拒否","想定外の更新・破損等で検査に失敗","エラーを提示し、復旧候補を残す","blocked",tx+":267","recover-operation"),
+      e("blocked","pending","再表示・再確認","復旧候補を読み直す","残った未完了の対象を提示","recovery",tx+":79","recover-operation"),
+    ]),
+  withMeta("csv-package","CSV一括出力の固定コピー","生成結果を保持し、警告・再生成の失敗・ZIPの取得を表示する。",
+    "Streamlit の CSV出力スナップショット／ブラウザーが取得するZIP","97","csv-bundle-build csv-bundle-download","csv-bundle csv-row",
+    [ex+":17",ex+":28",ex+":45"],[
+      ["empty","未生成","session","ZIPを生成していないため出力操作の対象がない。"],
+      ["ready","生成済み","session","固定したZIPのバイト列と生成時点の概要。警告がある場合は併記。"],
+    ],[
+      e("empty","ready","ZIPを生成","データの収集と圧縮が完了","生成した固定コピーを保持","user",ex+":30","csv-bundle-build"),
+      e("ready","ready","ZIPを再生成","次の生成が成功","画面上の固定コピーを新しい結果へ差し替える","user",ex+":30","csv-bundle-build"),
+      e("empty","empty","初回の生成エラー","次の結果を作れない","エラーを表示する","blocked",ex+":35","csv-bundle-build"),
+      e("ready","ready","再生成エラー","以前の固定コピーが存在","旧コピーを保持してエラーを表示","blocked",ex+":35","csv-bundle-build"),
+      e("ready","ready","ZIPをダウンロード","生成済みの固定コピーを選択","ブラウザーへZIPを渡す","user",ex+":52","csv-bundle-download"),
+    ]),
+  withMeta("export-output-mode","エクスポート画面の操作モード","選んだ出力・連携に応じて、対応する画面内の処理を描画する。",
+    "Streamlit ウィジェット export_output_mode","97",
+    "csv-bundle-build sheets-preview docs-report-preview learning-context-edit proposal-import","",
+    [exportPage+":17",exportPage+":45"],[
+      ["csv","CSV・ZIP","session","通常のダウンロード操作を表示する。"],
+      ["sheets","Google Sheets共有","session","Sheets共有画面を表示する。"],
+      ["docs","Google Docs相談レポート","session","Docs相談レポート画面を表示する。"],
+      ["links","資料リンク・引き継ぎ","session","教材の資料と引き継ぎの編集を表示する。"],
+      ["proposal","相談提案の取り込み","session","提案取込・提案箱を表示する。"],
+    ],[
+      e("csv","sheets","Sheetsを選択","出力方法の切り替え","Sheetsの入力・プレビューへ","user",exportPage+":20","sheets-preview"),
+      e("csv","docs","Docsを選択","出力方法の切り替え","Docsの入力・プレビューへ","user",exportPage+":26","docs-report-preview"),
+      e("csv","links","資料リンクを選択","出力方法の切り替え","教材引き継ぎの入力へ","user",exportPage+":32","learning-context-edit"),
+      e("csv","proposal","相談提案を選択","出力方法の切り替え","提案箱と新規取込へ","user",exportPage+":39","proposal-import"),
+      ...["sheets","docs","links","proposal"].flatMap(from=>[
+        e(from,"csv","CSV・ZIPを選択","出力方法の切り替え","ダウンロード操作の表示へ","user",exportPage+":45","csv-bundle-build"),
+        ...[["sheets","sheets-preview"],["docs","docs-report-preview"],["links","learning-context-edit"],["proposal","proposal-import"]]
+          .filter(([to])=>from!==to)
+          .map(([to,op])=>e(from,to,"別の操作モードを選択","出力方法の切り替え","選択したモードの画面へ","user",exportPage+":17",op)),
+      ]),
+    ]),
+  withMeta("integrity-result","整合性チェックの結果","検査を実行し、結果・指摘・CSV出力を扱う。",
+    "Streamlit session_state.integrity_result／ブラウザーが取得する検査CSV","99","integrity-check integrity-export","integrity-audit",
+    [integrity+":29",integrity+":63",integrity+":75"],[
+      ["empty","検査前","session","画面内に検査結果がない。"],
+      ["result","結果を保持","session","実行した検査の一覧、件数、指摘内容。"],
+    ],[
+      e("empty","result","整合性チェックを実行","検査処理が戻る","結果をセッションに保存","user",integrity+":29","integrity-check"),
+      e("result","result","再検査する","検査を再実行","画面の結果を今回の検査に更新","user",integrity+":29","integrity-check"),
+      e("result","result","結果CSVを取得","対応する結果表を表示中","検査結果のCSVを渡す","user",integrity+":63","integrity-export"),
+    ]),
+  withMeta("google-connection","Google接続と解除の可否","PCの接続情報と、Sheets・Docs両方の未完了による解除制限。",
+    "%LOCALAPPDATA%/PROLOAG/google/<project_key>/connection.dpapi／両送信の未完了有無",
+    "97 96","google-connection-setup","google-connection sheets-pending docs-pending",
+    [gc+":294",sheetUI+":78",sheetUI+":125"],[
+      ["unavailable","利用条件が未成立","derived","Windowsや追加ライブラリ等、接続機能の利用条件が整っていない。"],
+      ["disconnected","未接続","derived","利用条件は成立。保存済みの接続情報が得られない。"],
+      ["connected","接続情報あり","stored","PCに専用接続情報を保持する。外部操作の認証エラーは個別の結果として扱う。"],
+      ["locked","解除停止中","derived","Sheets・Docs の未完了が存在、または未完了検査が不成立。"],
+    ],[
+      e("unavailable","disconnected","利用条件を整えて再表示","OS・依存関係等の確認が通り、接続情報が未登録","接続設定を利用できる","system",gc+":294","google-connection-setup"),
+      e("disconnected","connected","認可して接続する","クライアント設定・認可・専用共有先の処理が成功","PCに接続情報を保持し、画面のプレビューを切り替える","external",sheetUI+":98","google-connection-setup"),
+      e("connected","locked","未完了または検査不能を検出","Sheets / Docs のいずれかが該当","解除ボタンを抑止","system",sheetUI+":78","google-connection-setup"),
+      e("locked","connected","解除制限を取り除く","双方の未完了解消を正常に確認","解除の確認操作を利用できる","recovery",sheetUI+":125","google-connection-setup"),
+      e("connected","disconnected","PC上の接続情報を解除","明示確認後、ロック内でも未完了が無いことを再確認","PCの接続情報と画面のプレビューを解除。Google側の公開物は存続","user",sheetUI+":127","google-connection-setup"),
+      e("connected","locked","解除の再検査で未完了","操作中に未完了が発生・判明","解除を停止","blocked",sheetUI+":130","google-connection-setup"),
+    ]),
+withMeta("google-destination","Google専用の送信先","Sheetsの共有スプレッドシートとDocsの種類別文書が利用できるまで。",
+    "接続情報の book / docs、status の initializing／ready と外部ファイル",
+    "97","google-connection-setup docs-report-preview","google-spreadsheet google-sheet docs-destination",
+    [gc+":501",gd+":214"],[
+      ["none","登録前","derived","PROLOAG専用の送信先の登録がない。"],
+      ["initializing","セットアップ中","stored","initializing。作成されたIDと初期化中の状態を保存する。"],
+      ["ready","専用送信先の準備完了","stored","ready。シート構造、またはDocs文書のマーカー等を確認済み。"],
+    ],[
+      e("none","initializing","専用のファイルを用意","接続と送信先の作成条件が成立","既定構造が未確定の送信先IDを記録","external",gc+":501","google-connection-setup"),
+      e("initializing","ready","送信先の初期化を確定","Sheetsの構造、またはDocs文書の所有情報を確認","送信先登録をreadyに更新","external",gd+":214","docs-report-preview"),
+      e("initializing","initializing","初期化中に失敗・中断","次回も専用送信先を照合する必要がある","保存した送信先・初期化状態から確認","recovery",gc+":509","google-connection-setup"),
+      e("ready","ready","既存の専用先を確認","登録済みIDと所有情報が一致","同じ送信先を使用","external",gc+":509","google-connection-setup"),
+      e("ready","ready","想定の送信先と差がある","選択または登録先の確認に失敗","公開を止め、送信先の再確認へ","blocked",gd+":234","docs-report-publish"),
+    ]),
+  previews("sheets-preview-state","Sheets共有の固定プレビュー",sheetUI,223,215,241,
+    "sheets-preview","sheets-publish","session_state.google_share_preview",
+    "日付範囲、反映する内容、含めるデータ、送信先に対応するスナップショット。","sheets-snapshot sheets-preferences"),
+  previews("docs-preview-state","Docs相談レポートの固定プレビュー",docsUI,141,138,163,
+    "docs-report-preview","docs-report-publish","session_state.docs_report_preview",
+    "週次・月次・詳細と条件に応じた生成済みレポート。送信前に専用文書も確認する。","docs-report docs-destination learning-context"),
+  filePending({id:"sheets-delivery",title:"Sheets共有の送信・照合",api:sheet,prep:206,
+    pendingName:"backups/google_share/pending.json",history:"backups/google_share/state.json",
+    publish:"sheets-publish",er:"sheets-pending sheets-snapshot sheets-manifest sheets-publication",lines:[209,218,233,225,244,159]}),
+  filePending({id:"docs-delivery",title:"Docs相談レポートの送信・照合",api:docs,prep:306,
+    pendingName:"backups/google_share/report_pending.json",history:"backups/google_share/reports_state.json",
+    publish:"docs-report-publish",er:"docs-pending docs-report docs-publication-marker docs-publication",lines:[312,320,333,326,342,272]}),
+  withMeta("learning-context-edit-state","教材の資料リンク・引き継ぎ","教材ごとの資料URLと「次はここから」を編集し、版競合に対処する。",
+    "settings/learning_context.json の materials[material_id]、link_id、next_step／画面の編集基準","97 10",
+    "learning-context-edit study-material-context","learning-context form-baseline",[context+":117","app_core/learning_context_service.py:181"],[
+      ["selection","教材選択","session","登録された教材を選び、既存の引き継ぎ情報を表示する。"],
+      ["editing","現在の版で編集中","session","選択教材の資料リンク、削除チェック、引き継ぎメモを保持する。"],
+      ["compare","最新の保存内容と比較中","session","教材・資料リンクの最新状態と編集時の版の差を確認する。"],
+      ["missing","参照する教材が削除済み","derived","編集中の教材IDをマスタから解決できず、その教材への保存を停止する。"],
+      ["saved","引き継ぎを保存","stored","教材IDにひもづく資料リンクと引き継ぎメモを記録する。"],
+    ],[
+      e("selection","editing","教材を開く","選んだ教材IDを現在のマスタから解決できる","対象と版を画面で保持する","user",context+":140","learning-context-edit"),
+      e("editing","saved","引き継ぎを保存","URL形式、削除の確認、対象の版が有効","対象の教材IDにメモとリンクを保存","user",context+":231","learning-context-edit"),
+      e("editing","editing","保存が不成立","不正URL、削除確認不足、保存エラーまたは版の競合","入力を残してエラーを示す","blocked",context+":231","learning-context-edit"),
+      e("editing","compare","最新の保存内容との差を確認","最新の内容を読み取れる","編集時点と現在の差を提示","user",context+":74","learning-context-edit"),
+      e("compare","editing","入力を保持して最新を再読込","明示確認後に最新の版を読み込める","編集フォームの版を更新して再確認へ","recovery",context+":92","learning-context-edit"),
+      e("editing","missing","編集中に教材が削除される","現在のマスタで対象教材IDを解決できない","保存操作を抑止し、入力の確認・コピーを可能にする","blocked",context+":165","learning-context-edit"),
+      e("saved","selection","保存を通知・再表示","保存処理が成功","教材の選択を再度使える","system",context+":231","learning-context-edit"),
+    ]),
+  withMeta("proposal-import-state","提案取込のプレビュー","回答から候補を取り出し、重複を照合して提案箱に登録する。",
+    "session_state の <prefix>_import_preview と settings/consultation_inbox.json",
+    "97 09","proposal-import","proposal",[propUI+":123",propUI+":145",propUI+":167",prop+":89"],[
+      ["input","取込元を入力","session","貼り付け・取込モードで外部回答を準備。"],
+      ["preview","取込候補","session","検査済みの候補、正規化した内容、プレビューの識別情報を保持。"],
+      ["registered","提案箱に登録","stored","提案IDで記録された未確認の提案と、既存重複の照合結果。"],
+    ],[
+      e("input","preview","候補を確認","入力形式と提案内容の検査が通る","取込候補をセッションへ保持","user",propUI+":164","proposal-import"),
+      e("input","input","候補作成に失敗","入力が不正、または読み取りに失敗","診断を表示","blocked",propUI+":145","proposal-import"),
+      e("preview","input","取込モードの変更","プレビューと現在のモードが異なる","古いプレビューを解除","user",propUI+":128","proposal-import"),
+      e("preview","registered","提案箱へ保存","版が一致し、提案ID等の検査が通る","新規提案を pending で保存。重複を数える","user",propUI+":173","proposal-import"),
+      e("preview","preview","別の変更が先に保存される","提案箱の版が変わる","版競合を表示し採用への反映を抑止","blocked",prop+":89","proposal-import"),
+    ]),
+  withMeta("proposal-status","提案箱の確認・採用・取消","提案の状態と、採用後の実績・教材・日次メモへの反映。",
+    "settings/consultation_inbox.json の status／proposal_id／application",
+    "97 09","proposal-import proposal-apply proposal-revert daily-consultation-readback","proposal proposal-application plan-consultation-memo",
+    [prop+":89",prop+":111",prop+":243",prop+":286",prop+":329"],[
+      ["pending","未確認","stored","pending。取込時の初期状態。採用前プレビューを作成できる。"],
+      ["deferred","保留","stored","deferred。内容を見直し、採用・見送り・未確認へ戻す操作の対象。"],
+      ["rejected","見送り","stored","rejected。見直すには未確認へ戻す。"],
+      ["applied","採用済み","stored","applied。反映内容と適用時点の情報を記録。"],
+      ["reverted","適用取消済み","stored","reverted。反映の取り消しが確定した履歴。"],
+    ],[
+      e("pending","deferred","保留にする","提案を編集でき、版が一致する","提案の状態を更新","user",prop+":111","proposal-apply"),
+      e("pending","rejected","見送る","提案を編集でき、版が一致する","提案の状態を更新","user",prop+":111","proposal-apply"),
+      e("deferred","rejected","見送る","提案を編集でき、版が一致する","提案の状態を更新","user",prop+":111","proposal-apply"),
+      e("deferred","pending","未確認へ戻す","提案の版が一致する","再確認できる状態にする","user",propUI+":247","proposal-apply"),
+      e("rejected","pending","未確認へ戻す","提案の版が一致する","採用の再検討を可能にする","user",propUI+":247","proposal-apply"),
+      e("pending","applied","採用・反映を承認","固定した差分、反映先、版の検査が通る","反映先と提案の適用履歴を共通保存","user",prop+":243","proposal-apply"),
+      e("deferred","applied","採用・反映を承認","保留からの適用で、固定した差分・版が有効","反映先と適用履歴を共通保存","user",prop+":243","proposal-apply"),
+      e("rejected","rejected","採用しようとする","提案が見送りの状態","採用前プレビューを抑止","blocked",propUI+":243","proposal-apply"),
+      e("applied","reverted","適用の取消を承認","適用後の対象に想定外の変更がなく、取消プレビューが有効","反映を取り消し、履歴に記録","user",prop+":329","proposal-revert"),
+      e("applied","applied","取消を停止","適用後に反映先が更新される等、版・内容が合わない","取消不能の理由を表示","blocked",prop+":286","proposal-revert"),
+      e("applied","applied","対象日の相談メモを表示","適用先が日次メモで対象日が一致する","日次計画の保存メモを画面に表示","system",propUI+":350","daily-consultation-readback"),
+    ]),
+  withMeta("proposal-preview-state","提案の反映・取消プレビュー","編集中の提案と実際の反映先の版を固定し、承認または再確認へ進む。",
+    "session_state の <prefix>_edit と差分／preview_hash・operation_id・対象文書の版",
+    "97 09","proposal-apply proposal-revert","proposal proposal-application plan-consultation-memo",
+    [propUI+":100",propUI+":184",propUI+":292",prop+":153"],[
+      ["edit","編集・対象確認","session","提案または取り消す適用を選択した段階。"],
+      ["preview","承認前の固定差分","session","反映先の内容と編集内容・版を固定した採用案または取消案。"],
+      ["stale","再確認が必要","session","編集開始後の版変更や承認前の競合を検出。"],
+      ["finished","保存結果の通知","session","適用または取消を確定し、編集中の選択を解除。"],
+    ],[
+      e("edit","preview","採用前の差分を作成","未確認または保留で、採用条件が有効","反映の差分を固定する","user",prop+":171","proposal-apply"),
+      e("edit","preview","取消前の差分を作成","採用済みで、反映先の検査が成立","取消の差分を固定する","user",prop+":286","proposal-revert"),
+      e("preview","finished","差分を承認","チェックと固定差分に対する確認が成立","確定して画面の編集中の選択を解除","user",propUI+":292","proposal-apply"),
+      e("preview","stale","承認前に別の更新を検知","スナップショットや反映先が古い","古い差分による確定を停止","blocked",prop+":159","proposal-apply"),
+      e("stale","edit","比較して再読込","明示確認後に現行データを読み込む","入力を保持できる場合は引き継ぎ、新しい差分作成へ戻る","recovery",propUI+":100","proposal-apply"),
+    ]),
+
+];

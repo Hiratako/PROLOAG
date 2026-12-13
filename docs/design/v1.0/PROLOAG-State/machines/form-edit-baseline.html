@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共通フォームの編集基準 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/administration.html">起動・外部連携・復旧</a></nav><header class="intro"><h1>共通フォームの編集基準</h1><p>編集開始時の文書版と入力を保持し、保存、やり直し、競合の分岐を追う。</p><span class="count-line">3 状態 · 7 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>Streamlit session_state のフォームスナップショット・revision・operation_id／対象JSONの expected revisions</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-04">ノート・知識ベース</a><a href="../screens.html#screen-06">日記・ライフログ</a><a href="../screens.html#screen-09">今日の記録・計画</a><a href="../screens.html#screen-18">服薬ログ</a><a href="../screens.html#screen-98">ユーザー設定</a><a href="../screens.html#screen-sidebar">保存操作の復旧（共通サイドバー）</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="closed">編集基準なし</option><option value="editing">編集中</option><option value="stale">版の競合</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 365" width="940" height="365" aria-label="共通フォームの編集基準の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="closed" data-to="editing" data-types="system"
+      aria-label="01 フォームを表示" class="graph-edge normal"><title>01 フォームを表示</title>
+      <path class="hit" d="M 245.5 181.53446076582233 Q 397.60185500494106 179.9116949249552 531.9999999999998 134.59416606984004"/><path class="curve" d="M 245.5 181.53446076582233 Q 397.60185500494106 179.9116949249552 531.9999999999998 134.59416606984004" marker-end="url(#arrow-normal)"/>
+      <rect x="368.1759275024705" y="158.9880041713932" width="50" height="20" rx="6"/><text class="edge-num" x="393.1759275024705" y="172.9880041713932">01</text></a><a href="#t-02" data-graph-edge data-from="editing" data-to="editing" data-types="system"
+      aria-label="02 再描画／03 自身の別フォームで保存" class="graph-edge normal"><title>02 再描画／03 自身の別フォームで保存</title>
+      <path class="hit" d="M 595.4999999999998 74.39265014993939 C 568.4999999999998 10.392650149939385 686.4999999999998 10.392650149939385 659.4999999999998 74.39265014993939"/><path class="curve" d="M 595.4999999999998 74.39265014993939 C 568.4999999999998 10.392650149939385 686.4999999999998 10.392650149939385 659.4999999999998 74.39265014993939" marker-end="url(#arrow-normal)"/>
+      <rect x="602.4999999999998" y="15.392650149939385" width="50" height="20" rx="6"/><text class="edge-num" x="627.4999999999998" y="29.392650149939385">02·03</text></a><a href="#t-04" data-graph-edge data-from="editing" data-to="stale" data-types="blocked"
+      aria-label="04 保存を試みる" class="graph-edge blocked"><title>04 保存を試みる</title>
+      <path class="hit" d="M 627.4999999999999 130.39265014993939 Q 627.5 182.49999999999994 627.5000000000001 229.60734985006053"/><path class="curve" d="M 627.4999999999999 130.39265014993939 Q 627.5 182.49999999999994 627.5000000000001 229.60734985006053" marker-end="url(#arrow-blocked)"/>
+      <rect x="602.5" y="171.24999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="627.5" y="185.24999999999994">04</text></a><a href="#t-05" data-graph-edge data-from="editing" data-to="closed" data-types="user"
+      aria-label="05 保存が確定する／06 編集を明示的にやり直す" class="graph-edge normal"><title>05 保存が確定する／06 編集を明示的にやり直す</title>
+      <path class="hit" d="M 536.9999999999998 103.35818938411707 Q 384.8981449950587 104.9809552249842 250.5 150.29848408009934"/><path class="curve" d="M 536.9999999999998 103.35818938411707 Q 384.8981449950587 104.9809552249842 250.5 150.29848408009934" marker-end="url(#arrow-normal)"/>
+      <rect x="364.3240724975293" y="105.9046459785462" width="50" height="20" rx="6"/><text class="edge-num" x="389.3240724975293" y="119.9046459785462">05·06</text></a><a href="#t-07" data-graph-edge data-from="stale" data-to="closed" data-types="recovery"
+      aria-label="07 最新内容からやり直す" class="graph-edge recovery"><title>07 最新内容からやり直す</title>
+      <path class="hit" d="M 537.0000000000002 247.26403733909655 Q 391.2500000000001 222.55367492503026 250.5 198.69100933477412"/><path class="curve" d="M 537.0000000000002 247.26403733909655 Q 391.2500000000001 222.55367492503026 250.5 198.69100933477412" marker-end="url(#arrow-recovery)"/>
+      <rect x="367.5000000000001" y="212.76559913098282" width="50" height="20" rx="6"/><text class="edge-num" x="392.5000000000001" y="226.76559913098282">07</text></a></g><g class="graph-nodes"><a href="#s-closed" data-graph-node data-state="closed" class="graph-node g-session" aria-label="編集基準なし 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="154.5" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="180.5"><tspan x="155" dy="0">編集基準なし</tspan></text>
+      <text class="node-kind" x="155" y="201.5">画面・ブラウザー</text></a><a href="#s-editing" data-graph-node data-state="editing" class="graph-node g-session" aria-label="編集中 画面・ブラウザー">
+      <rect class="node-box" x="536.9999999999998" y="74.39265014993939" width="181" height="56" rx="11"/>
+      <text class="node-title" x="627.4999999999998" y="100.39265014993939"><tspan x="627.4999999999998" dy="0">編集中</tspan></text>
+      <text class="node-kind" x="627.4999999999998" y="121.39265014993939">画面・ブラウザー</text></a><a href="#s-stale" data-graph-node data-state="stale" class="graph-node g-derived" aria-label="版の競合 派生判定">
+      <rect class="node-box" x="537.0000000000002" y="234.60734985006053" width="181" height="56" rx="11"/>
+      <text class="node-title" x="627.5000000000002" y="260.60734985006053"><tspan x="627.5000000000002" dy="0">版の競合</tspan></text>
+      <text class="node-kind" x="627.5000000000002" y="281.60734985006053">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="closed" data-to="editing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> フォームを表示<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-closed">編集基準なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">編集中</a></td>
+      <td>基準の未作成</td><td>版・操作ID・基準データを保存</td><td class="refs"><code>app_core/form_snapshot.py:13</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-02" data-transition data-from="editing" data-to="editing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 再描画<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-editing">編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">編集中</a></td>
+      <td>同じフォームの既存基準がある</td><td>編集基準を再利用</td><td class="refs"><code>app_core/form_snapshot.py:13</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-03" data-transition data-from="editing" data-to="editing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 自身の別フォームで保存<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-editing">編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">編集中</a></td>
+      <td>同じ文書で、保存直前と既存の基準版が一致</td><td>基準を進めて個別フォームの入力を保持</td><td class="refs"><code>app_core/form_snapshot.py:37</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-04" data-transition data-from="editing" data-to="stale" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 保存を試みる<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-editing">編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stale">版の競合</a></td>
+      <td>対象JSONの現在版と開始時の版が不一致</td><td>保存を拒否して版の更新を案内</td><td class="refs"><code>app_core/json_operations.py:184</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-05" data-transition data-from="editing" data-to="closed" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 保存が確定する<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-closed">編集基準なし</a></td>
+      <td>対応ページが成功後に基準を破棄</td><td>保存したデータを再読込する入口へ</td><td class="refs"><code>app_core/settings_edit_service.py:12</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-06" data-transition data-from="editing" data-to="closed" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 編集を明示的にやり直す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-closed">編集基準なし</a></td>
+      <td>ページに再読込操作がある</td><td>スナップショットを解放しフォーム版を進める</td><td class="refs"><code>app_core/form_snapshot.py:30</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-07" data-transition data-from="stale" data-to="closed" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 最新内容からやり直す<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-stale">版の競合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-closed">編集基準なし</a></td>
+      <td>利用者が再読込を選択</td><td>前の基準を破棄する</td><td class="refs"><code>app_core/form_snapshot.py:30</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-closed" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>closed</code></span></div><h3>編集基準なし</h3><p>フォームの基準が未作成、または破棄された。</p></article><article id="s-editing" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>editing</code></span></div><h3>編集中</h3><p>対象JSONの版、基準データ、操作IDを保持。再描画で既存基準を使う。</p></article><article id="s-stale" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>stale</code></span></div><h3>版の競合</h3><p>保存時のファイル版が編集基準から進んでいる。入力を保持して対処できる。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-form-baseline">未保存フォームの基準版</a> <span class="loc"><code>Streamlit session_state</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-form-baseline-2">path → revision</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-operation-0">operation_id</a></div></li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></li><li><a href="../../PROLOAG-DFD/flows/diary-edit-sync.html">日記を保存し、選んだ場合は運動へ同期する</a></li><li><a href="../../PROLOAG-DFD/flows/daily-hub-living-save.html">今日の主要記録をまとめて保存する</a></li><li><a href="../../PROLOAG-DFD/flows/substance-intake-entry.html">服薬ログで摂取を追加し、履歴を更新する</a></li><li><a href="../../PROLOAG-DFD/flows/user-preferences.html">ユーザー設定の確認・保存</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/note-edit.html">ノート本文の編集・外部変更</a><a href="../machines/note-trash.html">ノートのごみ箱・復元</a><a href="../machines/note-create.html">ノート系の新規作成・再実行</a><a href="../machines/flashcard-registration.html">記憶カードの直接登録</a><a href="../machines/reminder-schedule.html">復習予定・反復系列の状態</a><a href="../machines/life-dated-forms.html">日記と今日の主要記録の編集基準</a><a href="../machines/life-exercise-sources.html">日記同期と今日の運動の独立した行</a><a href="../machines/health-edit.html">睡眠・体調の入力と日別保存</a><a href="../machines/substance-life-cycle.html">成分の有効化・アーカイブと版</a><a href="../machines/substance-entry.html">摂取の追加・履歴の確定と競合</a><a href="../machines/settings-form-patch.html">一般設定と兄弟フォームの版</a><a href="../machines/settings-countdown.html">目標日表示の有効・日付差</a><a href="../machines/home-navigability.html">ポータルとサイドバーのページ表示</a><a href="../machines/json-transaction.html">共通JSON保存台帳</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/form_snapshot.py:13</code></li><li><code>app_core/form_snapshot.py:30</code></li><li><code>app_core/form_snapshot.py:37</code></li><li><code>app_core/json_operations.py:184</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

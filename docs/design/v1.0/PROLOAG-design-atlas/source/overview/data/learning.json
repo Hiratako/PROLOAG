@@ -1,0 +1,516 @@
+{
+  "id": "learning",
+  "tab": "学習データ",
+  "title": "学習データの関係",
+  "mapNode": "p19",
+  "related": [
+    "p19",
+    "p09",
+    "p02",
+    "p04",
+    "p10",
+    "roadmap",
+    "plans",
+    "studyLogs",
+    "notes",
+    "master",
+    "roughLogs",
+    "dailyRollup"
+  ],
+  "description": "工程から日別タスク、勉強ログ、ノートまで、JSONに保存するIDと集計で使う条件を追えます。",
+  "type": "graph",
+  "theme": "data",
+  "W": 1480,
+  "H": 860,
+  "refs": [
+    "app_core/roadmap_service.py:432",
+    "app_core/roadmap_service.py:503",
+    "docs/current-specification.md:156"
+  ],
+  "nodes": [
+    {
+      "id": "item",
+      "kind": "store",
+      "x": 44,
+      "y": 70,
+      "w": 326,
+      "h": 160,
+      "title": "ロードマップの工程",
+      "lines": [
+        "items[].id",
+        "predecessor_ids · planned_minutes"
+      ],
+      "detail": "工程に識別子・先行工程・日程・予定時間を持ちます。同じ文書にマイルストーンと割当も入ります。工程に設定する数量進捗は、学習ログから集計した時間とは別に保存します。",
+      "path": "settings/study_roadmap.json",
+      "refs": [
+        "app_core/roadmap_service.py:46",
+        "app_core/roadmap_service.py:50"
+      ],
+      "mapNode": "roadmap"
+    },
+    {
+      "id": "allocation",
+      "kind": "store",
+      "x": 521,
+      "y": 70,
+      "w": 388,
+      "h": 160,
+      "title": "工程の割当",
+      "lines": [
+        "allocations[].item_id",
+        "task_keys[] = {date, task_id}"
+      ],
+      "detail": "工程を日別タスクへ割り当てます。繰り越しなどで関係する日別タスクの所有日とIDの組を task_keys に保持します。自動配分も工程と割当のIDを日別タスクに設定します。",
+      "path": "settings/study_roadmap.json",
+      "refs": [
+        "app_core/roadmap_service.py:405",
+        "app_core/roadmap_service.py:432",
+        "app_core/roadmap_planning.py:653"
+      ],
+      "mapNode": "p19"
+    },
+    {
+      "id": "actual",
+      "kind": "derived",
+      "x": 1100,
+      "y": 70,
+      "w": 334,
+      "h": 160,
+      "title": "工程別の学習実績",
+      "lines": [
+        "有効な割当とタスクで照合",
+        "duration_sec を合計"
+      ],
+      "detail": "有効な割当のタスクと通常ログを照合します。日付とタスクIDを優先し、日付のない旧ログはタスクIDで候補が絞れるときに集計します。linked_task_id 項目がない旧ログはタスク側の逆参照でも探します。内容が同じセッションIDは一度だけ数え、内容が異なる重複IDや複数工程へひもづく記録は警告して除きます。",
+      "refs": [
+        "app_core/roadmap_service.py:503",
+        "app_core/roadmap_service.py:560",
+        "app_core/roadmap_service.py:587"
+      ],
+      "mapNode": "p19"
+    },
+    {
+      "id": "task",
+      "kind": "store",
+      "x": 44,
+      "y": 337,
+      "w": 326,
+      "h": 168,
+      "title": "日別計画のタスク",
+      "lines": [
+        "plan.date ＋ tasks[].task_id",
+        "roadmap_item_id · roadmap_allocation_id"
+      ],
+      "detail": "計画を日付ごとに保存します。同じタスクIDでも、計画を持つ日付と組にして参照します。関連するノートとセッションへのID一覧もタスクに保存できます。",
+      "path": "daily_plans/YYYY/MM/YYYYMMDD.json",
+      "refs": [
+        "data_utils.py:718",
+        "data_utils.py:802",
+        "data_utils.py:845",
+        "app_core/roadmap_service.py:432"
+      ],
+      "mapNode": "plans"
+    },
+    {
+      "id": "session",
+      "kind": "store",
+      "x": 555,
+      "y": 337,
+      "w": 326,
+      "h": 168,
+      "title": "通常の勉強セッション",
+      "lines": [
+        "session_id · start_at · duration_sec",
+        "linked_task_date ＋ linked_task_id"
+      ],
+      "detail": "秒給カウンターなどから追加した記録です。格納先はセッション開始日のファイルです。linked_task_date はひもづけたタスクの所有日で、開始日と異なる場合があります。関連ノートのIDは linked_note_ids に入ります。",
+      "path": "study_logs/YYYY/MM/YYYYMMDD.json",
+      "refs": [
+        "app_core/study_log_service.py:36",
+        "app_core/study_log_service.py:125",
+        "app_core/study_log_service.py:252"
+      ],
+      "mapNode": "studyLogs"
+    },
+    {
+      "id": "note",
+      "kind": "store",
+      "x": 1100,
+      "y": 337,
+      "w": 334,
+      "h": 168,
+      "title": "ノート",
+      "lines": [
+        "note_id",
+        "linked_study_session_ids[]"
+      ],
+      "detail": "セッションや日別タスクから note_id で参照されます。セッションとのひもづけでは、ノート側にもセッションIDを保持します。",
+      "path": "notes_data/notebooks.json",
+      "refs": [
+        "data_utils.py:356",
+        "data_utils.py:557"
+      ],
+      "mapNode": "notes"
+    },
+    {
+      "id": "master",
+      "kind": "store",
+      "x": 44,
+      "y": 648,
+      "w": 326,
+      "h": 152,
+      "title": "分類マスタ",
+      "lines": [
+        "project_id · subject_id",
+        "material_id · unit_id"
+      ],
+      "detail": "プロジェクト、科目、教材、単元をIDで管理します。工程・タスク・学習記録の分類を保持し、一覧や集計でIDから名称を引きます。",
+      "path": "master_data/master.json",
+      "refs": [
+        "data_utils.py:107",
+        "app_core/roadmap_service.py:26",
+        "app_core/master_snapshot.py:40"
+      ],
+      "mapNode": "master"
+    },
+    {
+      "id": "rough",
+      "kind": "store",
+      "x": 555,
+      "y": 648,
+      "w": 326,
+      "h": 152,
+      "title": "ざっくり学習記録",
+      "lines": [
+        "バッチIDと rows[]",
+        "study_date · duration_sec · 分類ID"
+      ],
+      "detail": "通常セッションとは別のファイルに記録します。学習日と有効な秒数がある行を日付別に集計します。学習ロードマップの実績照合は通常セッションを使います。",
+      "path": "rough_study_logs/batches.json",
+      "refs": [
+        "app_core/rough_study_service.py:28",
+        "app_core/rough_study_service.py:67",
+        "app_core/rough_study_service.py:75",
+        "app_core/roadmap_service.py:566"
+      ],
+      "mapNode": "roughLogs"
+    },
+    {
+      "id": "daily",
+      "kind": "derived",
+      "x": 1100,
+      "y": 648,
+      "w": 334,
+      "h": 152,
+      "title": "日付・分類別の学習時間",
+      "lines": [
+        "通常の勉強ログを分類",
+        "ざっくり記録の有効な時間を加算"
+      ],
+      "detail": "日次の集計で両方の学習記録を読みます。通常ログはセッション開始日で、ざっくり記録は各行の学習日で集計します。",
+      "refs": [
+        "app_core/timer_study_summary.py:25",
+        "app_core/timer_study_summary.py:35",
+        "app_core/health_service.py:180"
+      ],
+      "mapNode": "dailyRollup"
+    }
+  ],
+  "edges": [
+    {
+      "id": "allocation-item",
+      "from": "allocation",
+      "to": "item",
+      "kind": "reference",
+      "ports": "LR",
+      "slots": [
+        0.5,
+        0.5
+      ],
+      "label": "item_id",
+      "detail": "割当の item_id が工程の items[].id を指します。",
+      "refs": [
+        "app_core/roadmap_service.py:405"
+      ]
+    },
+    {
+      "id": "allocation-task",
+      "from": "allocation",
+      "to": "task",
+      "kind": "reference",
+      "ports": "BT",
+      "slots": [
+        0.5,
+        0.86
+      ],
+      "label": "task_keys[] の日付＋ID",
+      "detail": "割当の task_keys をたどって日別計画とタスクを探します。タスク側にも roadmap_allocation_id が保存されます。",
+      "refs": [
+        "app_core/roadmap_service.py:405",
+        "app_core/roadmap_service.py:432"
+      ],
+      "via": [
+        [
+          715,
+          265
+        ],
+        [
+          324.36,
+          265
+        ]
+      ],
+      "labelAt": [
+        532,
+        263
+      ]
+    },
+    {
+      "id": "task-item",
+      "from": "task",
+      "to": "item",
+      "kind": "reference",
+      "ports": "TB",
+      "slots": [
+        0.25,
+        0.25
+      ],
+      "label": "roadmap_item_id",
+      "detail": "タスクの roadmap_item_id が工程を指します。",
+      "refs": [
+        "app_core/roadmap_planning.py:653"
+      ],
+      "labelAt": [
+        222,
+        282
+      ]
+    },
+    {
+      "id": "allocation-actual",
+      "from": "allocation",
+      "to": "actual",
+      "kind": "read",
+      "ports": "RL",
+      "slots": [
+        0.5,
+        0.5
+      ],
+      "label": "有効な割当",
+      "detail": "有効な割当から実績照合に使うタスクの所有日＋タスクIDを組み立てます。",
+      "refs": [
+        "app_core/roadmap_service.py:503",
+        "app_core/roadmap_service.py:524"
+      ]
+    },
+    {
+      "id": "session-actual",
+      "from": "session",
+      "to": "actual",
+      "kind": "read",
+      "ports": "TB",
+      "slots": [
+        0.72,
+        0.45
+      ],
+      "label": "通常ログの経過秒数",
+      "detail": "通常ログの参照キーを割当と突き合わせ、対応が一つに決まった分の秒数を足します。",
+      "refs": [
+        "app_core/roadmap_service.py:566",
+        "app_core/roadmap_service.py:587"
+      ],
+      "via": [
+        [
+          789.72,
+          287
+        ],
+        [
+          1250.3,
+          287
+        ]
+      ],
+      "labelAt": [
+        1018,
+        287
+      ]
+    },
+    {
+      "id": "session-task",
+      "from": "session",
+      "to": "task",
+      "kind": "reference",
+      "ports": "LR",
+      "slots": [
+        0.29,
+        0.29
+      ],
+      "label": "日付＋タスクID",
+      "detail": "linked_task_date と linked_task_id で日別計画のタスクを指します。",
+      "refs": [
+        "data_utils.py:845"
+      ]
+    },
+    {
+      "id": "task-session",
+      "from": "task",
+      "to": "session",
+      "kind": "reference",
+      "ports": "RL",
+      "slots": [
+        0.67,
+        0.67
+      ],
+      "label": "linked_session_ids",
+      "detail": "タスクから関連するセッションを参照します。ロードマップ集計は linked_task_id 項目がない旧ログでこの逆参照を使う場合があります。",
+      "refs": [
+        "data_utils.py:845",
+        "app_core/roadmap_service.py:596"
+      ]
+    },
+    {
+      "id": "session-note",
+      "from": "session",
+      "to": "note",
+      "kind": "reference",
+      "ports": "RL",
+      "slots": [
+        0.29,
+        0.29
+      ],
+      "label": "linked_note_ids",
+      "detail": "セッションは関連するノートの note_id を一覧で保持できます。",
+      "refs": [
+        "data_utils.py:557"
+      ]
+    },
+    {
+      "id": "note-session",
+      "from": "note",
+      "to": "session",
+      "kind": "reference",
+      "ports": "LR",
+      "slots": [
+        0.67,
+        0.67
+      ],
+      "label": "linked_study_session_ids",
+      "detail": "ノート側からも関連するセッションIDを持ちます。",
+      "refs": [
+        "data_utils.py:557"
+      ]
+    },
+    {
+      "id": "task-note",
+      "from": "task",
+      "to": "note",
+      "kind": "reference",
+      "ports": "BB",
+      "slots": [
+        0.75,
+        0.56
+      ],
+      "label": "linked_note_ids",
+      "detail": "日別タスクに保存されたノートIDから関連ノートを開けます。",
+      "refs": [
+        "data_utils.py:802"
+      ],
+      "via": [
+        [
+          288.5,
+          549
+        ],
+        [
+          1287.04,
+          549
+        ]
+      ],
+      "labelAt": [
+        572,
+        549
+      ]
+    },
+    {
+      "id": "master-task",
+      "from": "task",
+      "to": "master",
+      "kind": "reference",
+      "ports": "BT",
+      "slots": [
+        0.22,
+        0.22
+      ],
+      "label": "分類IDを参照",
+      "detail": "日別タスクに選んだ分類のIDを保存し、表示する名称をマスタから解決します。",
+      "refs": [
+        "data_utils.py:718",
+        "app_core/master_snapshot.py:40"
+      ],
+      "labelAt": [
+        147,
+        590
+      ]
+    },
+    {
+      "id": "rough-master",
+      "from": "rough",
+      "to": "master",
+      "kind": "reference",
+      "ports": "LR",
+      "slots": [
+        0.51,
+        0.51
+      ],
+      "label": "分類ID",
+      "detail": "ざっくり記録も同じ分類のIDを保持します。",
+      "refs": [
+        "app_core/rough_study_service.py:129"
+      ]
+    },
+    {
+      "id": "session-daily",
+      "from": "session",
+      "to": "daily",
+      "kind": "read",
+      "ports": "BT",
+      "slots": [
+        0.91,
+        0.35
+      ],
+      "label": "開始日・分類ごとの秒数",
+      "detail": "通常セッションを開始日・分類でまとめ、学習時間を集計します。",
+      "refs": [
+        "app_core/timer_study_summary.py:35",
+        "app_core/health_service.py:180"
+      ],
+      "via": [
+        [
+          851.66,
+          597
+        ],
+        [
+          1216.9,
+          597
+        ]
+      ],
+      "labelAt": [
+        1020,
+        597
+      ]
+    },
+    {
+      "id": "rough-daily",
+      "from": "rough",
+      "to": "daily",
+      "kind": "read",
+      "ports": "RL",
+      "slots": [
+        0.51,
+        0.51
+      ],
+      "label": "学習日ごとの秒数",
+      "detail": "有効な秒数があるざっくり行を指定された学習日で集計します。",
+      "refs": [
+        "app_core/rough_study_service.py:75",
+        "app_core/timer_study_summary.py:25"
+      ]
+    }
+  ]
+}

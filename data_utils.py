@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import date, datetime
 from app_core.app_clock import app_today
 from pathlib import Path
@@ -216,12 +217,62 @@ def resolve_tag_name(tag_id: str | None, root: Path | None = None) -> str:
     return resolve_master_name(root, "tags", "tag_id", tag_id, "不明なタグ")
 
 
+def _master_display_name_key(value: Any) -> tuple:
+    text = unicodedata.normalize("NFKC", str(value or "")).strip().casefold()
+    parts = []
+    for part in re.split(r"([0-9]+)", text):
+        if part.isdecimal() and part.isascii():
+            digits = part.lstrip("0")
+            parts.append((1, len(digits), digits))
+        else:
+            parts.append((0, part))
+    return (not text, tuple(parts))
+
+
+def master_items_in_display_order(
+    data: dict[str, Any], collection: str, items: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Order subject and material choices without rearranging master data."""
+    rows = list(data.get(collection, []) if items is None else items)
+    if collection not in ("subjects", "materials"):
+        return rows
+
+    projects = data.get("projects", [])
+    project_positions = {}
+    for index, project in enumerate(projects):
+        if isinstance(project, dict) and project.get("project_id"):
+            project_positions.setdefault(str(project["project_id"]), index)
+
+    def project_key(row):
+        identifier = str(row.get("project_id") or "")
+        return (project_positions.get(identifier, len(projects)), identifier)
+
+    if collection == "subjects":
+        return sorted(rows, key=lambda row: (project_key(row), _master_display_name_key(row.get("name"))))
+
+    subject_names = {}
+    for subject in data.get("subjects", []):
+        if isinstance(subject, dict) and subject.get("subject_id"):
+            key = (str(subject.get("project_id") or ""), str(subject["subject_id"]))
+            subject_names.setdefault(key, _master_display_name_key(subject.get("name")))
+    unknown_subject = _master_display_name_key("")
+
+    def material_key(row):
+        project = project_key(row)
+        subject_id = str(row.get("subject_id") or "")
+        subject_name = subject_names.get((project[1], subject_id), unknown_subject)
+        return (project, subject_name, subject_id, _master_display_name_key(row.get("name")))
+
+    return sorted(rows, key=material_key)
+
+
 def _active_items(root: Path | None, collection: str, **filters: str | None) -> list[dict[str, Any]]:
-    items = [item for item in load_master_data(root).get(collection, []) if item.get("is_active", True)]
+    data = load_master_data(root)
+    items = [item for item in data.get(collection, []) if item.get("is_active", True)]
     for key, value in filters.items():
         if value:
             items = [item for item in items if item.get(key) == value]
-    return items
+    return master_items_in_display_order(data, collection, items)
 
 
 def get_active_projects(root: Path | None = None) -> list[dict[str, Any]]:

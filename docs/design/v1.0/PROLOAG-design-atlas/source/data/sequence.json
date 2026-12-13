@@ -1,0 +1,666 @@
+{
+  "id": "sequence",
+  "title": "UML シーケンス図",
+  "tag": "UML・呼出順",
+  "summary": "登場する主体と、上から下に進むメッセージの順序を示します。",
+  "scenes": [
+    {
+      "kind": "sequence",
+      "id": "session-save",
+      "title": "秒給カウンターの保存",
+      "summary": "セッション記録、関連ID、複数JSONへの書き込みと復旧を、呼び出し順に追います。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:309",
+        "pages/01_時は金なり｜秒給カウンター.py:731",
+        "pages/01_時は金なり｜秒給カウンター.py:763",
+        "app_core/json_operations.py:184",
+        "app_core/json_operations.py:232",
+        "data_utils.py:557",
+        "data_utils.py:845",
+        "app_core/study_log_service.py:252"
+      ],
+      "lanes": [
+        {
+          "id": "user",
+          "title": "利用者",
+          "features": [
+            "session"
+          ]
+        },
+        {
+          "id": "timer",
+          "title": "秒給カウンター",
+          "features": [
+            "session"
+          ]
+        },
+        {
+          "id": "tx",
+          "title": "JSON保存処理",
+          "features": [
+            "recovery",
+            "plan",
+            "review",
+            "session"
+          ]
+        },
+        {
+          "id": "records",
+          "title": "JSONと操作履歴",
+          "features": [
+            "recovery",
+            "session",
+            "plan",
+            "review"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "stop",
+          "from": "user",
+          "to": "timer",
+          "label": "停止して内容を確認",
+          "features": [
+            "session"
+          ],
+          "kind": "flow",
+          "detail": "開始・終了と経過秒数を保留し、選択したタスクを所有日とともに保持します。"
+        },
+        {
+          "id": "save",
+          "from": "user",
+          "to": "timer",
+          "label": "保存する",
+          "features": [
+            "session"
+          ],
+          "kind": "flow",
+          "detail": "停止済みで秒数が正のとき保存を開始します。"
+        },
+        {
+          "id": "open",
+          "from": "timer",
+          "to": "tx",
+          "label": "操作IDで study_append を開始",
+          "features": [
+            "session",
+            "recovery"
+          ],
+          "kind": "flow",
+          "detail": "同じ操作IDで確定済みなら、書き込み準備を省略します。"
+        },
+        {
+          "id": "note",
+          "from": "tx",
+          "to": "records",
+          "label": "ノート・セッションの参照を準備",
+          "features": [
+            "session",
+            "review"
+          ],
+          "kind": "flow",
+          "detail": "ノートの実在を確認し、必要に応じてノートを作成してセッションIDを逆参照に持たせます。"
+        },
+        {
+          "id": "task",
+          "from": "tx",
+          "to": "records",
+          "label": "日別計画の変更を準備",
+          "features": [
+            "session",
+            "plan"
+          ],
+          "kind": "flow",
+          "detail": "日付＋タスクIDで有効なタスクを確認し、セッションIDを追加します。"
+        },
+        {
+          "id": "log",
+          "from": "tx",
+          "to": "records",
+          "label": "開始日の勉強ログの追記を準備",
+          "features": [
+            "session"
+          ],
+          "kind": "flow",
+          "detail": "セッションIDの重複を確認し、タスク・ノートの参照を格納します。"
+        },
+        {
+          "id": "history",
+          "from": "tx",
+          "to": "records",
+          "label": "ロックと変更確認、prepared を記録",
+          "features": [
+            "recovery"
+          ],
+          "kind": "flow",
+          "detail": "変更前の内容と変更後のハッシュを操作履歴に保存します。"
+        },
+        {
+          "id": "commit",
+          "from": "tx",
+          "to": "records",
+          "label": "各JSONを更新し committed を記録",
+          "features": [
+            "session",
+            "recovery"
+          ],
+          "kind": "flow",
+          "detail": "すべての書き込みが完了するか、失敗時に変更前への復元を試みます。"
+        },
+        {
+          "id": "finish",
+          "from": "tx",
+          "to": "timer",
+          "label": "完了",
+          "features": [
+            "session",
+            "recovery"
+          ],
+          "kind": "return",
+          "detail": ""
+        },
+        {
+          "id": "notice",
+          "from": "timer",
+          "to": "user",
+          "label": "保留を解除して完了を表示",
+          "features": [
+            "session"
+          ],
+          "kind": "return",
+          "detail": ""
+        }
+      ],
+      "notes": [
+        {
+          "title": "確定前・書き込み失敗",
+          "text": "入力は保持します。書き込み途中の失敗では変更前へ戻し、復元未完了なら「保存操作の復旧」へ進みます。"
+        },
+        {
+          "title": "確定済みの再送",
+          "text": "同じ操作IDの確定済み記録があると、再追記せず完了表示へ進みます。"
+        }
+      ],
+      "frames": [
+        {
+          "label": "opt 新規の保存操作",
+          "first": 3,
+          "last": 7
+        }
+      ]
+    },
+    {
+      "kind": "sequence",
+      "id": "audio-request",
+      "title": "記事音声の生成・受付照合",
+      "summary": "形式を選んで依頼すると、ワーカーが生成IDを記録します。応答が不明な場合は既存の生成結果を照合します。",
+      "refs": [
+        "app_core/article_english.py:462",
+        "app_core/article_english_ui.py:257",
+        "app_core/article_english_ui.py:280",
+        "app_core/article_english_worker.py:321",
+        "app_core/article_english_worker.py:372",
+        "app_core/article_english_worker.py:383",
+        "app_core/article_english_worker.py:416"
+      ],
+      "lanes": [
+        {
+          "id": "user",
+          "title": "利用者／画面",
+          "features": [
+            "article"
+          ]
+        },
+        {
+          "id": "work",
+          "title": "記事音声ワーカー",
+          "features": [
+            "article"
+          ]
+        },
+        {
+          "id": "nb",
+          "title": "NotebookLM",
+          "features": [
+            "article"
+          ]
+        },
+        {
+          "id": "store",
+          "title": "PC側と指定先",
+          "features": [
+            "article"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "click",
+          "from": "user",
+          "to": "work",
+          "label": "記事の版と形式を選んで依頼",
+          "features": [
+            "article"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "ids",
+          "from": "work",
+          "to": "nb",
+          "label": "既存の生成物IDを取得",
+          "features": [
+            "article"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "before",
+          "from": "work",
+          "to": "store",
+          "label": "依頼前の一覧と照合情報を保存",
+          "features": [
+            "article"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "generate",
+          "from": "work",
+          "to": "nb",
+          "label": "選択記事の英語音声を生成",
+          "features": [
+            "article"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "ack",
+          "from": "nb",
+          "to": "work",
+          "label": "生成IDを返す",
+          "features": [
+            "article"
+          ],
+          "kind": "return",
+          "detail": ""
+        },
+        {
+          "id": "check",
+          "from": "work",
+          "to": "nb",
+          "label": "IDで完了確認・音声取得",
+          "features": [
+            "article"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "publish",
+          "from": "work",
+          "to": "store",
+          "label": "音声を検証して保存・コピー",
+          "features": [
+            "article"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "update",
+          "from": "work",
+          "to": "user",
+          "label": "再生できる状態を表示",
+          "features": [
+            "article"
+          ],
+          "kind": "return",
+          "detail": ""
+        }
+      ],
+      "notes": [
+        {
+          "title": "応答を取得できない場合",
+          "text": "記録した依頼前の一覧と版・形式の識別子を使って既存の生成物を探します。候補が一つならIDを復元して続けます。"
+        },
+        {
+          "title": "コピーや取り込み",
+          "text": "有効なPC音声は手動で再コピーできます。有効な音声がない形式にはStudio等で取得したファイルを取り込めます。"
+        }
+      ],
+      "frames": [
+        {
+          "label": "opt 生成IDを取得できた場合",
+          "first": 4,
+          "last": 7
+        }
+      ]
+    },
+    {
+      "kind": "sequence",
+      "id": "sheets",
+      "title": "Google Sheets共有の送信と照合",
+      "summary": "利用者が確認した学習データを固定して送ります。応答が途切れた場合の照合も追えます。",
+      "refs": [
+        "docs/current-specification.md:621",
+        "app_core/google_share_snapshot.py:243",
+        "app_core/google_share_service.py:126",
+        "app_core/google_share_service.py:177",
+        "app_core/google_sheets_client.py"
+      ],
+      "lanes": [
+        {
+          "id": "user",
+          "title": "利用者",
+          "features": [
+            "share"
+          ]
+        },
+        {
+          "id": "service",
+          "title": "共有の画面・処理",
+          "features": [
+            "share"
+          ]
+        },
+        {
+          "id": "local",
+          "title": "PCの記録と保留状態",
+          "features": [
+            "share",
+            "session",
+            "recovery"
+          ]
+        },
+        {
+          "id": "sheets",
+          "title": "Google Sheets",
+          "features": [
+            "share"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "request",
+          "from": "user",
+          "to": "service",
+          "label": "期間・共有項目を選択",
+          "features": [
+            "share"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "read",
+          "from": "service",
+          "to": "local",
+          "label": "学習ログ・分類を読み取る",
+          "features": [
+            "share",
+            "session",
+            "settings"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "preview",
+          "from": "service",
+          "to": "user",
+          "label": "固定したプレビューを表示",
+          "features": [
+            "share"
+          ],
+          "kind": "return",
+          "detail": ""
+        },
+        {
+          "id": "approve",
+          "from": "user",
+          "to": "service",
+          "label": "内容を確認して送信",
+          "features": [
+            "share"
+          ],
+          "kind": "manual",
+          "detail": ""
+        },
+        {
+          "id": "pending",
+          "from": "service",
+          "to": "local",
+          "label": "操作IDとハッシュを保留に記録",
+          "features": [
+            "share",
+            "recovery"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "write",
+          "from": "service",
+          "to": "sheets",
+          "label": "管理タブと照合情報を更新",
+          "features": [
+            "share"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "known",
+          "from": "sheets",
+          "to": "service",
+          "label": "成功を応答",
+          "features": [
+            "share"
+          ],
+          "kind": "return",
+          "detail": ""
+        },
+        {
+          "id": "lost",
+          "from": "service",
+          "to": "sheets",
+          "label": "結果不明時は遠隔の記録を確認",
+          "features": [
+            "share",
+            "recovery"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "found",
+          "from": "sheets",
+          "to": "service",
+          "label": "操作の照合結果",
+          "features": [
+            "share"
+          ],
+          "kind": "return",
+          "detail": ""
+        },
+        {
+          "id": "history",
+          "from": "service",
+          "to": "local",
+          "label": "確定した結果を記録",
+          "features": [
+            "share",
+            "recovery"
+          ],
+          "kind": "flow",
+          "detail": ""
+        }
+      ],
+      "notes": [
+        {
+          "title": "再送",
+          "text": "未確定の操作には同じ内容を使います。管理タブは固定した内容で置換されるため、同じ記録を追加し続ける処理ではありません。"
+        }
+      ],
+      "frames": [
+        {
+          "label": "alt 結果の確定",
+          "first": 6,
+          "last": 8,
+          "alternatives": [
+            {
+              "step": 7,
+              "label": "応答消失・中断後の再確認"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "sequence",
+      "id": "ocr",
+      "title": "OCRの原本・修正・出力",
+      "summary": "画像やPDFの原本コピーを用意し、別プロセスの読み取り後に文章を確認・保存します。",
+      "refs": [
+        "docs/ocr.md:11",
+        "docs/ocr.md:31",
+        "docs/ocr.md:35",
+        "app_core/ocr_service.py:465"
+      ],
+      "lanes": [
+        {
+          "id": "user",
+          "title": "利用者",
+          "features": [
+            "media"
+          ]
+        },
+        {
+          "id": "ui",
+          "title": "画像・PDFの文字読み取り",
+          "features": [
+            "media"
+          ]
+        },
+        {
+          "id": "worker",
+          "title": "OCRワーカー",
+          "features": [
+            "media"
+          ]
+        },
+        {
+          "id": "files",
+          "title": "原本・結果ストア",
+          "features": [
+            "media"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "upload",
+          "from": "user",
+          "to": "ui",
+          "label": "原本と読み取り条件を選択",
+          "features": [
+            "media"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "keep",
+          "from": "ui",
+          "to": "files",
+          "label": "原本のコピーを保存",
+          "features": [
+            "media"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "run",
+          "from": "ui",
+          "to": "worker",
+          "label": "読み取りを開始",
+          "features": [
+            "media"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "result",
+          "from": "worker",
+          "to": "files",
+          "label": "ページごとの位置・原文を保存",
+          "features": [
+            "media"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "review",
+          "from": "ui",
+          "to": "user",
+          "label": "原本と文章を並べて表示",
+          "features": [
+            "media"
+          ],
+          "kind": "return",
+          "detail": ""
+        },
+        {
+          "id": "edit",
+          "from": "user",
+          "to": "ui",
+          "label": "修正した文章を保存",
+          "features": [
+            "media"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "revision",
+          "from": "ui",
+          "to": "files",
+          "label": "リビジョンを照合して書き込む",
+          "features": [
+            "media",
+            "recovery"
+          ],
+          "kind": "flow",
+          "detail": ""
+        },
+        {
+          "id": "download",
+          "from": "ui",
+          "to": "user",
+          "label": "保存済みの文章を出力",
+          "features": [
+            "media"
+          ],
+          "kind": "return",
+          "detail": ""
+        }
+      ],
+      "notes": [
+        {
+          "title": "修正の競合",
+          "text": "別画面での更新や書き込み失敗時は、下書きを保持して保存を停止します。エクスポートは保存された文書を読みます。"
+        }
+      ]
+    }
+  ]
+}

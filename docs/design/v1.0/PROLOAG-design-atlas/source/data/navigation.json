@@ -1,0 +1,338 @@
+{
+  "id": "navigation",
+  "title": "画面遷移図",
+  "tag": "画面・リンク",
+  "summary": "登録された全31画面とホームへの入口、機能内の直接リンクを示します。",
+  "scenes": [
+    {
+      "id": "all-screens",
+      "title": "ホームと全31画面",
+      "summary": "サイドバーとポータルから、登録された各画面を開けます。画面を選ぶと、参照先と機能別の図へ移れます。",
+      "kind": "navigation",
+      "refs": [
+        "main.py:67",
+        "app_core/navigation.py:13",
+        "app_core/navigation.py:90",
+        "prolog_ui/components.py:368",
+        "docs/current-specification.md:387"
+      ],
+      "notes": [
+        {
+          "title": "入口と表示設定",
+          "text": "サイドバーで非表示にした項目にも、ポータルからアクセスできます。ユーザー設定はサイドバーに残ります。"
+        }
+      ]
+    },
+    {
+      "id": "direct",
+      "title": "機能間の直接リンク",
+      "summary": "サイドバーの一覧とは別に、文脈の近い画面へ進む直接リンクの例を示します。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:855",
+        "app_core/roadmap_ui.py:489",
+        "pages/06_日記.py:275",
+        "pages/09_今日の学習プラン.py:319",
+        "pages/17_学習パフォーマンス・条件分析.py:719",
+        "pages/97_データエクスポート.py:16",
+        "app_core/google_guide_ui.py:221",
+        "app_core/transcription_ui.py:397"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 795,
+      "nodes": [
+        {
+          "id": "timer",
+          "title": "秒給カウンター",
+          "kind": "screen",
+          "x": 39,
+          "y": 71,
+          "w": 233,
+          "h": 99,
+          "features": [
+            "session"
+          ],
+          "lines": [
+            "01"
+          ],
+          "screen": "p01"
+        },
+        {
+          "id": "road",
+          "title": "学習ロードマップ",
+          "kind": "screen",
+          "x": 39,
+          "y": 218,
+          "w": 233,
+          "h": 99,
+          "features": [
+            "plan"
+          ],
+          "lines": [
+            "19"
+          ],
+          "screen": "p19"
+        },
+        {
+          "id": "today",
+          "title": "今日の記録・計画",
+          "kind": "screen",
+          "x": 362,
+          "y": 105,
+          "w": 241,
+          "h": 104,
+          "features": [
+            "plan",
+            "proposal"
+          ],
+          "lines": [
+            "09"
+          ],
+          "screen": "p09"
+        },
+        {
+          "id": "diary",
+          "title": "日記・ライフログ",
+          "kind": "screen",
+          "x": 362,
+          "y": 273,
+          "w": 241,
+          "h": 99,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "06"
+          ],
+          "screen": "p06"
+        },
+        {
+          "id": "med",
+          "title": "服薬ログ",
+          "kind": "screen",
+          "x": 675,
+          "y": 151,
+          "w": 208,
+          "h": 99,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "18"
+          ],
+          "screen": "p18"
+        },
+        {
+          "id": "health",
+          "title": "睡眠・体調ログ",
+          "kind": "screen",
+          "x": 675,
+          "y": 300,
+          "w": 208,
+          "h": 99,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "12"
+          ],
+          "screen": "p12"
+        },
+        {
+          "id": "exercise",
+          "title": "運動ログ",
+          "kind": "screen",
+          "x": 675,
+          "y": 444,
+          "w": 208,
+          "h": 99,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "13"
+          ],
+          "screen": "p13"
+        },
+        {
+          "id": "perf",
+          "title": "学習パフォーマンス・条件分析",
+          "kind": "screen",
+          "x": 921,
+          "y": 78,
+          "w": 235,
+          "h": 99,
+          "features": [
+            "analytics"
+          ],
+          "lines": [
+            "17"
+          ],
+          "screen": "p17"
+        },
+        {
+          "id": "rhythm",
+          "title": "成分リズム・コンディション分析",
+          "kind": "screen",
+          "x": 921,
+          "y": 284,
+          "w": 235,
+          "h": 99,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "16"
+          ],
+          "screen": "p16"
+        },
+        {
+          "id": "trans",
+          "title": "音声・動画の文字起こし",
+          "kind": "screen",
+          "x": 40,
+          "y": 483,
+          "w": 233,
+          "h": 103,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "21"
+          ],
+          "screen": "p21"
+        },
+        {
+          "id": "memo",
+          "title": "録音・文字起こしメモ",
+          "kind": "screen",
+          "x": 362,
+          "y": 483,
+          "w": 241,
+          "h": 103,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "23"
+          ],
+          "screen": "p23"
+        },
+        {
+          "id": "export",
+          "title": "データエクスポート",
+          "kind": "screen",
+          "x": 675,
+          "y": 652,
+          "w": 208,
+          "h": 99,
+          "features": [
+            "share",
+            "proposal"
+          ],
+          "lines": [
+            "97"
+          ],
+          "screen": "p97"
+        },
+        {
+          "id": "guide",
+          "title": "Google連携ガイド",
+          "kind": "screen",
+          "x": 921,
+          "y": 652,
+          "w": 235,
+          "h": 99,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "96"
+          ],
+          "screen": "p96"
+        }
+      ],
+      "edges": [
+        {
+          "id": "timer-today",
+          "from": "timer",
+          "to": "today",
+          "label": "サイドバー内のリンク",
+          "kind": "flow"
+        },
+        {
+          "id": "road-today",
+          "from": "road",
+          "to": "today",
+          "label": "計画を開く",
+          "kind": "flow"
+        },
+        {
+          "id": "today-med",
+          "from": "today",
+          "to": "med",
+          "label": "服薬を開く",
+          "kind": "flow"
+        },
+        {
+          "id": "diary-med",
+          "from": "diary",
+          "to": "med",
+          "label": "服薬を開く",
+          "kind": "flow"
+        },
+        {
+          "id": "diary-health",
+          "from": "diary",
+          "to": "health",
+          "label": "睡眠・体調を開く",
+          "kind": "flow"
+        },
+        {
+          "id": "diary-exercise",
+          "from": "diary",
+          "to": "exercise",
+          "label": "運動を開く",
+          "kind": "flow"
+        },
+        {
+          "id": "perf-rhythm",
+          "from": "perf",
+          "to": "rhythm",
+          "label": "詳しい条件分析",
+          "kind": "flow",
+          "ports": "BT"
+        },
+        {
+          "id": "trans-memo",
+          "from": "trans",
+          "to": "memo",
+          "label": "録音メモを開く",
+          "kind": "flow"
+        },
+        {
+          "id": "export-guide",
+          "from": "export",
+          "to": "guide",
+          "label": "",
+          "kind": "flow",
+          "ports": "RL"
+        },
+        {
+          "id": "guide-export",
+          "from": "guide",
+          "to": "export",
+          "label": "",
+          "kind": "flow",
+          "ports": "LR"
+        }
+      ],
+      "notes": [
+        {
+          "title": "図の範囲",
+          "text": "主要な直接リンクを抜粋しています。画面の網羅は「ホームと全31画面」で確認できます。"
+        }
+      ]
+    }
+  ]
+}

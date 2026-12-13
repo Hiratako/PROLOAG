@@ -1,0 +1,3318 @@
+{
+  "domains": [
+    {
+      "id": "article-english",
+      "title": "記事で英語・NotebookLM",
+      "summary": "読書計画を作成するための配布Markdown、読書計画と記事の版、外部生成、形式別の状態と音声コピーをたどる。"
+    },
+    {
+      "id": "media",
+      "title": "録音・文字起こし・OCR・変換",
+      "summary": "録音の断片とメモから認識ジョブへ進み、原文・修正文・再開情報・出力を分けて確認する。"
+    },
+    {
+      "id": "consultation",
+      "title": "Google共有・教材引き継ぎ・相談提案",
+      "summary": "通常学習ログから共有内容を生成し、送信と照合を管理する。教材の引き継ぎや、採用した提案の反映先・取消も追える。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "article-settings",
+      "domain": "article-english",
+      "title": "記事で英語の設定",
+      "storage": "settings/article_english.json",
+      "json": "$",
+      "kind": "setting",
+      "summary": "読書計画Markdownと出力ディレクトリの選択を保存する。出力指定が空なら計画ファイルと同じ親の「記事で英語の音声」を使う。",
+      "fields": [
+        [
+          "plan",
+          "絶対パス文字列",
+          "ref",
+          "選択された読書計画ファイル。"
+        ],
+        [
+          "output",
+          "絶対パス文字列／空文字",
+          "ref",
+          "利用者指定の出力先。空文字は計画ファイルの親を基準に導出する。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:29",
+        "app_core/article_english.py:200",
+        "app_core/article_english.py:253",
+        "app_core/article_english.py:264"
+      ]
+    },
+    {
+      "id": "article-plan-downloads",
+      "domain": "article-english",
+      "title": "読書計画のテンプレートとAI向け指示書",
+      "storage": "コード内の定数／ブラウザーが取得するUTF-8 Markdown",
+      "json": "READING_PLAN_TEMPLATE／READING_PLAN_AI_PROMPT",
+      "kind": "file",
+      "summary": "「接続と保存先」にある作成支援用の2つの配布ファイル。利用者がひな型を編集するか、AI向け指示書を手動で利用し、作成した読書計画のパスを入力する。",
+      "fields": [
+        [
+          "READING_PLAN_TEMPLATE",
+          "UTF-8 Markdown",
+          "attribute",
+          "PROLOAG_読書計画テンプレート.md。入力書式に合うDayブロックと見本の記事を含む。"
+        ],
+        [
+          "READING_PLAN_AI_PROMPT",
+          "UTF-8 Markdown",
+          "attribute",
+          "PROLOAG_記事で英語_AI向け作成指示書.md。AIに、アプリが受け付ける書式で計画を生成させるために利用者が渡す。"
+        ],
+        [
+          "取得結果",
+          "ブラウザーへのファイル出力",
+          "derived",
+          "取得時点では計画のパスと音声保存先は確定しない。作成したMarkdownをフォームで指定して保存する。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english_templates.py:4",
+        "app_core/article_english_templates.py:20",
+        "app_core/article_english_ui.py:120",
+        "app_core/article_english_ui.py:126",
+        "app_core/article_english_ui.py:131",
+        "app_core/article_english_ui.py:136",
+        "app_core/article_english.py:79"
+      ]
+    },
+    {
+      "id": "reading-plan",
+      "domain": "article-english",
+      "title": "読書計画ファイル",
+      "storage": "利用者が指定したMarkdownファイル",
+      "json": "Dayブロックの列",
+      "kind": "file",
+      "summary": "日付・テーマ・記事リンク・記事ID・読む範囲を読み取る入力元。利用者が作成したMarkdownを指定し、PC側の控えを別に管理する。",
+      "fields": [
+        [
+          "plan_path",
+          "絶対パス",
+          "id",
+          "指定されたMarkdownのファイル識別。"
+        ],
+        [
+          "Dayブロック",
+          "順序付き列",
+          "attribute",
+          "予定日、テーマ、記事リンクと記事IDを含む。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:79",
+        "app_core/article_english.py:106",
+        "app_core/article_english.py:130"
+      ]
+    },
+    {
+      "id": "reading-plan-entry",
+      "domain": "article-english",
+      "title": "読書予定",
+      "storage": "選択されたMarkdownの有効なDayブロック",
+      "json": "Dayブロック → Articleの読込結果",
+      "kind": "record",
+      "summary": "予定日は読書計画内で一意。1件に記事は1つ。同じ記事IDが同じURLと読む範囲を持つなら、別の予定日に再登場できる。",
+      "fields": [
+        [
+          "(plan_path, planned_for)",
+          "パス × 日付",
+          "id",
+          "計画内の日付でその予定を区別する。"
+        ],
+        [
+          "day",
+          "整数",
+          "attribute",
+          "Markdownに書かれたDayの番号。"
+        ],
+        [
+          "topic",
+          "文字列",
+          "attribute",
+          "その日のテーマ。"
+        ],
+        [
+          "article_id",
+          "大文字化した文字列",
+          "ref",
+          "指定された記事のID。"
+        ],
+        [
+          "title",
+          "文字列",
+          "attribute",
+          "Markdownのリンク表示名。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:79",
+        "app_core/article_english.py:103",
+        "app_core/article_english.py:130",
+        "app_core/article_english.py:147"
+      ]
+    },
+    {
+      "id": "reading-plan-cache",
+      "domain": "article-english",
+      "title": "読書計画のPC控え",
+      "storage": "%LOCALAPPDATA%/PROLOAG/ArticleEnglish/<project_root_hash>/plan/<plan_key>.json",
+      "json": "$[]",
+      "kind": "derived",
+      "summary": "有効な計画全体を読み込めた時点で置換するスナップショット。計画ファイルが開けない場合に条件付きで使う。",
+      "fields": [
+        [
+          "plan_key",
+          "SHA-256の先頭20桁",
+          "id",
+          "絶対パスの大文字小文字を正規化した結果から求める。ファイル名に使う。"
+        ],
+        [
+          "[]",
+          "Articleの配列",
+          "derived",
+          "読めた予定のスナップショット。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:49",
+        "app_core/article_english.py:209",
+        "app_core/article_english.py:228",
+        "app_core/article_english.py:237"
+      ]
+    },
+    {
+      "id": "article",
+      "domain": "article-english",
+      "title": "記事の読み方",
+      "storage": "読書計画Markdown。PC控えに読込結果を複写",
+      "json": "Dayブロックのリンク・記事ID・読む範囲",
+      "kind": "record",
+      "summary": "記事IDと対象URL・読む範囲の組を使って記事を処理する。同じ表示名・予定日であっても版の識別にはURL・読む範囲・抜粋が関わる。",
+      "fields": [
+        [
+          "article_id",
+          "大文字の識別子",
+          "key",
+          "計画に明記。計画内で同一IDを別URL・別範囲に流用するとその予定が無効になる。"
+        ],
+        [
+          "url",
+          "HTTP(S) URL",
+          "attribute",
+          "読む対象。"
+        ],
+        [
+          "scope",
+          "文字列",
+          "attribute",
+          "読む範囲。省略時は全文。"
+        ],
+        [
+          "article.key",
+          "SHA-256の先頭20桁",
+          "id",
+          "article_id、url、scopeの組をハッシュした処理上の識別子。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:49",
+        "app_core/article_english.py:55",
+        "app_core/article_english.py:65",
+        "app_core/article_english.py:100",
+        "app_core/article_english.py:142"
+      ]
+    },
+    {
+      "id": "article-excerpt",
+      "domain": "article-english",
+      "title": "記事の現在の抜粋",
+      "storage": "%LOCALAPPDATA%/PROLOAG/ArticleEnglish/<project_root_hash>/excerpts/<article.key>.json",
+      "json": "$（文字列）",
+      "kind": "record",
+      "summary": "記事キーごとに保つ現在の抜粋。保存時に端の空白を除去する。空のときはURLが取り込み元になる。",
+      "fields": [
+        [
+          "article.key",
+          "SHA-256の先頭20桁",
+          "ref",
+          "ファイル名が記事キー。"
+        ],
+        [
+          "$",
+          "文字列／空文字",
+          "attribute",
+          "入力された抜粋。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:267",
+        "app_core/article_english.py:270",
+        "app_core/article_english_worker.py:189"
+      ]
+    },
+    {
+      "id": "article-revision",
+      "domain": "article-english",
+      "title": "記事と抜粋の版",
+      "storage": "%LOCALAPPDATA%/PROLOAG/ArticleEnglish/<project_root_hash>/audio/article-<article_id>/<revision>/state.json",
+      "json": "$",
+      "kind": "record",
+      "summary": "記事と抜粋の組ごとに状態を保存する。同じ記事IDの過去の版は指定出力先の音声索引からも見付けられる。",
+      "fields": [
+        [
+          "(article_id, revision)",
+          "記事ID × SHA-256の先頭20桁",
+          "id",
+          "ライブラリ内で保存先を決める組。revisionはarticle.keyと抜粋から求める。"
+        ],
+        [
+          "stem",
+          "文字列",
+          "attribute",
+          "記事IDと整形した記事名を基にした音声ファイル名の幹。"
+        ],
+        [
+          "notebook_id",
+          "外部ID／欠落可",
+          "ref",
+          "現在のソースがあるNotebookLMノートブック。"
+        ],
+        [
+          "source_id",
+          "外部ID／欠落可",
+          "ref",
+          "NotebookLM上のURLまたは抜粋の取り込み結果。"
+        ],
+        [
+          "modes",
+          "形式→状態の辞書",
+          "attribute",
+          "概要・詳細・議論の各形式に対応。進行前は空にできる。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:68",
+        "app_core/article_english.py:277",
+        "app_core/article_english.py:336",
+        "app_core/article_english_worker.py:189"
+      ]
+    },
+    {
+      "id": "article-mode",
+      "domain": "article-english",
+      "title": "形式別の音声処理状態",
+      "storage": "%LOCALAPPDATA%/PROLOAG/ArticleEnglish/<project_root_hash>/audio/article-<article_id>/<revision>/state.json",
+      "json": "$.modes[mode]",
+      "kind": "record",
+      "summary": "記事版ごとの形式別状態。既に発行したタスクのノートブックが現在のソース配置と異なる場合は、形式側のIDを優先する。",
+      "fields": [
+        [
+          "(article_id, revision, mode)",
+          "記事ID × 版 × 形式",
+          "id",
+          "modeはbrief、deep_dive、debateのいずれか。"
+        ],
+        [
+          "stage",
+          "文字列／欠落可",
+          "attribute",
+          "処理・再試行・公開コピーの段階。"
+        ],
+        [
+          "message",
+          "文字列／欠落可",
+          "attribute",
+          "利用者向けの状態説明。"
+        ],
+        [
+          "task_id",
+          "外部ID／欠落可",
+          "ref",
+          "NotebookLMの音声生成タスク。手動の音声取り込みもある。"
+        ],
+        [
+          "notebook_id",
+          "外部ID／欠落可",
+          "ref",
+          "既発行の音声生成タスクの所属先。"
+        ],
+        [
+          "before_submit",
+          "提出前の取得結果／欠落可",
+          "attribute",
+          "発行結果が不確実な場合に照合する。"
+        ],
+        [
+          "rename_pending",
+          "真偽値／欠落可",
+          "attribute",
+          "外部側音声名の変更待ち。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:27",
+        "app_core/article_english.py:280",
+        "app_core/article_english_worker.py:283",
+        "app_core/article_english_worker.py:314",
+        "app_core/article_english_worker.py:416",
+        "app_core/article_english_worker.py:530"
+      ]
+    },
+    {
+      "id": "article-audio-file",
+      "domain": "article-english",
+      "title": "保存済み音声と索引",
+      "storage": "%LOCALAPPDATA%/PROLOAG/ArticleEnglish/<project_root_hash>/audio/ または指定の出力先それぞれの article-<article_id>/<revision>/",
+      "json": ".proloag-audio.json の $.files[mode] ＋ 音声ファイル",
+      "kind": "file",
+      "summary": "ローカルの音声と利用者指定の出力先の音声は独立に検証する。同じ記事版・形式について保存場所ごとに索引の項目を持てる。",
+      "fields": [
+        [
+          "(保存場所, article_id, revision, mode)",
+          "保存場所 × 記事ID × 版 × 形式",
+          "id",
+          "PC側と指定の保存先は同じ版・形式の別コピー。"
+        ],
+        [
+          "file",
+          "ファイル名",
+          "attribute",
+          "形式名を含む音声。"
+        ],
+        [
+          "size／seconds／sha256",
+          "バイト数／秒数／ハッシュ",
+          "attribute",
+          "存在と内容確認に使われる音声情報。"
+        ],
+        [
+          "title／planned_for／scope",
+          "文字列",
+          "attribute",
+          "版単位の音声索引に残る当時の表示情報。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:293",
+        "app_core/article_english.py:317",
+        "app_core/article_english.py:336",
+        "app_core/article_english.py:498",
+        "app_core/article_english.py:545",
+        "app_core/article_english.py:563",
+        "app_core/article_english_audio.py:32"
+      ]
+    },
+    {
+      "id": "article-output-index",
+      "domain": "article-english",
+      "title": "出力先の記事一覧",
+      "storage": "指定の出力先/記事一覧.md",
+      "json": "Markdown表",
+      "kind": "derived",
+      "summary": "現在の計画と保存済みの版から、予定日・記事・形式別の音声リンクを並べる。生成物としての識別マーカーを使う。",
+      "fields": [
+        [
+          "output_path",
+          "出力ディレクトリパス",
+          "key",
+          "一覧の位置を決める。"
+        ],
+        [
+          "行",
+          "Markdown表の行列",
+          "derived",
+          "現在の計画に一致する版と、それ以外の保存済みの版を表示する。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:509",
+        "app_core/article_english.py:518",
+        "app_core/article_english.py:527"
+      ]
+    },
+    {
+      "id": "article-worker-job",
+      "domain": "article-english",
+      "title": "記事音声ワーカーの現在ジョブ",
+      "storage": "%LOCALAPPDATA%/PROLOAG/ArticleEnglish/<project_root_hash>/job.json",
+      "json": "$",
+      "kind": "runtime",
+      "summary": "PC上のワーカーの現行ジョブ1件を置換して保持。NotebookLM側のtask_idとは別の識別子。接続や計画更新のみの操作では記事版の指定がない場合がある。",
+      "fields": [
+        [
+          "id",
+          "UUID文字列",
+          "id",
+          "ローカルワーカー呼出の識別子。"
+        ],
+        [
+          "action／stage",
+          "文字列",
+          "attribute",
+          "要求した操作と進行状態。"
+        ],
+        [
+          "article／revision",
+          "記事の複写と版／欠落可",
+          "ref",
+          "記事に対する操作の対象。"
+        ],
+        [
+          "modes／mode",
+          "複数形式／単一形式／欠落可",
+          "attribute",
+          "生成や取り込みの対象。"
+        ],
+        [
+          "import_path",
+          "一時ファイルパス／欠落可",
+          "ref",
+          "手動アップロード素材の一時保存場所。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english.py:186",
+        "app_core/article_english.py:412",
+        "app_core/article_english.py:428",
+        "app_core/article_english.py:440",
+        "app_core/article_english.py:460"
+      ]
+    },
+    {
+      "id": "notebooklm-notebook",
+      "domain": "article-english",
+      "title": "NotebookLMノートブック",
+      "storage": "NotebookLM",
+      "json": "外部サービスのnotebook",
+      "kind": "external",
+      "summary": "外部サービスにある作業用のノートブック。複数記事のソースや音声生成タスクが入る。",
+      "fields": [
+        [
+          "notebook_id",
+          "NotebookLM発行ID",
+          "id",
+          "外部側のノートブックID。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english_worker.py:147",
+        "app_core/article_english_worker.py:161",
+        "app_core/article_english_worker.py:189"
+      ]
+    },
+    {
+      "id": "notebooklm-source",
+      "domain": "article-english",
+      "title": "NotebookLMの記事ソース",
+      "storage": "NotebookLM",
+      "json": "notebook内のsource",
+      "kind": "external",
+      "summary": "記事URLか抜粋の取り込み結果。外部音声生成でバインドするソース。",
+      "fields": [
+        [
+          "(notebook_id, source_id)",
+          "NotebookLM発行IDの組",
+          "id",
+          "アプリが外部APIで照合するときに使う。"
+        ],
+        [
+          "元情報",
+          "記事URL／抜粋テキスト",
+          "attribute",
+          "当該版を作った入力。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english_worker.py:147",
+        "app_core/article_english_worker.py:189",
+        "app_core/article_english_worker.py:350"
+      ]
+    },
+    {
+      "id": "notebooklm-task",
+      "domain": "article-english",
+      "title": "NotebookLMの音声生成タスク",
+      "storage": "NotebookLM",
+      "json": "notebook内のaudio artifact",
+      "kind": "external",
+      "summary": "版に対応するソースから指定形式の音声を生成する外部処理。再送・再試行時にローカル状態を更新する。",
+      "fields": [
+        [
+          "(notebook_id, task_id)",
+          "NotebookLM発行IDの組",
+          "id",
+          "アプリが外部APIで照合するときの組。"
+        ],
+        [
+          "source_ids",
+          "外部ソースIDの配列",
+          "ref",
+          "PROLOAGが当該生成に指定するのは対象記事のソース1件。"
+        ],
+        [
+          "audio_format",
+          "外部サービス上の形式",
+          "attribute",
+          "ローカルのmodeを生成依頼の形式に変換する。"
+        ]
+      ],
+      "refs": [
+        "app_core/article_english_worker.py:283",
+        "app_core/article_english_worker.py:322",
+        "app_core/article_english_worker.py:350",
+        "app_core/article_english_worker.py:383"
+      ]
+    },
+    {
+      "id": "recording",
+      "domain": "media",
+      "title": "長時間録音",
+      "storage": "transcription_data/recordings/<recording_id>/recording.json",
+      "json": "$",
+      "kind": "record",
+      "summary": "Windows側の録音ワーカーの台帳。録音開始の再送、分割ファイル、音声メモ取り込みの状態を保持する。",
+      "fields": [
+        [
+          "id",
+          "UUID文字列",
+          "id",
+          "録音の識別子。ファイルの親フォルダー名と一致する。"
+        ],
+        [
+          "operation_id",
+          "UUID形式の文字列",
+          "key",
+          "録音開始操作を照合する。この機能内の操作ID。"
+        ],
+        [
+          "fingerprint",
+          "配列",
+          "version",
+          "同じ開始操作に異なる設定が来た場合の判定に使う。"
+        ],
+        [
+          "status",
+          "文字列",
+          "attribute",
+          "録音・一時停止・終了・中断などの状態。"
+        ],
+        [
+          "total_frames／saved_frames",
+          "整数",
+          "attribute",
+          "録音全体と保存済み部分のフレーム数。"
+        ],
+        [
+          "memo_id",
+          "録音メモID／null",
+          "ref",
+          "取り込み完了時に入る。長時間録音由来のときidと同じ値。"
+        ]
+      ],
+      "refs": [
+        "app_core/long_recording.py:126",
+        "app_core/long_recording.py:182",
+        "app_core/long_recording.py:270",
+        "app_core/long_recording.py:299",
+        "app_core/recording_worker.py:299"
+      ]
+    },
+    {
+      "id": "recording-control",
+      "domain": "media",
+      "title": "長時間録音の制御要求",
+      "storage": "transcription_data/recordings/<recording_id>/control.json",
+      "json": "$",
+      "kind": "runtime",
+      "summary": "ワーカーに渡す最新の操作意図。録音台帳の進行状態とは別ファイル。",
+      "fields": [
+        [
+          "id",
+          "録音ID",
+          "id",
+          "対象録音と同じID。"
+        ],
+        [
+          "revision",
+          "整数",
+          "version",
+          "制御要求を書き換えるたび進む。"
+        ],
+        [
+          "desired",
+          "文字列",
+          "attribute",
+          "recording・paused・stoppedなど。"
+        ],
+        [
+          "requested_at",
+          "日時／欠落可",
+          "attribute",
+          "制御要求の記録時刻。"
+        ]
+      ],
+      "refs": [
+        "app_core/long_recording.py:311",
+        "app_core/long_recording.py:324"
+      ]
+    },
+    {
+      "id": "recording-chunk",
+      "domain": "media",
+      "title": "長時間録音の断片",
+      "storage": "transcription_data/recordings/<recording_id>/recording.json と chunks/<index>.wav",
+      "json": "$.segments[]",
+      "kind": "file",
+      "summary": "録音した原音を区間ごとにファイルで保存する。確定済みWAVを照合し、メモ取り込み時に結合する。",
+      "fields": [
+        [
+          "(recording_id, index)",
+          "録音ID × 整数",
+          "id",
+          "indexは録音内の区間番号。"
+        ],
+        [
+          "file",
+          "相対ファイル名",
+          "ref",
+          "chunks配下のWAVへのリンク。"
+        ],
+        [
+          "frames",
+          "整数",
+          "attribute",
+          "当該区間のフレーム数。"
+        ],
+        [
+          "sha256",
+          "SHA-256",
+          "version",
+          "取り込み・復旧で区間内容を確認する。"
+        ]
+      ],
+      "refs": [
+        "app_core/long_recording.py:182",
+        "app_core/long_recording.py:204",
+        "app_core/recording_worker.py:90",
+        "app_core/recording_worker.py:150",
+        "app_core/audio_memo_service.py:401"
+      ]
+    },
+    {
+      "id": "audio-memo",
+      "domain": "media",
+      "title": "録音メモ",
+      "storage": "transcription_data/memos/<memo_id>/memo.json",
+      "json": "$",
+      "kind": "record",
+      "summary": "原音を保持し、元の認識文と利用者の編集本文を区別する。短いブラウザー録音と長時間録音の両方を取り込む。",
+      "fields": [
+        [
+          "id",
+          "32桁の16進文字列",
+          "id",
+          "ブラウザー録音はcapture_idのハッシュ先頭32桁、長時間録音はrecording_id。"
+        ],
+        [
+          "source_kind",
+          "browser_recording／long_recording／欠落可",
+          "attribute",
+          "作成経路。欠落を許容する読み込みもある。"
+        ],
+        [
+          "capture_key",
+          "SHA-256／欠落可",
+          "key",
+          "ブラウザー録音の重複送信照合に使う。"
+        ],
+        [
+          "recording_id",
+          "録音ID／欠落可",
+          "ref",
+          "長時間録音由来の場合に保存する。"
+        ],
+        [
+          "recording_signature",
+          "署名文字列／欠落可",
+          "version",
+          "長時間録音の台帳状態の照合に使う。"
+        ],
+        [
+          "audio_sha256",
+          "SHA-256",
+          "version",
+          "原音WAVの内容を検証する。"
+        ],
+        [
+          "revision",
+          "整数",
+          "version",
+          "メモ編集とTXT反映に使う版。"
+        ],
+        [
+          "title／text",
+          "文字列",
+          "attribute",
+          "現在のタイトルと編集用本文。"
+        ],
+        [
+          "original_text",
+          "文字列",
+          "attribute",
+          "選ばれた認識原文の複写。"
+        ],
+        [
+          "original_job_id",
+          "文字起こしジョブID／欠落可",
+          "ref",
+          "現在保持する認識原文の由来。"
+        ],
+        [
+          "job_id",
+          "文字起こしジョブID／null",
+          "ref",
+          "メモが現在照合する全自動認識ジョブ。"
+        ],
+        [
+          "start_operation_id",
+          "開始操作ID／null",
+          "key",
+          "起動依頼と既に作られたジョブを照合する。"
+        ],
+        [
+          "txt_revision",
+          "整数／欠落可",
+          "version",
+          "出力済みTXTに対応する版。"
+        ]
+      ],
+      "refs": [
+        "app_core/audio_memo_service.py:154",
+        "app_core/audio_memo_service.py:201",
+        "app_core/audio_memo_service.py:242",
+        "app_core/audio_memo_service.py:305",
+        "app_core/audio_memo_service.py:472",
+        "app_core/audio_memo_service.py:546",
+        "app_core/audio_memo_service.py:645",
+        "app_core/audio_memo_service.py:729"
+      ]
+    },
+    {
+      "id": "audio-memo-wav",
+      "domain": "media",
+      "title": "録音メモの原音WAV",
+      "storage": "transcription_data/memos/<memo_id>/audio.wav",
+      "json": "WAVファイル",
+      "kind": "file",
+      "summary": "録音メモとして保持する原音。文字起こしジョブの入力にも使う。",
+      "fields": [
+        [
+          "(memo_id, audio.wav)",
+          "メモID × 固定名",
+          "id",
+          "録音メモフォルダー内の原音。"
+        ],
+        [
+          "sha256",
+          "SHA-256",
+          "version",
+          "memo.jsonのaudio_sha256と照合する。"
+        ]
+      ],
+      "refs": [
+        "app_core/audio_memo_service.py:201",
+        "app_core/audio_memo_service.py:305",
+        "app_core/audio_memo_service.py:348",
+        "app_core/audio_memo_service.py:698",
+        "app_core/transcription.py:349"
+      ]
+    },
+    {
+      "id": "audio-memo-text",
+      "domain": "media",
+      "title": "録音メモTXT",
+      "storage": "transcription_data/memos/<memo_id>/transcript.txt",
+      "json": "テキストファイル",
+      "kind": "derived",
+      "summary": "保存された編集用本文から作る表示・配布用ファイル。失敗時には原音とメモを残して再生成できる。",
+      "fields": [
+        [
+          "(memo_id, transcript.txt)",
+          "メモID × 固定名",
+          "id",
+          "録音メモフォルダー内の本文ファイル。"
+        ],
+        [
+          "text",
+          "文字列",
+          "derived",
+          "memo.jsonのtextを出力した内容。"
+        ]
+      ],
+      "refs": [
+        "app_core/audio_memo_service.py:242",
+        "app_core/audio_memo_service.py:252",
+        "app_core/audio_memo_service.py:542",
+        "app_core/audio_memo_service.py:567"
+      ]
+    },
+    {
+      "id": "audio-memo-original",
+      "domain": "media",
+      "title": "録音メモの認識結果履歴",
+      "storage": "transcription_data/memos/<memo_id>/memo.json",
+      "json": "$.original_versions[]",
+      "kind": "history",
+      "summary": "終了した認識ジョブについて原文を複写する。既に編集済みの本文と独立して追加される。",
+      "fields": [
+        [
+          "(memo_id, job_id)",
+          "メモID × 文字起こしジョブID",
+          "id",
+          "メモ内では同じジョブIDの結果を重複追加しない。"
+        ],
+        [
+          "status",
+          "文字列",
+          "attribute",
+          "認識ジョブ終了時の状態。"
+        ],
+        [
+          "text",
+          "文字列",
+          "attribute",
+          "そのジョブのoriginal_textの複写。"
+        ],
+        [
+          "saved_at",
+          "日時",
+          "attribute",
+          "メモへ取り込んだ日時。"
+        ]
+      ],
+      "refs": [
+        "app_core/audio_memo_service.py:201",
+        "app_core/audio_memo_service.py:729",
+        "app_core/audio_memo_service.py:740"
+      ]
+    },
+    {
+      "id": "audio-memo-deleted",
+      "domain": "media",
+      "title": "削除済み録音メモの印",
+      "storage": "transcription_data/memos/.deleted/<memo_id>.json",
+      "json": "$",
+      "kind": "history",
+      "summary": "同一の録音の再送や再取り込みで、削除した録音メモが再作成されることを防ぐ。",
+      "fields": [
+        [
+          "id",
+          "録音メモID",
+          "id",
+          "削除前のメモを識別する。"
+        ],
+        [
+          "deleted_at",
+          "日時",
+          "attribute",
+          "削除済みの印を記録した時刻。"
+        ]
+      ],
+      "refs": [
+        "app_core/audio_memo_service.py:305",
+        "app_core/audio_memo_service.py:415",
+        "app_core/audio_memo_service.py:795"
+      ]
+    },
+    {
+      "id": "transcription-job",
+      "domain": "media",
+      "title": "文字起こしジョブ",
+      "storage": "transcription_data/jobs/<job_id>/{request,state}.json",
+      "json": "request.json $、state.json $",
+      "kind": "record",
+      "summary": "音声ファイル・選んだトラックまたは録音メモを認識する処理を保持する。アップロード入力はジョブ内に複製し、PC上の既存ファイルやメモ由来では入力パスを使う。",
+      "fields": [
+        [
+          "id",
+          "UUID文字列",
+          "id",
+          "ジョブディレクトリと要求・状態のID。"
+        ],
+        [
+          "operation_id",
+          "開始操作ID",
+          "key",
+          "再送を照合する。JSON保存操作のIDとは別。"
+        ],
+        [
+          "fingerprint",
+          "配列",
+          "version",
+          "開始時に固定した入力・トラック・モデル・デバイス等。"
+        ],
+        [
+          "audio_memo_id",
+          "録音メモID／欠落可",
+          "ref",
+          "録音メモからの文字起こしでは要求と状態に記録する。"
+        ],
+        [
+          "source_path／source_sha256",
+          "入力パス／SHA-256",
+          "ref",
+          "入力を識別・検証する。アップロードはジョブ内のinputファイル。"
+        ],
+        [
+          "track／language／model／device",
+          "トラック番号・設定値",
+          "attribute",
+          "認識条件。"
+        ],
+        [
+          "status",
+          "文字列",
+          "attribute",
+          "処理進行・終了状態。"
+        ],
+        [
+          "resume_from",
+          "旧ジョブID／欠落可",
+          "ref",
+          "条件が一致するジョブから再開するときの元ジョブ。"
+        ]
+      ],
+      "refs": [
+        "app_core/transcription.py:446",
+        "app_core/transcription.py:509",
+        "app_core/transcription.py:557",
+        "app_core/transcription.py:581",
+        "app_core/transcription.py:601",
+        "app_core/transcription.py:633",
+        "app_core/transcription.py:688"
+      ]
+    },
+    {
+      "id": "transcription-segment",
+      "domain": "media",
+      "title": "文字起こしの原文区間",
+      "storage": "transcription_data/jobs/<job_id>/segments.jsonl",
+      "json": "JSONLの1行",
+      "kind": "record",
+      "summary": "個別の認識区間と原文。修正文を保存しても原文区間は維持する。",
+      "fields": [
+        [
+          "(job_id, id)",
+          "ジョブID × 整数",
+          "id",
+          "idはジョブ内で付与する区間番号。"
+        ],
+        [
+          "start／end",
+          "秒の実数",
+          "attribute",
+          "入力音声上の区間。"
+        ],
+        [
+          "original_text",
+          "文字列",
+          "attribute",
+          "認識された原文。"
+        ]
+      ],
+      "refs": [
+        "app_core/transcription_worker.py:181",
+        "app_core/transcription.py:688",
+        "app_core/transcription.py:702"
+      ]
+    },
+    {
+      "id": "transcription-edits",
+      "domain": "media",
+      "title": "文字起こし区間の修正文",
+      "storage": "transcription_data/jobs/<job_id>/edits.json",
+      "json": "$.texts[str(segment_id)]",
+      "kind": "record",
+      "summary": "元の区間に対して修正文を保存する。ファイルの版を確認して他画面での変更との競合を防ぐ。",
+      "fields": [
+        [
+          "(job_id, segment_id)",
+          "ジョブID × 区間番号",
+          "id",
+          "textsのJSONキーでは整数の区間番号を文字列化する。"
+        ],
+        [
+          "revision",
+          "整数",
+          "version",
+          "修正ファイル全体の版。"
+        ],
+        [
+          "texts[str(segment_id)]",
+          "文字列",
+          "attribute",
+          "修正内容。"
+        ]
+      ],
+      "refs": [
+        "app_core/transcription.py:688",
+        "app_core/transcription.py:702",
+        "app_core/transcription.py:718",
+        "app_core/transcription.py:730"
+      ]
+    },
+    {
+      "id": "transcription-checkpoint",
+      "domain": "media",
+      "title": "文字起こしの再開情報",
+      "storage": "transcription_data/jobs/<job_id>/checkpoint.json",
+      "json": "$",
+      "kind": "history",
+      "summary": "認識区間を確定した位置までの署名・ハッシュを持つ。新ジョブへコピーする時に元の区間内容を検証する。",
+      "fields": [
+        [
+          "job_id",
+          "文字起こしジョブID",
+          "id",
+          "チェックポイントの所有ジョブ。"
+        ],
+        [
+          "source_sha256／signature",
+          "SHA-256",
+          "version",
+          "同一入力・認識設定かを照合する。"
+        ],
+        [
+          "completed_seconds",
+          "秒",
+          "attribute",
+          "確定した音声上の位置。"
+        ],
+        [
+          "segments_count／segments_bytes／segments_sha256",
+          "件数・バイト数・SHA-256",
+          "version",
+          "原文区間ファイルの確定範囲を検証する。"
+        ],
+        [
+          "copied_from",
+          "旧ジョブID／欠落可",
+          "ref",
+          "別ジョブのチェックポイントを取り込んだときの元ID。"
+        ]
+      ],
+      "refs": [
+        "app_core/transcription.py:60",
+        "app_core/transcription.py:93",
+        "app_core/transcription.py:153",
+        "app_core/transcription_worker.py:573"
+      ]
+    },
+    {
+      "id": "ocr-job",
+      "domain": "media",
+      "title": "OCRジョブ",
+      "storage": "ocr_data/jobs/<job_id>/{request,state}.json と原本コピー",
+      "json": "request.json $、state.json $",
+      "kind": "record",
+      "summary": "画像・PDFの原本と対象ページ・変換設定を固定して読み取る永続ジョブ。混在PDFではページごとに文字層とOCRを利用できる。",
+      "fields": [
+        [
+          "id",
+          "UUID文字列",
+          "id",
+          "ジョブディレクトリおよび両ファイルのID。"
+        ],
+        [
+          "operation_id",
+          "開始操作ID",
+          "key",
+          "同一開始操作の再送を照合する。"
+        ],
+        [
+          "fingerprint",
+          "配列",
+          "version",
+          "選択時のsource.id・ページ・設定・strategy・必要に応じprofile。"
+        ],
+        [
+          "path／source_sha256",
+          "原本コピーのパス／SHA-256",
+          "ref",
+          "ジョブフォルダーの原本コピーを指す。"
+        ],
+        [
+          "pages",
+          "ページ番号の配列",
+          "attribute",
+          "処理対象に選ばれたページ。"
+        ],
+        [
+          "strategy／profile／transforms",
+          "処理条件",
+          "attribute",
+          "文字層の扱いや読み取り精度、ページごとの処理設定。"
+        ],
+        [
+          "status",
+          "文字列",
+          "attribute",
+          "ジョブの進行・終了状態。"
+        ]
+      ],
+      "refs": [
+        "app_core/ocr_service.py:213",
+        "app_core/ocr_service.py:316",
+        "app_core/ocr_service.py:369",
+        "app_core/ocr_service.py:391",
+        "app_core/ocr_service.py:435",
+        "app_core/ocr_worker.py:423"
+      ]
+    },
+    {
+      "id": "ocr-page",
+      "domain": "media",
+      "title": "OCR結果ページ",
+      "storage": "ocr_data/jobs/<job_id>/page-<number>.json と page-<number>.png",
+      "json": "page JSON $",
+      "kind": "record",
+      "summary": "処理済みのページと確認用画像。要求のページ一覧のうち完了したものをファイルから読む。",
+      "fields": [
+        [
+          "(job_id, number)",
+          "ジョブID × ページ番号",
+          "id",
+          "選択された原本上のページ番号。"
+        ],
+        [
+          "method",
+          "pdf_text／ocr／pdf_mixed",
+          "attribute",
+          "文字層・画像認識・混在処理の種別。"
+        ],
+        [
+          "width／height／transform",
+          "寸法・変換設定",
+          "attribute",
+          "位置情報を表示・解釈する情報。"
+        ],
+        [
+          "blocks",
+          "認識ブロックの配列",
+          "attribute",
+          "ページに認識対象が無い場合は空。"
+        ]
+      ],
+      "refs": [
+        "app_core/ocr_service.py:488",
+        "app_core/ocr_service.py:518",
+        "app_core/ocr_worker.py:423",
+        "app_core/ocr_worker.py:453"
+      ]
+    },
+    {
+      "id": "ocr-block",
+      "domain": "media",
+      "title": "OCRの原文ブロック",
+      "storage": "ocr_data/jobs/<job_id>/page-<number>.json",
+      "json": "$.blocks[]",
+      "kind": "record",
+      "summary": "認識したテキストと画像内の位置を保持する。文字層ブロックでも画像認識ブロックでもページ番号とブロック順を使う。",
+      "fields": [
+        [
+          "(job_id, id)",
+          "ジョブID × p<ページ番号>b<連番>",
+          "id",
+          "idはページ番号とページ内順を含むためジョブ内で一意。"
+        ],
+        [
+          "original_text",
+          "文字列",
+          "attribute",
+          "認識原本の文。"
+        ],
+        [
+          "box",
+          "正規化された座標点の配列",
+          "attribute",
+          "ページ内の位置。"
+        ],
+        [
+          "score",
+          "実数／欠落可",
+          "attribute",
+          "画像認識の確信度等。"
+        ]
+      ],
+      "refs": [
+        "app_core/ocr_worker.py:193",
+        "app_core/ocr_worker.py:387",
+        "app_core/ocr_worker.py:453",
+        "app_core/ocr_service.py:498"
+      ]
+    },
+    {
+      "id": "ocr-edits",
+      "domain": "media",
+      "title": "OCRの修正文",
+      "storage": "ocr_data/jobs/<job_id>/edits.json",
+      "json": "$.texts[block_id]",
+      "kind": "record",
+      "summary": "ジョブ内の原文ブロックに対応する修正。原文JSONと別で管理する。",
+      "fields": [
+        [
+          "(job_id, block_id)",
+          "ジョブID × ブロックID",
+          "id",
+          "原文のp<ページ番号>b<連番>をキーにする。"
+        ],
+        [
+          "revision",
+          "整数",
+          "version",
+          "編集ファイル全体の版。"
+        ],
+        [
+          "texts[block_id]",
+          "文字列",
+          "attribute",
+          "本文の修正内容。"
+        ]
+      ],
+      "refs": [
+        "app_core/ocr_service.py:488",
+        "app_core/ocr_service.py:529"
+      ]
+    },
+    {
+      "id": "ocr-export",
+      "domain": "media",
+      "title": "OCRの出力",
+      "storage": "ブラウザーへのダウンロード",
+      "json": "TXT／Markdown／JSONの生成結果",
+      "kind": "derived",
+      "summary": "現在の結果と修正文を取りまとめ、出力形式に変換する。",
+      "fields": [
+        [
+          "job_id",
+          "OCRジョブID",
+          "ref",
+          "出力に利用したジョブ。"
+        ],
+        [
+          "format",
+          "TXT／Markdown／JSON",
+          "attribute",
+          "利用者が選択した出力方法。"
+        ],
+        [
+          "body",
+          "バイト列",
+          "derived",
+          "取得したページ・ブロック・修正内容等から生成。"
+        ]
+      ],
+      "refs": [
+        "app_core/ocr_service.py:574",
+        "app_core/ocr_ui.py:1"
+      ]
+    },
+    {
+      "id": "media-conversion-source",
+      "domain": "media",
+      "title": "メディア変換の選択素材",
+      "storage": "メモリ／OS一時領域、または利用者が選んだローカルファイル",
+      "json": "変換マネージャーのSource",
+      "kind": "runtime",
+      "summary": "ファイルを調べ、トラック候補と処理対象を固定する。MP3とMP4の画面状態で識別する。",
+      "fields": [
+        [
+          "source.id",
+          "処理用ID",
+          "id",
+          "入力ファイルを選んで照合した状態を指す。"
+        ],
+        [
+          "owner",
+          "画面状態の識別子",
+          "key",
+          "現在の入力候補と操作を選ぶ識別子。"
+        ],
+        [
+          "identity",
+          "ファイルの版確認用タプル",
+          "version",
+          "確定前の素材変更を検出する。"
+        ],
+        [
+          "tracks",
+          "トラック情報",
+          "attribute",
+          "MP3の音声や、MP4の映像・音声・字幕など。"
+        ]
+      ],
+      "refs": [
+        "app_core/media_conversion.py:158",
+        "app_core/media_conversion.py:168",
+        "app_core/media_conversion.py:257",
+        "app_core/video_conversion.py:189",
+        "app_core/video_conversion.py:348"
+      ]
+    },
+    {
+      "id": "mp4-plan",
+      "domain": "media",
+      "title": "MP4出力計画",
+      "storage": "メモリ",
+      "json": "VideoManagerのPlan",
+      "kind": "runtime",
+      "summary": "MKVの入力を確認した後、選んだトラックや保存先、変換条件を事前に確定する。",
+      "fields": [
+        [
+          "id",
+          "計画ID",
+          "id",
+          "現在の計画を開始操作と照合する。"
+        ],
+        [
+          "source_id",
+          "入力のID",
+          "ref",
+          "計画が参照する元素材。"
+        ],
+        [
+          "video_index／audio_index／subtitle_index",
+          "整数／一部null",
+          "attribute",
+          "処理するトラック。"
+        ],
+        [
+          "mode／target",
+          "処理方法／出力パス",
+          "attribute",
+          "出力方法と最終ファイル。"
+        ],
+        [
+          "directory_identity",
+          "保存先の照合情報",
+          "version",
+          "計画確定時の出力先確認に使う。"
+        ]
+      ],
+      "refs": [
+        "app_core/video_conversion.py:205",
+        "app_core/video_conversion.py:617"
+      ]
+    },
+    {
+      "id": "media-conversion",
+      "domain": "media",
+      "title": "メディア変換ジョブ",
+      "storage": "メモリとOS一時フォルダー",
+      "json": "MP3またはMP4のJob",
+      "kind": "runtime",
+      "summary": "MP3抽出・MKVからMP4への変換の実行状態。ジョブ状態はマネージャーが管理する。利用者が取得した成果ファイルは指定先で保持される。",
+      "fields": [
+        [
+          "id",
+          "UUID文字列",
+          "id",
+          "実行単位のID。"
+        ],
+        [
+          "operation_id",
+          "画面が発行する操作ID",
+          "key",
+          "同じ条件での再送を照合する。"
+        ],
+        [
+          "source",
+          "入力状態",
+          "ref",
+          "選択確認済みの入力。"
+        ],
+        [
+          "plan",
+          "MP4出力計画／MP3ではなし",
+          "ref",
+          "MP4では確定した出力計画を保持する。"
+        ],
+        [
+          "track／bitrate",
+          "MP3での処理条件",
+          "attribute",
+          "選択音声トラックとビットレート。"
+        ],
+        [
+          "status／progress",
+          "文字列／比率",
+          "attribute",
+          "実行の進み具合。"
+        ]
+      ],
+      "refs": [
+        "app_core/media_conversion.py:179",
+        "app_core/media_conversion.py:293",
+        "app_core/media_conversion.py:462",
+        "app_core/video_conversion.py:227",
+        "app_core/video_conversion.py:376",
+        "app_core/video_conversion.py:617"
+      ]
+    },
+    {
+      "id": "media-conversion-output",
+      "domain": "media",
+      "title": "メディア変換の成果ファイル",
+      "storage": "利用者が指定した保存先、またはMP3のダウンロード先",
+      "json": "MP3／MP4ファイル",
+      "kind": "file",
+      "summary": "変換したメディアを利用者向けのファイルとして確定する。",
+      "fields": [
+        [
+          "path",
+          "ファイルパス",
+          "id",
+          "利用者の保存先における識別子。"
+        ],
+        [
+          "format",
+          "MP3／MP4",
+          "attribute",
+          "変換画面によって決まる。"
+        ]
+      ],
+      "refs": [
+        "app_core/media_conversion.py:694",
+        "app_core/media_conversion.py:712",
+        "app_core/media_conversion.py:719",
+        "app_core/video_conversion.py:733"
+      ]
+    },
+    {
+      "id": "transcription-export",
+      "domain": "media",
+      "title": "文字起こし結果の出力",
+      "storage": "ブラウザーへのダウンロード",
+      "json": "TXT／JSON／字幕SRT・VTT",
+      "kind": "derived",
+      "summary": "認識区間に現在の修正を重ね、本文や字幕ファイルにする。",
+      "fields": [
+        [
+          "job_id",
+          "文字起こしジョブID",
+          "ref",
+          "出力に利用したジョブ。"
+        ],
+        [
+          "kind",
+          "txt／json／srt／vtt",
+          "attribute",
+          "指定した出力形式。"
+        ],
+        [
+          "segments",
+          "時刻付きの認識区間",
+          "derived",
+          "編集済み本文と区間の時刻を利用する。"
+        ]
+      ],
+      "refs": [
+        "app_core/transcription.py:423",
+        "app_core/transcription.py:688"
+      ]
+    },
+    {
+      "id": "google-connection",
+      "domain": "consultation",
+      "title": "Google連携の登録",
+      "storage": "%LOCALAPPDATA%/PROLOAG/google/<project_key>/connection.dpapi",
+      "json": "暗号化された接続状態のメタデータ",
+      "kind": "setting",
+      "summary": "プロジェクト単位で登録した接続。アプリ作成のSheetsと日次・週次のDocs送信先を識別する。",
+      "fields": [
+        [
+          "project_key",
+          "SHA-256",
+          "id",
+          "正規化したプロジェクトルートのハッシュ。"
+        ],
+        [
+          "connection_id",
+          "UUID文字列",
+          "key",
+          "外部の所有者マーカーと照合する。"
+        ],
+        [
+          "book",
+          "登録済みの送信先／欠落可",
+          "ref",
+          "スプレッドシートの識別子と固定シートIDを保持する。"
+        ],
+        [
+          "docs",
+          "種類→登録文書の辞書／欠落可",
+          "ref",
+          "日次・週次それぞれの登録先。"
+        ]
+      ],
+      "refs": [
+        "app_core/google_sheets_client.py:102",
+        "app_core/google_sheets_client.py:149",
+        "app_core/google_sheets_client.py:287",
+        "app_core/google_sheets_client.py:352"
+      ]
+    },
+    {
+      "id": "google-spreadsheet",
+      "domain": "consultation",
+      "title": "学習共有のGoogleスプレッドシート",
+      "storage": "Google Sheets",
+      "json": "外部スプレッドシート",
+      "kind": "external",
+      "summary": "アプリが作成した送信先。登録済みIDと所有者のマーカーを照合する。",
+      "fields": [
+        [
+          "spreadsheet_id",
+          "Google発行ID",
+          "id",
+          "接続状態のbookと外部spreadsheetIdを一致させる。"
+        ],
+        [
+          "proloag.owner",
+          "外部メタデータ",
+          "ref",
+          "外部の所有者マーカーにconnection_idを含む。"
+        ],
+        [
+          "sheet_ids",
+          "役割→整数IDの辞書",
+          "ref",
+          "共有表とmanifestのシートを識別する。"
+        ]
+      ],
+      "refs": [
+        "app_core/google_sheets_client.py:432",
+        "app_core/google_sheets_client.py:447",
+        "app_core/google_sheets_client.py:480",
+        "app_core/google_sheets_client.py:501"
+      ]
+    },
+    {
+      "id": "google-sheet",
+      "domain": "consultation",
+      "title": "役割別の共有シート",
+      "storage": "Google Sheetsの共有スプレッドシート内",
+      "json": "外部の個別シート",
+      "kind": "external",
+      "summary": "概要・日別・分類別・セッション明細・照合用manifestを役割で分ける。固定のシートIDと役割マーカーを照合する。",
+      "fields": [
+        [
+          "(spreadsheet_id, sheetId)",
+          "書類ID × 整数",
+          "id",
+          "sheetIdは役割に対応する7100～7106。"
+        ],
+        [
+          "role",
+          "役割名",
+          "key",
+          "overview、daily_summary、subjects、materials、categories、study_sessions、manifest。"
+        ],
+        [
+          "proloag.role",
+          "外部メタデータ",
+          "ref",
+          "connection_idとroleの組。"
+        ],
+        [
+          "values",
+          "行列",
+          "attribute",
+          "現在公開している表。"
+        ]
+      ],
+      "refs": [
+        "app_core/google_sheets_client.py:38",
+        "app_core/google_sheets_client.py:447",
+        "app_core/google_sheets_client.py:490",
+        "app_core/google_sheets_client.py:545"
+      ]
+    },
+    {
+      "id": "sheets-manifest",
+      "domain": "consultation",
+      "title": "Sheets公開内容の照合行",
+      "storage": "共有スプレッドシートのmanifestシート",
+      "json": "現在の公開内容を示す行",
+      "kind": "external",
+      "summary": "外部に現在公開されている内容を示す。ローカルで送信結果が未確定の場合に照合する。",
+      "fields": [
+        [
+          "spreadsheet_id",
+          "Google発行ID",
+          "id",
+          "共有先と同じスプレッドシート。"
+        ],
+        [
+          "snapshot_id",
+          "SHA-256",
+          "ref",
+          "現在の公開内容のID。"
+        ],
+        [
+          "payload_hash",
+          "SHA-256",
+          "version",
+          "送信内容の照合。"
+        ],
+        [
+          "schema_version／generated_at／period／options／counts",
+          "属性の組",
+          "attribute",
+          "形式・生成日時・期間・条件など。"
+        ]
+      ],
+      "refs": [
+        "app_core/google_sheets_client.py:41",
+        "app_core/google_sheets_client.py:545",
+        "app_core/google_sheets_client.py:586",
+        "app_core/google_share_service.py:213"
+      ]
+    },
+    {
+      "id": "sheets-snapshot",
+      "domain": "consultation",
+      "title": "学習共有のスナップショット",
+      "storage": "共有プレビュー。送信準備後はbackups/google_share/pending.json",
+      "json": "$.snapshot（保留中）",
+      "kind": "derived",
+      "summary": "通常学習ログと分類を期間・選択で投影した固定時点の集合。送信を明示するとこの内容を固定する。",
+      "fields": [
+        [
+          "snapshot_id",
+          "SHA-256",
+          "id",
+          "生成時刻を除く共有用ペイロードの内容識別子。"
+        ],
+        [
+          "period",
+          "開始日・終了日",
+          "attribute",
+          "直前の同じ長さの期間とも比較する。"
+        ],
+        [
+          "options",
+          "真偽値など",
+          "attribute",
+          "詳細や勉強内容の掲載条件。本文は詳細も有効な場合に含める。"
+        ],
+        [
+          "counts／tables",
+          "集計情報・行列",
+          "derived",
+          "利用者に提供する表形式の内容。"
+        ],
+        [
+          "generated_at",
+          "日時",
+          "attribute",
+          "生成した時刻。"
+        ]
+      ],
+      "refs": [
+        "app_core/google_share_snapshot.py:243",
+        "app_core/google_share_snapshot.py:270",
+        "app_core/google_share_snapshot.py:332",
+        "app_core/google_share_snapshot.py:349",
+        "app_core/google_share_service.py:205"
+      ]
+    },
+    {
+      "id": "sheets-pending",
+      "domain": "consultation",
+      "title": "Sheetsの送信保留",
+      "storage": "backups/google_share/pending.json",
+      "json": "$（オブジェクトまたはnull）",
+      "kind": "record",
+      "summary": "同じ内容を確認・再送できるよう、送信前に内容と送信先を固定する。未解決保留はプロジェクトにつき最大1件。",
+      "fields": [
+        [
+          "operation_id",
+          "UUID文字列",
+          "id",
+          "Sheetsの送信操作ID。"
+        ],
+        [
+          "spreadsheet_id",
+          "Google発行ID",
+          "ref",
+          "登録された共有先。"
+        ],
+        [
+          "snapshot",
+          "スナップショットの複写",
+          "attribute",
+          "固定した送信内容。"
+        ],
+        [
+          "payload_hash",
+          "SHA-256",
+          "version",
+          "再確認・再送する内容と照合する。"
+        ],
+        [
+          "created_at／status",
+          "日時／状態",
+          "attribute",
+          "準備・確認待ち・失敗など。"
+        ]
+      ],
+      "refs": [
+        "app_core/google_share_service.py:103",
+        "app_core/google_share_service.py:126",
+        "app_core/google_share_service.py:177",
+        "app_core/google_share_service.py:205"
+      ]
+    },
+    {
+      "id": "sheets-publication",
+      "domain": "consultation",
+      "title": "Sheets送信成功履歴",
+      "storage": "backups/google_share/state.json",
+      "json": "$.history[]、$.last_success",
+      "kind": "history",
+      "summary": "送信成功・送信結果の照合を保存する。履歴は最新20件でlast_successに最新を複写する。",
+      "fields": [
+        [
+          "operation_id",
+          "UUID文字列",
+          "id",
+          "対応する送信操作。"
+        ],
+        [
+          "snapshot_id",
+          "SHA-256",
+          "ref",
+          "送信した内容の識別子。"
+        ],
+        [
+          "payload_hash",
+          "SHA-256",
+          "version",
+          "送信内容の照合。"
+        ],
+        [
+          "spreadsheet_id",
+          "Google発行ID",
+          "ref",
+          "送信時の共有先。"
+        ],
+        [
+          "generated_at／published_at",
+          "日時",
+          "attribute",
+          "生成・公開確認の時刻。"
+        ],
+        [
+          "period／counts／reconciled",
+          "期間・件数・真偽値",
+          "attribute",
+          "共有した範囲と照合の結果。"
+        ]
+      ],
+      "refs": [
+        "app_core/google_share_service.py:115",
+        "app_core/google_share_service.py:159",
+        "app_core/google_share_service.py:173"
+      ]
+    },
+    {
+      "id": "sheets-preferences",
+      "domain": "consultation",
+      "title": "Sheetsプレビューの初期値",
+      "storage": "backups/google_share/state.json",
+      "json": "$.preferences",
+      "kind": "setting",
+      "summary": "次回の共有プレビューに使う選択値を保持する。",
+      "fields": [
+        [
+          "days",
+          "7／30／90の整数",
+          "attribute",
+          "期間の初期値。"
+        ],
+        [
+          "include_details",
+          "真偽値／欠落可",
+          "attribute",
+          "明細を含めるか。"
+        ],
+        [
+          "include_content",
+          "真偽値／欠落可",
+          "attribute",
+          "勉強内容を含めるか。"
+        ]
+      ],
+      "refs": [
+        "app_core/google_share_service.py:55",
+        "app_core/google_share_service.py:115",
+        "app_core/google_share_service.py:141"
+      ]
+    },
+    {
+      "id": "docs-destination",
+      "domain": "consultation",
+      "title": "相談レポートのGoogle Docs文書",
+      "storage": "Google Docs。登録控えはbackups/google_share/reports_state.json",
+      "json": "外部文書。控えは$.destinations[kind]",
+      "kind": "external",
+      "summary": "日次・週次の文書。外部文書の版を記録し、本文の書き込み競合を検知する。",
+      "fields": [
+        [
+          "document_id",
+          "Google発行ID",
+          "id",
+          "アプリに登録した文書。"
+        ],
+        [
+          "kind",
+          "daily／weekly",
+          "key",
+          "日次・週次それぞれの現在の登録先を持つ。"
+        ],
+        [
+          "revisionId",
+          "Google発行版ID",
+          "version",
+          "書き込み時に一致を要求する外部文書の版。"
+        ],
+        [
+          "所有者の名前付き範囲",
+          "外部メタデータ",
+          "ref",
+          "connection_idとkindを示す。"
+        ],
+        [
+          "documentId",
+          "string（API側）",
+          "ref",
+          "接続情報の document_id と照合する。"
+        ],
+        [
+          "tabId / tab_id",
+          "string | null",
+          "key",
+          "専用Docsの単一タブ。旧形式ではタブIDを利用しない。"
+        ],
+        [
+          "revisionId / revision_id / requiredRevisionId",
+          "string",
+          "version",
+          "取得した文書版を更新の前提に使う。"
+        ]
+      ],
+      "refs": [
+        "app_core/consultation_report_service.py:224",
+        "app_core/consultation_report_service.py:252",
+        "app_core/google_docs_client.py:54",
+        "app_core/google_docs_client.py:149",
+        "app_core/google_docs_client.py:235",
+        "app_core/google_docs_client.py:51",
+        "app_core/google_docs_client.py:124",
+        "app_core/google_docs_client.py:281"
+      ]
+    },
+    {
+      "id": "docs-publication-marker",
+      "domain": "consultation",
+      "title": "Docs本文の公開マーカー",
+      "storage": "Google Docs文書内",
+      "json": "公開内容を指す名前付き範囲",
+      "kind": "external",
+      "summary": "現在の公開内容を照合する。外部文書の本文ハッシュも比較する。",
+      "fields": [
+        [
+          "document_id",
+          "Google発行ID",
+          "id",
+          "公開マーカーを置いた文書。"
+        ],
+        [
+          "snapshot_id／payload_hash／body_hash",
+          "SHA-256の組",
+          "version",
+          "レポートID、送信用ペイロード、現在の本文の照合情報。"
+        ],
+        [
+          "namedRangeId",
+          "string",
+          "key",
+          "外部の名前付き範囲のID。"
+        ],
+        [
+          "startIndex / endIndex",
+          "int",
+          "attribute",
+          "本文に対する名前付き範囲の位置。"
+        ]
+      ],
+      "refs": [
+        "app_core/google_docs_client.py:149",
+        "app_core/google_docs_client.py:167",
+        "app_core/google_docs_client.py:244",
+        "app_core/google_docs_client.py:277",
+        "app_core/google_docs_client.py:112"
+      ]
+    },
+    {
+      "id": "docs-report",
+      "domain": "consultation",
+      "title": "Google Docs相談レポート",
+      "storage": "レポートのプレビュー。送信準備後はbackups/google_share/report_pending.json",
+      "json": "$.report（保留中）",
+      "kind": "derived",
+      "summary": "通常学習ログの日次／週次集計に、時間のあるざっくり記録を加算。共有する教材のリンク・引き継ぎ情報・勉強メモは利用者が選ぶ。",
+      "fields": [
+        [
+          "snapshot_id",
+          "SHA-256",
+          "id",
+          "本文に掲載するレポートID。"
+        ],
+        [
+          "source_snapshot_id",
+          "SHA-256",
+          "derived",
+          "生成に用いた通常ログ側スナップショットのID。"
+        ],
+        [
+          "kind",
+          "daily／weekly",
+          "attribute",
+          "文書種別。"
+        ],
+        [
+          "period／generated_at",
+          "期間／日時",
+          "attribute",
+          "対象期間と生成日時。"
+        ],
+        [
+          "options",
+          "選択値",
+          "attribute",
+          "教材資料・再開メモ・勉強メモ等の掲載条件。"
+        ],
+        [
+          "text／heading_lines／counts",
+          "本文・見出し・件数",
+          "derived",
+          "選択条件から生成された表示内容。"
+        ]
+      ],
+      "refs": [
+        "app_core/consultation_report_service.py:91",
+        "app_core/consultation_report_service.py:117",
+        "app_core/consultation_report_service.py:132",
+        "app_core/consultation_report_service.py:211"
+      ]
+    },
+    {
+      "id": "docs-pending",
+      "domain": "consultation",
+      "title": "Docsの送信保留",
+      "storage": "backups/google_share/report_pending.json",
+      "json": "$（オブジェクトまたはnull）",
+      "kind": "record",
+      "summary": "送るレポートと文書を固定する。日次・週次とも保留ファイルを共用するため、プロジェクトに最大1件。",
+      "fields": [
+        [
+          "operation_id",
+          "UUID文字列",
+          "id",
+          "Docsの送信操作ID。"
+        ],
+        [
+          "kind／document_id",
+          "文書種別／Google発行ID",
+          "ref",
+          "確定した送信先。"
+        ],
+        [
+          "report",
+          "レポートの複写",
+          "attribute",
+          "固定した送信内容。"
+        ],
+        [
+          "payload_hash",
+          "SHA-256",
+          "version",
+          "送信時の内容を照合する。"
+        ],
+        [
+          "created_at／status",
+          "日時／状態",
+          "attribute",
+          "準備・応答不明・失敗を区別する。"
+        ]
+      ],
+      "refs": [
+        "app_core/consultation_report_service.py:71",
+        "app_core/consultation_report_service.py:238",
+        "app_core/consultation_report_service.py:268",
+        "app_core/consultation_report_service.py:300"
+      ]
+    },
+    {
+      "id": "docs-publication",
+      "domain": "consultation",
+      "title": "Docs送信成功履歴",
+      "storage": "backups/google_share/reports_state.json",
+      "json": "$.history[]、$.last_success[kind]",
+      "kind": "history",
+      "summary": "成功や外部状態の照合を記録する。履歴は最新20件、最新の成功は日次・週次ごとにも複写する。",
+      "fields": [
+        [
+          "operation_id",
+          "UUID文字列",
+          "id",
+          "Docsの送信操作ID。"
+        ],
+        [
+          "document_id／kind",
+          "Google発行ID／種別",
+          "ref",
+          "送信先と用途。"
+        ],
+        [
+          "snapshot_id",
+          "SHA-256",
+          "ref",
+          "公開したレポートID。"
+        ],
+        [
+          "payload_hash",
+          "SHA-256",
+          "version",
+          "送信内容の照合。"
+        ],
+        [
+          "generated_at／published_at",
+          "日時",
+          "attribute",
+          "生成・成功確認の時刻。"
+        ],
+        [
+          "period／counts／reconciled",
+          "期間・件数・真偽値",
+          "attribute",
+          "送信時の概要。"
+        ]
+      ],
+      "refs": [
+        "app_core/consultation_report_service.py:224",
+        "app_core/consultation_report_service.py:272",
+        "app_core/consultation_report_service.py:288"
+      ]
+    },
+    {
+      "id": "learning-context",
+      "domain": "consultation",
+      "title": "教材の引き継ぎ情報",
+      "storage": "settings/learning_context.json",
+      "json": "$.materials[material_id]",
+      "kind": "record",
+      "summary": "教材に紐づく参照資料リンクと「次はここから」を管理する。",
+      "fields": [
+        [
+          "material_id",
+          "教材ID",
+          "id",
+          "辞書キーとレコード内の値を一致させる。"
+        ],
+        [
+          "next_step",
+          "文字列",
+          "attribute",
+          "教材の再開情報。"
+        ],
+        [
+          "links",
+          "資料リンクの配列",
+          "attribute",
+          "教材に関連する資料。"
+        ],
+        [
+          "created_at／updated_at",
+          "日時",
+          "attribute",
+          "作成・更新の時刻。"
+        ]
+      ],
+      "refs": [
+        "app_core/learning_context_service.py:96",
+        "app_core/learning_context_service.py:124",
+        "app_core/learning_context_service.py:181",
+        "app_core/learning_context_service.py:215"
+      ]
+    },
+    {
+      "id": "learning-resource",
+      "domain": "consultation",
+      "title": "教材の資料リンク",
+      "storage": "settings/learning_context.json",
+      "json": "$.materials[material_id].links[]",
+      "kind": "record",
+      "summary": "教材の引き継ぎ情報に属する関連資料。",
+      "fields": [
+        [
+          "(material_id, link_id)",
+          "教材ID × リンクID",
+          "id",
+          "新規link_idはlink_＋UUID。同じ教材内で重複を拒否する。"
+        ],
+        [
+          "title",
+          "文字列",
+          "attribute",
+          "資料の表示名。"
+        ],
+        [
+          "url",
+          "URL",
+          "attribute",
+          "正規化された資料参照先。"
+        ]
+      ],
+      "refs": [
+        "app_core/learning_context_service.py:108",
+        "app_core/learning_context_service.py:199"
+      ]
+    },
+    {
+      "id": "proposal",
+      "domain": "consultation",
+      "title": "相談提案箱の提案",
+      "storage": "settings/consultation_inbox.json",
+      "json": "$.proposals[proposal_id]",
+      "kind": "record",
+      "summary": "取り込んだ提案の出典と原文を保持し、採否を管理する。",
+      "fields": [
+        [
+          "proposal_id",
+          "proposal_＋SHA-256",
+          "id",
+          "正規化されたsourceとproposalの組。取り込み時の重複を照合する。"
+        ],
+        [
+          "source.report_id",
+          "64桁の16進文字列／空文字",
+          "attribute",
+          "利用者が入力した元レポートID。形式は検査する。"
+        ],
+        [
+          "source.label",
+          "文字列／空文字",
+          "attribute",
+          "取り込み元の任意ラベル。"
+        ],
+        [
+          "proposal.title／text／reason",
+          "文字列",
+          "attribute",
+          "提案の原文情報。"
+        ],
+        [
+          "proposal.target",
+          "対象候補",
+          "attribute",
+          "提案に入力された候補の教材／日付。"
+        ],
+        [
+          "status",
+          "文字列",
+          "attribute",
+          "未確認・保留・却下・採用・取消を区別する。"
+        ],
+        [
+          "source_report_id / source_label",
+          "string／取込書式",
+          "legacy",
+          "取り込み時の出典。保存する source.report_id、source.label に対応。"
+        ]
+      ],
+      "refs": [
+        "app_core/consultation_proposal_service.py:23",
+        "app_core/consultation_proposal_service.py:89",
+        "app_core/consultation_proposal_service.py:111",
+        "app_core/consultation_proposal_contract.py:81",
+        "app_core/consultation_proposal_contract.py:109",
+        "app_core/consultation_proposal_contract.py:216"
+      ]
+    },
+    {
+      "id": "proposal-application",
+      "domain": "consultation",
+      "title": "提案の採用・取消記録",
+      "storage": "settings/consultation_inbox.json",
+      "json": "$.proposals[proposal_id].application",
+      "kind": "history",
+      "summary": "実際に選んだ適用先と採用時の値を1件保持。取消後も採用の記録を残す。",
+      "fields": [
+        [
+          "proposal_id",
+          "提案ID",
+          "id",
+          "所属する提案。"
+        ],
+        [
+          "operation_id",
+          "JSON保存操作ID",
+          "ref",
+          "採用操作の識別子。"
+        ],
+        [
+          "kind",
+          "next_step／daily_memo",
+          "key",
+          "教材または日別計画の片方を選ぶ。"
+        ],
+        [
+          "material_id／target_date",
+          "教材ID／日付（対象外は空文字）",
+          "ref",
+          "実際に選んだ反映先。"
+        ],
+        [
+          "target_path",
+          "相対ファイルパス",
+          "attribute",
+          "対象のJSON。"
+        ],
+        [
+          "before／applied_value",
+          "JSON",
+          "attribute",
+          "採用前の有無・値と採用内容。"
+        ],
+        [
+          "after_revision",
+          "ハッシュ",
+          "version",
+          "取消できるか判断する採用後のファイル版。"
+        ],
+        [
+          "applied_at／reverted_at",
+          "日時／一部欠落可",
+          "attribute",
+          "採用と取消の時刻。"
+        ],
+        [
+          "revert_operation_id",
+          "JSON保存操作ID／欠落可",
+          "ref",
+          "取消操作の識別子。"
+        ]
+      ],
+      "refs": [
+        "app_core/consultation_proposal_service.py:137",
+        "app_core/consultation_proposal_service.py:214",
+        "app_core/consultation_proposal_service.py:243",
+        "app_core/consultation_proposal_service.py:286",
+        "app_core/consultation_proposal_service.py:329"
+      ]
+    },
+    {
+      "id": "plan-consultation-memo",
+      "domain": "consultation",
+      "title": "日別計画の相談メモ",
+      "storage": "daily_plans/の日付別計画ファイル",
+      "json": "$.consultation_memos[]",
+      "kind": "record",
+      "summary": "特定日に採用した提案のタイトルと本文。日別計画内で提案を二重に追加しない。",
+      "fields": [
+        [
+          "(計画日, proposal_id)",
+          "日付 × 提案ID",
+          "id",
+          "日別計画内の相談メモ。"
+        ],
+        [
+          "title／text",
+          "文字列",
+          "attribute",
+          "利用者が確認した採用内容。"
+        ],
+        [
+          "adopted_at",
+          "日時",
+          "attribute",
+          "採用時刻。"
+        ]
+      ],
+      "refs": [
+        "app_core/consultation_proposal_contract.py:124",
+        "app_core/consultation_proposal_service.py:209",
+        "app_core/consultation_proposal_service.py:214"
+      ]
+    },
+    {
+      "id": "audio-memo-capture",
+      "domain": "media",
+      "title": "ブラウザー録音の取込入力",
+      "storage": "ブラウザーの録音ウィジェット／Streamlit状態",
+      "json": "録音ウィジェットとキャプチャ管理",
+      "kind": "runtime",
+      "summary": "ウィジェットのバイト列をメモに保存する前に、同じ録音の再送を対応付ける。",
+      "fields": [
+        [
+          "file_id",
+          "string／取得可能なとき",
+          "key",
+          "録音ウィジェットが返したファイルを確認。"
+        ],
+        [
+          "capture_id",
+          "UUID相当",
+          "id",
+          "同じブラウザー録音をメモへ取り込む単位。"
+        ],
+        [
+          "capture_key",
+          "string",
+          "key",
+          "保存後のメモのキャプチャ指紋。"
+        ]
+      ],
+      "refs": [
+        "app_core/audio_memo_ui.py:85",
+        "app_core/audio_memo_ui.py:99",
+        "app_core/audio_memo_service.py:305"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "article-settings",
+      "to": "reading-plan",
+      "kind": "ref",
+      "fromCard": "0..1",
+      "toCard": "1",
+      "keys": "plan → Markdownのパス",
+      "note": "設定に現在選んでいるパスが入る。読込失敗時に別のファイルへ書き戻さない。",
+      "refs": [
+        "app_core/article_english.py:200",
+        "app_core/article_english.py:253"
+      ]
+    },
+    {
+      "from": "reading-plan",
+      "to": "reading-plan-entry",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "計画ファイル＋planned_for",
+      "note": "同じ計画内の予定日は重複を拒否する。有効な予定が無い入力はエラーになる。",
+      "refs": [
+        "app_core/article_english.py:130",
+        "app_core/article_english.py:140"
+      ]
+    },
+    {
+      "from": "reading-plan-entry",
+      "to": "article",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "1",
+      "keys": "article_id → article_id（計画内）",
+      "note": "別日でもID・URL・範囲が一致する記事を参照できる。",
+      "refs": [
+        "app_core/article_english.py:138",
+        "app_core/article_english.py:147"
+      ]
+    },
+    {
+      "from": "reading-plan",
+      "to": "reading-plan-cache",
+      "kind": "copy",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "正規化パス → plan_key",
+      "note": "読込可能な完全版を保存し、元の計画が読めない場合に照会する。",
+      "refs": [
+        "app_core/article_english.py:209",
+        "app_core/article_english.py:227"
+      ]
+    },
+    {
+      "from": "article",
+      "to": "article-excerpt",
+      "kind": "ref",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "article.key → 抜粋ファイル名",
+      "note": "同じ記事キーに対する現在の抜粋を置換する。",
+      "refs": [
+        "app_core/article_english.py:267",
+        "app_core/article_english.py:270"
+      ]
+    },
+    {
+      "from": "article",
+      "to": "article-revision",
+      "kind": "ref",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "article_id／article.key → (article_id, revision)",
+      "note": "読む範囲または抜粋が変わると別の版になり得る。",
+      "refs": [
+        "app_core/article_english.py:65",
+        "app_core/article_english.py:277"
+      ]
+    },
+    {
+      "from": "article-excerpt",
+      "to": "article-revision",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "hash(article.key, excerpt) → revision",
+      "note": "現在の抜粋で版を選ぶ。古い版が現在の抜粋の内容を読み直す関係ではない。",
+      "refs": [
+        "app_core/article_english.py:68",
+        "app_core/article_english.py:267",
+        "app_core/article_english.py:336"
+      ]
+    },
+    {
+      "from": "article-revision",
+      "to": "article-mode",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "state.modes[mode]",
+      "note": "識別子は版と形式の組。最大3形式。",
+      "refs": [
+        "app_core/article_english.py:27",
+        "app_core/article_english.py:280",
+        "app_core/article_english_worker.py:530"
+      ]
+    },
+    {
+      "from": "article-mode",
+      "to": "article-audio-file",
+      "kind": "match",
+      "fromCard": "0..1",
+      "toCard": "0..*",
+      "keys": "article_id＋revision＋mode",
+      "note": "PC側と指定保存先に索引と音声を持てる。指定先の音声だけで既存版を見つけられる。",
+      "refs": [
+        "app_core/article_english.py:293",
+        "app_core/article_english.py:336",
+        "app_core/article_english.py:498"
+      ]
+    },
+    {
+      "from": "article-audio-file",
+      "to": "article-output-index",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "出力先の版別ファイルと予定 → Markdownリンク",
+      "note": "既存の版も列挙する。",
+      "refs": [
+        "app_core/article_english.py:509",
+        "app_core/article_english.py:527"
+      ]
+    },
+    {
+      "from": "article-worker-job",
+      "to": "article-revision",
+      "kind": "match",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "job.article.article_id＋job.revision",
+      "note": "ワーカーが記事を指定する操作だけで対応づける。",
+      "refs": [
+        "app_core/article_english.py:440",
+        "app_core/article_english_worker.py:236"
+      ]
+    },
+    {
+      "from": "notebooklm-notebook",
+      "to": "notebooklm-source",
+      "kind": "external",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "notebook_id",
+      "note": "外部サービス側の所属。",
+      "refs": [
+        "app_core/article_english_worker.py:161",
+        "app_core/article_english_worker.py:175"
+      ]
+    },
+    {
+      "from": "notebooklm-notebook",
+      "to": "notebooklm-task",
+      "kind": "external",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "notebook_id",
+      "note": "外部サービス側の所属。",
+      "refs": [
+        "app_core/article_english_worker.py:322",
+        "app_core/article_english_worker.py:383"
+      ]
+    },
+    {
+      "from": "article-revision",
+      "to": "notebooklm-source",
+      "kind": "external",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "state.notebook_id＋state.source_id",
+      "note": "外部ソースが見付からなければ版の対応を確認する。",
+      "refs": [
+        "app_core/article_english_worker.py:147",
+        "app_core/article_english_worker.py:189"
+      ]
+    },
+    {
+      "from": "article-mode",
+      "to": "notebooklm-task",
+      "kind": "external",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "mode.notebook_id（または版のnotebook_id）＋task_id",
+      "note": "外部タスクを追跡する現在の対応。手動取り込み音声では外部タスクが無い場合がある。",
+      "refs": [
+        "app_core/article_english_worker.py:283",
+        "app_core/article_english_worker.py:322",
+        "app_core/article_english_worker.py:467"
+      ]
+    },
+    {
+      "from": "notebooklm-source",
+      "to": "notebooklm-task",
+      "kind": "external",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "generate_audio の source_ids",
+      "note": "当該アプリからは対象記事1件を指定して生成する。",
+      "refs": [
+        "app_core/article_english_worker.py:350"
+      ]
+    },
+    {
+      "from": "recording",
+      "to": "recording-control",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1",
+      "keys": "recording.id ↔ control.id",
+      "note": "同じ録音の要求・状態を別のファイルで保つ。",
+      "refs": [
+        "app_core/long_recording.py:299",
+        "app_core/long_recording.py:324"
+      ]
+    },
+    {
+      "from": "recording",
+      "to": "recording-chunk",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "recording.id＋segments[index]",
+      "note": "初期状態は空。受け取った原音の断片を保持する。",
+      "refs": [
+        "app_core/long_recording.py:204",
+        "app_core/recording_worker.py:150"
+      ]
+    },
+    {
+      "from": "recording",
+      "to": "audio-memo",
+      "kind": "ref",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "recording.memo_id ↔ memo.recording_id",
+      "note": "長時間録音からの取り込みは同じID。ブラウザー録音メモには元の長時間録音が無い。",
+      "refs": [
+        "app_core/recording_worker.py:299",
+        "app_core/audio_memo_service.py:472"
+      ]
+    },
+    {
+      "from": "recording-chunk",
+      "to": "audio-memo-wav",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "録音断片の順序・フレーム・ハッシュ → 結合WAV",
+      "note": "長時間録音を確認して原音にまとめる。",
+      "refs": [
+        "app_core/audio_memo_service.py:401",
+        "app_core/audio_memo_service.py:415"
+      ]
+    },
+    {
+      "from": "audio-memo",
+      "to": "audio-memo-wav",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "1",
+      "keys": "memo.id＋audio.wav",
+      "note": "有効なメモの読み込みは原音WAVの存在を確認する。",
+      "refs": [
+        "app_core/audio_memo_service.py:201",
+        "app_core/audio_memo_service.py:219"
+      ]
+    },
+    {
+      "from": "audio-memo",
+      "to": "audio-memo-text",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "memo.text、memo.revision → transcript.txt",
+      "note": "本文の複写。txt_revisionで対応を管理する。",
+      "refs": [
+        "app_core/audio_memo_service.py:242",
+        "app_core/audio_memo_service.py:252"
+      ]
+    },
+    {
+      "from": "audio-memo",
+      "to": "audio-memo-deleted",
+      "kind": "history",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "memo.id → 削除の印のファイル名",
+      "note": "削除後のメモIDを保持する。",
+      "refs": [
+        "app_core/audio_memo_service.py:795"
+      ]
+    },
+    {
+      "from": "audio-memo",
+      "to": "transcription-job",
+      "kind": "ref",
+      "fromCard": "0..1",
+      "toCard": "0..*",
+      "keys": "memo.id ← request.audio_memo_id",
+      "note": "再試行により同じメモから複数の認識ジョブを作成できる。単独の文字起こしはメモなし。",
+      "refs": [
+        "app_core/audio_memo_service.py:580",
+        "app_core/audio_memo_service.py:645",
+        "app_core/transcription.py:633"
+      ]
+    },
+    {
+      "from": "audio-memo",
+      "to": "transcription-job",
+      "kind": "match",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "memo.job_id → job.id、start_operation_id ↔ operation_id",
+      "note": "メモが現在追跡するジョブを区別。起動処理に応答がなければ操作IDから既存ジョブを照合する。",
+      "refs": [
+        "app_core/audio_memo_service.py:580",
+        "app_core/audio_memo_service.py:598"
+      ]
+    },
+    {
+      "from": "audio-memo",
+      "to": "audio-memo-original",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "memo.id＋original_versions[].job_id",
+      "note": "メモ内に終了結果をジョブごとに1回保存。",
+      "refs": [
+        "app_core/audio_memo_service.py:729",
+        "app_core/audio_memo_service.py:740"
+      ]
+    },
+    {
+      "from": "transcription-job",
+      "to": "audio-memo-original",
+      "kind": "history",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "job.id → original_versions[].job_id",
+      "note": "メモ内の認識原文はジョブ終了時の複写。保存後にジョブがなくなっても履歴の本文はメモ内に残る。",
+      "refs": [
+        "app_core/audio_memo_service.py:740",
+        "app_core/transcription.py:795"
+      ]
+    },
+    {
+      "from": "transcription-job",
+      "to": "transcription-job",
+      "kind": "ref",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "新ジョブ.resume_from → 旧ジョブ.id",
+      "note": "再開元を明示し、旧ジョブの確定済み区間から続ける。",
+      "refs": [
+        "app_core/transcription.py:153",
+        "app_core/transcription.py:636"
+      ]
+    },
+    {
+      "from": "transcription-job",
+      "to": "transcription-segment",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "job.id＋segment.id",
+      "note": "音声の有効な区間ごとに通し番号を付ける。",
+      "refs": [
+        "app_core/transcription_worker.py:181",
+        "app_core/transcription.py:688"
+      ]
+    },
+    {
+      "from": "transcription-segment",
+      "to": "transcription-edits",
+      "kind": "ref",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "(job.id, segment.id) → edits.texts[str(id)]",
+      "note": "原文を保持し、修正文があれば表示に優先する。",
+      "refs": [
+        "app_core/transcription.py:702",
+        "app_core/transcription.py:718"
+      ]
+    },
+    {
+      "from": "transcription-job",
+      "to": "transcription-checkpoint",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "checkpoint.job_id",
+      "note": "確定した部分までの最新情報を上書きする。",
+      "refs": [
+        "app_core/transcription.py:93",
+        "app_core/transcription_worker.py:573"
+      ]
+    },
+    {
+      "from": "ocr-job",
+      "to": "ocr-page",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "job.id＋number",
+      "note": "中断時は既に保存済みの対象ページだけを読める。",
+      "refs": [
+        "app_core/ocr_service.py:488",
+        "app_core/ocr_worker.py:453"
+      ]
+    },
+    {
+      "from": "ocr-page",
+      "to": "ocr-block",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "numberとページ内順からblock.id",
+      "note": "画像または文字層から生成したブロック。",
+      "refs": [
+        "app_core/ocr_worker.py:423",
+        "app_core/ocr_worker.py:453"
+      ]
+    },
+    {
+      "from": "ocr-block",
+      "to": "ocr-edits",
+      "kind": "ref",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "(job.id, block.id) → edits.texts[block.id]",
+      "note": "原文を読み取った結果に修正文を重ねる。",
+      "refs": [
+        "app_core/ocr_service.py:498",
+        "app_core/ocr_service.py:529"
+      ]
+    },
+    {
+      "from": "ocr-edits",
+      "to": "ocr-export",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "ブロック原文と任意の修正 → 選択形式の出力",
+      "note": "処理済み結果に現在の修正を重ねて出力できる。",
+      "refs": [
+        "app_core/ocr_service.py:488",
+        "app_core/ocr_service.py:574"
+      ]
+    },
+    {
+      "from": "media-conversion-source",
+      "to": "mp4-plan",
+      "kind": "ref",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "source.id → plan.source_id",
+      "note": "画面上の現在の計画。再計画で置換する。",
+      "refs": [
+        "app_core/video_conversion.py:205",
+        "app_core/video_conversion.py:617"
+      ]
+    },
+    {
+      "from": "media-conversion-source",
+      "to": "media-conversion",
+      "kind": "ref",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "job.source.id",
+      "note": "同じ素材から別条件で再度変換できる。画面に保持するのは進行中または現在のジョブ。",
+      "refs": [
+        "app_core/media_conversion.py:462",
+        "app_core/video_conversion.py:617"
+      ]
+    },
+    {
+      "from": "mp4-plan",
+      "to": "media-conversion",
+      "kind": "ref",
+      "fromCard": "0..1",
+      "toCard": "0..*",
+      "keys": "job.plan.id",
+      "note": "MP4では計画と同じIDで照合し、MP3ではトラック・ビットレートを使う。",
+      "refs": [
+        "app_core/media_conversion.py:462",
+        "app_core/video_conversion.py:617"
+      ]
+    },
+    {
+      "from": "media-conversion",
+      "to": "media-conversion-output",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "job.idと変換条件 → ファイル",
+      "note": "完了時の成果を利用者に提供する。",
+      "refs": [
+        "app_core/media_conversion.py:719",
+        "app_core/video_conversion.py:733"
+      ]
+    },
+    {
+      "from": "ocr-page",
+      "to": "ocr-export",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "処理済みページ・認識原文 → 出力",
+      "note": "ページの読取結果を選択形式へ変換する。",
+      "refs": [
+        "app_core/ocr_service.py:488",
+        "app_core/ocr_service.py:574"
+      ]
+    },
+    {
+      "from": "transcription-job",
+      "to": "transcription-export",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "原文区間＋修正 → 出力本文・字幕",
+      "note": "現在の読み取り結果に修正を反映した出力。",
+      "refs": [
+        "app_core/transcription.py:423",
+        "app_core/transcription.py:688"
+      ]
+    },
+    {
+      "from": "google-connection",
+      "to": "google-spreadsheet",
+      "kind": "external",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "book.spreadsheet_id ↔ spreadsheetId",
+      "note": "現在登録された送信先は1件まで。proloag.ownerで接続を照合する。",
+      "refs": [
+        "app_core/google_sheets_client.py:432",
+        "app_core/google_sheets_client.py:447",
+        "app_core/google_sheets_client.py:480"
+      ]
+    },
+    {
+      "from": "google-spreadsheet",
+      "to": "google-sheet",
+      "kind": "external",
+      "fromCard": "1",
+      "toCard": "1..*",
+      "keys": "spreadsheetId＋sheetId",
+      "note": "作成時に7役割を用意。IDと所有情報を照合する。",
+      "refs": [
+        "app_core/google_sheets_client.py:38",
+        "app_core/google_sheets_client.py:447",
+        "app_core/google_sheets_client.py:490"
+      ]
+    },
+    {
+      "from": "google-spreadsheet",
+      "to": "sheets-manifest",
+      "kind": "external",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "シートの役割manifest",
+      "note": "送信先の最新の公開内容。",
+      "refs": [
+        "app_core/google_sheets_client.py:545",
+        "app_core/google_sheets_client.py:586"
+      ]
+    },
+    {
+      "from": "session",
+      "to": "sheets-snapshot",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "通常セッションの期間・分類 → 公開表",
+      "note": "同長の直前期間も照会する。",
+      "refs": [
+        "app_core/google_share_snapshot.py:243",
+        "app_core/google_share_snapshot.py:270",
+        "app_core/google_share_snapshot.py:332"
+      ]
+    },
+    {
+      "from": "category",
+      "to": "sheets-snapshot",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "学習カテゴリ → 分類別集計",
+      "note": "通常セッションと分類から公開表を作る。",
+      "refs": [
+        "app_core/google_share_snapshot.py:148",
+        "app_core/google_share_snapshot.py:270",
+        "app_core/google_share_snapshot.py:326"
+      ]
+    },
+    {
+      "from": "sheets-preferences",
+      "to": "sheets-snapshot",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "既定値 → 現在の選択条件",
+      "note": "プレビュー生成前に利用者が設定を変更できる。",
+      "refs": [
+        "app_core/google_share_service.py:141",
+        "app_core/google_share_snapshot.py:243"
+      ]
+    },
+    {
+      "from": "sheets-snapshot",
+      "to": "sheets-pending",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "生成済みプレビュー → pending.snapshot",
+      "note": "送信を選んでから内容を固定保存する。",
+      "refs": [
+        "app_core/google_share_service.py:177",
+        "app_core/google_share_service.py:205"
+      ]
+    },
+    {
+      "from": "sheets-pending",
+      "to": "sheets-manifest",
+      "kind": "external",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "spreadsheet_id＋snapshot_id＋payload_hash",
+      "note": "応答が不確実な場合に外部側の公開内容を照合する。",
+      "refs": [
+        "app_core/google_share_service.py:213",
+        "app_core/google_share_service.py:230"
+      ]
+    },
+    {
+      "from": "sheets-pending",
+      "to": "sheets-publication",
+      "kind": "history",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "operation_id → 成功履歴のoperation_id",
+      "note": "成功を記録し保留を空にする。",
+      "refs": [
+        "app_core/google_share_service.py:159",
+        "app_core/google_share_service.py:173"
+      ]
+    },
+    {
+      "from": "google-connection",
+      "to": "docs-destination",
+      "kind": "external",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "docs[kind].document_id と接続・種類の所有マーカー",
+      "note": "現在の登録は日次と週次の各1件まで。",
+      "refs": [
+        "app_core/google_sheets_client.py:294",
+        "app_core/google_docs_client.py:149",
+        "app_core/consultation_report_service.py:252"
+      ]
+    },
+    {
+      "from": "docs-destination",
+      "to": "docs-publication-marker",
+      "kind": "external",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "document_id＋名前付き範囲",
+      "note": "本文とマーカーを一緒に検証する。",
+      "refs": [
+        "app_core/google_docs_client.py:167",
+        "app_core/google_docs_client.py:277"
+      ]
+    },
+    {
+      "from": "sheets-snapshot",
+      "to": "docs-report",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "通常ログの集計結果.snapshot_id → report.source_snapshot_id",
+      "note": "同じ集計ビルダーの結果に基づく。既存のSheets送信履歴への参照ではない。",
+      "refs": [
+        "app_core/consultation_report_service.py:117",
+        "app_core/consultation_report_service.py:211"
+      ]
+    },
+    {
+      "from": "rough-row",
+      "to": "docs-report",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "ざっくり記録の日付・時間 → 学習時間",
+      "note": "時間がある行を対象期間・比較期間の集計に加える。",
+      "refs": [
+        "app_core/consultation_report_service.py:123",
+        "app_core/consultation_report_service.py:132"
+      ]
+    },
+    {
+      "from": "learning-context",
+      "to": "docs-report",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "選択した教材のmaterial_id → レポート内容",
+      "note": "資料リンク・引き継ぎ情報を選択に応じて載せる。",
+      "refs": [
+        "app_core/consultation_report_service.py:91",
+        "app_core/consultation_report_service.py:126"
+      ]
+    },
+    {
+      "from": "docs-report",
+      "to": "docs-pending",
+      "kind": "copy",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "レポートの固定版 → pending.report",
+      "note": "送信先と同時に固定する。",
+      "refs": [
+        "app_core/consultation_report_service.py:300"
+      ]
+    },
+    {
+      "from": "docs-pending",
+      "to": "docs-publication-marker",
+      "kind": "external",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "document_id＋snapshot_id＋payload_hash",
+      "note": "同じ文書に当該内容が送信済みか検査する。",
+      "refs": [
+        "app_core/consultation_report_service.py:310",
+        "app_core/consultation_report_service.py:330",
+        "app_core/google_docs_client.py:167"
+      ]
+    },
+    {
+      "from": "docs-pending",
+      "to": "docs-publication",
+      "kind": "history",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "operation_id → 成功履歴のoperation_id",
+      "note": "成功を記録し保留を空にする。",
+      "refs": [
+        "app_core/consultation_report_service.py:272",
+        "app_core/consultation_report_service.py:284"
+      ]
+    },
+    {
+      "from": "material",
+      "to": "learning-context",
+      "kind": "ref",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "material.material_id ↔ materials[material_id].material_id",
+      "note": "教材を確認した上で引き継ぎ情報を保存する。",
+      "refs": [
+        "app_core/learning_context_service.py:96",
+        "app_core/learning_context_service.py:181",
+        "app_core/learning_context_service.py:196"
+      ]
+    },
+    {
+      "from": "learning-context",
+      "to": "learning-resource",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "material_id＋link_id",
+      "note": "同じ教材内でリンクIDの重複を防ぐ。",
+      "refs": [
+        "app_core/learning_context_service.py:108",
+        "app_core/learning_context_service.py:199"
+      ]
+    },
+    {
+      "from": "docs-report",
+      "to": "proposal",
+      "kind": "match",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "任意の提案.source.report_id とレポート.snapshot_id",
+      "note": "出典を手で記録できる。対応する共有履歴の存在は条件にしない。",
+      "refs": [
+        "app_core/consultation_report_service.py:352",
+        "app_core/consultation_proposal_contract.py:81",
+        "app_core/consultation_proposal_contract.py:216"
+      ]
+    },
+    {
+      "from": "proposal",
+      "to": "proposal-application",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "proposals[proposal_id].application",
+      "note": "採用時に1件記録し、取消後も履歴を保持する。",
+      "refs": [
+        "app_core/consultation_proposal_service.py:111",
+        "app_core/consultation_proposal_service.py:243",
+        "app_core/consultation_proposal_service.py:329"
+      ]
+    },
+    {
+      "from": "proposal-application",
+      "to": "operation",
+      "kind": "ref",
+      "fromCard": "0..1",
+      "toCard": "1",
+      "keys": "application.operation_id → transaction.operation_id",
+      "note": "反映先と提案箱を採用操作でまとめて更新する。",
+      "refs": [
+        "app_core/consultation_proposal_service.py:243",
+        "app_core/json_operations.py:64"
+      ]
+    },
+    {
+      "from": "proposal-application",
+      "to": "operation",
+      "kind": "ref",
+      "fromCard": "0..1",
+      "toCard": "0..1",
+      "keys": "application.revert_operation_id → transaction.operation_id",
+      "note": "取消には採用とは独立の操作IDを使う。",
+      "refs": [
+        "app_core/consultation_proposal_service.py:329",
+        "app_core/json_operations.py:64"
+      ]
+    },
+    {
+      "from": "proposal-application",
+      "to": "learning-context",
+      "kind": "history",
+      "fromCard": "0..*",
+      "toCard": "0..1",
+      "keys": "kind=next_step: material_id → 教材の引き継ぎ情報",
+      "note": "採用時に再開メモを書き、版と旧値を控える。",
+      "refs": [
+        "app_core/consultation_proposal_service.py:137",
+        "app_core/consultation_proposal_service.py:189",
+        "app_core/consultation_proposal_service.py:286"
+      ]
+    },
+    {
+      "from": "proposal-application",
+      "to": "plan-consultation-memo",
+      "kind": "history",
+      "fromCard": "1",
+      "toCard": "0..1",
+      "keys": "kind=daily_memo: (target_date, proposal_id) → 計画メモ",
+      "note": "採用時にメモができ、元に戻した後も採用履歴は保持する。",
+      "refs": [
+        "app_core/consultation_proposal_service.py:209",
+        "app_core/consultation_proposal_service.py:214",
+        "app_core/consultation_proposal_service.py:312"
+      ]
+    },
+    {
+      "from": "day-plan",
+      "to": "plan-consultation-memo",
+      "kind": "contains",
+      "fromCard": "1",
+      "toCard": "0..*",
+      "keys": "計画日 → consultation_memos[proposal_id]",
+      "note": "日別計画に属する相談メモの配列。",
+      "refs": [
+        "app_core/consultation_proposal_contract.py:124",
+        "app_core/consultation_proposal_service.py:209",
+        "app_core/consultation_proposal_service.py:214"
+      ]
+    },
+    {
+      "from": "audio-memo-capture",
+      "to": "audio-memo",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "capture_id → memo.id（ハッシュで導出）",
+      "note": "再送は capture_key と音声のハッシュを照合する。",
+      "refs": [
+        "app_core/audio_memo_service.py:305"
+      ]
+    },
+    {
+      "from": "article-plan-downloads",
+      "to": "reading-plan",
+      "kind": "derived",
+      "fromCard": "—",
+      "toCard": "—",
+      "keys": "Dayブロックの書式 → 利用者が作成する.md",
+      "note": "配布した見本または指示書を利用者が使い、作成した別の計画ファイルをパスで指定する。",
+      "refs": [
+        "app_core/article_english_templates.py:4",
+        "app_core/article_english_templates.py:20",
+        "app_core/article_english_ui.py:136",
+        "app_core/article_english.py:106"
+      ]
+    }
+  ]
+}

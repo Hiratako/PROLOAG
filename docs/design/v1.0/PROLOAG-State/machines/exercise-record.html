@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>運動の登録・対象IDでの明細削除 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>運動の登録・対象IDでの明細削除</h1><p>日別の運動文書を読み込み、対象のexercise_idだけを追加・削除する。</p><span class="count-line">4 状態 · 6 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>exercise_logs/YYYY/MM/YYYYMMDD.json.records、13 の対象日と行ごとの削除ボタン</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-13">運動ログ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="form">種目・日時・量の入力</option><option value="present">明細あり</option><option value="removed">明細の削除確定</option><option value="error">登録・削除の失敗</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="運動の登録・対象IDでの明細削除の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="form" data-to="present" data-types="user"
+      aria-label="01 運動を登録" class="graph-edge normal"><title>01 運動を登録</title>
+      <path class="hit" d="M 209 272 Q 357.49999999999994 195 496.3571428571428 123"/><path class="curve" d="M 209 272 Q 357.49999999999994 195 496.3571428571428 123" marker-end="url(#arrow-normal)"/>
+      <rect x="330.08928571428567" y="186.25" width="50" height="20" rx="6"/><text class="edge-num" x="355.08928571428567" y="200.25">01</text></a><a href="#t-02" data-graph-edge data-from="present" data-to="removed" data-types="user"
+      aria-label="02 行ごとの削除を実行" class="graph-edge normal"><title>02 行ごとの削除を実行</title>
+      <path class="hit" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994"/><path class="curve" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="735.0892857142857" y="183.74999999999997" width="50" height="20" rx="6"/><text class="edge-num" x="760.0892857142857" y="197.74999999999997">02</text></a><a href="#t-03" data-graph-edge data-from="present" data-to="present" data-types="blocked"
+      aria-label="03 削除対象が消えている" class="graph-edge blocked"><title>03 削除対象が消えている</title>
+      <path class="hit" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62"/><path class="curve" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62" marker-end="url(#arrow-blocked)"/>
+      <rect x="534.9999999999999" y="3" width="50" height="20" rx="6"/><text class="edge-num" x="559.9999999999999" y="17">03</text></a><a href="#t-04" data-graph-edge data-from="form" data-to="error" data-types="blocked"
+      aria-label="04 登録に失敗" class="graph-edge blocked"><title>04 登録に失敗</title>
+      <path class="hit" d="M 192.33906207481104 328 Q 340.00794775071006 438.7346721950593 464.5000000000001 479.0632514411947"/><path class="curve" d="M 192.33906207481104 328 Q 340.00794775071006 438.7346721950593 464.5000000000001 479.0632514411947" marker-end="url(#arrow-blocked)"/>
+      <rect x="309.2137393940578" y="411.1331489578283" width="50" height="20" rx="6"/><text class="edge-num" x="334.2137393940578" y="425.1331489578283">04</text></a><a href="#t-05" data-graph-edge data-from="present" data-to="error" data-types="blocked"
+      aria-label="05 削除に失敗" class="graph-edge blocked"><title>05 削除に失敗</title>
+      <path class="hit" d="M 559.9999999999999 118 Q 560 300 560.0000000000001 477"/><path class="curve" d="M 559.9999999999999 118 Q 560 300 560.0000000000001 477" marker-end="url(#arrow-blocked)"/>
+      <rect x="535" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="560" y="302.75">05</text></a><a href="#t-06" data-graph-edge data-from="error" data-to="form" data-types="user"
+      aria-label="06 対象日と入力を再確認" class="graph-edge normal"><title>06 対象日と入力を再確認</title>
+      <path class="hit" d="M 522.660937925189 482 Q 374.99205224929005 371.2653278049407 250.5 330.9367485588053"/><path class="curve" d="M 522.660937925189 482 Q 374.99205224929005 371.2653278049407 250.5 330.9367485588053" marker-end="url(#arrow-normal)"/>
+      <rect x="355.7862606059423" y="378.8668510421717" width="50" height="20" rx="6"/><text class="edge-num" x="380.7862606059423" y="392.8668510421717">06</text></a></g><g class="graph-nodes"><a href="#s-form" data-graph-node data-state="form" class="graph-node g-session" aria-label="種目・日時・量の入力 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">種目・日時・量の入力</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-present" data-graph-node data-state="present" class="graph-node g-stored" aria-label="明細あり 保存値">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="88"><tspan x="559.9999999999999" dy="0">明細あり</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">保存値</text></a><a href="#s-removed" data-graph-node data-state="removed" class="graph-node g-stored" aria-label="明細の削除確定 保存値">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">明細の削除確定</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">保存値</text></a><a href="#s-error" data-graph-node data-state="error" class="graph-node g-session" aria-label="登録・削除の失敗 画面・ブラウザー">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">登録・削除の失敗</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="form" data-to="present" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 運動を登録<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-form">種目・日時・量の入力</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-present">明細あり</a></td>
+      <td>選択日・種目等を入力し保存可</td><td>同日のIDを割り当て、ペース等を整形して記録</td><td class="refs"><code>app_core/exercise_service.py:156</code><div class="chips"><a href="../../PROLOAG-DFD/flows/exercise-write.html">運動明細を登録・削除する</a></div></td></tr><tr id="t-02" data-transition data-from="present" data-to="removed" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 行ごとの削除を実行<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-present">明細あり</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-removed">明細の削除確定</a></td>
+      <td>対象日で exercise_id が一致</td><td>対象行だけを除去し同日の他行は維持</td><td class="refs"><code>app_core/exercise_service.py:167</code><div class="chips"><a href="../../PROLOAG-DFD/flows/exercise-write.html">運動明細を登録・削除する</a></div></td></tr><tr id="t-03" data-transition data-from="present" data-to="present" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 削除対象が消えている<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-present">明細あり</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-present">明細あり</a></td>
+      <td>他操作ですでに除去</td><td>同日のファイルを再保存しない</td><td class="refs"><code>app_core/exercise_service.py:171</code><div class="chips"><a href="../../PROLOAG-DFD/flows/exercise-write.html">運動明細を登録・削除する</a></div></td></tr><tr id="t-04" data-transition data-from="form" data-to="error" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 登録に失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-form">種目・日時・量の入力</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-error">登録・削除の失敗</a></td>
+      <td>検証または書込エラー</td><td>画面で結果を示す</td><td class="refs"><code>pages/13_運動ログ.py:293</code><div class="chips"><a href="../../PROLOAG-DFD/flows/exercise-write.html">運動明細を登録・削除する</a></div></td></tr><tr id="t-05" data-transition data-from="present" data-to="error" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 削除に失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-present">明細あり</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-error">登録・削除の失敗</a></td>
+      <td>ストアへの書込みが失敗</td><td>UIで例外の結果を知らせる</td><td class="refs"><code>pages/13_運動ログ.py:344</code><div class="chips"><a href="../../PROLOAG-DFD/flows/exercise-write.html">運動明細を登録・削除する</a></div></td></tr><tr id="t-06" data-transition data-from="error" data-to="form" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 対象日と入力を再確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-error">登録・削除の失敗</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-form">種目・日時・量の入力</a></td>
+      <td>再操作</td><td>フォームや既存行を読み直して進める</td><td class="refs"><code>pages/13_運動ログ.py:238</code><div class="chips"><a href="../../PROLOAG-DFD/flows/exercise-write.html">運動明細を登録・削除する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-form" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>form</code></span></div><h3>種目・日時・量の入力</h3><p>まだ新規の明細はない。</p></article><article id="s-present" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>present</code></span></div><h3>明細あり</h3><p>exercise_id の明細が対象日の records に存在。</p></article><article id="s-removed" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>removed</code></span></div><h3>明細の削除確定</h3><p>同じ日の records から対象行を除いた。</p></article><article id="s-error" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>error</code></span></div><h3>登録・削除の失敗</h3><p>変更を確定せずエラーを表示する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-exercise-log">運動ログの1日</a> <span class="loc"><code>exercise_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-exercise">運動明細</a> <span class="loc"><code>exercise_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/exercise-write.html">運動明細を登録・削除する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/life-exercise-sources.html">日記同期と今日の運動の独立した行</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/13_運動ログ.py:238</code></li><li><code>pages/13_運動ログ.py:293</code></li><li><code>pages/13_運動ログ.py:342</code></li><li><code>app_core/exercise_service.py:156</code></li><li><code>app_core/exercise_service.py:167</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

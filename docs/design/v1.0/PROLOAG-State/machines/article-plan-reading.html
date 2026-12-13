@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>読書計画の読み取りとPC上の控え | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/peripheral.html">録音・メディア</a></nav><header class="intro"><h1>読書計画の読み取りとPC上の控え</h1><p>現在のMarkdown、有効な一部予定、最後の完全な控え、保存済み音声のそれぞれが使える条件を追う。</p><span class="count-line">5 状態 · 7 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>settings/article_english.json の plan/output、ArticleLibrary.load_plan の PlanResult(articles,warnings,using_cached) と PC側ArticleEnglish/&lt;project-root hash&gt;/plan/&lt;plan_key&gt;.json。</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-25">記事で英語</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="unconfigured">読書計画の設定なし</option><option value="complete">現在の計画を正常に表示</option><option value="warnings">有効な一部予定と警告を表示</option><option value="cached">PCの前回控えを表示</option><option value="unavailable">予定を表示できない</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="読書計画の読み取りとPC上の控えの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="unconfigured" data-to="complete" data-types="user"
+      aria-label="01 使用するMarkdownを設定して読み込む" class="graph-edge normal"><title>01 使用するMarkdownを設定して読み込む</title>
+      <path class="hit" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776"/><path class="curve" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876316" y="191.3890657890089" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876316" y="205.3890657890089">01</text></a><a href="#t-02" data-graph-edge data-from="complete" data-to="complete" data-types="system"
+      aria-label="02 更新された計画を読み込む" class="graph-edge normal"><title>02 更新された計画を読み込む</title>
+      <path class="hit" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776"/><path class="curve" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="409.8481172781462" y="13.278131578017764" width="50" height="20" rx="6"/><text class="edge-num" x="434.8481172781462" y="27.278131578017764">02</text></a><a href="#t-03" data-graph-edge data-from="complete" data-to="warnings" data-types="system"
+      aria-label="03 再読込で予定行に警告" class="graph-edge normal"><title>03 再読込で予定行に警告</title>
+      <path class="hit" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724"/><path class="curve" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724" marker-end="url(#arrow-normal)"/>
+      <rect x="629.5928622585088" y="154.08867116645206" width="50" height="20" rx="6"/><text class="edge-num" x="654.5928622585088" y="168.08867116645206">03</text></a><a href="#t-04" data-graph-edge data-from="complete" data-to="cached" data-types="system"
+      aria-label="04 元の計画を開けなくなった" class="graph-edge normal"><title>04 元の計画を開けなくなった</title>
+      <path class="hit" d="M 464.56703586355883 128.27813157801776 Q 639.1753661001362 292.7872550366326 824.8897497825606 390.4349029814193"/><path class="curve" d="M 464.56703586355883 128.27813157801776 Q 639.1753661001362 292.7872550366326 824.8897497825606 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="616.951879461598" y="266.0718861581756" width="50" height="20" rx="6"/><text class="edge-num" x="641.951879461598" y="280.0718861581756">04</text></a><a href="#t-05" data-graph-edge data-from="complete" data-to="unavailable" data-types="system"
+      aria-label="05 元ファイルも控えも使えない" class="graph-edge normal"><title>05 元ファイルも控えも使えない</title>
+      <path class="hit" d="M 434.8481172781462 128.27813157801776 Q 434.84811727814633 300 434.84811727814645 466.72186842198226"/><path class="curve" d="M 434.8481172781462 128.27813157801776 Q 434.84811727814633 300 434.84811727814645 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="409.84811727814633" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="434.84811727814633" y="302.75">05</text></a><a href="#t-06" data-graph-edge data-from="cached" data-to="complete" data-types="recovery"
+      aria-label="06 元の計画を読み直す" class="graph-edge recovery"><title>06 元の計画を読み直す</title>
+      <path class="hit" d="M 857.9329641364411 395.4349029814193 Q 683.3246338998638 230.92577952280453 497.6102502174394 133.27813157801776"/><path class="curve" d="M 857.9329641364411 395.4349029814193 Q 683.3246338998638 230.92577952280453 497.6102502174394 133.27813157801776" marker-end="url(#arrow-recovery)"/>
+      <rect x="655.548120538402" y="237.64114840126155" width="50" height="20" rx="6"/><text class="edge-num" x="680.548120538402" y="251.64114840126155">06</text></a><a href="#t-07" data-graph-edge data-from="warnings" data-to="complete" data-types="user"
+      aria-label="07 Markdownを直して読み直す" class="graph-edge normal"><title>07 Markdownを直して読み直す</title>
+      <path class="hit" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411"/><path class="curve" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411" marker-end="url(#arrow-normal)"/>
+      <rect x="642.9071377414912" y="102.7545574301463" width="50" height="20" rx="6"/><text class="edge-num" x="667.9071377414912" y="116.7545574301463">07</text></a></g><g class="graph-nodes"><a href="#s-unconfigured" data-graph-node data-state="unconfigured" class="graph-node g-stored" aria-label="読書計画の設定なし 保存値">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">読書計画の設定なし</tspan></text>
+      <text class="node-kind" x="155" y="319">保存値</text></a><a href="#s-complete" data-graph-node data-state="complete" class="graph-node g-derived" aria-label="現在の計画を正常に表示 派生判定">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">現在の計画を正常に表示</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">派生判定</text></a><a href="#s-warnings" data-graph-node data-state="warnings" class="graph-node g-derived" aria-label="有効な一部予定と警告を表示 派生判定">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="168.5650970185806"><tspan x="887.6518827218537" dy="0">有効な一部予定と警告を表</tspan><tspan x="887.6518827218537" dy="16">示</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">派生判定</text></a><a href="#s-cached" data-graph-node data-state="cached" class="graph-node g-derived" aria-label="PCの前回控えを表示 派生判定">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">PCの前回控えを表示</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">派生判定</text></a><a href="#s-unavailable" data-graph-node data-state="unavailable" class="graph-node g-derived" aria-label="予定を表示できない 派生判定">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">予定を表示できない</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="unconfigured" data-to="complete" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 使用するMarkdownを設定して読み込む<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-unconfigured">読書計画の設定なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-complete">現在の計画を正常に表示</a></td>
+      <td>絶対パスを選び、正常な記事予定を解析できる</td><td>読書計画と出力先の設定を保存し、予定を表示する。</td><td class="refs"><code>app_core/article_english.py:253</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a></div></td></tr><tr id="t-02" data-transition data-from="complete" data-to="complete" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 更新された計画を読み込む<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-complete">現在の計画を正常に表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-complete">現在の計画を正常に表示</a></td>
+      <td>正常な予定が得られて内容が前回と異なる</td><td>控えを現在の予定で置き換える。</td><td class="refs"><code>app_core/article_english.py:227</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a></div></td></tr><tr id="t-03" data-transition data-from="complete" data-to="warnings" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 再読込で予定行に警告<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-complete">現在の計画を正常に表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-warnings">有効な一部予定と警告を表示</a></td>
+      <td>同じ予定日の重複や記事IDの異なる再利用など、一部に警告がある</td><td>有効な記事を表示し、完全に読めた前回の控えは維持する。</td><td class="refs"><code>app_core/article_english.py:219</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a></div></td></tr><tr id="t-04" data-transition data-from="complete" data-to="cached" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 元の計画を開けなくなった<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-complete">現在の計画を正常に表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cached">PCの前回控えを表示</a></td>
+      <td>同じ正規化パスの控えを読み出して検査できる</td><td>現在の候補としてPCにある最後の完全な予定を使用する。</td><td class="refs"><code>app_core/article_english.py:237</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a></div></td></tr><tr id="t-05" data-transition data-from="complete" data-to="unavailable" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 元ファイルも控えも使えない<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-complete">現在の計画を正常に表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-unavailable">予定を表示できない</a></td>
+      <td>有効な予定がなく控えの構造も検証できない</td><td>予定を表示できないことを案内する。保存済み音声の索引は別に照会できる。</td><td class="refs"><code>app_core/article_english.py:238</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a></div></td></tr><tr id="t-06" data-transition data-from="cached" data-to="complete" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 元の計画を読み直す<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-cached">PCの前回控えを表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-complete">現在の計画を正常に表示</a></td>
+      <td>元ファイルから警告のない有効な予定を取得できた</td><td>現在の予定へ戻す。</td><td class="refs"><code>app_core/article_english.py:227</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a></div></td></tr><tr id="t-07" data-transition data-from="warnings" data-to="complete" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> Markdownを直して読み直す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-warnings">有効な一部予定と警告を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-complete">現在の計画を正常に表示</a></td>
+      <td>有効な予定がすべて検証に通る</td><td>警告付きの読込から現在の完全な予定へ更新する。</td><td class="refs"><code>app_core/article_english.py:134</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-unconfigured" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>unconfigured</code></span></div><h3>読書計画の設定なし</h3><p>planが未指定。保存済み音声を探す機能は別入口。</p></article><article id="s-complete" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>complete</code></span></div><h3>現在の計画を正常に表示</h3><p>全体を解析してArticleの配列を使う。正常時は同じパスの控えも作成できる。</p></article><article id="s-warnings" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>warnings</code></span></div><h3>有効な一部予定と警告を表示</h3><p>検証に失敗した行があるか、控えの書込みに失敗したが表示可能な予定がある。</p></article><article id="s-cached" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>cached</code></span></div><h3>PCの前回控えを表示</h3><p>今のMarkdownから有効な予定を得られず、同じパスの正常な控えが検証できた。using_cached=true。</p></article><article id="s-unavailable" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>unavailable</code></span></div><h3>予定を表示できない</h3><p>有効な予定と利用可能な控えが揃わず、設定・入力の確認を求める。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-article-settings">記事で英語の設定</a> <span class="loc"><code>settings/article_english.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-reading-plan">読書計画ファイル</a> <span class="loc"><code>利用者が指定したMarkdownファイル</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-reading-plan-entry">読書予定</a> <span class="loc"><code>選択されたMarkdownの有効なDayブロック</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-reading-plan-cache">読書計画のPC控え</a> <span class="loc"><code>%LOCALAPPDATA%/PROLOAG/ArticleEnglish/&lt;project_root_hash&gt;/plan/&lt;plan_key&gt;.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-article-audio-file">保存済み音声と索引</a> <span class="loc"><code>%LOCALAPPDATA%/PROLOAG/ArticleEnglish/&lt;project_root_hash&gt;/audio/ または指定の出力先それぞれの article-&lt;article_id&gt;/&lt;revision&gt;/</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/article-plan-load.html">読書計画を選び日付の記事を表示</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/article-source-version.html">記事の版とNotebookLMソース</a><a href="../machines/article-audio-copy-availability.html">PC側音声・指定先コピー・手動取り込み</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/article_english.py:130</code></li><li><code>app_core/article_english.py:209</code></li><li><code>app_core/article_english.py:253</code></li><li><code>app_core/article_english.py:330</code></li><li><code>app_core/article_english_ui.py:192</code></li><li><code>app_core/article_english_ui.py:422</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

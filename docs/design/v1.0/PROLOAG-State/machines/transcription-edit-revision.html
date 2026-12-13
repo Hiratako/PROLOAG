@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字起こし原文の修正と字幕出力 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/peripheral.html">録音・メディア</a></nav><header class="intro"><h1>文字起こし原文の修正と字幕出力</h1><p>認識原文の確定、画面の下書き、修正ファイルの版と出力を分けて扱う。</p><span class="count-line">5 状態 · 6 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>transcription_data/jobs/&lt;job_id&gt;/segments.jsonl・edits.json の texts/revision、画面 session_state.asr_drafts[job_id]。</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-21">音声・動画の文字起こし</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="opened">原文と現在の修正を確認</option><option value="draft">修正の下書きあり</option><option value="blocked">版競合・有効条件不成立</option><option value="saved">修正保存済み</option><option value="exported">出力を取得可能</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="文字起こし原文の修正と字幕出力の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="opened" data-to="draft" data-types="user"
+      aria-label="01 認識区間の本文を編集" class="graph-edge normal"><title>01 認識区間の本文を編集</title>
+      <path class="hit" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776"/><path class="curve" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876316" y="191.3890657890089" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876316" y="205.3890657890089">01</text></a><a href="#t-02" data-graph-edge data-from="draft" data-to="saved" data-types="user"
+      aria-label="02 修正内容を保存" class="graph-edge normal"><title>02 修正内容を保存</title>
+      <path class="hit" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193"/><path class="curve" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="634.4985135485585" y="250.60651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="659.4985135485585" y="264.60651727971856">02</text></a><a href="#t-03" data-graph-edge data-from="draft" data-to="blocked" data-types="blocked"
+      aria-label="03 修正保存の条件に合わない" class="graph-edge blocked"><title>03 修正保存の条件に合わない</title>
+      <path class="hit" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003"/><path class="curve" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003" marker-end="url(#arrow-blocked)"/>
+      <rect x="635" y="128.21101819888895" width="50" height="20" rx="6"/><text class="edge-num" x="660" y="142.21101819888895">03</text></a><a href="#t-04" data-graph-edge data-from="blocked" data-to="opened" data-types="user"
+      aria-label="04 古い下書きを破棄して再確認" class="graph-edge normal"><title>04 古い下書きを破棄して再確認</title>
+      <path class="hit" d="M 797.1518827218537 191.8122546158803 Q 521.3259413609269 238.28254850929028 250.5 283.9104580050594"/><path class="curve" d="M 797.1518827218537 191.8122546158803 Q 521.3259413609269 238.28254850929028 250.5 283.9104580050594" marker-end="url(#arrow-normal)"/>
+      <rect x="497.5759413609269" y="228.07195240988005" width="50" height="20" rx="6"/><text class="edge-num" x="522.5759413609269" y="242.07195240988005">04</text></a><a href="#t-05" data-graph-edge data-from="opened" data-to="exported" data-types="user"
+      aria-label="05 結果を出力" class="graph-edge normal"><title>05 結果を出力</title>
+      <path class="hit" d="M 194.2332965122895 328 Q 294.9240586390732 399.8609342109911 388.608874960091 466.72186842198226"/><path class="curve" d="M 194.2332965122895 328 Q 294.9240586390732 399.8609342109911 388.608874960091 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876318" y="388.6109342109911" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876318" y="402.6109342109911">05</text></a><a href="#t-06" data-graph-edge data-from="saved" data-to="exported" data-types="user"
+      aria-label="06 修正後の結果を出力" class="graph-edge normal"><title>06 修正後の結果を出力</title>
+      <path class="hit" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417"/><path class="curve" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417" marker-end="url(#arrow-normal)"/>
+      <rect x="637.5000000000001" y="451.36778960229054" width="50" height="20" rx="6"/><text class="edge-num" x="662.5000000000001" y="465.36778960229054">06</text></a></g><g class="graph-nodes"><a href="#s-opened" data-graph-node data-state="opened" class="graph-node g-derived" aria-label="原文と現在の修正を確認 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">原文と現在の修正を確認</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-draft" data-graph-node data-state="draft" class="graph-node g-session" aria-label="修正の下書きあり 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">修正の下書きあり</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-blocked" data-graph-node data-state="blocked" class="graph-node g-derived" aria-label="版競合・有効条件不成立 派生判定">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">版競合・有効条件不成立</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">派生判定</text></a><a href="#s-saved" data-graph-node data-state="saved" class="graph-node g-stored" aria-label="修正保存済み 保存値">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">修正保存済み</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">保存値</text></a><a href="#s-exported" data-graph-node data-state="exported" class="graph-node g-derived" aria-label="出力を取得可能 派生判定">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">出力を取得可能</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="opened" data-to="draft" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 認識区間の本文を編集<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-opened">原文と現在の修正を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-draft">修正の下書きあり</a></td>
+      <td>編集する区間と現在の版が表示されている</td><td>下書きだけを更新する。</td><td class="refs"><code>app_core/transcription_ui.py:219</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-edit-export.html">文字起こしの修正と字幕出力</a></div></td></tr><tr id="t-02" data-transition data-from="draft" data-to="saved" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 修正内容を保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-draft">修正の下書きあり</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-saved">修正保存済み</a></td>
+      <td>認識終了、同じ版かつ既知の区間ID</td><td>原文を維持して修正・編集版を更新する。</td><td class="refs"><code>app_core/transcription.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-edit-export.html">文字起こしの修正と字幕出力</a></div></td></tr><tr id="t-03" data-transition data-from="draft" data-to="blocked" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 修正保存の条件に合わない<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-draft">修正の下書きあり</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-blocked">版競合・有効条件不成立</a></td>
+      <td>表示時と現在の編集版が異なる等</td><td>既存ファイルを保持し、下書きを持ったまま確認を求める。</td><td class="refs"><code>app_core/transcription_ui.py:313</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-edit-export.html">文字起こしの修正と字幕出力</a></div></td></tr><tr id="t-04" data-transition data-from="blocked" data-to="opened" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 古い下書きを破棄して再確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-blocked">版競合・有効条件不成立</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-opened">原文と現在の修正を確認</a></td>
+      <td>利用者が破棄を選んだ</td><td>保存されている最新版を読み直す。</td><td class="refs"><code>app_core/transcription_ui.py:322</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-edit-export.html">文字起こしの修正と字幕出力</a></div></td></tr><tr id="t-05" data-transition data-from="opened" data-to="exported" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 結果を出力<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-opened">原文と現在の修正を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-exported">出力を取得可能</a></td>
+      <td>保存済みの結果と形式を指定</td><td>現在の結果を選択形式でブラウザーから取得できる。</td><td class="refs"><code>app_core/transcription_ui.py:337</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-edit-export.html">文字起こしの修正と字幕出力</a></div></td></tr><tr id="t-06" data-transition data-from="saved" data-to="exported" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 修正後の結果を出力<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-saved">修正保存済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-exported">出力を取得可能</a></td>
+      <td>新revisionで確定した本文を用いる</td><td>出力用テキスト・字幕に修正を反映する。</td><td class="refs"><code>app_core/transcription.py:423</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-edit-export.html">文字起こしの修正と字幕出力</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-opened" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>opened</code></span></div><h3>原文と現在の修正を確認</h3><p>保存済み原文に既存修正を重ねた表示。</p></article><article id="s-draft" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>draft</code></span></div><h3>修正の下書きあり</h3><p>ジョブと区間ID、開始時版を画面に紐付ける。</p></article><article id="s-blocked" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>blocked</code></span></div><h3>版競合・有効条件不成立</h3><p>版が一致しない、処理中、対象の区間が不明等で修正を保存できない。</p></article><article id="s-saved" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>saved</code></span></div><h3>修正保存済み</h3><p>edits.json.textsへ書き込み、編集revisionを増やす。</p></article><article id="s-exported" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>exported</code></span></div><h3>出力を取得可能</h3><p>保存済み原文・修正をTXT・JSON・SRT・VTTに整形した結果。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-transcription-segment">文字起こしの原文区間</a> <span class="loc"><code>transcription_data/jobs/&lt;job_id&gt;/segments.jsonl</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-transcription-edits">文字起こし区間の修正文</a> <span class="loc"><code>transcription_data/jobs/&lt;job_id&gt;/edits.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-transcription-edits-1">revision</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-transcription-export">文字起こし結果の出力</a> <span class="loc"><code>ブラウザーへのダウンロード</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-transcription-export-0">job_id</a></div></li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/transcription-edit-export.html">文字起こしの修正と字幕出力</a></li></ul></div></section>
+
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/transcription.py:423</code></li><li><code>app_core/transcription.py:688</code></li><li><code>app_core/transcription.py:718</code></li><li><code>app_core/transcription_ui.py:219</code></li><li><code>app_core/transcription_ui.py:313</code></li><li><code>app_core/transcription_ui.py:337</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

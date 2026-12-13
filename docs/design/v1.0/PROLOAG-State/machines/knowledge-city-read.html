@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知識都市の集計と表示・出力 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>知識都市の集計と表示・出力</h1><p>期間・分類・最低時間で表示対象を変えるが、ノートや学習記録の状態は変更しない。</p><span class="count-line">4 状態 · 6 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>pages/15 の build_city_rows と表示用 rows、保存状態なし</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-15">知識都市ビュー</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="query">対象条件を指定</option><option value="grouped">分類別集計ができる</option><option value="visible">都市・明細を表示</option><option value="none">対象の組が無い</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="知識都市の集計と表示・出力の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="query" data-to="grouped" data-types="system"
+      aria-label="01 表示条件を適用" class="graph-edge normal"><title>01 表示条件を適用</title>
+      <path class="hit" d="M 209 272 Q 357.49999999999994 195 496.3571428571428 123"/><path class="curve" d="M 209 272 Q 357.49999999999994 195 496.3571428571428 123" marker-end="url(#arrow-normal)"/>
+      <rect x="330.08928571428567" y="186.25" width="50" height="20" rx="6"/><text class="edge-num" x="355.08928571428567" y="200.25">01</text></a><a href="#t-02" data-graph-edge data-from="grouped" data-to="visible" data-types="system"
+      aria-label="02 表示する行を選ぶ" class="graph-edge normal"><title>02 表示する行を選ぶ</title>
+      <path class="hit" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994"/><path class="curve" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="735.0892857142857" y="183.74999999999997" width="50" height="20" rx="6"/><text class="edge-num" x="760.0892857142857" y="197.74999999999997">02</text></a><a href="#t-03" data-graph-edge data-from="grouped" data-to="none" data-types="system"
+      aria-label="03 表示する行が無い" class="graph-edge normal"><title>03 表示する行が無い</title>
+      <path class="hit" d="M 559.9999999999999 118 Q 560 300 560.0000000000001 477"/><path class="curve" d="M 559.9999999999999 118 Q 560 300 560.0000000000001 477" marker-end="url(#arrow-normal)"/>
+      <rect x="535" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="560" y="302.75">03</text></a><a href="#t-04" data-graph-edge data-from="visible" data-to="visible" data-types="user"
+      aria-label="04 CSVを出力" class="graph-edge normal"><title>04 CSVを出力</title>
+      <path class="hit" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994"/><path class="curve" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="940" y="212.99999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="965" y="226.99999999999994">04</text></a><a href="#t-05" data-graph-edge data-from="visible" data-to="query" data-types="user"
+      aria-label="05 範囲や分類を変更" class="graph-edge normal"><title>05 範囲や分類を変更</title>
+      <path class="hit" d="M 874.5 299.99999999999994 Q 560 300 250.5 300"/><path class="curve" d="M 874.5 299.99999999999994 Q 560 300 250.5 300" marker-end="url(#arrow-normal)"/>
+      <rect x="536.25" y="290" width="50" height="20" rx="6"/><text class="edge-num" x="561.25" y="304">05</text></a><a href="#t-06" data-graph-edge data-from="none" data-to="query" data-types="user"
+      aria-label="06 条件を変更" class="graph-edge normal"><title>06 条件を変更</title>
+      <path class="hit" d="M 506.0000000000001 482 Q 357.50000000000006 405 218.64285714285717 333"/><path class="curve" d="M 506.0000000000001 482 Q 357.50000000000006 405 218.64285714285717 333" marker-end="url(#arrow-normal)"/>
+      <rect x="334.91071428571433" y="396.25" width="50" height="20" rx="6"/><text class="edge-num" x="359.91071428571433" y="410.25">06</text></a></g><g class="graph-nodes"><a href="#s-query" data-graph-node data-state="query" class="graph-node g-session" aria-label="対象条件を指定 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">対象条件を指定</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-grouped" data-graph-node data-state="grouped" class="graph-node g-derived" aria-label="分類別集計ができる 派生判定">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="88"><tspan x="559.9999999999999" dy="0">分類別集計ができる</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">派生判定</text></a><a href="#s-visible" data-graph-node data-state="visible" class="graph-node g-derived" aria-label="都市・明細を表示 派生判定">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">都市・明細を表示</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">派生判定</text></a><a href="#s-none" data-graph-node data-state="none" class="graph-node g-derived" aria-label="対象の組が無い 派生判定">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">対象の組が無い</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="query" data-to="grouped" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 表示条件を適用<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-query">対象条件を指定</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-grouped">分類別集計ができる</a></td>
+      <td>対象期間と分類を読込</td><td>通常と時間付き概算、知識記録の状況を集計</td><td class="refs"><code>pages/15_知識都市ビュー.py:607</code><div class="chips"><a href="../../PROLOAG-DFD/flows/knowledge-city.html">知識都市で単元別に集計する</a></div></td></tr><tr id="t-02" data-transition data-from="grouped" data-to="visible" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 表示する行を選ぶ<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-grouped">分類別集計ができる</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-visible">都市・明細を表示</a></td>
+      <td>最低時間以上または知識資産あり</td><td>都市・件数・対象明細へ反映</td><td class="refs"><code>pages/15_知識都市ビュー.py:611</code><div class="chips"><a href="../../PROLOAG-DFD/flows/knowledge-city.html">知識都市で単元別に集計する</a></div></td></tr><tr id="t-03" data-transition data-from="grouped" data-to="none" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 表示する行が無い<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-grouped">分類別集計ができる</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">対象の組が無い</a></td>
+      <td>集約後に該当行が0件</td><td>空の案内・概要。元の記録を変えない</td><td class="refs"><code>pages/15_知識都市ビュー.py:611</code><div class="chips"><a href="../../PROLOAG-DFD/flows/knowledge-city.html">知識都市で単元別に集計する</a></div></td></tr><tr id="t-04" data-transition data-from="visible" data-to="visible" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> CSVを出力<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-visible">都市・明細を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-visible">都市・明細を表示</a></td>
+      <td>現在の対象表がある</td><td>現在の CSV をダウンロードへ渡す</td><td class="refs"><code>pages/15_知識都市ビュー.py:658</code><div class="chips"><a href="../../PROLOAG-DFD/flows/knowledge-city.html">知識都市で単元別に集計する</a></div></td></tr><tr id="t-05" data-transition data-from="visible" data-to="query" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 範囲や分類を変更<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-visible">都市・明細を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-query">対象条件を指定</a></td>
+      <td>利用者の選択</td><td>次の対象を計算し直す</td><td class="refs"><code>pages/15_知識都市ビュー.py:583</code><div class="chips"><a href="../../PROLOAG-DFD/flows/knowledge-city.html">知識都市で単元別に集計する</a></div></td></tr><tr id="t-06" data-transition data-from="none" data-to="query" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 条件を変更<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-none">対象の組が無い</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-query">対象条件を指定</a></td>
+      <td>利用者の選択</td><td>記録を追加せず対象条件を変更</td><td class="refs"><code>pages/15_知識都市ビュー.py:583</code><div class="chips"><a href="../../PROLOAG-DFD/flows/knowledge-city.html">知識都市で単元別に集計する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-query" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>query</code></span></div><h3>対象条件を指定</h3><p>日時、分類、最低時間などを選ぶ。</p></article><article id="s-grouped" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>grouped</code></span></div><h3>分類別集計ができる</h3><p>学習・知識資産を分類の組に足し合わせる。</p></article><article id="s-visible" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>visible</code></span></div><h3>都市・明細を表示</h3><p>時間条件を満たす、または知識資産がある組を表示。</p></article><article id="s-none" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>none</code></span></div><h3>対象の組が無い</h3><p>期間・条件に合う表示行が無い。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-knowledge-view">知識都市ビューの集計素材</a> <span class="loc"><code>画面で生成</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-session">通常の勉強セッション</a> <span class="loc"><code>study_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-rough-row">ざっくり記録の個別行</a> <span class="loc"><code>rough_study_logs/batches.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-note">ノートページ</a> <span class="loc"><code>notes_data/notebooks.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-card">記憶カード</a> <span class="loc"><code>flashcards.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-reminder">復習リマインダー</a> <span class="loc"><code>reminders.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/knowledge-city.html">知識都市で単元別に集計する</a></li></ul></div></section>
+
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/15_知識都市ビュー.py:116</code></li><li><code>pages/15_知識都市ビュー.py:150</code></li><li><code>pages/15_知識都市ビュー.py:607</code></li><li><code>pages/15_知識都市ビュー.py:658</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

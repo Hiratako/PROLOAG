@@ -1,0 +1,227 @@
+{
+  "id": "context",
+  "title": "システムコンテキスト図",
+  "tag": "C4・システム境界",
+  "summary": "利用者から見たPROLOAGと、連携する外部システムの境界を示します。",
+  "scenes": [
+    {
+      "id": "system",
+      "title": "ローカル版と外部サービス",
+      "summary": "記録と分析はPCの中で行われます。記事音声と明示的な共有では、それぞれの外部サービスに接続します。",
+      "refs": [
+        "docs/current-specification.md:9",
+        "docs/current-specification.md:621",
+        "docs/current-specification.md:635",
+        "docs/current-specification.md:651",
+        "docs/article-english.md:26",
+        "docs/ocr.md"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 650,
+      "nodes": [
+        {
+          "id": "person",
+          "title": "利用者",
+          "kind": "actor",
+          "x": 44,
+          "y": 293,
+          "w": 170,
+          "h": 100,
+          "features": [
+            "start",
+            "plan",
+            "session",
+            "analytics",
+            "review",
+            "health",
+            "media",
+            "article",
+            "share",
+            "proposal",
+            "settings",
+            "recovery"
+          ],
+          "lines": [
+            "計画する・記録する"
+          ]
+        },
+        {
+          "id": "app",
+          "title": "PROLOAG ローカル版",
+          "kind": "system",
+          "x": 376,
+          "y": 220,
+          "w": 345,
+          "h": 210,
+          "features": [
+            "start",
+            "plan",
+            "session",
+            "analytics",
+            "review",
+            "health",
+            "media",
+            "article",
+            "share",
+            "proposal",
+            "settings",
+            "recovery"
+          ],
+          "lines": [
+            "学習・生活・知識の記録",
+            "メディア処理・分析",
+            "ローカルファイルを保存"
+          ],
+          "detail": "Windows上で動くStreamlitのアプリです。計画、計測、生活、知識、メディアの各画面と共通の保存機構があります。"
+        },
+        {
+          "id": "nb",
+          "title": "NotebookLM",
+          "kind": "external",
+          "x": 937,
+          "y": 56,
+          "w": 219,
+          "h": 96,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "英語音声の生成"
+          ]
+        },
+        {
+          "id": "google",
+          "title": "Google Sheets／Docs",
+          "kind": "external",
+          "x": 937,
+          "y": 248,
+          "w": 219,
+          "h": 108,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "承認済みの共有先"
+          ]
+        },
+        {
+          "id": "drive",
+          "title": "指定保存先",
+          "kind": "external",
+          "x": 937,
+          "y": 427,
+          "w": 219,
+          "h": 96,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "PCから見えるDrive等"
+          ]
+        },
+        {
+          "id": "ai",
+          "title": "外部AIとの相談",
+          "kind": "external",
+          "x": 374,
+          "y": 539,
+          "w": 350,
+          "h": 86,
+          "features": [
+            "proposal",
+            "share"
+          ],
+          "lines": [
+            "利用者がやり取りし、提案を持ち込む"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "person-app",
+          "from": "person",
+          "to": "app",
+          "label": "起動・利用",
+          "kind": "flow",
+          "ports": "RL"
+        },
+        {
+          "id": "app-nb",
+          "from": "app",
+          "to": "nb",
+          "label": "記事のソース・音声依頼",
+          "kind": "flow",
+          "features": [
+            "article"
+          ]
+        },
+        {
+          "id": "nb-app",
+          "from": "nb",
+          "to": "app",
+          "label": "生成音声",
+          "kind": "return",
+          "features": [
+            "article"
+          ],
+          "ports": "LR"
+        },
+        {
+          "id": "app-google",
+          "from": "app",
+          "to": "google",
+          "label": "確認済み学習データ",
+          "kind": "flow",
+          "features": [
+            "share"
+          ],
+          "ports": "RL"
+        },
+        {
+          "id": "app-drive",
+          "from": "app",
+          "to": "drive",
+          "label": "検証済み音声をコピー",
+          "kind": "flow",
+          "features": [
+            "article"
+          ],
+          "ports": "RL"
+        },
+        {
+          "id": "person-ai",
+          "from": "person",
+          "to": "ai",
+          "label": "相談する",
+          "kind": "manual",
+          "features": [
+            "proposal"
+          ],
+          "ports": "BL"
+        },
+        {
+          "id": "ai-app",
+          "from": "ai",
+          "to": "app",
+          "label": "利用者が提案を取り込む",
+          "kind": "manual",
+          "features": [
+            "proposal"
+          ],
+          "ports": "TB"
+        }
+      ],
+      "notes": [
+        {
+          "title": "PC内の記録",
+          "text": "日記、睡眠、成分、ノートなどの正本はローカルにあります。外部共有に含む学習データはプレビューで確認します。"
+        },
+        {
+          "title": "音声の保存先",
+          "text": "指定先へのコピーはPCから見えるファイルへの書き込みです。出力先が同期フォルダーなら、その先の同期は環境に依存します。"
+        }
+      ]
+    }
+  ]
+}

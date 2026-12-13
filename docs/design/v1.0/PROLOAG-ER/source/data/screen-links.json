@@ -1,0 +1,540 @@
+{
+  "10": {
+    "read": [
+      "master-file",
+      "category-catalog",
+      "learning-resource"
+    ],
+    "write": [
+      "master-file",
+      "category-catalog",
+      "learning-resource"
+    ],
+    "derived": []
+  },
+  "11": {
+    "read": [
+      "study-log-file",
+      "rough-batch",
+      "note-file"
+    ],
+    "write": [],
+    "derived": []
+  },
+  "12": {
+    "read": [
+      "health-sleep",
+      "health-condition"
+    ],
+    "write": [
+      "health-sleep",
+      "health-condition"
+    ],
+    "derived": []
+  },
+  "13": {
+    "read": [
+      "exercise"
+    ],
+    "write": [
+      "exercise"
+    ],
+    "derived": []
+  },
+  "14": {
+    "read": [
+      "exercise",
+      "diary-cost",
+      "health-sleep",
+      "health-condition",
+      "substance-intake"
+    ],
+    "write": [],
+    "derived": [
+      "life-day-summary"
+    ]
+  },
+  "15": {
+    "read": [
+      "note-file",
+      "card-file",
+      "reminder-file"
+    ],
+    "write": [],
+    "derived": []
+  },
+  "16": {
+    "read": [
+      "substance-profile-file",
+      "substance-profile",
+      "substance-intake",
+      "substance-model-snapshot",
+      "exercise",
+      "health-sleep"
+    ],
+    "write": [],
+    "derived": [
+      "condition-day-features"
+    ]
+  },
+  "17": {
+    "read": [
+      "exercise",
+      "substance-intake",
+      "health-sleep",
+      "health-condition",
+      "study-log-file",
+      "session-condition",
+      "session-money-policy"
+    ],
+    "write": [],
+    "derived": [
+      "condition-day-features"
+    ]
+  },
+  "18": {
+    "read": [
+      "substance-profile-file",
+      "substance-profile",
+      "substance-intake",
+      "substance-model-snapshot",
+      "caffeine-intake-compat"
+    ],
+    "write": [
+      "substance-intake",
+      "substance-model-snapshot",
+      "caffeine-intake-compat"
+    ],
+    "derived": []
+  },
+  "19": {
+    "read": [
+      "roadmap-file",
+      "allocation-task-key",
+      "roadmap-schedule-history",
+      "roadmap-calendar",
+      "weekday-capacity",
+      "date-capacity",
+      "roadmap-import-batch",
+      "roadmap-import-record",
+      "study-log-file"
+    ],
+    "write": [
+      "roadmap-file",
+      "allocation-task-key",
+      "roadmap-schedule-history",
+      "roadmap-calendar",
+      "weekday-capacity",
+      "date-capacity",
+      "roadmap-import-batch",
+      "roadmap-import-record",
+      "roadmap-import-origin",
+      "operation-document"
+    ],
+    "derived": [
+      "roadmap-item-actual",
+      "roadmap-import-source",
+      "roadmap-import-mapping",
+      "roadmap-event",
+      "roadmap-preview"
+    ]
+  },
+  "20": {
+    "read": [
+      "media-conversion-source"
+    ],
+    "write": [],
+    "derived": [
+      "mp4-plan",
+      "media-conversion-output"
+    ]
+  },
+  "21": {
+    "read": [
+      "transcription-segment",
+      "transcription-edits",
+      "transcription-checkpoint"
+    ],
+    "write": [
+      "transcription-segment",
+      "transcription-edits",
+      "transcription-checkpoint"
+    ],
+    "derived": [
+      "transcription-export"
+    ]
+  },
+  "22": {
+    "read": [
+      "ocr-page",
+      "ocr-block",
+      "ocr-edits"
+    ],
+    "write": [
+      "ocr-page",
+      "ocr-block",
+      "ocr-edits"
+    ],
+    "derived": [
+      "ocr-export"
+    ]
+  },
+  "23": {
+    "read": [
+      "recording-control",
+      "recording-chunk",
+      "audio-memo-wav",
+      "audio-memo-text",
+      "audio-memo-original",
+      "audio-memo-deleted",
+      "transcription-segment",
+      "transcription-edits",
+      "transcription-checkpoint"
+    ],
+    "write": [
+      "recording-control",
+      "recording-chunk",
+      "audio-memo-wav",
+      "audio-memo-text",
+      "audio-memo-original",
+      "audio-memo-deleted",
+      "transcription-segment",
+      "transcription-edits",
+      "transcription-checkpoint"
+    ],
+    "derived": [
+      "transcription-export",
+      "audio-memo-capture"
+    ]
+  },
+  "24": {
+    "read": [],
+    "write": [],
+    "derived": [
+      "clock-reading"
+    ]
+  },
+  "25": {
+    "read": [
+      "article-settings",
+      "reading-plan",
+      "reading-plan-entry",
+      "reading-plan-cache",
+      "article-excerpt",
+      "article-revision",
+      "article-mode",
+      "article-audio-file",
+      "article-worker-job",
+      "notebooklm-notebook",
+      "notebooklm-source",
+      "notebooklm-task"
+    ],
+    "write": [
+      "article-settings",
+      "reading-plan-cache",
+      "article-excerpt",
+      "article-revision",
+      "article-mode",
+      "article-audio-file",
+      "article-worker-job",
+      "notebooklm-notebook",
+      "notebooklm-source",
+      "notebooklm-task"
+    ],
+    "derived": [
+      "article-output-index"
+    ]
+  },
+  "94": {
+    "read": [
+      "legacy-csv-row",
+      "legacy-daily-summary-row",
+      "legacy-import-batch",
+      "legacy-import-record",
+      "study-log-file"
+    ],
+    "write": [
+      "legacy-import-batch",
+      "legacy-import-record",
+      "legacy-session-origin",
+      "study-log-file",
+      "operation-document"
+    ],
+    "derived": [
+      "legacy-topic-mapping"
+    ]
+  },
+  "97": {
+    "read": [
+      "stat-practice-day",
+      "stat-attempt",
+      "note-file",
+      "card-file",
+      "reminder-file",
+      "study-log-file",
+      "roadmap-file",
+      "rough-batch",
+      "learning-resource",
+      "google-spreadsheet",
+      "google-sheet",
+      "sheets-pending",
+      "sheets-publication",
+      "sheets-preferences",
+      "docs-destination",
+      "docs-pending",
+      "docs-publication",
+      "plan-consultation-memo",
+      "proposal-application"
+    ],
+    "write": [
+      "google-spreadsheet",
+      "google-sheet",
+      "sheets-manifest",
+      "sheets-pending",
+      "sheets-publication",
+      "sheets-preferences",
+      "docs-destination",
+      "docs-publication-marker",
+      "docs-pending",
+      "docs-publication",
+      "plan-consultation-memo",
+      "proposal-application",
+      "operation-document"
+    ],
+    "derived": [
+      "sheets-manifest"
+    ]
+  },
+  "98": {
+    "read": [
+      "substance-profile-file",
+      "substance-profile",
+      "countdown-settings"
+    ],
+    "write": [
+      "substance-profile-file",
+      "substance-profile",
+      "countdown-settings"
+    ],
+    "derived": [
+      "countdown-display"
+    ]
+  },
+  "99": {
+    "read": [
+      "note-file",
+      "card-file",
+      "reminder-file",
+      "master-file",
+      "category-catalog",
+      "stat-practice-day",
+      "stat-attempt",
+      "exercise",
+      "health-sleep",
+      "health-condition",
+      "substance-intake",
+      "substance-profile-file",
+      "substance-profile",
+      "plan-consultation-memo"
+    ],
+    "write": [],
+    "derived": []
+  },
+  "home": {
+    "read": [
+      "study-log-file",
+      "rough-file",
+      "rough-batch",
+      "rough-row"
+    ],
+    "write": [],
+    "derived": [
+      "study-day-total"
+    ]
+  },
+  "01": {
+    "read": [
+      "study-log-file",
+      "session-condition",
+      "session-money-policy",
+      "rough-file",
+      "rough-batch",
+      "rough-row",
+      "health-sleep",
+      "health-condition",
+      "master-file",
+      "category-catalog"
+    ],
+    "write": [
+      "study-log-file",
+      "session-condition",
+      "session-money-policy",
+      "operation-document",
+      "file-generation"
+    ],
+    "derived": [
+      "study-day-total"
+    ]
+  },
+  "02": {
+    "read": [
+      "study-log-file",
+      "session-condition",
+      "session-money-policy",
+      "rough-file",
+      "rough-batch",
+      "rough-row",
+      "rough-draft",
+      "rough-receipt",
+      "master-file",
+      "category-catalog"
+    ],
+    "write": [
+      "study-log-file",
+      "session-condition",
+      "session-money-policy",
+      "rough-file",
+      "rough-batch",
+      "rough-row",
+      "rough-draft",
+      "rough-receipt",
+      "study-edit-document",
+      "operation-document"
+    ],
+    "derived": [
+      "study-day-total"
+    ]
+  },
+  "03": {
+    "read": [
+      "rough-file",
+      "rough-batch",
+      "rough-row",
+      "study-log-file",
+      "category-catalog"
+    ],
+    "write": [],
+    "derived": []
+  },
+  "04": {
+    "read": [
+      "note-file",
+      "card-file",
+      "reminder-file",
+      "note-trash-reference"
+    ],
+    "write": [
+      "note-file",
+      "card-file",
+      "reminder-file",
+      "note-trash-reference",
+      "operation-document"
+    ],
+    "derived": []
+  },
+  "05": {
+    "read": [
+      "stat-practice-day",
+      "stat-attempt",
+      "stat-template",
+      "stat-problem",
+      "stat-answer-part",
+      "stat-grade-part",
+      "study-log-file"
+    ],
+    "write": [
+      "stat-practice-day",
+      "stat-attempt",
+      "stat-problem",
+      "stat-answer-part",
+      "stat-grade-part"
+    ],
+    "derived": [
+      "stat-problem"
+    ]
+  },
+  "06": {
+    "read": [
+      "diary-cost",
+      "substance-intake",
+      "substance-model-snapshot",
+      "caffeine-intake-compat",
+      "substance-profile-file",
+      "substance-profile",
+      "exercise"
+    ],
+    "write": [
+      "diary-cost",
+      "substance-intake",
+      "substance-model-snapshot",
+      "caffeine-intake-compat",
+      "exercise",
+      "operation-document"
+    ],
+    "derived": []
+  },
+  "07": {
+    "read": [
+      "note-file",
+      "card-file",
+      "reminder-file",
+      "review-schedule"
+    ],
+    "write": [
+      "card-file",
+      "reminder-file",
+      "review-schedule",
+      "operation-document"
+    ],
+    "derived": []
+  },
+  "08": {
+    "read": [
+      "note-file",
+      "card-file",
+      "reminder-file",
+      "review-schedule",
+      "review-history"
+    ],
+    "write": [
+      "reminder-file",
+      "review-schedule",
+      "review-history",
+      "operation-document"
+    ],
+    "derived": [
+      "review-cycle"
+    ]
+  },
+  "09": {
+    "read": [
+      "health-sleep",
+      "health-condition",
+      "diary-cost",
+      "exercise",
+      "study-log-file",
+      "rough-batch",
+      "roadmap-file",
+      "allocation-task-key",
+      "countdown-settings",
+      "learning-resource",
+      "plan-consultation-memo",
+      "day",
+      "demo-clock-settings"
+    ],
+    "write": [
+      "health-sleep",
+      "health-condition",
+      "diary-cost",
+      "exercise",
+      "allocation-task-key",
+      "plan-consultation-memo",
+      "operation-document",
+      "file-generation"
+    ],
+    "derived": [
+      "countdown-display",
+      "study-day-total"
+    ]
+  }
+}

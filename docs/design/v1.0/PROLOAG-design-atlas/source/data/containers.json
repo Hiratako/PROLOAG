@@ -1,0 +1,276 @@
+{
+  "id": "containers",
+  "title": "コンテナ図",
+  "tag": "C4・実行単位",
+  "summary": "Streamlit、プロセスとして起動される処理、ローカルファイルの責務を示します。",
+  "scenes": [
+    {
+      "id": "runtime",
+      "title": "PC上の主要な実行単位",
+      "summary": "ブラウザーの画面操作はStreamlitに届きます。長い処理の一部は子プロセスに渡し、ファイルで結果を受け取ります。",
+      "refs": [
+        "app_core/startup_launcher.py:110",
+        "docs/current-specification.md:685",
+        "app_core/transcription.py:659",
+        "app_core/ocr_service.py:465",
+        "app_core/article_english.py:462",
+        "app_core/media_conversion.py:550"
+      ],
+      "kind": "graph",
+      "W": 1250,
+      "H": 698,
+      "nodes": [
+        {
+          "id": "browser",
+          "title": "ブラウザーのUI",
+          "kind": "component",
+          "x": 42,
+          "y": 303,
+          "w": 201,
+          "h": 120,
+          "features": [
+            "start",
+            "session",
+            "article"
+          ],
+          "lines": [
+            "Streamlitの表示",
+            "タイマー小窓は同じ状態を表示"
+          ]
+        },
+        {
+          "id": "service",
+          "title": "Streamlit アプリ",
+          "kind": "system",
+          "x": 333,
+          "y": 266,
+          "w": 244,
+          "h": 161,
+          "features": [
+            "start",
+            "plan",
+            "session",
+            "analytics",
+            "review",
+            "health",
+            "media",
+            "article",
+            "share",
+            "proposal",
+            "settings",
+            "recovery"
+          ],
+          "lines": [
+            "Pythonのページとサービス",
+            "状態の表示、検証、書き込み",
+            "起動URL localhost:8502"
+          ]
+        },
+        {
+          "id": "workers",
+          "title": "別プロセスのワーカー",
+          "kind": "component",
+          "x": 697,
+          "y": 92,
+          "w": 244,
+          "h": 122,
+          "features": [
+            "media",
+            "article"
+          ],
+          "lines": [
+            "文字起こし・OCR・記事音声",
+            "メディア変換はFFmpegを起動"
+          ]
+        },
+        {
+          "id": "files",
+          "title": "ローカルのファイルストア",
+          "kind": "store",
+          "x": 697,
+          "y": 306,
+          "w": 244,
+          "h": 122,
+          "features": [
+            "plan",
+            "session",
+            "analytics",
+            "review",
+            "health",
+            "media",
+            "article",
+            "share",
+            "proposal",
+            "settings",
+            "recovery"
+          ],
+          "lines": [
+            "JSONの正本、操作履歴",
+            "アップロード・メディア成果物"
+          ]
+        },
+        {
+          "id": "remote",
+          "title": "外部サービス",
+          "kind": "external",
+          "x": 1007,
+          "y": 146,
+          "w": 202,
+          "h": 148,
+          "features": [
+            "article",
+            "share"
+          ],
+          "lines": [
+            "NotebookLM",
+            "Google Sheets／Docs"
+          ]
+        },
+        {
+          "id": "runner",
+          "title": "起動ランチャー",
+          "kind": "component",
+          "x": 46,
+          "y": 92,
+          "w": 197,
+          "h": 120,
+          "features": [
+            "start"
+          ],
+          "lines": [
+            "実行済みと応答を確認",
+            "ブラウザーを開く"
+          ]
+        },
+        {
+          "id": "output",
+          "title": "指定先のファイル",
+          "kind": "store",
+          "x": 697,
+          "y": 557,
+          "w": 244,
+          "h": 105,
+          "features": [
+            "article",
+            "share",
+            "media"
+          ],
+          "lines": [
+            "音声コピー、CSV／ZIP等"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "runner-browser",
+          "from": "runner",
+          "to": "browser",
+          "label": "準備後に開く",
+          "kind": "flow",
+          "ports": "BT"
+        },
+        {
+          "id": "runner-service",
+          "from": "runner",
+          "to": "service",
+          "label": "起動／応答確認",
+          "kind": "flow",
+          "ports": "RT"
+        },
+        {
+          "id": "browser-service",
+          "from": "browser",
+          "to": "service",
+          "label": "ローカル接続",
+          "kind": "flow",
+          "ports": "RL"
+        },
+        {
+          "id": "service-workers",
+          "from": "service",
+          "to": "workers",
+          "label": "処理を起動",
+          "kind": "flow",
+          "ports": "TR"
+        },
+        {
+          "id": "service-files",
+          "from": "service",
+          "to": "files",
+          "label": "JSONの読み書き",
+          "kind": "flow",
+          "ports": "RL"
+        },
+        {
+          "id": "workers-files",
+          "from": "workers",
+          "to": "files",
+          "label": "履歴・成果物",
+          "kind": "flow",
+          "ports": "BT"
+        },
+        {
+          "id": "workers-remote",
+          "from": "workers",
+          "to": "remote",
+          "label": "音声生成",
+          "kind": "flow",
+          "fromCard": "",
+          "ports": "RL",
+          "features": [
+            "article"
+          ]
+        },
+        {
+          "id": "service-remote",
+          "from": "service",
+          "to": "remote",
+          "label": "承認済み送信",
+          "kind": "manual",
+          "ports": "RR",
+          "features": [
+            "share"
+          ],
+          "via": [
+            [
+              993,
+              456
+            ],
+            [
+              1223,
+              456
+            ],
+            [
+              1223,
+              235
+            ]
+          ]
+        },
+        {
+          "id": "files-output",
+          "from": "files",
+          "to": "output",
+          "label": "加工・コピー",
+          "kind": "flow",
+          "ports": "BT"
+        }
+      ],
+      "regions": [
+        {
+          "title": "Windows PC",
+          "x": 21,
+          "y": 37,
+          "w": 949,
+          "h": 644,
+          "kind": "boundary"
+        }
+      ],
+      "notes": [
+        {
+          "title": "保存先",
+          "text": "JSON以外に、音声、メディア変換結果、OCRの原本と結果も保存します。"
+        }
+      ]
+    }
+  ]
+}

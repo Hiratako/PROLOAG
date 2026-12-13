@@ -1,0 +1,900 @@
+[
+  {
+    "id": "home",
+    "title": "ホーム",
+    "path": "main.py",
+    "group": "入口",
+    "read": [
+      "session",
+      "rough-row",
+      "diary",
+      "user-settings"
+    ],
+    "write": [],
+    "derived": [
+      "dashboard-series"
+    ],
+    "note": "今日の学習実績・記録を表示し、各画面へ遷移します。",
+    "refs": [
+      "main.py:29",
+      "main.py:67"
+    ]
+  },
+  {
+    "id": "09",
+    "title": "今日の記録・計画",
+    "path": "pages/09_今日の学習プラン.py",
+    "group": "学習管理",
+    "read": [
+      "day-plan",
+      "task",
+      "allocation",
+      "session",
+      "rough-row",
+      "note",
+      "card",
+      "diary",
+      "health-log",
+      "exercise-log",
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "user-settings",
+      "learning-context",
+      "proposal"
+    ],
+    "write": [
+      "day-plan",
+      "task",
+      "allocation",
+      "diary",
+      "health-log",
+      "exercise-log",
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "proposal",
+      "operation"
+    ],
+    "derived": [
+      "dashboard-series",
+      "form-baseline",
+      "classification-display-options"
+    ],
+    "note": "日別タスクの編集と繰越、日次の主要記録、教材情報と相談メモを扱います。",
+    "refs": [
+      "app_core/navigation.py:17",
+      "pages/09_今日の学習プラン.py:145",
+      "pages/09_今日の学習プラン.py:467",
+      "pages/09_今日の学習プラン.py:662"
+    ]
+  },
+  {
+    "id": "19",
+    "title": "学習ロードマップ",
+    "path": "pages/19_学習ロードマップ.py",
+    "group": "学習管理",
+    "read": [
+      "roadmap-item",
+      "milestone",
+      "allocation",
+      "day-plan",
+      "task",
+      "session",
+      "project",
+      "subject",
+      "material",
+      "unit"
+    ],
+    "write": [
+      "roadmap-item",
+      "milestone",
+      "allocation",
+      "day-plan",
+      "task",
+      "operation"
+    ],
+    "derived": [
+      "classification-display-options"
+    ],
+    "note": "工程・前提・日別配分、計画の明示的な取り込み、実績の照合を扱います。",
+    "refs": [
+      "app_core/navigation.py:18",
+      "pages/19_学習ロードマップ.py:1",
+      "app_core/roadmap_planning.py:584"
+    ]
+  },
+  {
+    "id": "25",
+    "title": "記事で英語",
+    "path": "pages/25_記事で英語.py",
+    "group": "学習管理",
+    "read": [
+      "article",
+      "article-plan-downloads"
+    ],
+    "write": [
+      "article"
+    ],
+    "derived": [],
+    "note": "テンプレート・AI向け指示書を取得し、作成した読書計画を読み込みます。記事の版と形式に応じて音声を生成・取込できます。",
+    "refs": [
+      "app_core/navigation.py:19",
+      "pages/25_記事で英語.py:1",
+      "app_core/article_english.py:277",
+      "app_core/article_english_ui.py:120",
+      "app_core/article_english_ui.py:136"
+    ]
+  },
+  {
+    "id": "01",
+    "title": "秒給カウンター",
+    "path": "pages/01_時は金なり｜秒給カウンター.py",
+    "group": "学習管理",
+    "read": [
+      "session",
+      "rough-row",
+      "day-plan",
+      "task",
+      "note",
+      "health-log",
+      "diary",
+      "user-settings",
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "tag",
+      "category"
+    ],
+    "write": [
+      "session",
+      "task",
+      "note",
+      "operation"
+    ],
+    "derived": [
+      "timer-runtime",
+      "timer-control",
+      "dashboard-series",
+      "classification-display-options"
+    ],
+    "note": "計測の候補、関連ノートとタスクを同じ保存操作に含めます。所有日は開始日と分けて保持します。",
+    "refs": [
+      "app_core/navigation.py:20",
+      "pages/01_時は金なり｜秒給カウンター.py:324",
+      "pages/01_時は金なり｜秒給カウンター.py:757"
+    ]
+  },
+  {
+    "id": "24",
+    "title": "ただの時計ページ",
+    "path": "pages/24_時計.py",
+    "group": "学習管理",
+    "read": [
+      "clock-pref"
+    ],
+    "write": [
+      "clock-pref"
+    ],
+    "derived": [],
+    "note": "時計の表示設定をブラウザー内の固定キーで扱います。",
+    "refs": [
+      "app_core/navigation.py:21",
+      "pages/24_時計.py:1",
+      "prolog_ui/clock/clock.js:1"
+    ]
+  },
+  {
+    "id": "02",
+    "title": "勉強ログ",
+    "path": "pages/02_勉強ログ.py",
+    "group": "学習管理",
+    "read": [
+      "session",
+      "rough-row",
+      "note",
+      "task",
+      "session-trash",
+      "study-edit",
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "tag",
+      "category"
+    ],
+    "write": [
+      "session",
+      "rough-row",
+      "note",
+      "task",
+      "session-trash",
+      "study-edit",
+      "session-id-reservation",
+      "operation"
+    ],
+    "derived": [
+      "form-baseline",
+      "classification-display-options"
+    ],
+    "note": "手動追加、履歴の編集・日付移動・削除・復元と、ざっくり記録の編集を扱います。",
+    "refs": [
+      "app_core/navigation.py:22",
+      "pages/02_勉強ログ.py:1",
+      "app_core/study_log_editor.py:658"
+    ]
+  },
+  {
+    "id": "03",
+    "title": "可視化ダッシュボード",
+    "path": "pages/03_可視化_ダッシュボード.py",
+    "group": "学習管理",
+    "read": [
+      "session",
+      "rough-row",
+      "user-settings"
+    ],
+    "write": [],
+    "derived": [
+      "dashboard-series"
+    ],
+    "note": "日次・期間・分類別に集計し、画面から集計CSVを得られます。",
+    "refs": [
+      "app_core/navigation.py:23",
+      "pages/03_可視化_ダッシュボード.py:143",
+      "pages/03_可視化_ダッシュボード.py:440"
+    ]
+  },
+  {
+    "id": "17",
+    "title": "学習パフォーマンス・条件分析",
+    "path": "pages/17_学習パフォーマンス・条件分析.py",
+    "group": "学習管理",
+    "read": [
+      "diary",
+      "health-log",
+      "exercise-log",
+      "day-plan",
+      "session",
+      "rough-row",
+      "category",
+      "user-settings"
+    ],
+    "write": [],
+    "derived": [
+      "condition-frame"
+    ],
+    "note": "通常記録と日別の条件を結合し、比較指標を計算します。",
+    "refs": [
+      "app_core/navigation.py:24",
+      "pages/17_学習パフォーマンス・条件分析.py:1",
+      "app_core/performance_analysis_service.py:398"
+    ]
+  },
+  {
+    "id": "05",
+    "title": "マイデータ統計演習",
+    "path": "pages/05_高度AI分析.py",
+    "group": "学習管理",
+    "read": [
+      "session"
+    ],
+    "write": [],
+    "derived": [],
+    "note": "問題選択時にデータを固定し、採点後に解答履歴を保存します。",
+    "refs": [
+      "app_core/navigation.py:25",
+      "pages/05_高度AI分析.py:274",
+      "app_core/statistics_practice_service.py:1560"
+    ]
+  },
+  {
+    "id": "11",
+    "title": "学習蓄積ビジュアライザー",
+    "path": "pages/11_学習蓄積ビジュアライザー.py",
+    "group": "学習管理",
+    "read": [
+      "session",
+      "rough-row",
+      "note",
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "tag",
+      "category"
+    ],
+    "write": [],
+    "derived": [
+      "learning-view",
+      "classification-display-options"
+    ],
+    "note": "学習分量や分類の階層から可視化のノードを生成します。",
+    "refs": [
+      "app_core/navigation.py:26",
+      "pages/11_学習蓄積ビジュアライザー.py:1",
+      "app_core/learning_visual_service.py:153"
+    ]
+  },
+  {
+    "id": "10",
+    "title": "マスタ管理",
+    "path": "pages/10_マスタ管理.py",
+    "group": "学習管理",
+    "read": [
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "tag",
+      "category",
+      "learning-context"
+    ],
+    "write": [
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "tag",
+      "category",
+      "learning-context"
+    ],
+    "derived": [
+      "form-baseline",
+      "classification-display-options"
+    ],
+    "note": "分類階層・勉強カテゴリ・教材の引き継ぎを管理します。科目・教材は、所属ごとに名前順で表示します。",
+    "refs": [
+      "app_core/navigation.py:27",
+      "pages/10_マスタ管理.py:1",
+      "app_core/master_edit_service.py:45",
+      "data_utils.py:232",
+      "pages/10_マスタ管理.py:103"
+    ]
+  },
+  {
+    "id": "04",
+    "title": "ノート・知識ベース",
+    "path": "pages/04_ノート・知識ベース.py",
+    "group": "知識と復習",
+    "read": [
+      "notebook",
+      "section",
+      "note",
+      "session",
+      "day-plan",
+      "task",
+      "card",
+      "reminder",
+      "note-trash",
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "tag"
+    ],
+    "write": [
+      "notebook",
+      "section",
+      "note",
+      "session",
+      "day-plan",
+      "task",
+      "card",
+      "reminder",
+      "note-trash",
+      "operation"
+    ],
+    "derived": [
+      "form-baseline",
+      "classification-display-options"
+    ],
+    "note": "ノート階層、関連記録の作成、ノート削除と参照の復元を扱います。",
+    "refs": [
+      "app_core/navigation.py:33",
+      "pages/04_ノート・知識ベース.py:1",
+      "app_core/note_editor.py:250"
+    ]
+  },
+  {
+    "id": "15",
+    "title": "知識都市ビュー",
+    "path": "pages/15_知識都市ビュー.py",
+    "group": "知識と復習",
+    "read": [
+      "note",
+      "card",
+      "reminder",
+      "session",
+      "rough-row",
+      "project",
+      "subject",
+      "material",
+      "unit"
+    ],
+    "write": [],
+    "derived": [
+      "knowledge-view",
+      "classification-display-options"
+    ],
+    "note": "既存の記録と関係を知識都市の表示へ組み立てます。",
+    "refs": [
+      "app_core/navigation.py:34",
+      "pages/15_知識都市ビュー.py:1"
+    ]
+  },
+  {
+    "id": "07",
+    "title": "記憶フラッシュ",
+    "path": "pages/07_記憶フラッシュ.py",
+    "group": "知識と復習",
+    "read": [
+      "card",
+      "note",
+      "reminder",
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "tag"
+    ],
+    "write": [
+      "card",
+      "note",
+      "reminder",
+      "operation"
+    ],
+    "derived": [
+      "form-baseline",
+      "classification-display-options"
+    ],
+    "note": "出題、カード編集と元ノート参照、レビュー用リマインダー作成。",
+    "refs": [
+      "app_core/navigation.py:35",
+      "pages/07_記憶フラッシュ.py:1"
+    ]
+  },
+  {
+    "id": "08",
+    "title": "復習リマインダー",
+    "path": "pages/08_忘却曲線リマインダー.py",
+    "group": "知識と復習",
+    "read": [
+      "reminder",
+      "note",
+      "card",
+      "project",
+      "subject",
+      "material",
+      "unit"
+    ],
+    "write": [
+      "reminder",
+      "note",
+      "operation"
+    ],
+    "derived": [
+      "form-baseline",
+      "classification-display-options"
+    ],
+    "note": "実施・スキップ・延期等で予定と履歴を更新します。",
+    "refs": [
+      "app_core/navigation.py:36",
+      "pages/08_忘却曲線リマインダー.py:243",
+      "app_core/reminder_service.py:262"
+    ]
+  },
+  {
+    "id": "06",
+    "title": "日記・ライフログ",
+    "path": "pages/06_日記.py",
+    "group": "生活と健康",
+    "read": [
+      "diary",
+      "exercise-log",
+      "project",
+      "subject",
+      "material",
+      "unit"
+    ],
+    "write": [
+      "diary",
+      "exercise-log",
+      "operation"
+    ],
+    "derived": [
+      "form-baseline"
+    ],
+    "note": "日記の費用・体調・成分を扱い、該当する選択でランニング記録を同期します。",
+    "refs": [
+      "app_core/navigation.py:42",
+      "pages/06_日記.py:234",
+      "app_core/daily_save_service.py:18"
+    ]
+  },
+  {
+    "id": "18",
+    "title": "服薬ログ",
+    "path": "pages/18_カフェイン記録.py",
+    "group": "生活と健康",
+    "read": [
+      "diary",
+      "user-settings"
+    ],
+    "write": [
+      "diary"
+    ],
+    "derived": [
+      "form-baseline"
+    ],
+    "note": "成分摂取明細の追加と編集、保存時の成分モデルを扱います。",
+    "refs": [
+      "app_core/navigation.py:43",
+      "pages/18_カフェイン記録.py:1",
+      "app_core/substance_service.py:387"
+    ]
+  },
+  {
+    "id": "12",
+    "title": "睡眠・体調ログ",
+    "path": "pages/12_睡眠・体調ログ.py",
+    "group": "生活と健康",
+    "read": [
+      "health-log",
+      "diary",
+      "user-settings"
+    ],
+    "write": [
+      "health-log"
+    ],
+    "derived": [
+      "form-baseline"
+    ],
+    "note": "日別の睡眠と体調を参照・編集します。",
+    "refs": [
+      "app_core/navigation.py:44",
+      "pages/12_睡眠・体調ログ.py:1",
+      "app_core/health_service.py:124"
+    ]
+  },
+  {
+    "id": "13",
+    "title": "運動ログ",
+    "path": "pages/13_運動ログ.py",
+    "group": "生活と健康",
+    "read": [
+      "exercise-log"
+    ],
+    "write": [
+      "exercise-log"
+    ],
+    "derived": [],
+    "note": "日別運動ファイルの中にある運動明細を編集します。",
+    "refs": [
+      "app_core/navigation.py:45",
+      "pages/13_運動ログ.py:1",
+      "app_core/exercise_service.py:80"
+    ]
+  },
+  {
+    "id": "14",
+    "title": "生活・健康ダッシュボード",
+    "path": "pages/14_生活・健康ダッシュボード.py",
+    "group": "生活と健康",
+    "read": [
+      "diary",
+      "health-log",
+      "exercise-log",
+      "day-plan",
+      "session",
+      "rough-row",
+      "note"
+    ],
+    "write": [],
+    "derived": [
+      "life-summary"
+    ],
+    "note": "生活関連の記録を選択期間にまとめます。",
+    "refs": [
+      "app_core/navigation.py:46",
+      "pages/14_生活・健康ダッシュボード.py:1",
+      "app_core/life_health_service.py:77"
+    ]
+  },
+  {
+    "id": "16",
+    "title": "成分リズム・コンディション分析",
+    "path": "pages/16_カフェイン・運動分析.py",
+    "group": "生活と健康",
+    "read": [
+      "diary",
+      "health-log",
+      "exercise-log",
+      "session",
+      "rough-row",
+      "category",
+      "user-settings"
+    ],
+    "write": [],
+    "derived": [
+      "condition-frame"
+    ],
+    "note": "成分・運動・睡眠・実績を日付で照合し、残存量等を計算します。",
+    "refs": [
+      "app_core/navigation.py:47",
+      "pages/16_カフェイン・運動分析.py:1",
+      "app_core/substance_residual_service.py:99"
+    ]
+  },
+  {
+    "id": "20",
+    "title": "メディア変換",
+    "path": "pages/20_メディア変換.py",
+    "group": "趣味とツール",
+    "read": [],
+    "write": [],
+    "derived": [
+      "media-conversion"
+    ],
+    "note": "原本・変換設定を受け取り、変換結果を提供します。",
+    "refs": [
+      "app_core/navigation.py:53",
+      "pages/20_メディア変換.py:1"
+    ]
+  },
+  {
+    "id": "21",
+    "title": "音声・動画の文字起こし",
+    "path": "pages/21_音声・動画の文字起こし.py",
+    "group": "趣味とツール",
+    "read": [
+      "transcription-job"
+    ],
+    "write": [
+      "transcription-job"
+    ],
+    "derived": [],
+    "note": "音声・動画を文字起こししてジョブ、区間、修正結果を管理します。",
+    "refs": [
+      "app_core/navigation.py:54",
+      "pages/21_音声・動画の文字起こし.py:1",
+      "app_core/transcription.py:688"
+    ]
+  },
+  {
+    "id": "23",
+    "title": "録音・文字起こしメモ",
+    "path": "pages/23_録音・文字起こしメモ.py",
+    "group": "趣味とツール",
+    "read": [
+      "recording",
+      "audio-memo",
+      "transcription-job"
+    ],
+    "write": [
+      "recording",
+      "audio-memo",
+      "transcription-job"
+    ],
+    "derived": [],
+    "note": "録音の確定、メモ本文の編集、文字起こしと結果の取り込みを扱います。",
+    "refs": [
+      "app_core/navigation.py:55",
+      "pages/23_録音・文字起こしメモ.py:1",
+      "app_core/audio_memo_service.py:729"
+    ]
+  },
+  {
+    "id": "22",
+    "title": "画像・PDFの文字読み取り",
+    "path": "pages/22_画像・PDFの文字読み取り.py",
+    "group": "趣味とツール",
+    "read": [
+      "ocr-job"
+    ],
+    "write": [
+      "ocr-job"
+    ],
+    "derived": [],
+    "note": "画像/PDFから認識した原本とページ別結果、修正領域と出力。",
+    "refs": [
+      "app_core/navigation.py:56",
+      "pages/22_画像・PDFの文字読み取り.py:1",
+      "app_core/ocr_service.py:488"
+    ]
+  },
+  {
+    "id": "95",
+    "title": "使い方ガイド",
+    "path": "pages/95_使い方ガイド.py",
+    "group": "管理",
+    "read": [],
+    "write": [],
+    "derived": [],
+    "note": "画面・手順・関連機能への案内を表示します。",
+    "refs": [
+      "app_core/navigation.py:62",
+      "app_core/user_guide_ui.py:255"
+    ]
+  },
+  {
+    "id": "96",
+    "title": "Google連携ガイド",
+    "path": "pages/96_Google連携ガイド.py",
+    "group": "管理",
+    "read": [],
+    "write": [],
+    "derived": [],
+    "note": "Google連携の設定・送信手順を案内します。",
+    "refs": [
+      "app_core/navigation.py:63",
+      "app_core/google_guide_ui.py:219"
+    ]
+  },
+  {
+    "id": "97",
+    "title": "データエクスポート",
+    "path": "pages/97_データエクスポート.py",
+    "group": "管理",
+    "read": [
+      "session",
+      "rough-row",
+      "day-plan",
+      "task",
+      "diary",
+      "health-log",
+      "exercise-log",
+      "note",
+      "card",
+      "reminder",
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "tag",
+      "category",
+      "roadmap-item",
+      "milestone",
+      "allocation",
+      "user-settings",
+      "learning-context",
+      "proposal",
+      "google-connection"
+    ],
+    "write": [
+      "google-connection",
+      "proposal",
+      "learning-context",
+      "day-plan",
+      "operation"
+    ],
+    "derived": [
+      "csv-bundle",
+      "csv-row",
+      "sheets-snapshot",
+      "docs-report"
+    ],
+    "note": "CSVの作成、Google送信、相談レポートと提案の取込・採用・取消を扱います。",
+    "refs": [
+      "app_core/navigation.py:64",
+      "pages/97_データエクスポート.py:1",
+      "app_core/export_service.py:434",
+      "app_core/consultation_proposal_service.py:243"
+    ]
+  },
+  {
+    "id": "94",
+    "title": "旧版ログ移行",
+    "path": "pages/94_旧版ログ移行.py",
+    "group": "管理",
+    "read": [
+      "session",
+      "session-trash",
+      "session-id-reservation",
+      "project",
+      "subject",
+      "material",
+      "unit"
+    ],
+    "write": [
+      "session",
+      "session-id-reservation",
+      "operation"
+    ],
+    "derived": [],
+    "note": "旧形式のCSVとローカルログを比較し、取り込み台帳へ明細の由来を登録します。",
+    "refs": [
+      "app_core/navigation.py:65",
+      "pages/94_旧版ログ移行.py:1",
+      "app_core/legacy_study_import.py:464"
+    ]
+  },
+  {
+    "id": "98",
+    "title": "ユーザー設定",
+    "path": "pages/98_ユーザー設定.py",
+    "group": "管理",
+    "read": [
+      "user-settings"
+    ],
+    "write": [
+      "user-settings"
+    ],
+    "derived": [
+      "form-baseline"
+    ],
+    "note": "表示・初期値・成分プロファイルなどを編集します。",
+    "refs": [
+      "app_core/navigation.py:66",
+      "pages/98_ユーザー設定.py:1",
+      "app_core/settings_edit_service.py:12"
+    ]
+  },
+  {
+    "id": "99",
+    "title": "データ整合性チェック",
+    "path": "pages/99_データ整合性チェック.py",
+    "group": "管理",
+    "read": [
+      "session",
+      "day-plan",
+      "task",
+      "diary",
+      "health-log",
+      "exercise-log",
+      "notebook",
+      "section",
+      "note",
+      "card",
+      "reminder",
+      "project",
+      "subject",
+      "material",
+      "unit",
+      "tag",
+      "category",
+      "user-settings",
+      "learning-context",
+      "proposal",
+      "roadmap-item",
+      "allocation"
+    ],
+    "write": [],
+    "derived": [
+      "integrity-audit"
+    ],
+    "note": "標準・詳細の整合性検査を実行します。結果は画面に表示し、一覧をダウンロードできます。",
+    "refs": [
+      "app_core/navigation.py:67",
+      "pages/99_データ整合性チェック.py:1",
+      "app_core/integrity_rules.py:2143"
+    ]
+  },
+  {
+    "id": "sidebar",
+    "title": "保存操作の復旧（共通サイドバー）",
+    "path": "prolog_ui/components.py",
+    "group": "共通操作",
+    "read": [
+      "operation",
+      "operation-document",
+      "study-edit",
+      "study-edit-document"
+    ],
+    "write": [
+      "operation",
+      "operation-document",
+      "study-edit",
+      "study-edit-document"
+    ],
+    "derived": [],
+    "note": "サイドバーに現れる未完了操作の復旧機能。変更前の状態へ戻せるかファイル版を照合します。",
+    "refs": [
+      "prolog_ui/components.py:354",
+      "app_core/save_recovery_ui.py:11"
+    ]
+  }
+]

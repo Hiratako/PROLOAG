@@ -6,7 +6,7 @@
 
 PROLOAGは、学習計画・計測・ノート・復習と、睡眠・体調・運動などの生活記録をまとめる個人開発アプリです。中期の計画を日々のタスクと学習実績につなぎ、記録を振り返ることを目的にしています。Python / Streamlitを用い、生成AIの支援も活用して開発しています。
 
-**[Web体験版を開く](https://proloag-demo.streamlit.app/)** · [ソースコード（GitHub）](https://github.com/Hiratako/PROLOAG) · [Windows版ダウンロード](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.6)
+**[Web体験版を開く](https://proloag-demo.streamlit.app/)** · [ソースコード（GitHub）](https://github.com/Hiratako/PROLOAG) · [Windows版ダウンロード](https://github.com/Hiratako/PROLOAG/releases)
 
 Web体験版はインストール不要です。架空180日分のデータを使い、計画・記録・ノート・復習・分析などの主要機能をブラウザで試せます。追加・編集・保存は閲覧者専用の一時データへ反映され、共通サンプルや他の閲覧者には影響しません。操作内容は永続保存されないため、実際の記録の保管用ではありません。
 
@@ -27,7 +27,7 @@ Web体験版にはHobby & Toolsを含めず、Google連携による接続・デ�
 | データの利用 | 全記録CSV・ZIP、旧版勉強ログの移行、データ整合性チェック、マイデータ統計演習 |
 | Hobby & Tools | 最大3時間の録音・文字起こしメモ、メディア変換（MKV→MP4／MP4→MP3）、MP4／MP3／MKVの文字起こし、画像・PDFの文字読み取り（追加準備が必要） |
 
-ポータルを含む31ページを、目的別のナビゲーションにまとめています。すべての機能を使わず、必要な記録から始められます。
+v1.0のローカル版は、全31画面とホームを目的別のナビゲーションにまとめています。すべての機能を使わず、必要な記録から始められます。
 
 `0.1.0-preview.3`では、Windowsのマイクで最大3時間録音し、音声を順次保存する[録音・文字起こしメモ](docs/audio-memos.md)を追加しました。一時停止・再開・中断後の復旧、全文編集、TXT保存に対応します。録音ライブラリと認識エンジンは任意の追加導入です。録音・保存だけなら認識エンジンは不要です。
 
@@ -37,7 +37,12 @@ Web体験版にはHobby & Toolsを含めず、Google連携による接続・デ�
 
 `0.1.0-preview.6` では、Windowsで展開先が長いと保存や復旧が止まる問題を修正しました。 [更新内容](docs/releases/v0.1.0-preview.6.md)
 
-## GitHubの `main` で追加された機能
+## v1.0の主な更新
+
+- [記事で英語](docs/article-english.md)で読書計画のMarkdownを読み込み、英文記事を日付別に開けます。テンプレートとAI向け作成指示書をアプリから取得できます。
+- NotebookLMで記事の概要・詳細・議論の英語音声を生成し、PCで再生・保存できます。NotebookLMへの接続は任意です。
+- 科目はプロジェクト内、教材は科目内で名前順に表示します。学習記録との紐づけには従来と同じIDを使います。
+- ER図・データフロー図・状態遷移図を、同じ画面や操作からたどれる[設計図ポータル](docs/design/v1.0/PROLOAG-Portal/index.html)にまとめました。
 
 - 秒給カウンターでは今日の累計をプロジェクト別に切り替え、科目別の内訳を表示できます。
 - ざっくり記録の時間も、日別・期間別の学習時間に合算します。
@@ -59,10 +64,10 @@ Windows配布ZIPの機能は、各リリースの更新内容で確認できま�
 |---|---|---|
 | [Web体験版](https://proloag-demo.streamlit.app/) | 架空データで主要機能をブラウザから試す | 公開中。インストール不要。閲覧者専用の一時データを使用 |
 | [ソースコード（main）](https://github.com/Hiratako/PROLOAG) | コードを読む・自分のPCでローカル版を動かす | 公開中。実行にはPython 3.11と依存ライブラリの導入が必要 |
-| [Windows通常版ZIP](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.6) | 自分の記録を空の状態から始める | `0.1.0-preview.6`。Python本体同梱、初回ライブラリ導入時はネット接続が必要 |
+| [Windows通常版ZIP](https://github.com/Hiratako/PROLOAG/releases) | 自分の記録を空の状態から始める | Python本体同梱。初回ライブラリ導入時はネット接続が必要 |
 | [Windows Demo版ZIP](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.6) | 架空データでローカル版の画面・入力・分析を試す | `0.1.0-preview.6`。180日分の架空データと少量のロードマップを収録 |
 
-Windows通常版・Demo版ZIPは[`v0.1.0-preview.6`のRelease](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.6)からダウンロードできます。過去の配布ファイルは[preview.5](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.5)、[preview.4](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.4)、[preview.3](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.3)、[preview.2](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.2)から取得できます。プレビュー版のため、既知の制限を確認してご利用ください。インストールせずに試す場合は[Web体験版](https://proloag-demo.streamlit.app/)をご利用ください。Web体験版には録音を含めません。このmainブランチから得るソースには、Pythonランタイム・導入済みライブラリ・個人記録を含めません。
+Windows通常版は[Releases](https://github.com/Hiratako/PROLOAG/releases)から入手できます。過去の配布ファイルは[preview.6](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.6)、[preview.5](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.5)、[preview.4](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.4)、[preview.3](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.3)、[preview.2](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.2)から取得できます。[既知の制限](docs/known-limitations.md)と同梱の更新内容をご確認ください。インストールせずに試す場合は[Web体験版](https://proloag-demo.streamlit.app/)をご利用ください。Web体験版には録音を含めません。このmainブランチから得るソースには、Pythonランタイム・導入済みライブラリ・個人記録を含めません。
 
 公開用の成分初期例は、Web体験版と同じ「カフェイン」「アセトアミノフェン」です。Windows配布版もこの初期例を使用し、ZIPには独自の利用条件を同梱しています。Demo版の成分記録は独立して生成した架空サンプルです。成分・量・モデルは表示機能の例で、実際の服用や推奨を示しません。既存利用者が保存した独自成分や過去の記録を削除する変更ではありません。
 
@@ -106,7 +111,7 @@ Windowsでは`run_app.bat`からも起動できます。READMEの初期セット
 - 時間のかかる変換・認識はバックグラウンド処理へ分け、進捗・中止・結果の確認を用意しています。
 - PC録音は別プロセスで分割保存し、ブラウザのページ移動と分離しています。上限停止・中断後の復旧・検証済み認識区間の再利用を用意しています。
 
-具体的なモジュールと境界は[アーキテクチャ](docs/architecture.md)、変更時の進め方は[開発ガイド](docs/development.md)にまとめています。
+実装の全体像は[アーキテクチャ](docs/architecture.md)、実装の振る舞いは[現行仕様](docs/current-specification.md)、図集の見方は[設計図集の案内](docs/design/v1.0/README.md)にまとめています。開発の手順は[開発ガイド](docs/development.md)をご覧ください。
 
 ## テストと配布
 

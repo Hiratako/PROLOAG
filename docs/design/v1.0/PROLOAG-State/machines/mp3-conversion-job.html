@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MP3抽出ジョブの進行と中止 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/peripheral.html">録音・メディア</a></nav><header class="intro"><h1>MP3抽出ジョブの進行と中止</h1><p>確認したトラックを処理し、中止と検証済みMP3の確定を区別する。</p><span class="count-line">7 状態 · 12 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>app_core/media_conversion.py の Job.status／Job.cancel。メモリで進行を管理し、変換結果はジョブの一時フォルダー。</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-20">メディア変換</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="not-started">抽出ジョブなし</option><option value="starting">起動中</option><option value="running">変換中</option><option value="cancelling">中止処理中</option><option value="done">抽出成功</option><option value="cancelled">中止済み</option><option value="failed">失敗</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="MP3抽出ジョブの進行と中止の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="not-started" data-to="starting" data-types="user"
+      aria-label="01 変換を開始" class="graph-edge normal"><title>01 変換を開始</title>
+      <path class="hit" d="M 181.00502941560654 272 Q 231.2433151236064 217.9076943408569 276.8378455788194 168.81538868171376"/><path class="curve" d="M 181.00502941560654 272 Q 231.2433151236064 217.9076943408569 276.8378455788194 168.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="205.0823763104097" y="209.1576943408569" width="50" height="20" rx="6"/><text class="edge-num" x="230.0823763104097" y="223.1576943408569">01</text></a><a href="#t-02" data-graph-edge data-from="starting" data-to="starting" data-types="system"
+      aria-label="02 同じ操作を再送" class="graph-edge normal"><title>02 同じ操作を再送</title>
+      <path class="hit" d="M 275.4866302472128 107.81538868171376 C 248.48663024721282 43.815388681713756 366.4866302472128 43.815388681713756 339.4866302472128 107.81538868171376"/><path class="curve" d="M 275.4866302472128 107.81538868171376 C 248.48663024721282 43.815388681713756 366.4866302472128 43.815388681713756 339.4866302472128 107.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="282.4866302472128" y="48.815388681713756" width="50" height="20" rx="6"/><text class="edge-num" x="307.4866302472128" y="62.815388681713756">02</text></a><a href="#t-03" data-graph-edge data-from="starting" data-to="running" data-types="worker"
+      aria-label="03 FFmpegを起動" class="graph-edge normal"><title>03 FFmpegを起動</title>
+      <path class="hit" d="M 397.9866302472128 125.1048523094056 Q 478.80380424976005 115.5402635617654 554.6209782523073 106.5674171551367"/><path class="curve" d="M 397.9866302472128 125.1048523094056 Q 478.80380424976005 115.5402635617654 554.6209782523073 106.5674171551367" marker-end="url(#arrow-normal)"/>
+      <rect x="452.55380424976005" y="105.68819914701828" width="50" height="20" rx="6"/><text class="edge-num" x="477.55380424976005" y="119.68819914701828">03</text></a><a href="#t-04" data-graph-edge data-from="starting" data-to="failed" data-types="worker"
+      aria-label="04 起動失敗" class="graph-edge normal"><title>04 起動失敗</title>
+      <path class="hit" d="M 301.0061203415838 163.81538868171376 Q 269.48663024721293 300.00000000000006 299.8488864298646 431.18461131828633"/><path class="curve" d="M 301.0061203415838 163.81538868171376 Q 269.48663024721293 300.00000000000006 299.8488864298646 431.18461131828633" marker-end="url(#arrow-normal)"/>
+      <rect x="259.95706681646857" y="288.75000000000006" width="50" height="20" rx="6"/><text class="edge-num" x="284.95706681646857" y="302.75000000000006">04</text></a><a href="#t-05" data-graph-edge data-from="starting" data-to="cancelling" data-types="user"
+      aria-label="05 変換を中止" class="graph-edge normal"><title>05 変換を中止</title>
+      <path class="hit" d="M 397.9866302472128 146.52592505402188 Q 616.1895108738463 172.34990173351326 829.3923915004798 197.58213607199312"/><path class="curve" d="M 397.9866302472128 146.52592505402188 Q 616.1895108738463 172.34990173351326 829.3923915004798 197.58213607199312" marker-end="url(#arrow-normal)"/>
+      <rect x="589.9395108738463" y="162.2019661482604" width="50" height="20" rx="6"/><text class="edge-num" x="614.9395108738463" y="176.2019661482604">05</text></a><a href="#t-06" data-graph-edge data-from="running" data-to="cancelling" data-types="user"
+      aria-label="06 変換を中止" class="graph-edge normal"><title>06 変換を中止</title>
+      <path class="hit" d="M 717.8348364860933 123.26513844181704 Q 787.5066848763936 152.0747766135649 845.0867728678033 175.88441478531274"/><path class="curve" d="M 717.8348364860933 123.26513844181704 Q 787.5066848763936 152.0747766135649 845.0867728678033 175.88441478531274" marker-end="url(#arrow-normal)"/>
+      <rect x="759.483744776671" y="140.8247766135649" width="50" height="20" rx="6"/><text class="edge-num" x="784.483744776671" y="154.8247766135649">06</text></a><a href="#t-07" data-graph-edge data-from="running" data-to="done" data-types="worker"
+      aria-label="07 一時MP3を確定" class="graph-edge normal"><title>07 一時MP3を確定</title>
+      <path class="hit" d="M 676.1260076679139 123.26513844181704 Q 787.5066848763936 243.1903618282521 894.2436068320864 358.11558521468714"/><path class="curve" d="M 676.1260076679139 123.26513844181704 Q 787.5066848763936 243.1903618282521 894.2436068320864 358.11558521468714" marker-end="url(#arrow-normal)"/>
+      <rect x="761.3457460631969" y="231.9403618282521" width="50" height="20" rx="6"/><text class="edge-num" x="786.3457460631969" y="245.9403618282521">07</text></a><a href="#t-08" data-graph-edge data-from="running" data-to="failed" data-types="worker"
+      aria-label="08 変換または結果の確認失敗" class="graph-edge normal"><title>08 変換または結果の確認失敗</title>
+      <path class="hit" d="M 624.1159488367008 123.26513844181704 Q 478.80380424976016 279.7248748800517 338.1354149156065 431.18461131828633"/><path class="curve" d="M 624.1159488367008 123.26513844181704 Q 478.80380424976016 279.7248748800517 338.1354149156065 431.18461131828633" marker-end="url(#arrow-normal)"/>
+      <rect x="454.9647430629569" y="268.4748748800517" width="50" height="20" rx="6"/><text class="edge-num" x="479.9647430629569" y="282.4748748800517">08</text></a><a href="#t-09" data-graph-edge data-from="cancelling" data-to="cancelled" data-types="worker"
+      aria-label="09 停止して一時出力を整理" class="graph-edge normal"><title>09 停止して一時出力を整理</title>
+      <path class="hit" d="M 898.8873620848733 236.88441478531274 Q 787.5066848763936 356.80963817174785 680.7697629207008 471.73486155818296"/><path class="curve" d="M 898.8873620848733 236.88441478531274 Q 787.5066848763936 356.80963817174785 680.7697629207008 471.73486155818296" marker-end="url(#arrow-normal)"/>
+      <rect x="763.6676236895903" y="345.55963817174785" width="50" height="20" rx="6"/><text class="edge-num" x="788.6676236895903" y="359.55963817174785">09</text></a><a href="#t-10" data-graph-edge data-from="failed" data-to="starting" data-types="user"
+      aria-label="10 条件を確認して再試行" class="graph-edge normal"><title>10 条件を確認して再試行</title>
+      <path class="hit" d="M 313.96714015284203 436.18461131828633 Q 345.48663024721293 300.00000000000006 315.12437406456127 168.81538868171376"/><path class="curve" d="M 313.96714015284203 436.18461131828633 Q 345.48663024721293 300.00000000000006 315.12437406456127 168.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="305.0161936779573" y="291.25000000000006" width="50" height="20" rx="6"/><text class="edge-num" x="330.0161936779573" y="305.25000000000006">10</text></a><a href="#t-11" data-graph-edge data-from="cancelled" data-to="starting" data-types="user"
+      aria-label="11 もう一度変換" class="graph-edge normal"><title>11 もう一度変換</title>
+      <path class="hit" d="M 624.1159488367008 476.73486155818296 Q 478.8038042497601 320.27512511994837 338.13541491560625 168.81538868171376"/><path class="curve" d="M 624.1159488367008 476.73486155818296 Q 478.8038042497601 320.27512511994837 338.13541491560625 168.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="454.9647430629568" y="311.52512511994837" width="50" height="20" rx="6"/><text class="edge-num" x="479.9647430629568" y="325.52512511994837">11</text></a><a href="#t-12" data-graph-edge data-from="done" data-to="done" data-types="user"
+      aria-label="12 MP3を取得（ダウンロード／指定先）" class="graph-edge normal"><title>12 MP3を取得（ダウンロード／指定先）</title>
+      <path class="hit" d="M 892.8923915004798 419.11558521468714 C 865.8923915004798 483.11558521468714 983.8923915004798 483.11558521468714 956.8923915004798 419.11558521468714"/><path class="curve" d="M 892.8923915004798 419.11558521468714 C 865.8923915004798 483.11558521468714 983.8923915004798 483.11558521468714 956.8923915004798 419.11558521468714" marker-end="url(#arrow-normal)"/>
+      <rect x="899.8923915004798" y="458.11558521468714" width="50" height="20" rx="6"/><text class="edge-num" x="924.8923915004798" y="472.11558521468714">12</text></a></g><g class="graph-nodes"><a href="#s-not-started" data-graph-node data-state="not-started" class="graph-node g-session" aria-label="抽出ジョブなし 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">抽出ジョブなし</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-starting" data-graph-node data-state="starting" class="graph-node g-process" aria-label="起動中 実行中">
+      <rect class="node-box" x="216.98663024721282" y="107.81538868171376" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.4866302472128" y="133.81538868171376"><tspan x="307.4866302472128" dy="0">起動中</tspan></text>
+      <text class="node-kind" x="307.4866302472128" y="154.81538868171376">実行中</text></a><a href="#s-running" data-graph-node data-state="running" class="graph-node g-process" aria-label="変換中 実行中">
+      <rect class="node-box" x="559.6209782523073" y="67.26513844181704" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523073" y="93.26513844181704"><tspan x="650.1209782523073" dy="0">変換中</tspan></text>
+      <text class="node-kind" x="650.1209782523073" y="114.26513844181704">実行中</text></a><a href="#s-cancelling" data-graph-node data-state="cancelling" class="graph-node g-process" aria-label="中止処理中 実行中">
+      <rect class="node-box" x="834.3923915004798" y="180.88441478531274" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="206.88441478531274"><tspan x="924.8923915004798" dy="0">中止処理中</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="227.88441478531274">実行中</text></a><a href="#s-done" data-graph-node data-state="done" class="graph-node g-process" aria-label="抽出成功 実行中">
+      <rect class="node-box" x="834.3923915004798" y="363.11558521468714" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="389.11558521468714"><tspan x="924.8923915004798" dy="0">抽出成功</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="410.11558521468714">実行中</text></a><a href="#s-cancelled" data-graph-node data-state="cancelled" class="graph-node g-process" aria-label="中止済み 実行中">
+      <rect class="node-box" x="559.6209782523074" y="476.73486155818296" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523074" y="502.73486155818296"><tspan x="650.1209782523074" dy="0">中止済み</tspan></text>
+      <text class="node-kind" x="650.1209782523074" y="523.734861558183">実行中</text></a><a href="#s-failed" data-graph-node data-state="failed" class="graph-node g-process" aria-label="失敗 実行中">
+      <rect class="node-box" x="216.98663024721304" y="436.18461131828633" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.48663024721304" y="462.18461131828633"><tspan x="307.48663024721304" dy="0">失敗</tspan></text>
+      <text class="node-kind" x="307.48663024721304" y="483.18461131828633">実行中</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="not-started" data-to="starting" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 変換を開始<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-not-started">抽出ジョブなし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-starting">起動中</a></td>
+      <td>確認済み素材・音声トラック・ビットレートと操作IDが有効</td><td>条件と操作IDをJobに固定する。</td><td class="refs"><code>app_core/media_conversion.py:462</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-02" data-transition data-from="starting" data-to="starting" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 同じ操作を再送<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-starting">起動中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-starting">起動中</a></td>
+      <td>同じoperation_idかつfingerprintが同じ</td><td>既存のジョブIDを返す。</td><td class="refs"><code>app_core/media_conversion.py:478</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-03" data-transition data-from="starting" data-to="running" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> FFmpegを起動<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-starting">起動中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-running">変換中</a></td>
+      <td>中止要求が届いていない</td><td>ジョブに子プロセスを対応付ける。</td><td class="refs"><code>app_core/media_conversion.py:561</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-04" data-transition data-from="starting" data-to="failed" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 起動失敗<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-starting">起動中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">失敗</a></td>
+      <td>変換のワーカーを開始できない</td><td>失敗の結果を表示し、共有実行枠を解放する。</td><td class="refs"><code>app_core/media_conversion.py:533</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-05" data-transition data-from="starting" data-to="cancelling" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 変換を中止<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-starting">起動中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelling">中止処理中</a></td>
+      <td>変換がACTIVE</td><td>cancelイベントをセットする。</td><td class="refs"><code>app_core/media_conversion.py:684</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-06" data-transition data-from="running" data-to="cancelling" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 変換を中止<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-running">変換中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelling">中止処理中</a></td>
+      <td>変換がACTIVE</td><td>子プロセスの停止と一時出力の片づけへ進む。</td><td class="refs"><code>app_core/media_conversion.py:684</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-07" data-transition data-from="running" data-to="done" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 一時MP3を確定<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-running">変換中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-done">抽出成功</a></td>
+      <td>変換成功、結果を調べて中止より先に確定できた</td><td>変換中のファイルを一時成果へ置き換える。</td><td class="refs"><code>app_core/media_conversion.py:612</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-08" data-transition data-from="running" data-to="failed" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 変換または結果の確認失敗<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-running">変換中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">失敗</a></td>
+      <td>子プロセス終了や成果の検査でエラー</td><td>エラーを保持し、未確定の結果を片づける。</td><td class="refs"><code>app_core/media_conversion.py:629</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-09" data-transition data-from="cancelling" data-to="cancelled" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 停止して一時出力を整理<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-cancelling">中止処理中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">中止済み</a></td>
+      <td>結果がまだ確定していない</td><td>未確定の出力を除く。完了確定済みの出力はdoneのまま。</td><td class="refs"><code>app_core/media_conversion.py:634</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-10" data-transition data-from="failed" data-to="starting" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 条件を確認して再試行<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-failed">失敗</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-starting">起動中</a></td>
+      <td>確認済みの元素材が有効で、新しい開始操作を行う</td><td>新しいJobを作る。</td><td class="refs"><code>app_core/media_conversion_ui.py:196</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-11" data-transition data-from="cancelled" data-to="starting" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> もう一度変換<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-cancelled">中止済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-starting">起動中</a></td>
+      <td>新しい開始操作が有効</td><td>次の変換Jobを作る。</td><td class="refs"><code>app_core/media_conversion_ui.py:196</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr><tr id="t-12" data-transition data-from="done" data-to="done" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> MP3を取得（ダウンロード／指定先）<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-done">抽出成功</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-done">抽出成功</a></td>
+      <td>完了ジョブで、指定先への保存は同名ファイルが無い</td><td>成果を利用者へ渡す。宛先作成失敗時も、既存ファイルと一時成果を保持する。</td><td class="refs"><code>app_core/media_conversion.py:694</code><div class="chips"><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-not-started" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>not-started</code></span></div><h3>抽出ジョブなし</h3><p>未確定の条件に対するJobは存在しない。</p></article><article id="s-starting" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>starting</code></span></div><h3>起動中</h3><p>Job.status = starting。入力・トラック・ビットレート等を予約した。</p></article><article id="s-running" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>running</code></span></div><h3>変換中</h3><p>Job.status = running。FFmpegの進み具合を表示する。</p></article><article id="s-cancelling" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>cancelling</code></span></div><h3>中止処理中</h3><p>Job.status = cancelling。cancelイベントをセットし子プロセスを止める。</p></article><article id="s-done" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>done</code></span></div><h3>抽出成功</h3><p>Job.status = done。確認済みの一時MP3を取得できる。</p></article><article id="s-cancelled" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>cancelled</code></span></div><h3>中止済み</h3><p>Job.status = cancelled。未確定の変換出力を片づける。</p></article><article id="s-failed" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>failed</code></span></div><h3>失敗</h3><p>Job.status = failed。起動失敗や入力・出力のエラーを表示する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-media-conversion">メディア変換ジョブ</a> <span class="loc"><code>メモリとOS一時フォルダー</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-media-conversion-1">operation_id</a><a href="../../PROLOAG-ER/dictionary.html#f-media-conversion-5">status／progress</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-media-conversion-output">メディア変換の成果ファイル</a> <span class="loc"><code>利用者が指定した保存先、またはMP3のダウンロード先</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/mp3-conversion.html">動画からMP3を抽出</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/mp3-source-work.html">MP3抽出の素材選択と一時領域</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/media_conversion.py:22</code></li><li><code>app_core/media_conversion.py:178</code></li><li><code>app_core/media_conversion.py:462</code></li><li><code>app_core/media_conversion.py:538</code></li><li><code>app_core/media_conversion.py:612</code></li><li><code>app_core/media_conversion.py:684</code></li><li><code>app_core/media_conversion.py:719</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

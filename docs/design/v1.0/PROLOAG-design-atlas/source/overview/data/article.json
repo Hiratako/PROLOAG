@@ -1,0 +1,779 @@
+{
+  "id": "article",
+  "tab": "音声の状態遷移",
+  "title": "「記事で英語」の音声の状態遷移",
+  "mapNode": "p25",
+  "related": [
+    "p25",
+    "articleWorker",
+    "articleLocal",
+    "articleOutput",
+    "manualAudio",
+    "audioCheck",
+    "notebooklm"
+  ],
+  "description": "記事の版と音声形式（概要・詳細・議論）ごとに、生成依頼から再開、保存、Studioでの確認までを追えます。",
+  "type": "graph",
+  "theme": "state",
+  "W": 1700,
+  "H": 962,
+  "refs": [
+    "app_core/article_english.py:64",
+    "app_core/article_english_ui.py:257",
+    "app_core/article_english_worker.py:321",
+    "docs/article-english.md:26"
+  ],
+  "nodes": [
+    {
+      "id": "check",
+      "kind": "check",
+      "x": 44,
+      "y": 82,
+      "w": 304,
+      "h": 136,
+      "title": "有効な音声を探す",
+      "lines": [
+        "記事ID・URL・範囲・抜粋で版を特定",
+        "PCと指定保存先の音声を検証"
+      ],
+      "detail": "記事ID、URL、読む範囲の組と、入力された抜粋から版を特定します。概要・詳細・議論ごとに、再生可能なファイルと生成情報から表示する操作を決めます。",
+      "refs": [
+        "app_core/article_english.py:64",
+        "app_core/article_english.py:293",
+        "app_core/article_english_ui.py:249"
+      ],
+      "mapNode": "p25"
+    },
+    {
+      "id": "idle",
+      "kind": "action",
+      "x": 470,
+      "y": 82,
+      "w": 290,
+      "h": 136,
+      "title": "未作成",
+      "lines": [
+        "「概要を用意」などで依頼",
+        "初回はNotebookLMへ接続"
+      ],
+      "detail": "有効な音声、生成ID、受付確認に必要な状態がない場合の入口です。接続済みなら、利用者が対象の形式を指定して開始できます。",
+      "refs": [
+        "app_core/article_english_ui.py:284",
+        "app_core/article_english_worker.py:507"
+      ],
+      "mapNode": "p25"
+    },
+    {
+      "id": "submit",
+      "kind": "remote",
+      "x": 885,
+      "y": 82,
+      "w": 300,
+      "h": 136,
+      "title": "音声の生成を依頼",
+      "lines": [
+        "依頼前の生成物IDを記録",
+        "選択記事のソースで英語音声を作成"
+      ],
+      "detail": "before_submit に既存生成物のIDを記録し、版と形式から作る照合用文字列を依頼に付けます。受付後は task_id を持ちます。",
+      "refs": [
+        "app_core/article_english_worker.py:321",
+        "app_core/article_english_worker.py:347"
+      ],
+      "mapNode": "articleWorker"
+    },
+    {
+      "id": "running",
+      "kind": "remote",
+      "x": 1343,
+      "y": 82,
+      "w": 304,
+      "h": 136,
+      "title": "受付済み・生成を待つ",
+      "lines": [
+        "生成IDで完了を確認",
+        "完了後に音声をダウンロード"
+      ],
+      "detail": "NotebookLMから受け取った task_id を記録して状態を待ちます。待機が中断した場合は次回もこのIDを使えます。生成失敗が記録されていれば、同じIDで再試行します。",
+      "refs": [
+        "app_core/article_english_worker.py:364",
+        "app_core/article_english_worker.py:367",
+        "app_core/article_english_worker.py:372"
+      ],
+      "mapNode": "notebooklm"
+    },
+    {
+      "id": "copied",
+      "kind": "ready",
+      "x": 44,
+      "y": 415,
+      "w": 304,
+      "h": 136,
+      "title": "保存先へコピー済み",
+      "lines": [
+        "PCから見える出力先で検証済み",
+        "保存先の音声からも再生可能"
+      ],
+      "detail": "指定した出力先に有効な音声があると表示します。保存先がGoogle Driveのフォルダーなら、PCから見たファイルの存在と検証結果に基づきます。",
+      "refs": [
+        "app_core/article_english_ui.py:257",
+        "app_core/article_english_worker.py:416",
+        "app_core/article_english.py:498"
+      ],
+      "mapNode": "articleOutput"
+    },
+    {
+      "id": "local",
+      "kind": "ready",
+      "x": 470,
+      "y": 415,
+      "w": 290,
+      "h": 136,
+      "title": "PCに保存済み",
+      "lines": [
+        "PCの音声を再生",
+        "保存先へコピー・修復"
+      ],
+      "detail": "PC側の有効なファイルはそのまま再生できます。指定先に有効な音声がなければ、画面の「保存先へコピー・修復」からPCのファイルを再度コピーできます。",
+      "refs": [
+        "app_core/article_english_ui.py:257",
+        "app_core/article_english_worker.py:416",
+        "app_core/article_english_worker.py:450"
+      ],
+      "mapNode": "articleLocal",
+      "path": "audio/article-<記事ID>/<版>/"
+    },
+    {
+      "id": "download",
+      "kind": "check",
+      "x": 885,
+      "y": 415,
+      "w": 300,
+      "h": 136,
+      "title": "音声を検証してPCへ保存",
+      "lines": [
+        "形式と内容を確認",
+        "形式別の記録を state.json へ"
+      ],
+      "detail": "NotebookLMの生成物をダウンロードし、内容を検証してPC側の音声ライブラリに保存します。保存に成功した後、指定先へのコピーを試みます。",
+      "refs": [
+        "app_core/article_english_worker.py:383",
+        "app_core/article_english.py:277",
+        "app_core/article_english.py:317"
+      ],
+      "mapNode": "audioCheck",
+      "path": "audio/article-<記事ID>/<版>/state.json"
+    },
+    {
+      "id": "resume",
+      "kind": "action",
+      "x": 1343,
+      "y": 415,
+      "w": 304,
+      "h": 136,
+      "title": "再開できます",
+      "lines": [
+        "形式を選んで「再開」",
+        "同じ生成IDで完了確認・再試行"
+      ],
+      "detail": "タイムアウトや生成の失敗で有効な音声がまだなく、生成IDを保持している場合です。再開時は保存したIDを使い、失敗が記録された生成は retry_failed を呼びます。",
+      "refs": [
+        "app_core/article_english_ui.py:284",
+        "app_core/article_english_worker.py:367"
+      ],
+      "mapNode": "articleWorker"
+    },
+    {
+      "id": "manual",
+      "kind": "manual",
+      "x": 44,
+      "y": 755,
+      "w": 304,
+      "h": 136,
+      "title": "手動で音声を取り込む",
+      "lines": [
+        "WAV・M4A・MP3を選ぶ",
+        "取り込む形式を１つ指定"
+      ],
+      "detail": "Studioなどで入手した音声を、PCと出力先のどちらにも有効な音声が見つからない形式へ取り込めます。NotebookLMへの接続なしでも、ファイルの検証と保存ができます。",
+      "refs": [
+        "app_core/article_english_ui.py:326",
+        "app_core/article_english_worker.py:467",
+        "app_core/article_english.py:317"
+      ],
+      "mapNode": "manualAudio"
+    },
+    {
+      "id": "studio",
+      "kind": "manual",
+      "x": 470,
+      "y": 755,
+      "w": 290,
+      "h": 136,
+      "title": "Studioで確認",
+      "lines": [
+        "見つけた音声は手動で取り込む",
+        "確認後に「この形式だけ再依頼」"
+      ],
+      "detail": "再依頼には、対象の音声が見つからないことの確認とNotebookLMへの接続が必要です。照合時に同じ依頼の候補が複数残る場合は、再依頼の操作を選んでも生成を進めません。",
+      "refs": [
+        "app_core/article_english_ui.py:306",
+        "app_core/article_english_worker.py:324"
+      ],
+      "mapNode": "p25"
+    },
+    {
+      "id": "unknown",
+      "kind": "manual",
+      "x": 885,
+      "y": 755,
+      "w": 300,
+      "h": 136,
+      "title": "受付結果が分からない",
+      "lines": [
+        "依頼前のID一覧を使って受付確認",
+        "候補を版・形式の文字列で照合"
+      ],
+      "detail": "応答が途切れるなどして生成IDを取得できなければ before_submit が残ります。「受付を確認」は既存の生成物を探す操作です。候補が一つなら生成IDを復元して続けます。",
+      "refs": [
+        "app_core/article_english_ui.py:280",
+        "app_core/article_english_worker.py:321"
+      ],
+      "mapNode": "articleWorker"
+    },
+    {
+      "id": "missing",
+      "kind": "manual",
+      "x": 1343,
+      "y": 755,
+      "w": 304,
+      "h": 136,
+      "title": "リモートの生成物が見つからない",
+      "lines": [
+        "Notebookまたは音声が消失",
+        "Studioで確認・復旧"
+      ],
+      "detail": "リモートのNotebookや生成物が見つからない場合は missing_remote を記録します。受付の確認で再び見つかれば続けます。見つからないことを利用者が確認してから、対象形式だけを再依頼できます。",
+      "refs": [
+        "app_core/article_english_worker.py:281",
+        "app_core/article_english_worker.py:550",
+        "app_core/article_english_ui.py:306"
+      ],
+      "mapNode": "notebooklm"
+    }
+  ],
+  "edges": [
+    {
+      "id": "check-idle",
+      "from": "check",
+      "to": "idle",
+      "kind": "action",
+      "ports": "RL",
+      "slots": [
+        0.5,
+        0.5
+      ],
+      "label": "未依頼",
+      "detail": "有効な音声、生成ID、受付の不明状態がないので新規の依頼を選べます。",
+      "refs": [
+        "app_core/article_english_ui.py:257",
+        "app_core/article_english_ui.py:284"
+      ]
+    },
+    {
+      "id": "check-copied",
+      "from": "check",
+      "to": "copied",
+      "kind": "read",
+      "ports": "BT",
+      "slots": [
+        0.21,
+        0.21
+      ],
+      "label": "保存先に有効",
+      "detail": "保存先に有効なファイルがあれば、PC側の音声の有無にかかわらず再生できます。",
+      "refs": [
+        "app_core/article_english_ui.py:257"
+      ],
+      "labelAt": [
+        179,
+        336
+      ]
+    },
+    {
+      "id": "check-local",
+      "from": "check",
+      "to": "local",
+      "kind": "read",
+      "ports": "BT",
+      "slots": [
+        0.7,
+        0.25
+      ],
+      "label": "PC側で有効",
+      "detail": "有効なファイルがPC側だけにある場合はPC保存済みと表示します。",
+      "refs": [
+        "app_core/article_english_ui.py:257"
+      ],
+      "via": [
+        [
+          256.8,
+          305
+        ],
+        [
+          542.5,
+          305
+        ]
+      ],
+      "labelAt": [
+        391,
+        305
+      ]
+    },
+    {
+      "id": "idle-submit",
+      "from": "idle",
+      "to": "submit",
+      "kind": "action",
+      "ports": "RL",
+      "slots": [
+        0.5,
+        0.5
+      ],
+      "label": "音声を用意",
+      "detail": "接続済みのNotebookLMへ、利用者が選んだ形式を依頼します。",
+      "refs": [
+        "app_core/article_english_ui.py:284",
+        "app_core/article_english_worker.py:347"
+      ]
+    },
+    {
+      "id": "submit-rejected",
+      "from": "submit",
+      "to": "idle",
+      "kind": "manual",
+      "ports": "TT",
+      "slots": [
+        0.38,
+        0.6
+      ],
+      "label": "明示的な受付拒否など",
+      "detail": "権限や機能の受付拒否、特定の検証エラーなどでは before_submit を解除します。対応後に通常の依頼操作ができます。",
+      "refs": [
+        "app_core/article_english_worker.py:357"
+      ],
+      "via": [
+        [
+          999,
+          40
+        ],
+        [
+          644,
+          40
+        ]
+      ],
+      "labelAt": [
+        825,
+        40
+      ]
+    },
+    {
+      "id": "submit-running",
+      "from": "submit",
+      "to": "running",
+      "kind": "action",
+      "ports": "RL",
+      "slots": [
+        0.5,
+        0.5
+      ],
+      "label": "生成IDを受領",
+      "detail": "受け取った task_id を保存し、before_submit を外します。",
+      "refs": [
+        "app_core/article_english_worker.py:361"
+      ]
+    },
+    {
+      "id": "submit-unknown",
+      "from": "submit",
+      "to": "unknown",
+      "kind": "manual",
+      "ports": "BT",
+      "slots": [
+        0.18,
+        0.27
+      ],
+      "label": "IDを受け取れない",
+      "detail": "受付が不明な場合は before_submit を残し、次回の照合に使います。",
+      "refs": [
+        "app_core/article_english_worker.py:355",
+        "app_core/article_english_worker.py:361"
+      ],
+      "via": [
+        [
+          939,
+          263
+        ],
+        [
+          830,
+          263
+        ],
+        [
+          830,
+          653
+        ],
+        [
+          966,
+          653
+        ]
+      ],
+      "labelAt": [
+        957,
+        653
+      ]
+    },
+    {
+      "id": "running-download",
+      "from": "running",
+      "to": "download",
+      "kind": "action",
+      "ports": "BT",
+      "slots": [
+        0.18,
+        0.72
+      ],
+      "label": "生成が完了",
+      "detail": "生成IDを使って音声を取得し、検証してPC側に格納します。",
+      "refs": [
+        "app_core/article_english_worker.py:372",
+        "app_core/article_english_worker.py:383"
+      ],
+      "via": [
+        [
+          1397.72,
+          292
+        ],
+        [
+          1101,
+          292
+        ]
+      ],
+      "labelAt": [
+        1243,
+        292
+      ]
+    },
+    {
+      "id": "running-resume",
+      "from": "running",
+      "to": "resume",
+      "kind": "manual",
+      "ports": "BT",
+      "slots": [
+        0.49,
+        0.49
+      ],
+      "label": "待機中断・失敗",
+      "detail": "次回の作業で使えるように生成IDを保持します。",
+      "refs": [
+        "app_core/article_english_worker.py:367",
+        "app_core/article_english_worker.py:372",
+        "app_core/article_english_ui.py:290"
+      ],
+      "labelAt": [
+        1462,
+        332
+      ]
+    },
+    {
+      "id": "resume-running",
+      "from": "resume",
+      "to": "running",
+      "kind": "action",
+      "ports": "TB",
+      "slots": [
+        0.85,
+        0.85
+      ],
+      "label": "同じIDで再開",
+      "detail": "生成IDを再利用します。失敗として記録されたものは同じIDで再試行します。",
+      "refs": [
+        "app_core/article_english_worker.py:367"
+      ],
+      "labelAt": [
+        1594,
+        374
+      ]
+    },
+    {
+      "id": "download-local",
+      "from": "download",
+      "to": "local",
+      "kind": "action",
+      "ports": "RL",
+      "slots": [
+        0.5,
+        0.5
+      ],
+      "label": "検証して保存",
+      "detail": "ダウンロードした音声を検証して、PC側のライブラリに保存します。",
+      "refs": [
+        "app_core/article_english.py:317",
+        "app_core/article_english_worker.py:383"
+      ]
+    },
+    {
+      "id": "local-copy",
+      "from": "local",
+      "to": "copied",
+      "kind": "action",
+      "ports": "LR",
+      "slots": [
+        0.36,
+        0.36
+      ],
+      "label": "自動コピー",
+      "detail": "音声の生成や手動取り込みでPC側への保存に成功すると、ワーカーは指定した保存先へコピーします。コピーに失敗してもPC側の有効な音声を再生できます。",
+      "refs": [
+        "app_core/article_english_worker.py:416",
+        "app_core/article_english_worker.py:489"
+      ]
+    },
+    {
+      "id": "local-repair",
+      "from": "local",
+      "to": "copied",
+      "kind": "manual",
+      "ports": "LR",
+      "slots": [
+        0.72,
+        0.72
+      ],
+      "label": "手動修復",
+      "detail": "PC側に有効なファイルがあり指定先に有効な音声がない場合、画面の「保存先へコピー・修復」から、そのファイルのコピーをやり直します。",
+      "refs": [
+        "app_core/article_english_ui.py:275",
+        "app_core/article_english_worker.py:450"
+      ]
+    },
+    {
+      "id": "running-missing",
+      "from": "running",
+      "to": "missing",
+      "kind": "manual",
+      "ports": "RR",
+      "slots": [
+        0.76,
+        0.4
+      ],
+      "label": "リモートで消失",
+      "detail": "Notebookや生成物が見つからないときは missing_remote を記録します。",
+      "refs": [
+        "app_core/article_english_worker.py:550"
+      ],
+      "via": [
+        [
+          1675,
+          185.36
+        ],
+        [
+          1675,
+          809.4
+        ]
+      ],
+      "labelAt": [
+        1597,
+        637
+      ]
+    },
+    {
+      "id": "missing-resume",
+      "from": "missing",
+      "to": "resume",
+      "kind": "action",
+      "ports": "TB",
+      "slots": [
+        0.49,
+        0.49
+      ],
+      "label": "受付を再確認",
+      "detail": "保存済みのリモート情報で存在を確認し、再び見つかった場合に同じ生成物から処理を続けます。",
+      "refs": [
+        "app_core/article_english_worker.py:281",
+        "app_core/article_english_ui.py:280"
+      ],
+      "labelAt": [
+        1489,
+        686
+      ]
+    },
+    {
+      "id": "unknown-running",
+      "from": "unknown",
+      "to": "running",
+      "kind": "action",
+      "ports": "RB",
+      "slots": [
+        0.36,
+        0.31
+      ],
+      "label": "候補が１件",
+      "detail": "依頼後に増えた生成物から版と形式の照合用文字列を探します。候補が一つならそのIDを復元します。",
+      "refs": [
+        "app_core/article_english_worker.py:324"
+      ],
+      "via": [
+        [
+          1286,
+          803.96
+        ],
+        [
+          1286,
+          354
+        ],
+        [
+          1437.24,
+          354
+        ]
+      ],
+      "labelAt": [
+        1267,
+        721
+      ]
+    },
+    {
+      "id": "unknown-studio",
+      "from": "unknown",
+      "to": "studio",
+      "kind": "manual",
+      "ports": "LR",
+      "slots": [
+        0.5,
+        0.5
+      ],
+      "label": "照合できない",
+      "detail": "候補が見つからない、または複数の場合にStudioで確認します。",
+      "refs": [
+        "app_core/article_english_worker.py:338",
+        "app_core/article_english_ui.py:306"
+      ]
+    },
+    {
+      "id": "missing-studio",
+      "from": "missing",
+      "to": "studio",
+      "kind": "manual",
+      "ports": "BB",
+      "slots": [
+        0.3,
+        0.64
+      ],
+      "label": "Studioで確認",
+      "detail": "リモートで失われた音声を対象にStudioを開き、対象の形式を確認します。",
+      "refs": [
+        "app_core/article_english_ui.py:306"
+      ],
+      "via": [
+        [
+          1434.2,
+          928
+        ],
+        [
+          655.6,
+          928
+        ]
+      ],
+      "labelAt": [
+        1030,
+        928
+      ]
+    },
+    {
+      "id": "studio-submit",
+      "from": "studio",
+      "to": "submit",
+      "kind": "manual",
+      "ports": "TB",
+      "slots": [
+        0.74,
+        0.4
+      ],
+      "label": "対象形式だけ再依頼",
+      "detail": "利用者が未発見を確認し接続済みなら、対象形式だけ再依頼できます。その場合も、まず旧タスクや候補を照合します。",
+      "refs": [
+        "app_core/article_english_ui.py:319",
+        "app_core/article_english_worker.py:281",
+        "app_core/article_english_worker.py:324"
+      ],
+      "via": [
+        [
+          684.6,
+          706
+        ],
+        [
+          795,
+          706
+        ],
+        [
+          795,
+          234
+        ],
+        [
+          1005,
+          234
+        ]
+      ],
+      "labelAt": [
+        733,
+        613
+      ]
+    },
+    {
+      "id": "studio-manual",
+      "from": "studio",
+      "to": "manual",
+      "kind": "manual",
+      "ports": "LR",
+      "slots": [
+        0.5,
+        0.5
+      ],
+      "label": "音声を取り込む",
+      "detail": "有効な音声がない形式に、手動で取得した音声を取り込めます。",
+      "refs": [
+        "app_core/article_english_ui.py:326"
+      ]
+    },
+    {
+      "id": "manual-local",
+      "from": "manual",
+      "to": "local",
+      "kind": "action",
+      "ports": "TB",
+      "slots": [
+        0.78,
+        0.13
+      ],
+      "label": "検証して保存",
+      "detail": "アップロードされた音声を検証してPCに保存し、指定先へのコピーを試みます。",
+      "refs": [
+        "app_core/article_english_worker.py:467",
+        "app_core/article_english.py:317"
+      ],
+      "via": [
+        [
+          281.12,
+          614
+        ],
+        [
+          507.7,
+          614
+        ]
+      ],
+      "labelAt": [
+        403,
+        614
+      ]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCRジョブと部分完了の判定 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/peripheral.html">録音・メディア</a></nav><header class="intro"><h1>OCRジョブと部分完了の判定</h1><p>入力・対象頁・読み取り方を固定して開始し、途中で止まっても確定した頁を利用できる。</p><span class="count-line">8 状態 · 16 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>ocr_data/jobs/&lt;job_id&gt;/state.json の status。app_core/ocr_service.py の state はワーカー不在時の表示を補う。</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-22">画像・PDFの文字読み取り</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="starting">起動中</option><option value="reading">ページを準備・読み取り中</option><option value="loading">画像認識モデルの準備</option><option value="cancelling">旧値の中止処理中</option><option value="done">全対象頁の読み取り完了</option><option value="cancelled">中止済み</option><option value="failed">処理失敗</option><option value="interrupted">中断を検知</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" width="1400" height="760" aria-label="OCRジョブと部分完了の判定の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="starting" data-to="reading" data-types="worker"
+      aria-label="01 最初の対象頁へ進む" class="graph-edge normal"><title>01 最初の対象頁へ進む</title>
+      <path class="hit" d="M 176.79620331659802 352.00000000000006 Q 234.81340212666575 277.46951672795063 288.93842177305527 207.93903345590124"/><path class="curve" d="M 176.79620331659802 352.00000000000006 Q 234.81340212666575 277.46951672795063 288.93842177305527 207.93903345590124" marker-end="url(#arrow-normal)"/>
+      <rect x="208.8403573357462" y="268.71951672795063" width="50" height="20" rx="6"/><text class="edge-num" x="233.8403573357462" y="282.71951672795063">01</text></a><a href="#t-02" data-graph-edge data-from="reading" data-to="loading" data-types="worker"
+      aria-label="02 画像認識が必要になる" class="graph-edge normal"><title>02 画像認識が必要になる</title>
+      <path class="hit" d="M 405.1268042533315 172.52399676873782 Q 515.492563152035 169.57883260578754 623.4878771576748 123"/><path class="curve" d="M 405.1268042533315 172.52399676873782 Q 515.492563152035 169.57883260578754 623.4878771576748 123" marker-end="url(#arrow-normal)"/>
+      <rect x="489.89995192876904" y="148.6704154950782" width="50" height="20" rx="6"/><text class="edge-num" x="514.899951928769" y="162.6704154950782">02</text></a><a href="#t-03" data-graph-edge data-from="loading" data-to="reading" data-types="worker"
+      aria-label="03 モデルが使える" class="graph-edge normal"><title>03 モデルが使える</title>
+      <path class="hit" d="M 609.4999999999999 92.41503668716342 Q 499.13424110129625 95.36020085011373 391.1389270956566 141.93903345590124"/><path class="curve" d="M 609.4999999999999 92.41503668716342 Q 499.13424110129625 95.36020085011373 391.1389270956566 141.93903345590124" marker-end="url(#arrow-normal)"/>
+      <rect x="474.7268523245623" y="96.26861796082304" width="50" height="20" rx="6"/><text class="edge-num" x="499.7268523245623" y="110.26861796082304">03</text></a><a href="#t-04" data-graph-edge data-from="reading" data-to="reading" data-types="worker"
+      aria-label="04 対象頁を一件確定" class="graph-edge normal"><title>04 対象頁を一件確定</title>
+      <path class="hit" d="M 282.6268042533315 146.93903345590124 C 255.6268042533315 82.93903345590124 373.6268042533315 82.93903345590124 346.6268042533315 146.93903345590124"/><path class="curve" d="M 282.6268042533315 146.93903345590124 C 255.6268042533315 82.93903345590124 373.6268042533315 82.93903345590124 346.6268042533315 146.93903345590124" marker-end="url(#arrow-normal)"/>
+      <rect x="289.6268042533315" y="87.93903345590124" width="50" height="20" rx="6"/><text class="edge-num" x="314.6268042533315" y="101.93903345590124">04</text></a><a href="#t-05" data-graph-edge data-from="reading" data-to="done" data-types="worker"
+      aria-label="05 全対象頁を処理" class="graph-edge normal"><title>05 全対象頁を処理</title>
+      <path class="hit" d="M 405.1268042533315 194.88588656504228 Q 779.8134021266658 277.4695167279506 1149.5 358.9511108074809"/><path class="curve" d="M 405.1268042533315 194.88588656504228 Q 779.8134021266658 277.4695167279506 1149.5 358.9511108074809" marker-end="url(#arrow-normal)"/>
+      <rect x="753.5634021266658" y="267.1940077071061" width="50" height="20" rx="6"/><text class="edge-num" x="778.5634021266658" y="281.1940077071061">05</text></a><a href="#t-06" data-graph-edge data-from="reading" data-to="failed" data-types="worker"
+      aria-label="06 処理で例外" class="graph-edge normal"><title>06 処理で例外</title>
+      <path class="hit" d="M 336.42300756992955 202.93903345590124 Q 507.3134021266658 422.46951672795063 674.3116175197239 637"/><path class="curve" d="M 336.42300756992955 202.93903345590124 Q 507.3134021266658 422.46951672795063 674.3116175197239 637" marker-end="url(#arrow-normal)"/>
+      <rect x="481.34035733574626" y="411.21951672795063" width="50" height="20" rx="6"/><text class="edge-num" x="506.34035733574626" y="425.21951672795063">06</text></a><a href="#t-07" data-graph-edge data-from="loading" data-to="failed" data-types="worker"
+      aria-label="07 認識モデルの準備で例外" class="graph-edge normal"><title>07 認識モデルの準備で例外</title>
+      <path class="hit" d="M 699.9999999999999 118 Q 700 380 700.0000000000001 637"/><path class="curve" d="M 699.9999999999999 118 Q 700 380 700.0000000000001 637" marker-end="url(#arrow-normal)"/>
+      <rect x="675" y="368.75" width="50" height="20" rx="6"/><text class="edge-num" x="700" y="382.75">07</text></a><a href="#t-08" data-graph-edge data-from="reading" data-to="cancelled" data-types="worker"
+      aria-label="08 読み取り中に取消要求を発見" class="graph-edge normal"><title>08 読み取り中に取消要求を発見</title>
+      <path class="hit" d="M 367.24749390850394 202.93903345590124 Q 700 380 1023.3559543673581 552.0609665440987"/><path class="curve" d="M 367.24749390850394 202.93903345590124 Q 700 380 1023.3559543673581 552.0609665440987" marker-end="url(#arrow-normal)"/>
+      <rect x="672.6508620689656" y="368.75" width="50" height="20" rx="6"/><text class="edge-num" x="697.6508620689656" y="382.75">08</text></a><a href="#t-09" data-graph-edge data-from="loading" data-to="cancelled" data-types="worker"
+      aria-label="09 準備中に取消要求を発見" class="graph-edge normal"><title>09 準備中に取消要求を発見</title>
+      <path class="hit" d="M 721.7962033165979 118 Q 892.6865978733342 337.53048327204937 1059.6848132663922 552.0609665440987"/><path class="curve" d="M 721.7962033165979 118 Q 892.6865978733342 337.53048327204937 1059.6848132663922 552.0609665440987" marker-end="url(#arrow-normal)"/>
+      <rect x="866.7135530824146" y="326.28048327204937" width="50" height="20" rx="6"/><text class="edge-num" x="891.7135530824146" y="340.28048327204937">09</text></a><a href="#t-10" data-graph-edge data-from="cancelling" data-to="cancelled" data-types="worker"
+      aria-label="10 中止要求を処理" class="graph-edge normal"><title>10 中止要求を処理</title>
+      <path class="hit" d="M 1085.3731957466684 202.93903345590118 Q 1085.3731957466684 379.99999999999994 1085.3731957466684 552.0609665440987"/><path class="curve" d="M 1085.3731957466684 202.93903345590118 Q 1085.3731957466684 379.99999999999994 1085.3731957466684 552.0609665440987" marker-end="url(#arrow-normal)"/>
+      <rect x="1060.3731957466684" y="368.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="1085.3731957466684" y="382.74999999999994">10</text></a><a href="#t-11" data-graph-edge data-from="starting" data-to="interrupted" data-types="system"
+      aria-label="11 古い起動を照合" class="graph-edge normal"><title>11 古い起動を照合</title>
+      <path class="hit" d="M 166.08401047406448 408.00000000000006 Q 204.82758297047556 505.87251937715916 268.8704542810223 552.0609665440991"/><path class="curve" d="M 166.08401047406448 408.00000000000006 Q 204.82758297047556 505.87251937715916 268.8704542810223 552.0609665440991" marker-end="url(#arrow-normal)"/>
+      <rect x="186.15240767400948" y="482.95150132460435" width="50" height="20" rx="6"/><text class="edge-num" x="211.15240767400948" y="496.95150132460435">11</text></a><a href="#t-12" data-graph-edge data-from="reading" data-to="interrupted" data-types="system"
+      aria-label="12 読取中のプロセス消失" class="graph-edge normal"><title>12 読取中のプロセス消失</title>
+      <path class="hit" d="M 314.62680425333156 202.93903345590124 Q 314.6268042533318 380.00000000000017 314.626804253332 552.0609665440991"/><path class="curve" d="M 314.62680425333156 202.93903345590124 Q 314.6268042533318 380.00000000000017 314.626804253332 552.0609665440991" marker-end="url(#arrow-normal)"/>
+      <rect x="289.6268042533318" y="368.75000000000017" width="50" height="20" rx="6"/><text class="edge-num" x="314.6268042533318" y="382.75000000000017">12</text></a><a href="#t-13" data-graph-edge data-from="interrupted" data-to="starting" data-types="user"
+      aria-label="13 元ファイルを指定して再実行" class="graph-edge normal"><title>13 元ファイルを指定して再実行</title>
+      <path class="hit" d="M 303.5427937792676 557.0609665440991 Q 264.7992212828565 459.1884471669399 200.7563499723098 413.00000000000006"/><path class="curve" d="M 303.5427937792676 557.0609665440991 Q 264.7992212828565 459.1884471669399 200.7563499723098 413.00000000000006" marker-end="url(#arrow-normal)"/>
+      <rect x="233.47439657932262" y="462.1094652194947" width="50" height="20" rx="6"/><text class="edge-num" x="258.4743965793226" y="476.1094652194947">13</text></a><a href="#t-14" data-graph-edge data-from="loading" data-to="interrupted" data-types="system"
+      aria-label="14 ワーカーが終了したことを検知" class="graph-edge normal"><title>14 ワーカーが終了したことを検知</title>
+      <path class="hit" d="M 678.203796683402 118 Q 507.313402126666 337.53048327204954 340.3151867336083 552.0609665440991"/><path class="curve" d="M 678.203796683402 118 Q 507.313402126666 337.53048327204954 340.3151867336083 552.0609665440991" marker-end="url(#arrow-normal)"/>
+      <rect x="483.2864469175856" y="326.28048327204954" width="50" height="20" rx="6"/><text class="edge-num" x="508.2864469175856" y="340.28048327204954">14</text></a><a href="#t-15" data-graph-edge data-from="cancelling" data-to="interrupted" data-types="system"
+      aria-label="15 ワーカーが終了したことを検知" class="graph-edge normal"><title>15 ワーカーが終了したことを検知</title>
+      <path class="hit" d="M 1032.7525060914961 202.93903345590118 Q 700.0000000000002 380.0000000000001 376.6440456326423 552.0609665440991"/><path class="curve" d="M 1032.7525060914961 202.93903345590118 Q 700.0000000000002 380.0000000000001 376.6440456326423 552.0609665440991" marker-end="url(#arrow-normal)"/>
+      <rect x="677.3491379310346" y="368.7500000000001" width="50" height="20" rx="6"/><text class="edge-num" x="702.3491379310346" y="382.7500000000001">15</text></a><a href="#t-16" data-graph-edge data-from="starting" data-to="cancelled" data-types="worker"
+      aria-label="16 最初の頁より前に中止" class="graph-edge normal"><title>16 最初の頁より前に中止</title>
+      <path class="hit" d="M 245.5 399.9468531091411 Q 620.1865978733342 482.5304832720494 989.8731957466684 564.0120773515797"/><path class="curve" d="M 245.5 399.9468531091411 Q 620.1865978733342 482.5304832720494 989.8731957466684 564.0120773515797" marker-end="url(#arrow-normal)"/>
+      <rect x="593.9365978733342" y="472.2549742512049" width="50" height="20" rx="6"/><text class="edge-num" x="618.9365978733342" y="486.2549742512049">16</text></a></g><g class="graph-nodes"><a href="#s-starting" data-graph-node data-state="starting" class="graph-node g-stored" aria-label="起動中 保存値">
+      <rect class="node-box" x="64.5" y="352.00000000000006" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="378.00000000000006"><tspan x="155" dy="0">起動中</tspan></text>
+      <text class="node-kind" x="155" y="399.00000000000006">保存値</text></a><a href="#s-reading" data-graph-node data-state="reading" class="graph-node g-stored" aria-label="ページを準備・読み取り中 保存値">
+      <rect class="node-box" x="224.1268042533315" y="146.93903345590124" width="181" height="56" rx="11"/>
+      <text class="node-title" x="314.6268042533315" y="172.93903345590124"><tspan x="314.6268042533315" dy="0">ページを準備・読み取り中</tspan></text>
+      <text class="node-kind" x="314.6268042533315" y="193.93903345590124">保存値</text></a><a href="#s-loading" data-graph-node data-state="loading" class="graph-node g-stored" aria-label="画像認識モデルの準備 保存値">
+      <rect class="node-box" x="609.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="699.9999999999999" y="88"><tspan x="699.9999999999999" dy="0">画像認識モデルの準備</tspan></text>
+      <text class="node-kind" x="699.9999999999999" y="109">保存値</text></a><a href="#s-cancelling" data-graph-node data-state="cancelling" class="graph-node g-legacy" aria-label="旧値の中止処理中 読込互換">
+      <rect class="node-box" x="994.8731957466684" y="146.93903345590118" width="181" height="56" rx="11"/>
+      <text class="node-title" x="1085.3731957466684" y="172.93903345590118"><tspan x="1085.3731957466684" dy="0">旧値の中止処理中</tspan></text>
+      <text class="node-kind" x="1085.3731957466684" y="193.93903345590118">読込互換</text></a><a href="#s-done" data-graph-node data-state="done" class="graph-node g-stored" aria-label="全対象頁の読み取り完了 保存値">
+      <rect class="node-box" x="1154.5" y="351.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="1245" y="377.99999999999994"><tspan x="1245" dy="0">全対象頁の読み取り完了</tspan></text>
+      <text class="node-kind" x="1245" y="398.99999999999994">保存値</text></a><a href="#s-cancelled" data-graph-node data-state="cancelled" class="graph-node g-stored" aria-label="中止済み 保存値">
+      <rect class="node-box" x="994.8731957466684" y="557.0609665440987" width="181" height="56" rx="11"/>
+      <text class="node-title" x="1085.3731957466684" y="583.0609665440987"><tspan x="1085.3731957466684" dy="0">中止済み</tspan></text>
+      <text class="node-kind" x="1085.3731957466684" y="604.0609665440987">保存値</text></a><a href="#s-failed" data-graph-node data-state="failed" class="graph-node g-stored" aria-label="処理失敗 保存値">
+      <rect class="node-box" x="609.5000000000001" y="642" width="181" height="56" rx="11"/>
+      <text class="node-title" x="700.0000000000001" y="668"><tspan x="700.0000000000001" dy="0">処理失敗</tspan></text>
+      <text class="node-kind" x="700.0000000000001" y="689">保存値</text></a><a href="#s-interrupted" data-graph-node data-state="interrupted" class="graph-node g-derived" aria-label="中断を検知 派生判定">
+      <rect class="node-box" x="224.12680425333207" y="557.0609665440991" width="181" height="56" rx="11"/>
+      <text class="node-title" x="314.62680425333207" y="583.0609665440991"><tspan x="314.62680425333207" dy="0">中断を検知</tspan></text>
+      <text class="node-kind" x="314.62680425333207" y="604.0609665440991">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="starting" data-to="reading" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 最初の対象頁へ進む<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-starting">起動中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-reading">ページを準備・読み取り中</a></td>
+      <td>対象ファイル・指定頁・補正情報が有効</td><td>頁の準備・読み取りを開始する。</td><td class="refs"><code>app_core/ocr_worker.py:421</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-02" data-transition data-from="reading" data-to="loading" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 画像認識が必要になる<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-reading">ページを準備・読み取り中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-loading">画像認識モデルの準備</a></td>
+      <td>文字層から読み取れない部分があり、モデル未準備</td><td>認識力を用意する。</td><td class="refs"><code>app_core/ocr_worker.py:515</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-03" data-transition data-from="loading" data-to="reading" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> モデルが使える<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-loading">画像認識モデルの準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-reading">ページを準備・読み取り中</a></td>
+      <td>モデル初期化に成功</td><td>該当ページや領域を読み取る。</td><td class="refs"><code>app_core/ocr_worker.py:435</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-04" data-transition data-from="reading" data-to="reading" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 対象頁を一件確定<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-reading">ページを準備・読み取り中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-reading">ページを準備・読み取り中</a></td>
+      <td>結果が作成されて頁ファイルへ保存できた</td><td>完了頁と進捗を更新し、次の頁を処理する。</td><td class="refs"><code>app_core/ocr_worker.py:453</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-05" data-transition data-from="reading" data-to="done" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 全対象頁を処理<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-reading">ページを準備・読み取り中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-done">全対象頁の読み取り完了</a></td>
+      <td>要求された頁のループを完了</td><td>完了をstate.jsonへ書く。</td><td class="refs"><code>app_core/ocr_worker.py:535</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-06" data-transition data-from="reading" data-to="failed" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 処理で例外<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-reading">ページを準備・読み取り中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">処理失敗</a></td>
+      <td>原本・読み取り等に失敗</td><td>エラーと保存済みページを保持する。</td><td class="refs"><code>app_core/ocr_worker.py:542</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-07" data-transition data-from="loading" data-to="failed" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 認識モデルの準備で例外<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-loading">画像認識モデルの準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">処理失敗</a></td>
+      <td>モデル初期化などが完了しない</td><td>失敗と理由を保存する。</td><td class="refs"><code>app_core/ocr_worker.py:542</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-08" data-transition data-from="reading" data-to="cancelled" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 読み取り中に取消要求を発見<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-reading">ページを準備・読み取り中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">中止済み</a></td>
+      <td>cancelマーカーや監視の停止条件が成立</td><td>確定済みの頁を残し、取消状態を記録する。</td><td class="refs"><code>app_core/ocr_worker.py:486</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-09" data-transition data-from="loading" data-to="cancelled" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 準備中に取消要求を発見<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-loading">画像認識モデルの準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">中止済み</a></td>
+      <td>cancelマーカーを監視が検知</td><td>モデル準備中の処理を停止する。</td><td class="refs"><code>app_core/ocr_worker.py:486</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-10" data-transition data-from="cancelling" data-to="cancelled" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 中止要求を処理<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-cancelling">旧値の中止処理中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">中止済み</a></td>
+      <td>ワーカーの取消処理が成立</td><td>中止済みを記録する。</td><td class="refs"><code>app_core/ocr_worker.py:538</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr><tr id="t-11" data-transition data-from="starting" data-to="interrupted" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 古い起動を照合<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-starting">起動中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-interrupted">中断を検知</a></td>
+      <td>ワーカーのロックが無く、起動から猶予が経過</td><td>画面へ中断として表示し、元のファイルを保持する。</td><td class="refs"><code>app_core/ocr_service.py:335</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a><a href="../../PROLOAG-DFD/flows/ocr-edit-export.html">OCRの原文を確認し修正・出力</a></div></td></tr><tr id="t-12" data-transition data-from="reading" data-to="interrupted" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> 読取中のプロセス消失<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-reading">ページを準備・読み取り中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-interrupted">中断を検知</a></td>
+      <td>処理中の値のままワーカーのロックがない</td><td>完了頁を利用できる状態で中断と表示する。</td><td class="refs"><code>app_core/ocr_service.py:340</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a><a href="../../PROLOAG-DFD/flows/ocr-edit-export.html">OCRの原文を確認し修正・出力</a></div></td></tr><tr id="t-13" data-transition data-from="interrupted" data-to="starting" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-13">13</a> 元ファイルを指定して再実行<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-interrupted">中断を検知</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-starting">起動中</a></td>
+      <td>確認済み入力で新しい操作を始める</td><td>新しいジョブを作る。旧の確定済み頁は履歴に残る。</td><td class="refs"><code>app_core/ocr_service.py:369</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a><a href="../../PROLOAG-DFD/flows/ocr-edit-export.html">OCRの原文を確認し修正・出力</a></div></td></tr><tr id="t-14" data-transition data-from="loading" data-to="interrupted" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-14">14</a> ワーカーが終了したことを検知<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-loading">画像認識モデルの準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-interrupted">中断を検知</a></td>
+      <td>状態がACTIVEで、ロックを取得でき起動猶予も過ぎた</td><td>画面で中断を表示し、完了ページは保持する。</td><td class="refs"><code>app_core/ocr_service.py:335</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a><a href="../../PROLOAG-DFD/flows/ocr-edit-export.html">OCRの原文を確認し修正・出力</a></div></td></tr><tr id="t-15" data-transition data-from="cancelling" data-to="interrupted" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-15">15</a> ワーカーが終了したことを検知<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-cancelling">旧値の中止処理中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-interrupted">中断を検知</a></td>
+      <td>状態がACTIVEで、ロックを取得でき起動猶予も過ぎた</td><td>画面で中断を表示し、完了ページは保持する。</td><td class="refs"><code>app_core/ocr_service.py:335</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a><a href="../../PROLOAG-DFD/flows/ocr-edit-export.html">OCRの原文を確認し修正・出力</a></div></td></tr><tr id="t-16" data-transition data-from="starting" data-to="cancelled" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-16">16</a> 最初の頁より前に中止<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-starting">起動中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">中止済み</a></td>
+      <td>中止要求を準備時点で検知</td><td>当該ジョブを中止済みにする。</td><td class="refs"><code>app_core/ocr_worker.py:486</code><div class="chips"><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-starting" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>starting</code></span></div><h3>起動中</h3><p>status = starting。原本コピー、対象ページ、設定と起動操作を保存した。</p></article><article id="s-reading" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>reading</code></span></div><h3>ページを準備・読み取り中</h3><p>status = reading。文字層や画像認識を対象頁ごとに使う。</p></article><article id="s-loading" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>loading</code></span></div><h3>画像認識モデルの準備</h3><p>status = loading。OCRが必要になったときにモデルを読み、初回は調達する。全文字層だけなら不要。</p></article><article id="s-cancelling" class="state-note">
+    <div><span class="state-kind legacy">読込互換</span> <span><code>cancelling</code></span></div><h3>旧値の中止処理中</h3><p>cancellingはACTIVEの受理値。現行通常の中止はcancelマーカーを経てcancelledへ。</p></article><article id="s-done" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>done</code></span></div><h3>全対象頁の読み取り完了</h3><p>status = done、進捗1.0。</p></article><article id="s-cancelled" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>cancelled</code></span></div><h3>中止済み</h3><p>status = cancelled。既に確定した頁を履歴から扱う。</p></article><article id="s-failed" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>failed</code></span></div><h3>処理失敗</h3><p>status = failed。エラーと既に保存した頁が残る。</p></article><article id="s-interrupted" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>interrupted</code></span></div><h3>中断を検知</h3><p>ワーカー不在を読取時に検査した結果。状態ファイルの原データは維持する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-ocr-job">OCRジョブ</a> <span class="loc"><code>ocr_data/jobs/&lt;job_id&gt;/{request,state}.json と原本コピー</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-ocr-job-6">status</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-ocr-page">OCR結果ページ</a> <span class="loc"><code>ocr_data/jobs/&lt;job_id&gt;/page-&lt;number&gt;.json と page-&lt;number&gt;.png</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-ocr-block">OCRの原文ブロック</a> <span class="loc"><code>ocr_data/jobs/&lt;job_id&gt;/page-&lt;number&gt;.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/ocr-run.html">画像・PDFから原文を読み取る</a></li><li><a href="../../PROLOAG-DFD/flows/ocr-edit-export.html">OCRの原文を確認し修正・出力</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/recognition-cancel-request.html">文字起こし・OCRの中止要求</a><a href="../machines/ocr-page-and-edits.html">OCRの頁確定・修正の版・出力</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/ocr_service.py:29</code></li><li><code>app_core/ocr_service.py:335</code></li><li><code>app_core/ocr_service.py:369</code></li><li><code>app_core/ocr_service.py:435</code></li><li><code>app_core/ocr_service.py:484</code></li><li><code>app_core/ocr_worker.py:423</code></li><li><code>app_core/ocr_worker.py:486</code></li><li><code>app_core/ocr_worker.py:515</code></li><li><code>app_core/ocr_worker.py:535</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>
