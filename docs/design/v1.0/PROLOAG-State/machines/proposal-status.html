@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提案箱の確認・採用・取消 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/administration.html">起動・外部連携・復旧</a></nav><header class="intro"><h1>提案箱の確認・採用・取消</h1><p>提案の状態と、採用後の実績・教材・日次メモへの反映。</p><span class="count-line">5 状態 · 11 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>settings/consultation_inbox.json の status／proposal_id／application</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-97">データエクスポート</a><a href="../screens.html#screen-09">今日の記録・計画</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="pending">未確認</option><option value="deferred">保留</option><option value="rejected">見送り</option><option value="applied">採用済み</option><option value="reverted">適用取消済み</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="提案箱の確認・採用・取消の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="pending" data-to="deferred" data-types="user"
+      aria-label="01 保留にする" class="graph-edge normal"><title>01 保留にする</title>
+      <path class="hit" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776"/><path class="curve" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="289.9790318775798" y="206.8544346674659" width="50" height="20" rx="6"/><text class="edge-num" x="314.9790318775798" y="220.8544346674659">01</text></a><a href="#t-02" data-graph-edge data-from="pending" data-to="rejected" data-types="user"
+      aria-label="02 見送る" class="graph-edge normal"><title>02 見送る</title>
+      <path class="hit" d="M 245.5 294.1116714707213 Q 527.6390920290961 275.75445970475766 792.1518827218537 202.87689588078828"/><path class="curve" d="M 245.5 294.1116714707213 Q 527.6390920290961 275.75445970475766 792.1518827218537 202.87689588078828" marker-end="url(#arrow-normal)"/>
+      <rect x="498.23251669501155" y="252.12437169025623" width="50" height="20" rx="6"/><text class="edge-num" x="523.2325166950116" y="266.1243716902562">02</text></a><a href="#t-03" data-graph-edge data-from="deferred" data-to="rejected" data-types="user"
+      aria-label="03 見送る" class="graph-edge normal"><title>03 見送る</title>
+      <path class="hit" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003"/><path class="curve" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003" marker-end="url(#arrow-normal)"/>
+      <rect x="635" y="128.21101819888895" width="50" height="20" rx="6"/><text class="edge-num" x="660" y="142.21101819888895">03</text></a><a href="#t-04" data-graph-edge data-from="deferred" data-to="pending" data-types="user"
+      aria-label="04 未確認へ戻す" class="graph-edge normal"><title>04 未確認へ戻す</title>
+      <path class="hit" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267"/><path class="curve" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267" marker-end="url(#arrow-normal)"/>
+      <rect x="249.8690854005664" y="173.42369691055188" width="50" height="20" rx="6"/><text class="edge-num" x="274.8690854005664" y="187.42369691055188">04</text></a><a href="#t-05" data-graph-edge data-from="rejected" data-to="pending" data-types="user"
+      aria-label="05 未確認へ戻す" class="graph-edge normal"><title>05 未確認へ戻す</title>
+      <path class="hit" d="M 797.1518827218537 182.45342554785927 Q 515.0127906927577 200.8106373138229 250.5 273.6882011377923"/><path class="curve" d="M 797.1518827218537 182.45342554785927 Q 515.0127906927577 200.8106373138229 250.5 273.6882011377923" marker-end="url(#arrow-normal)"/>
+      <rect x="494.4193660268422" y="204.44072532832433" width="50" height="20" rx="6"/><text class="edge-num" x="519.4193660268422" y="218.44072532832433">05</text></a><a href="#t-06" data-graph-edge data-from="pending" data-to="applied" data-types="user"
+      aria-label="06 採用・反映を承認" class="graph-edge normal"><title>06 採用・反映を承認</title>
+      <path class="hit" d="M 245.5 315.2471575972997 Q 521.3259413609269 361.71745149070966 792.1518827218538 407.34536098647874"/><path class="curve" d="M 245.5 315.2471575972997 Q 521.3259413609269 361.71745149070966 792.1518827218538 407.34536098647874" marker-end="url(#arrow-normal)"/>
+      <rect x="495.0759413609269" y="351.50685539129944" width="50" height="20" rx="6"/><text class="edge-num" x="520.0759413609269" y="365.50685539129944">06</text></a><a href="#t-07" data-graph-edge data-from="deferred" data-to="applied" data-types="user"
+      aria-label="07 採用・反映を承認" class="graph-edge normal"><title>07 採用・反映を承認</title>
+      <path class="hit" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193"/><path class="curve" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="634.4985135485585" y="250.60651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="659.4985135485585" y="264.60651727971856">07</text></a><a href="#t-08" data-graph-edge data-from="rejected" data-to="rejected" data-types="blocked"
+      aria-label="08 採用しようとする" class="graph-edge blocked"><title>08 採用しようとする</title>
+      <path class="hit" d="M 855.6518827218537 148.5650970185806 C 828.6518827218537 84.56509701858059 946.6518827218537 84.56509701858059 919.6518827218537 148.5650970185806"/><path class="curve" d="M 855.6518827218537 148.5650970185806 C 828.6518827218537 84.56509701858059 946.6518827218537 84.56509701858059 919.6518827218537 148.5650970185806" marker-end="url(#arrow-blocked)"/>
+      <rect x="862.6518827218537" y="89.56509701858059" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218537" y="103.56509701858059">08</text></a><a href="#t-09" data-graph-edge data-from="applied" data-to="reverted" data-types="user"
+      aria-label="09 適用の取消を承認" class="graph-edge normal"><title>09 適用の取消を承認</title>
+      <path class="hit" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417"/><path class="curve" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417" marker-end="url(#arrow-normal)"/>
+      <rect x="637.5000000000001" y="451.36778960229054" width="50" height="20" rx="6"/><text class="edge-num" x="662.5000000000001" y="465.36778960229054">09</text></a><a href="#t-10" data-graph-edge data-from="applied" data-to="applied" data-types="blocked system"
+      aria-label="10 取消を停止／11 対象日の相談メモを表示" class="graph-edge blocked"><title>10 取消を停止／11 対象日の相談メモを表示</title>
+      <path class="hit" d="M 855.6518827218538 451.4349029814193 C 828.6518827218538 515.4349029814193 946.6518827218538 515.4349029814193 919.6518827218538 451.4349029814193"/><path class="curve" d="M 855.6518827218538 451.4349029814193 C 828.6518827218538 515.4349029814193 946.6518827218538 515.4349029814193 919.6518827218538 451.4349029814193" marker-end="url(#arrow-blocked)"/>
+      <rect x="862.6518827218538" y="490.4349029814193" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218538" y="504.4349029814193">10·11</text></a></g><g class="graph-nodes"><a href="#s-pending" data-graph-node data-state="pending" class="graph-node g-stored" aria-label="未確認 保存値">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">未確認</tspan></text>
+      <text class="node-kind" x="155" y="319">保存値</text></a><a href="#s-deferred" data-graph-node data-state="deferred" class="graph-node g-stored" aria-label="保留 保存値">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">保留</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">保存値</text></a><a href="#s-rejected" data-graph-node data-state="rejected" class="graph-node g-stored" aria-label="見送り 保存値">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">見送り</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">保存値</text></a><a href="#s-applied" data-graph-node data-state="applied" class="graph-node g-stored" aria-label="採用済み 保存値">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">採用済み</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">保存値</text></a><a href="#s-reverted" data-graph-node data-state="reverted" class="graph-node g-stored" aria-label="適用取消済み 保存値">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">適用取消済み</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="pending" data-to="deferred" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 保留にする<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-pending">未確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-deferred">保留</a></td>
+      <td>提案を編集でき、版が一致する</td><td>提案の状態を更新</td><td class="refs"><code>app_core/consultation_proposal_service.py:111</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-apply.html">提案の反映前後を確認し採用</a></div></td></tr><tr id="t-02" data-transition data-from="pending" data-to="rejected" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 見送る<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-pending">未確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rejected">見送り</a></td>
+      <td>提案を編集でき、版が一致する</td><td>提案の状態を更新</td><td class="refs"><code>app_core/consultation_proposal_service.py:111</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-apply.html">提案の反映前後を確認し採用</a></div></td></tr><tr id="t-03" data-transition data-from="deferred" data-to="rejected" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 見送る<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-deferred">保留</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rejected">見送り</a></td>
+      <td>提案を編集でき、版が一致する</td><td>提案の状態を更新</td><td class="refs"><code>app_core/consultation_proposal_service.py:111</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-apply.html">提案の反映前後を確認し採用</a></div></td></tr><tr id="t-04" data-transition data-from="deferred" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 未確認へ戻す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-deferred">保留</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">未確認</a></td>
+      <td>提案の版が一致する</td><td>再確認できる状態にする</td><td class="refs"><code>app_core/consultation_proposal_ui.py:247</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-apply.html">提案の反映前後を確認し採用</a></div></td></tr><tr id="t-05" data-transition data-from="rejected" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 未確認へ戻す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-rejected">見送り</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">未確認</a></td>
+      <td>提案の版が一致する</td><td>採用の再検討を可能にする</td><td class="refs"><code>app_core/consultation_proposal_ui.py:247</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-apply.html">提案の反映前後を確認し採用</a></div></td></tr><tr id="t-06" data-transition data-from="pending" data-to="applied" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 採用・反映を承認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-pending">未確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-applied">採用済み</a></td>
+      <td>固定した差分、反映先、版の検査が通る</td><td>反映先と提案の適用履歴を共通保存</td><td class="refs"><code>app_core/consultation_proposal_service.py:243</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-apply.html">提案の反映前後を確認し採用</a></div></td></tr><tr id="t-07" data-transition data-from="deferred" data-to="applied" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 採用・反映を承認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-deferred">保留</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-applied">採用済み</a></td>
+      <td>保留からの適用で、固定した差分・版が有効</td><td>反映先と適用履歴を共通保存</td><td class="refs"><code>app_core/consultation_proposal_service.py:243</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-apply.html">提案の反映前後を確認し採用</a></div></td></tr><tr id="t-08" data-transition data-from="rejected" data-to="rejected" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 採用しようとする<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-rejected">見送り</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rejected">見送り</a></td>
+      <td>提案が見送りの状態</td><td>採用前プレビューを抑止</td><td class="refs"><code>app_core/consultation_proposal_ui.py:243</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-apply.html">提案の反映前後を確認し採用</a></div></td></tr><tr id="t-09" data-transition data-from="applied" data-to="reverted" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 適用の取消を承認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-applied">採用済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-reverted">適用取消済み</a></td>
+      <td>適用後の対象に想定外の変更がなく、取消プレビューが有効</td><td>反映を取り消し、履歴に記録</td><td class="refs"><code>app_core/consultation_proposal_service.py:329</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-revert.html">提案の採用を取り消す</a></div></td></tr><tr id="t-10" data-transition data-from="applied" data-to="applied" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 取消を停止<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-applied">採用済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-applied">採用済み</a></td>
+      <td>適用後に反映先が更新される等、版・内容が合わない</td><td>取消不能の理由を表示</td><td class="refs"><code>app_core/consultation_proposal_service.py:286</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-revert.html">提案の採用を取り消す</a></div></td></tr><tr id="t-11" data-transition data-from="applied" data-to="applied" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 対象日の相談メモを表示<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-applied">採用済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-applied">採用済み</a></td>
+      <td>適用先が日次メモで対象日が一致する</td><td>日次計画の保存メモを画面に表示</td><td class="refs"><code>app_core/consultation_proposal_ui.py:350</code><div class="chips"><a href="../../PROLOAG-DFD/flows/daily-consultation-readback.html">日別計画に採用済みの相談メモを表示</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-pending" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>pending</code></span></div><h3>未確認</h3><p>pending。取込時の初期状態。採用前プレビューを作成できる。</p></article><article id="s-deferred" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>deferred</code></span></div><h3>保留</h3><p>deferred。内容を見直し、採用・見送り・未確認へ戻す操作の対象。</p></article><article id="s-rejected" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>rejected</code></span></div><h3>見送り</h3><p>rejected。見直すには未確認へ戻す。</p></article><article id="s-applied" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>applied</code></span></div><h3>採用済み</h3><p>applied。反映内容と適用時点の情報を記録。</p></article><article id="s-reverted" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>reverted</code></span></div><h3>適用取消済み</h3><p>reverted。反映の取り消しが確定した履歴。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-proposal">相談提案箱の提案</a> <span class="loc"><code>settings/consultation_inbox.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-proposal-5">status</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-proposal-application">提案の採用・取消記録</a> <span class="loc"><code>settings/consultation_inbox.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-plan-consultation-memo">日別計画の相談メモ</a> <span class="loc"><code>daily_plans/の日付別計画ファイル</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></li><li><a href="../../PROLOAG-DFD/flows/proposal-apply.html">提案の反映前後を確認し採用</a></li><li><a href="../../PROLOAG-DFD/flows/proposal-revert.html">提案の採用を取り消す</a></li><li><a href="../../PROLOAG-DFD/flows/daily-consultation-readback.html">日別計画に採用済みの相談メモを表示</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/export-output-mode.html">エクスポート画面の操作モード</a><a href="../machines/proposal-import-state.html">提案取込のプレビュー</a><a href="../machines/proposal-preview-state.html">提案の反映・取消プレビュー</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/consultation_proposal_service.py:89</code></li><li><code>app_core/consultation_proposal_service.py:111</code></li><li><code>app_core/consultation_proposal_service.py:243</code></li><li><code>app_core/consultation_proposal_service.py:286</code></li><li><code>app_core/consultation_proposal_service.py:329</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

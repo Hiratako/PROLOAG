@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学習アトラスの三つの表示モード | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>学習アトラスの三つの表示モード</h1><p>一つの学習データから学習銀河・学習の航跡・クリスタル標本を切り替える。</p><span class="count-line">3 状態 · 6 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>prolog_ui/learning_visuals.py のブラウザ内 state.mode、monthByMode、payload</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-11">学習蓄積ビジュアライザー</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="galaxy">学習銀河</option><option value="trails">学習の航跡</option><option value="crystals">クリスタル標本</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 365" width="940" height="365" aria-label="学習アトラスの三つの表示モードの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="galaxy" data-to="trails" data-types="user"
+      aria-label="01 学習の航跡を選択" class="graph-edge normal"><title>01 学習の航跡を選択</title>
+      <path class="hit" d="M 245.5 181.53446076582233 Q 397.60185500494106 179.9116949249552 531.9999999999998 134.59416606984004"/><path class="curve" d="M 245.5 181.53446076582233 Q 397.60185500494106 179.9116949249552 531.9999999999998 134.59416606984004" marker-end="url(#arrow-normal)"/>
+      <rect x="368.1759275024705" y="158.9880041713932" width="50" height="20" rx="6"/><text class="edge-num" x="393.1759275024705" y="172.9880041713932">01</text></a><a href="#t-02" data-graph-edge data-from="galaxy" data-to="crystals" data-types="user"
+      aria-label="02 クリスタル標本を選択" class="graph-edge normal"><title>02 クリスタル標本を選択</title>
+      <path class="hit" d="M 238.0395689026386 210.5 Q 384.89814499505894 260.0190447750158 532.0000000000002 261.5884659068123"/><path class="curve" d="M 238.0395689026386 210.5 Q 384.89814499505894 260.0190447750158 532.0000000000002 261.5884659068123" marker-end="url(#arrow-normal)"/>
+      <rect x="359.9589647231892" y="238.03163886421098" width="50" height="20" rx="6"/><text class="edge-num" x="384.9589647231892" y="252.03163886421098">02</text></a><a href="#t-03" data-graph-edge data-from="trails" data-to="galaxy" data-types="user"
+      aria-label="03 学習銀河を選択" class="graph-edge normal"><title>03 学習銀河を選択</title>
+      <path class="hit" d="M 536.9999999999998 103.35818938411707 Q 384.8981449950587 104.9809552249842 250.5 150.29848408009934"/><path class="curve" d="M 536.9999999999998 103.35818938411707 Q 384.8981449950587 104.9809552249842 250.5 150.29848408009934" marker-end="url(#arrow-normal)"/>
+      <rect x="364.3240724975293" y="105.9046459785462" width="50" height="20" rx="6"/><text class="edge-num" x="389.3240724975293" y="119.9046459785462">03</text></a><a href="#t-04" data-graph-edge data-from="trails" data-to="crystals" data-types="user"
+      aria-label="04 クリスタル標本を選択" class="graph-edge normal"><title>04 クリスタル標本を選択</title>
+      <path class="hit" d="M 614.2178229963725 130.39265014993939 Q 589.5 182.50000000000006 611.8460056742965 229.60734985006053"/><path class="curve" d="M 614.2178229963725 130.39265014993939 Q 589.5 182.50000000000006 611.8460056742965 229.60734985006053" marker-end="url(#arrow-normal)"/>
+      <rect x="576.2659571676672" y="171.25" width="50" height="20" rx="6"/><text class="edge-num" x="601.2659571676672" y="185.25">04</text></a><a href="#t-05" data-graph-edge data-from="crystals" data-to="galaxy" data-types="user"
+      aria-label="05 学習銀河を選択" class="graph-edge normal"><title>05 学習銀河を選択</title>
+      <path class="hit" d="M 544.4604310973616 234.60734985006053 Q 397.6018550049413 185.08830507504476 250.5 183.51888394324826"/><path class="curve" d="M 544.4604310973616 234.60734985006053 Q 397.6018550049413 185.08830507504476 250.5 183.51888394324826" marker-end="url(#arrow-normal)"/>
+      <rect x="372.54103527681104" y="187.07571098584958" width="50" height="20" rx="6"/><text class="edge-num" x="397.54103527681104" y="201.07571098584958">05</text></a><a href="#t-06" data-graph-edge data-from="crystals" data-to="trails" data-types="user"
+      aria-label="06 学習の航跡を選択" class="graph-edge normal"><title>06 学習の航跡を選択</title>
+      <path class="hit" d="M 640.7821770036275 234.60734985006053 Q 665.5 182.49999999999983 643.1539943257035 135.39265014993939"/><path class="curve" d="M 640.7821770036275 234.60734985006053 Q 665.5 182.49999999999983 643.1539943257035 135.39265014993939" marker-end="url(#arrow-normal)"/>
+      <rect x="628.7340428323328" y="173.7499999999999" width="50" height="20" rx="6"/><text class="edge-num" x="653.7340428323328" y="187.7499999999999">06</text></a></g><g class="graph-nodes"><a href="#s-galaxy" data-graph-node data-state="galaxy" class="graph-node g-session" aria-label="学習銀河 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="154.5" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="180.5"><tspan x="155" dy="0">学習銀河</tspan></text>
+      <text class="node-kind" x="155" y="201.5">画面・ブラウザー</text></a><a href="#s-trails" data-graph-node data-state="trails" class="graph-node g-session" aria-label="学習の航跡 画面・ブラウザー">
+      <rect class="node-box" x="536.9999999999998" y="74.39265014993939" width="181" height="56" rx="11"/>
+      <text class="node-title" x="627.4999999999998" y="100.39265014993939"><tspan x="627.4999999999998" dy="0">学習の航跡</tspan></text>
+      <text class="node-kind" x="627.4999999999998" y="121.39265014993939">画面・ブラウザー</text></a><a href="#s-crystals" data-graph-node data-state="crystals" class="graph-node g-session" aria-label="クリスタル標本 画面・ブラウザー">
+      <rect class="node-box" x="537.0000000000002" y="234.60734985006053" width="181" height="56" rx="11"/>
+      <text class="node-title" x="627.5000000000002" y="260.60734985006053"><tspan x="627.5000000000002" dy="0">クリスタル標本</tspan></text>
+      <text class="node-kind" x="627.5000000000002" y="281.60734985006053">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="galaxy" data-to="trails" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 学習の航跡を選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-galaxy">学習銀河</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-trails">学習の航跡</a></td>
+      <td>航跡ボタンを押す</td><td>再生停止。保存した月または最新月へ切替</td><td class="refs"><code>prolog_ui/learning_visuals.py:427</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-02" data-transition data-from="galaxy" data-to="crystals" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> クリスタル標本を選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-galaxy">学習銀河</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-crystals">クリスタル標本</a></td>
+      <td>標本ボタンを押す</td><td>再生停止。標本向けのフィルターと描画へ切替</td><td class="refs"><code>prolog_ui/learning_visuals.py:427</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-03" data-transition data-from="trails" data-to="galaxy" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 学習銀河を選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-trails">学習の航跡</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-galaxy">学習銀河</a></td>
+      <td>銀河ボタンを押す</td><td>航跡で選んだ月を保持して銀河に切替</td><td class="refs"><code>prolog_ui/learning_visuals.py:427</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-04" data-transition data-from="trails" data-to="crystals" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> クリスタル標本を選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-trails">学習の航跡</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-crystals">クリスタル標本</a></td>
+      <td>標本ボタンを押す</td><td>航跡で選んだ月を保持して標本に切替</td><td class="refs"><code>prolog_ui/learning_visuals.py:427</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-05" data-transition data-from="crystals" data-to="galaxy" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 学習銀河を選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-crystals">クリスタル標本</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-galaxy">学習銀河</a></td>
+      <td>銀河ボタンを押す</td><td>標本で選んだ月を保持して銀河に切替</td><td class="refs"><code>prolog_ui/learning_visuals.py:427</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr><tr id="t-06" data-transition data-from="crystals" data-to="trails" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 学習の航跡を選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-crystals">クリスタル標本</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-trails">学習の航跡</a></td>
+      <td>航跡ボタンを押す</td><td>標本で選んだ月を保持して航跡に切替</td><td class="refs"><code>prolog_ui/learning_visuals.py:427</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-galaxy" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>galaxy</code></span></div><h3>学習銀河</h3><p>mode=&#39;galaxy&#39;。学習単元を星で表示し、星の面積は累積時間</p></article><article id="s-trails" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>trails</code></span></div><h3>学習の航跡</h3><p>mode=&#39;trails&#39;。科目を日ごとのリボンで表示</p></article><article id="s-crystals" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>crystals</code></span></div><h3>クリスタル標本</h3><p>mode=&#39;crystals&#39;。単元のデータを結晶状のSVGで表示</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-learning-view">学習蓄積ビジュアライザーのノード</a> <span class="loc"><code>画面で生成</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-session">通常の勉強セッション</a> <span class="loc"><code>study_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-rough-row">ざっくり記録の個別行</a> <span class="loc"><code>rough_study_logs/batches.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-note">ノートページ</a> <span class="loc"><code>notes_data/notebooks.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-master-file">分類マスタの保存ファイル</a> <span class="loc"><code>master_data/master.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-learning-visualizer.html">学習蓄積の分類別・日別表示と可視化</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-learning-display.html">学習蓄積の集計と案内</a><a href="../machines/study-atlas-playback.html">学習アトラスの日付再生と空表示</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/11_学習蓄積ビジュアライザー.py:649</code></li><li><code>app_core/learning_visual_service.py:210</code></li><li><code>prolog_ui/learning_visuals.py:390</code></li><li><code>prolog_ui/learning_visuals.py:427</code></li><li><code>prolog_ui/learning_visuals.py:476</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

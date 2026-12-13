@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>未保存セッションと確定・破棄 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>未保存セッションと確定・破棄</h1><p>候補の凍結、入力の保持、保存・再送・破棄を追う。</p><span class="count-line">5 状態 · 11 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>画面01 st.session_state.pending_session、_save_operation_id、保存後の study_logs/YYYY/MM/YYYYMMDD.json</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-01">秒給カウンター</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="none">候補なし</option><option value="draft">保存候補がある</option><option value="committing">保存処理中</option><option value="save-failed">保存失敗・候補保持</option><option value="saved">セッション保存済み</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="未保存セッションと確定・破棄の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="none" data-to="draft" data-types="user"
+      aria-label="01 一時停止またはリセット" class="graph-edge normal"><title>01 一時停止またはリセット</title>
+      <path class="hit" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776"/><path class="curve" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="289.9790318775798" y="206.8544346674659" width="50" height="20" rx="6"/><text class="edge-num" x="314.9790318775798" y="220.8544346674659">01</text></a><a href="#t-02" data-graph-edge data-from="draft" data-to="draft" data-types="user blocked"
+      aria-label="02 時間を補正／03 保存または破棄を押せない" class="graph-edge blocked"><title>02 時間を補正／03 保存または破棄を押せない</title>
+      <path class="hit" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776"/><path class="curve" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776" marker-end="url(#arrow-blocked)"/>
+      <rect x="409.8481172781462" y="13.278131578017764" width="50" height="20" rx="6"/><text class="edge-num" x="434.8481172781462" y="27.278131578017764">02·03</text></a><a href="#t-04" data-graph-edge data-from="draft" data-to="committing" data-types="user"
+      aria-label="04 保存する" class="graph-edge normal"><title>04 保存する</title>
+      <path class="hit" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003"/><path class="curve" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003" marker-end="url(#arrow-normal)"/>
+      <rect x="635" y="128.21101819888895" width="50" height="20" rx="6"/><text class="edge-num" x="660" y="142.21101819888895">04</text></a><a href="#t-05" data-graph-edge data-from="committing" data-to="saved" data-types="system"
+      aria-label="05 保存完了／06 確定済みの操作を再送" class="graph-edge normal"><title>05 保存完了／06 確定済みの操作を再送</title>
+      <path class="hit" d="M 848.4185862095642 204.5650970185806 Q 661.25 338.14348272028144 481.08735959620185 466.72186842198226"/><path class="curve" d="M 848.4185862095642 204.5650970185806 Q 661.25 338.14348272028144 481.08735959620185 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="638.0014864514415" y="326.89348272028144" width="50" height="20" rx="6"/><text class="edge-num" x="663.0014864514415" y="340.89348272028144">05·06</text></a><a href="#t-07" data-graph-edge data-from="committing" data-to="save-failed" data-types="system"
+      aria-label="07 参照競合・保存で例外" class="graph-edge normal"><title>07 参照競合・保存で例外</title>
+      <path class="hit" d="M 879.031954530553 204.5650970185806 Q 849.6518827218538 299.99999999999994 877.4926816392494 390.4349029814193"/><path class="curve" d="M 879.031954530553 204.5650970185806 Q 849.6518827218538 299.99999999999994 877.4926816392494 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="838.9571004033775" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="863.9571004033775" y="302.74999999999994">07</text></a><a href="#t-08" data-graph-edge data-from="save-failed" data-to="committing" data-types="user"
+      aria-label="08 保存をやり直す" class="graph-edge normal"><title>08 保存をやり直す</title>
+      <path class="hit" d="M 896.2718109131545 395.4349029814193 Q 925.6518827218538 299.99999999999994 897.811083804458 209.5650970185806"/><path class="curve" d="M 896.2718109131545 395.4349029814193 Q 925.6518827218538 299.99999999999994 897.811083804458 209.5650970185806" marker-end="url(#arrow-normal)"/>
+      <rect x="886.34666504033" y="291.24999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="911.34666504033" y="305.24999999999994">08</text></a><a href="#t-09" data-graph-edge data-from="draft" data-to="none" data-types="user"
+      aria-label="09 破棄する" class="graph-edge normal"><title>09 破棄する</title>
+      <path class="hit" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267"/><path class="curve" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267" marker-end="url(#arrow-normal)"/>
+      <rect x="249.8690854005664" y="173.42369691055188" width="50" height="20" rx="6"/><text class="edge-num" x="274.8690854005664" y="187.42369691055188">09</text></a><a href="#t-10" data-graph-edge data-from="save-failed" data-to="none" data-types="user"
+      aria-label="10 破棄する" class="graph-edge normal"><title>10 破棄する</title>
+      <path class="hit" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406"/><path class="curve" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406" marker-end="url(#arrow-normal)"/>
+      <rect x="497.5759413609269" y="351.9280475901199" width="50" height="20" rx="6"/><text class="edge-num" x="522.5759413609269" y="365.9280475901199">10</text></a><a href="#t-11" data-graph-edge data-from="saved" data-to="none" data-types="system"
+      aria-label="11 保存後に再描画" class="graph-edge normal"><title>11 保存後に再描画</title>
+      <path class="hit" d="M 395.61482076585696 471.72186842198226 Q 294.9240586390732 399.8609342109911 201.23924231805552 333"/><path class="curve" d="M 395.61482076585696 471.72186842198226 Q 294.9240586390732 399.8609342109911 201.23924231805552 333" marker-end="url(#arrow-normal)"/>
+      <rect x="271.67554509051473" y="391.1109342109911" width="50" height="20" rx="6"/><text class="edge-num" x="296.67554509051473" y="405.1109342109911">11</text></a></g><g class="graph-nodes"><a href="#s-none" data-graph-node data-state="none" class="graph-node g-session" aria-label="候補なし 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">候補なし</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-draft" data-graph-node data-state="draft" class="graph-node g-session" aria-label="保存候補がある 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">保存候補がある</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-committing" data-graph-node data-state="committing" class="graph-node g-process" aria-label="保存処理中 実行中">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">保存処理中</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">実行中</text></a><a href="#s-save-failed" data-graph-node data-state="save-failed" class="graph-node g-session" aria-label="保存失敗・候補保持 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">保存失敗・候補保持</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">画面・ブラウザー</text></a><a href="#s-saved" data-graph-node data-state="saved" class="graph-node g-stored" aria-label="セッション保存済み 保存値">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">セッション保存済み</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="none" data-to="draft" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 一時停止またはリセット<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-none">候補なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-draft">保存候補がある</a></td>
+      <td>正の秒数を確保した</td><td>保存候補へ日時・秒数・金額・タスク所有日を固定</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:309</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-02" data-transition data-from="draft" data-to="draft" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 時間を補正<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-draft">保存候補がある</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-draft">保存候補がある</a></td>
+      <td>停止中の候補がある</td><td>同じ日時のまま調整後の秒数と換算額を更新</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:338</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-03" data-transition data-from="draft" data-to="draft" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 保存または破棄を押せない<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-draft">保存候補がある</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-draft">保存候補がある</a></td>
+      <td>計測中。保存は候補が0秒以下の場合も不可</td><td>未保存候補のまま保持</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:731</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr><tr id="t-04" data-transition data-from="draft" data-to="committing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 保存する<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-draft">保存候補がある</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-committing">保存処理中</a></td>
+      <td>停止中、候補の時間が正</td><td>操作IDを採番して保持し、現在ノート・タスクと照合</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:757</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr><tr id="t-05" data-transition data-from="committing" data-to="saved" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 保存完了<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-committing">保存処理中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-saved">セッション保存済み</a></td>
+      <td>含める各ファイルの検査と確定が通る</td><td>セッション・ノート・日別タスクの関係を同じ操作で確定</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:763</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr><tr id="t-06" data-transition data-from="committing" data-to="saved" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 確定済みの操作を再送<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-committing">保存処理中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-saved">セッション保存済み</a></td>
+      <td>同じ操作IDが既に確定</td><td>二重のセッション・ノート追加を避ける</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:764</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr><tr id="t-07" data-transition data-from="committing" data-to="save-failed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 参照競合・保存で例外<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-committing">保存処理中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-save-failed">保存失敗・候補保持</a></td>
+      <td>ノートやタスクを確認できない、またはファイル処理に失敗</td><td>入力・候補・操作IDを保持し、理由を表示</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:790</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr><tr id="t-08" data-transition data-from="save-failed" data-to="committing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 保存をやり直す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-save-failed">保存失敗・候補保持</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-committing">保存処理中</a></td>
+      <td>条件を見直した停止中の正の候補</td><td>候補の操作IDを使って保存を再確認する</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:757</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr><tr id="t-09" data-transition data-from="draft" data-to="none" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 破棄する<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-draft">保存候補がある</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">候補なし</a></td>
+      <td>計測中でない</td><td>候補と開始時刻をクリアする</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:804</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr><tr id="t-10" data-transition data-from="save-failed" data-to="none" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 破棄する<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-save-failed">保存失敗・候補保持</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">候補なし</a></td>
+      <td>計測中でない</td><td>失敗後の候補の保持を終了する</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:804</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr><tr id="t-11" data-transition data-from="saved" data-to="none" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 保存後に再描画<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-saved">セッション保存済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">候補なし</a></td>
+      <td>保存完了の後処理</td><td>候補を初期化し、保存先と完了を表示</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:793</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-none" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>none</code></span></div><h3>候補なし</h3><p>未保存の保存候補が存在しない。</p></article><article id="s-draft" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>draft</code></span></div><h3>保存候補がある</h3><p>開始・終了・秒数・換算を保持。計測を再開しても候補は残り、計測中は確定操作を無効化する。</p></article><article id="s-committing" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>committing</code></span></div><h3>保存処理中</h3><p>同じ操作IDを保持し、確定時のタスク・ノートと保存候補を調べる。</p></article><article id="s-save-failed" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>save-failed</code></span></div><h3>保存失敗・候補保持</h3><p>例外を表示し、既存の候補と採番済みIDを保持する。</p></article><article id="s-saved" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>saved</code></span></div><h3>セッション保存済み</h3><p>日別ログと必要な逆参照が保存された結果。候補は解放される。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-timer-runtime">計測中・未保存セッション</a> <span class="loc"><code>Streamlit session_state</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-timer-runtime-0">pending_session</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-session">通常の勉強セッション</a> <span class="loc"><code>study_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-session-condition">セッションに保存した学習条件</a> <span class="loc"><code>study_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-session-money-policy">セッションの金額計算設定</a> <span class="loc"><code>study_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-task">日別タスク</a> <span class="loc"><code>daily_plans/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-note">ノートページ</a> <span class="loc"><code>notes_data/notebooks.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></li><li><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/timer-running.html">秒給カウンターの計測</a><a href="../machines/timer-mini-window.html">小窓を開く・閉じる</a><a href="../machines/timer-mini-heartbeat.html">小窓の同期・鮮度</a><a href="../machines/timer-mini-command.html">小窓コマンドの反映と再操作</a><a href="../machines/study-task-status.html">日別タスクの進捗・繰越</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/01_時は金なり｜秒給カウンター.py:309</code></li><li><code>pages/01_時は金なり｜秒給カウンター.py:338</code></li><li><code>pages/01_時は金なり｜秒給カウンター.py:701</code></li><li><code>pages/01_時は金なり｜秒給カウンター.py:731</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

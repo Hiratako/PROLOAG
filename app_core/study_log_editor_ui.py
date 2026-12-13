@@ -22,7 +22,7 @@ from app_core.study_log_editor import (
     prepare_session_restore,
     rollback_pending_session_change,
 )
-from data_utils import load_master_data
+from data_utils import load_master_data, master_items_in_display_order
 from app_core.study_category_service import study_category_options
 
 
@@ -135,7 +135,7 @@ def _classification_inputs(
         rows = [item for item in master.get(collection, []) if isinstance(item, dict)]
         labels = {str(item.get(key)): str(item.get("name") or "名称未設定") for item in rows if item.get(key)}
         options = [""]
-        for item in rows:
+        for item in master_items_in_display_order(master, collection, rows):
             item_id = str(item.get(key) or "")
             if not item_id or not item.get("is_active", True):
                 continue

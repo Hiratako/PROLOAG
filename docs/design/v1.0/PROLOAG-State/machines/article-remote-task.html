@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotebookLMの形式別タスク照合 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/peripheral.html">録音・メディア</a></nav><header class="intro"><h1>NotebookLMの形式別タスク照合</h1><p>応答が途切れた生成依頼を照合し、既存タスクの失敗と未確認の新規依頼を分ける。</p><span class="count-line">7 状態 · 12 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>audio/article-&lt;article_id&gt;/&lt;revision&gt;/state.json.modes[mode] の before_submit／task_id／notebook_id／failed／missing_remote／missing_notebook。</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-25">記事で英語</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="none">対象形式のタスク未確定</option><option value="submitting">依頼前のID一覧を保存</option><option value="uncertain">受付の結果が不明</option><option value="accepted">外部で受付済み</option><option value="failed">外部側タスクが失敗</option><option value="missing">外部タスク／ノートブックが見つからない</option><option value="ready">外部で音声が完成</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="NotebookLMの形式別タスク照合の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="none" data-to="submitting" data-types="user"
+      aria-label="01 選択した形式の生成を依頼" class="graph-edge normal"><title>01 選択した形式の生成を依頼</title>
+      <path class="hit" d="M 181.00502941560654 272 Q 231.2433151236064 217.9076943408569 276.8378455788194 168.81538868171376"/><path class="curve" d="M 181.00502941560654 272 Q 231.2433151236064 217.9076943408569 276.8378455788194 168.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="205.0823763104097" y="209.1576943408569" width="50" height="20" rx="6"/><text class="edge-num" x="230.0823763104097" y="223.1576943408569">01</text></a><a href="#t-02" data-graph-edge data-from="submitting" data-to="accepted" data-types="external"
+      aria-label="02 外部からタスクIDが返る" class="graph-edge normal"><title>02 外部からタスクIDが返る</title>
+      <path class="hit" d="M 397.9866302472128 146.52592505402188 Q 616.1895108738463 172.34990173351326 829.3923915004798 197.58213607199312"/><path class="curve" d="M 397.9866302472128 146.52592505402188 Q 616.1895108738463 172.34990173351326 829.3923915004798 197.58213607199312" marker-end="url(#arrow-normal)"/>
+      <rect x="589.9395108738463" y="162.2019661482604" width="50" height="20" rx="6"/><text class="edge-num" x="614.9395108738463" y="176.2019661482604">02</text></a><a href="#t-03" data-graph-edge data-from="submitting" data-to="uncertain" data-types="external"
+      aria-label="03 依頼の受付を特定できない" class="graph-edge normal"><title>03 依頼の受付を特定できない</title>
+      <path class="hit" d="M 397.9866302472128 144.80525170456838 Q 483.26987808060045 153.2769060268481 555.2077126360554 128.26513844181704"/><path class="curve" d="M 397.9866302472128 144.80525170456838 Q 483.26987808060045 153.2769060268481 555.2077126360554 128.26513844181704" marker-end="url(#arrow-normal)"/>
+      <rect x="454.93352476111727" y="134.9060505500204" width="50" height="20" rx="6"/><text class="edge-num" x="479.93352476111727" y="148.9060505500204">03</text></a><a href="#t-04" data-graph-edge data-from="uncertain" data-to="accepted" data-types="recovery"
+      aria-label="04 受付前後のタスク差分を照合" class="graph-edge recovery"><title>04 受付前後のタスク差分を照合</title>
+      <path class="hit" d="M 717.8348364860933 123.26513844181704 Q 787.5066848763936 152.0747766135649 845.0867728678033 175.88441478531274"/><path class="curve" d="M 717.8348364860933 123.26513844181704 Q 787.5066848763936 152.0747766135649 845.0867728678033 175.88441478531274" marker-end="url(#arrow-recovery)"/>
+      <rect x="759.483744776671" y="140.8247766135649" width="50" height="20" rx="6"/><text class="edge-num" x="784.483744776671" y="154.8247766135649">04</text></a><a href="#t-05" data-graph-edge data-from="uncertain" data-to="uncertain" data-types="blocked"
+      aria-label="05 候補が複数、または再依頼未確認" class="graph-edge blocked"><title>05 候補が複数、または再依頼未確認</title>
+      <path class="hit" d="M 618.1209782523073 67.26513844181704 C 591.1209782523073 3.2651384418170437 709.1209782523073 3.2651384418170437 682.1209782523073 67.26513844181704"/><path class="curve" d="M 618.1209782523073 67.26513844181704 C 591.1209782523073 3.2651384418170437 709.1209782523073 3.2651384418170437 682.1209782523073 67.26513844181704" marker-end="url(#arrow-blocked)"/>
+      <rect x="625.1209782523073" y="8.265138441817044" width="50" height="20" rx="6"/><text class="edge-num" x="650.1209782523073" y="22.265138441817044">05</text></a><a href="#t-06" data-graph-edge data-from="uncertain" data-to="submitting" data-types="recovery"
+      aria-label="06 Studioを確認してこの形式を再依頼" class="graph-edge recovery"><title>06 Studioを確認してこの形式を再依頼</title>
+      <path class="hit" d="M 559.6209782523073 86.27527541896244 Q 474.33773041891965 77.8036210966827 402.39989586346474 102.81538868171376"/><path class="curve" d="M 559.6209782523073 86.27527541896244 Q 474.33773041891965 77.8036210966827 402.39989586346474 102.81538868171376" marker-end="url(#arrow-recovery)"/>
+      <rect x="452.6740837384028" y="76.17447657351039" width="50" height="20" rx="6"/><text class="edge-num" x="477.6740837384028" y="90.17447657351039">06</text></a><a href="#t-07" data-graph-edge data-from="accepted" data-to="failed" data-types="external"
+      aria-label="07 外部の生成結果を確認" class="graph-edge normal"><title>07 外部の生成結果を確認</title>
+      <path class="hit" d="M 913.2149161542699 236.88441478531274 Q 886.8923915004798 299.99999999999994 911.1296526995895 358.11558521468714"/><path class="curve" d="M 913.2149161542699 236.88441478531274 Q 886.8923915004798 299.99999999999994 911.1296526995895 358.11558521468714" marker-end="url(#arrow-normal)"/>
+      <rect x="874.5323379637048" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="899.5323379637048" y="302.74999999999994">07</text></a><a href="#t-08" data-graph-edge data-from="failed" data-to="accepted" data-types="recovery"
+      aria-label="08 失敗した外部タスクを再試行" class="graph-edge recovery"><title>08 失敗した外部タスクを再試行</title>
+      <path class="hit" d="M 936.5698668466897 363.11558521468714 Q 962.8923915004798 299.99999999999994 938.65513030137 241.88441478531274"/><path class="curve" d="M 936.5698668466897 363.11558521468714 Q 962.8923915004798 299.99999999999994 938.65513030137 241.88441478531274" marker-end="url(#arrow-recovery)"/>
+      <rect x="925.2524450372548" y="291.24999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="950.2524450372548" y="305.24999999999994">08</text></a><a href="#t-09" data-graph-edge data-from="accepted" data-to="missing" data-types="external"
+      aria-label="09 外部側で当該結果を確認できない" class="graph-edge normal"><title>09 外部側で当該結果を確認できない</title>
+      <path class="hit" d="M 898.8873620848733 236.88441478531274 Q 787.5066848763936 356.80963817174785 680.7697629207008 471.73486155818296"/><path class="curve" d="M 898.8873620848733 236.88441478531274 Q 787.5066848763936 356.80963817174785 680.7697629207008 471.73486155818296" marker-end="url(#arrow-normal)"/>
+      <rect x="763.6676236895903" y="345.55963817174785" width="50" height="20" rx="6"/><text class="edge-num" x="788.6676236895903" y="359.55963817174785">09</text></a><a href="#t-10" data-graph-edge data-from="missing" data-to="none" data-types="recovery"
+      aria-label="10 外部側で見つからないことを確認して再依頼" class="graph-edge recovery"><title>10 外部側で見つからないことを確認して再依頼</title>
+      <path class="hit" d="M 582.4071200185214 476.73486155818296 Q 402.5604891261537 402.3674307790915 234.80561863267639 333"/><path class="curve" d="M 582.4071200185214 476.73486155818296 Q 402.5604891261537 402.3674307790915 234.80561863267639 333" marker-end="url(#arrow-recovery)"/>
+      <rect x="380.5834292258763" y="393.6174307790915" width="50" height="20" rx="6"/><text class="edge-num" x="405.5834292258763" y="407.6174307790915">10</text></a><a href="#t-11" data-graph-edge data-from="accepted" data-to="ready" data-types="external"
+      aria-label="11 タスクの生成完了を確認" class="graph-edge normal"><title>11 タスクの生成完了を確認</title>
+      <path class="hit" d="M 857.1785332666939 236.88441478531274 Q 616.1895108738464 336.53451305179954 387.29224887988937 431.18461131828633"/><path class="curve" d="M 857.1785332666939 236.88441478531274 Q 616.1895108738464 336.53451305179954 387.29224887988937 431.18461131828633" marker-end="url(#arrow-normal)"/>
+      <rect x="594.212450973569" y="325.28451305179954" width="50" height="20" rx="6"/><text class="edge-num" x="619.212450973569" y="339.28451305179954">11</text></a><a href="#t-12" data-graph-edge data-from="accepted" data-to="accepted" data-types="time"
+      aria-label="12 待機の結果が未完" class="graph-edge normal"><title>12 待機の結果が未完</title>
+      <path class="hit" d="M 892.8923915004798 180.88441478531274 C 865.8923915004798 116.88441478531274 983.8923915004798 116.88441478531274 956.8923915004798 180.88441478531274"/><path class="curve" d="M 892.8923915004798 180.88441478531274 C 865.8923915004798 116.88441478531274 983.8923915004798 116.88441478531274 956.8923915004798 180.88441478531274" marker-end="url(#arrow-normal)"/>
+      <rect x="899.8923915004798" y="121.88441478531274" width="50" height="20" rx="6"/><text class="edge-num" x="924.8923915004798" y="135.88441478531274">12</text></a></g><g class="graph-nodes"><a href="#s-none" data-graph-node data-state="none" class="graph-node g-derived" aria-label="対象形式のタスク未確定 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">対象形式のタスク未確定</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-submitting" data-graph-node data-state="submitting" class="graph-node g-stored" aria-label="依頼前のID一覧を保存 保存値">
+      <rect class="node-box" x="216.98663024721282" y="107.81538868171376" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.4866302472128" y="133.81538868171376"><tspan x="307.4866302472128" dy="0">依頼前のID一覧を保存</tspan></text>
+      <text class="node-kind" x="307.4866302472128" y="154.81538868171376">保存値</text></a><a href="#s-uncertain" data-graph-node data-state="uncertain" class="graph-node g-derived" aria-label="受付の結果が不明 派生判定">
+      <rect class="node-box" x="559.6209782523073" y="67.26513844181704" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523073" y="93.26513844181704"><tspan x="650.1209782523073" dy="0">受付の結果が不明</tspan></text>
+      <text class="node-kind" x="650.1209782523073" y="114.26513844181704">派生判定</text></a><a href="#s-accepted" data-graph-node data-state="accepted" class="graph-node g-stored" aria-label="外部で受付済み 保存値">
+      <rect class="node-box" x="834.3923915004798" y="180.88441478531274" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="206.88441478531274"><tspan x="924.8923915004798" dy="0">外部で受付済み</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="227.88441478531274">保存値</text></a><a href="#s-failed" data-graph-node data-state="failed" class="graph-node g-stored" aria-label="外部側タスクが失敗 保存値">
+      <rect class="node-box" x="834.3923915004798" y="363.11558521468714" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="389.11558521468714"><tspan x="924.8923915004798" dy="0">外部側タスクが失敗</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="410.11558521468714">保存値</text></a><a href="#s-missing" data-graph-node data-state="missing" class="graph-node g-stored" aria-label="外部タスク／ノートブックが見つからない 保存値">
+      <rect class="node-box" x="559.6209782523074" y="476.73486155818296" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523074" y="496.73486155818296"><tspan x="650.1209782523074" dy="0">外部タスク／ノートブック</tspan><tspan x="650.1209782523074" dy="16">が見つからない</tspan></text>
+      <text class="node-kind" x="650.1209782523074" y="523.734861558183">保存値</text></a><a href="#s-ready" data-graph-node data-state="ready" class="graph-node g-external" aria-label="外部で音声が完成 外部側">
+      <rect class="node-box" x="216.98663024721304" y="436.18461131828633" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.48663024721304" y="462.18461131828633"><tspan x="307.48663024721304" dy="0">外部で音声が完成</tspan></text>
+      <text class="node-kind" x="307.48663024721304" y="483.18461131828633">外部側</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="none" data-to="submitting" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 選択した形式の生成を依頼<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-none">対象形式のタスク未確定</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-submitting">依頼前のID一覧を保存</a></td>
+      <td>対象のNotebookLM資料が用意され、同一形式の有効な生成タスクがまだない</td><td>提出直前に存在した外部IDを控え、対応する資料1件・言語en・形式を依頼する。</td><td class="refs"><code>app_core/article_english_worker.py:347</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a></div></td></tr><tr id="t-02" data-transition data-from="submitting" data-to="accepted" data-trigger="external">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 外部からタスクIDが返る<br><span class="trigger external">外部サービス</span></th>
+      <td><a href="#s-submitting">依頼前のID一覧を保存</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-accepted">外部で受付済み</a></td>
+      <td>応答で同一生成依頼のタスクIDを確認できる</td><td>task_idを記録して提出前一覧を外す。</td><td class="refs"><code>app_core/article_english_worker.py:362</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-03" data-transition data-from="submitting" data-to="uncertain" data-trigger="external">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 依頼の受付を特定できない<br><span class="trigger external">外部サービス</span></th>
+      <td><a href="#s-submitting">依頼前のID一覧を保存</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-uncertain">受付の結果が不明</a></td>
+      <td>ネットワーク等で外部の応答を確定できず、提出前一覧が残る</td><td>前の依頼を直ちに再提出せず、照合情報を保持する。</td><td class="refs"><code>app_core/article_english_worker.py:350</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-04" data-transition data-from="uncertain" data-to="accepted" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 受付前後のタスク差分を照合<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-uncertain">受付の結果が不明</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-accepted">外部で受付済み</a></td>
+      <td>提出前一覧との差分で同じ版・形式の埋込参照に一致するものがちょうど1件</td><td>該当IDを採用し、再提出せず処理を続ける。</td><td class="refs"><code>app_core/article_english_worker.py:321</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-05" data-transition data-from="uncertain" data-to="uncertain" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 候補が複数、または再依頼未確認<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-uncertain">受付の結果が不明</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-uncertain">受付の結果が不明</a></td>
+      <td>生成IDを一意に照合できない</td><td>Studioで確認し、未確定のまま保つ。</td><td class="refs"><code>app_core/article_english_worker.py:341</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-06" data-transition data-from="uncertain" data-to="submitting" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> Studioを確認してこの形式を再依頼<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-uncertain">受付の結果が不明</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-submitting">依頼前のID一覧を保存</a></td>
+      <td>一致候補が0件で利用者から再依頼の確認がある</td><td>控え直した提出前一覧から同じ形式の要求を開始する。</td><td class="refs"><code>app_core/article_english_ui.py:306</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-07" data-transition data-from="accepted" data-to="failed" data-trigger="external">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 外部の生成結果を確認<br><span class="trigger external">外部サービス</span></th>
+      <td><a href="#s-accepted">外部で受付済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">外部側タスクが失敗</a></td>
+      <td>サービスが当該タスクの失敗を返した</td><td>タスクIDとfailed=trueを保つ。</td><td class="refs"><code>app_core/article_english_worker.py:372</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-08" data-transition data-from="failed" data-to="accepted" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 失敗した外部タスクを再試行<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-failed">外部側タスクが失敗</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-accepted">外部で受付済み</a></td>
+      <td>登録済みtask_idと所属ノートブックを確認できる</td><td>同じタスクに再試行を指示し失敗フラグを外す。</td><td class="refs"><code>app_core/article_english_worker.py:367</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-09" data-transition data-from="accepted" data-to="missing" data-trigger="external">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 外部側で当該結果を確認できない<br><span class="trigger external">外部サービス</span></th>
+      <td><a href="#s-accepted">外部で受付済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-missing">外部タスク／ノートブックが見つからない</a></td>
+      <td>タスクやノートブックが削除・不明</td><td>どの外部対応が確認できないかを保存する。</td><td class="refs"><code>app_core/article_english_worker.py:282</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-10" data-transition data-from="missing" data-to="none" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 外部側で見つからないことを確認して再依頼<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-missing">外部タスク／ノートブックが見つからない</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">対象形式のタスク未確定</a></td>
+      <td>利用者が対象形式の不在を確認しreset_missingを指定</td><td>不要になった旧タスク等の対応を解消し、対象形式を準備し直す。</td><td class="refs"><code>app_core/article_english_worker.py:309</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-11" data-transition data-from="accepted" data-to="ready" data-trigger="external">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> タスクの生成完了を確認<br><span class="trigger external">外部サービス</span></th>
+      <td><a href="#s-accepted">外部で受付済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-ready">外部で音声が完成</a></td>
+      <td>同じタスクのis_completeが成立</td><td>そのタスクから音声取得へ進む。</td><td class="refs"><code>app_core/article_english_worker.py:372</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr><tr id="t-12" data-transition data-from="accepted" data-to="accepted" data-trigger="time">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> 待機の結果が未完<br><span class="trigger time">時刻・経過</span></th>
+      <td><a href="#s-accepted">外部で受付済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-accepted">外部で受付済み</a></td>
+      <td>処理時間上限または外部側で生成を続けている</td><td>タスクIDを保持し、同じ処理を再開・確認できる。</td><td class="refs"><code>app_core/article_english_worker.py:378</code><div class="chips"><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-none" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>none</code></span></div><h3>対象形式のタスク未確定</h3><p>task_idもbefore_submitも無い。PCや指定先の既存音声があれば利用できる。</p></article><article id="s-submitting" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>submitting</code></span></div><h3>依頼前のID一覧を保存</h3><p>before_submitとnotebook_idを保存してから生成を依頼する。</p></article><article id="s-uncertain" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>uncertain</code></span></div><h3>受付の結果が不明</h3><p>生成応答のtask_idが得られず、before_submitが残る。Studioと次回照合の対象。</p></article><article id="s-accepted" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>accepted</code></span></div><h3>外部で受付済み</h3><p>task_idと生成場所のnotebook_idを持ち、before_submitは解消されている。</p></article><article id="s-failed" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>failed</code></span></div><h3>外部側タスクが失敗</h3><p>対象形式のfailed=true。確認済みの同一タスクで再試行できる。</p></article><article id="s-missing" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>missing</code></span></div><h3>外部タスク／ノートブックが見つからない</h3><p>missing_remote=true。必要時missing_notebookも控えて、利用者に確認を促す。</p></article><article id="s-ready" class="state-note">
+    <div><span class="state-kind external">外部側</span> <span><code>ready</code></span></div><h3>外部で音声が完成</h3><p>対象タスクから完成した結果を返せる。PCへ取り込めたかは形式別の保存状態で判断する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-article-revision">記事と抜粋の版</a> <span class="loc"><code>%LOCALAPPDATA%/PROLOAG/ArticleEnglish/&lt;project_root_hash&gt;/audio/article-&lt;article_id&gt;/&lt;revision&gt;/state.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-article-mode">形式別の音声処理状態</a> <span class="loc"><code>%LOCALAPPDATA%/PROLOAG/ArticleEnglish/&lt;project_root_hash&gt;/audio/article-&lt;article_id&gt;/&lt;revision&gt;/state.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-article-mode-3">task_id</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-notebooklm-source">NotebookLMの記事ソース</a> <span class="loc"><code>NotebookLM</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-notebooklm-task">NotebookLMの音声生成タスク</a> <span class="loc"><code>NotebookLM</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/article-generate-audio.html">記事から選択形式の英語音声を生成</a></li><li><a href="../../PROLOAG-DFD/flows/article-audio-import.html">用意した音声を記事の版に手動で取り込む</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/article-worker-stage.html">記事で英語のPCワーカージョブ</a><a href="../machines/article-source-version.html">記事の版とNotebookLMソース</a><a href="../machines/article-mode-stage.html">記事の版×形式で管理する処理状態</a><a href="../machines/article-audio-copy-availability.html">PC側音声・指定先コピー・手動取り込み</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/article_english_worker.py:282</code></li><li><code>app_core/article_english_worker.py:321</code></li><li><code>app_core/article_english_worker.py:347</code></li><li><code>app_core/article_english_worker.py:367</code></li><li><code>app_core/article_english_worker.py:383</code></li><li><code>app_core/article_english_ui.py:306</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

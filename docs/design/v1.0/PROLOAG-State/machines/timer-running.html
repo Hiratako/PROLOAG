@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>秒給カウンターの計測 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>秒給カウンターの計測</h1><p>開始・停止・リセットを、計測状態と未保存候補の有無で追う。</p><span class="count-line">4 状態 · 13 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>画面01の st.session_state.running、start_at、start_perf、accumulated_sec、pending_session</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-01">秒給カウンター</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="stopped">停止／開始できる</option><option value="running">計測中</option><option value="paused">一時停止中</option><option value="reset-hold">リセット後・保存待ち</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="秒給カウンターの計測の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="stopped" data-to="running" data-types="user"
+      aria-label="01 開始" class="graph-edge normal"><title>01 開始</title>
+      <path class="hit" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123"/><path class="curve" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123" marker-end="url(#arrow-normal)"/>
+      <rect x="351.85294385157147" y="203.11733609752966" width="50" height="20" rx="6"/><text class="edge-num" x="376.85294385157147" y="217.11733609752966">01</text></a><a href="#t-02" data-graph-edge data-from="running" data-to="paused" data-types="user"
+      aria-label="02 一時停止" class="graph-edge normal"><title>02 一時停止</title>
+      <path class="hit" d="M 597.339062074811 118 Q 745.00794775071 228.7346721950593 869.5 269.06325144119467"/><path class="curve" d="M 597.339062074811 118 Q 745.00794775071 228.7346721950593 869.5 269.06325144119467" marker-end="url(#arrow-normal)"/>
+      <rect x="714.2137393940577" y="201.13314895782833" width="50" height="20" rx="6"/><text class="edge-num" x="739.2137393940577" y="215.13314895782833">02</text></a><a href="#t-03" data-graph-edge data-from="paused" data-to="running" data-types="user"
+      aria-label="03 開始／小窓から再開" class="graph-edge normal"><title>03 開始／小窓から再開</title>
+      <path class="hit" d="M 927.6609379251889 271.99999999999994 Q 779.99205224929 161.26532780494065 655.4999999999999 120.93674855880523"/><path class="curve" d="M 927.6609379251889 271.99999999999994 Q 779.99205224929 161.26532780494065 655.4999999999999 120.93674855880523" marker-end="url(#arrow-normal)"/>
+      <rect x="760.7862606059423" y="168.86685104217162" width="50" height="20" rx="6"/><text class="edge-num" x="785.7862606059423" y="182.86685104217162">03</text></a><a href="#t-04" data-graph-edge data-from="running" data-to="reset-hold" data-types="user"
+      aria-label="04 リセット" class="graph-edge normal"><title>04 リセット</title>
+      <path class="hit" d="M 559.9999999999999 118 Q 560 300 560.0000000000001 477"/><path class="curve" d="M 559.9999999999999 118 Q 560 300 560.0000000000001 477" marker-end="url(#arrow-normal)"/>
+      <rect x="535" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="560" y="302.75">04</text></a><a href="#t-05" data-graph-edge data-from="running" data-to="stopped" data-types="user"
+      aria-label="05 リセット" class="graph-edge normal"><title>05 リセット</title>
+      <path class="hit" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267"/><path class="curve" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267" marker-end="url(#arrow-normal)"/>
+      <rect x="313.1470561484284" y="166.88266390247034" width="50" height="20" rx="6"/><text class="edge-num" x="338.1470561484284" y="180.88266390247034">05</text></a><a href="#t-06" data-graph-edge data-from="paused" data-to="reset-hold" data-types="user"
+      aria-label="06 リセット" class="graph-edge normal"><title>06 リセット</title>
+      <path class="hit" d="M 911 327.99999999999994 Q 762.5 405 623.6428571428572 477"/><path class="curve" d="M 911 327.99999999999994 Q 762.5 405 623.6428571428572 477" marker-end="url(#arrow-normal)"/>
+      <rect x="739.9107142857143" y="393.75" width="50" height="20" rx="6"/><text class="edge-num" x="764.9107142857143" y="407.75">06</text></a><a href="#t-07" data-graph-edge data-from="paused" data-to="stopped" data-types="user system"
+      aria-label="07 リセット／12 候補の保存・破棄を完了" class="graph-edge normal"><title>07 リセット／12 候補の保存・破棄を完了</title>
+      <path class="hit" d="M 874.5 299.99999999999994 Q 560 300 250.5 300"/><path class="curve" d="M 874.5 299.99999999999994 Q 560 300 250.5 300" marker-end="url(#arrow-normal)"/>
+      <rect x="536.25" y="290" width="50" height="20" rx="6"/><text class="edge-num" x="561.25" y="304">07·12</text></a><a href="#t-08" data-graph-edge data-from="reset-hold" data-to="reset-hold" data-types="blocked user"
+      aria-label="08 開始を求める／11 ±60秒" class="graph-edge blocked"><title>08 開始を求める／11 ±60秒</title>
+      <path class="hit" d="M 528.0000000000001 538 C 501.0000000000001 602 619.0000000000001 602 592.0000000000001 538"/><path class="curve" d="M 528.0000000000001 538 C 501.0000000000001 602 619.0000000000001 602 592.0000000000001 538" marker-end="url(#arrow-blocked)"/>
+      <rect x="535.0000000000001" y="577" width="50" height="20" rx="6"/><text class="edge-num" x="560.0000000000001" y="591">08·11</text></a><a href="#t-09" data-graph-edge data-from="running" data-to="running" data-types="user"
+      aria-label="09 ±60秒" class="graph-edge normal"><title>09 ±60秒</title>
+      <path class="hit" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62"/><path class="curve" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62" marker-end="url(#arrow-normal)"/>
+      <rect x="534.9999999999999" y="3" width="50" height="20" rx="6"/><text class="edge-num" x="559.9999999999999" y="17">09</text></a><a href="#t-10" data-graph-edge data-from="paused" data-to="paused" data-types="user"
+      aria-label="10 ±60秒" class="graph-edge normal"><title>10 ±60秒</title>
+      <path class="hit" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994"/><path class="curve" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="940" y="212.99999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="965" y="226.99999999999994">10</text></a><a href="#t-13" data-graph-edge data-from="reset-hold" data-to="stopped" data-types="system"
+      aria-label="13 候補の保存・破棄を完了" class="graph-edge normal"><title>13 候補の保存・破棄を完了</title>
+      <path class="hit" d="M 506.0000000000001 482 Q 357.50000000000006 405 218.64285714285717 333"/><path class="curve" d="M 506.0000000000001 482 Q 357.50000000000006 405 218.64285714285717 333" marker-end="url(#arrow-normal)"/>
+      <rect x="334.91071428571433" y="396.25" width="50" height="20" rx="6"/><text class="edge-num" x="359.91071428571433" y="410.25">13</text></a></g><g class="graph-nodes"><a href="#s-stopped" data-graph-node data-state="stopped" class="graph-node g-session" aria-label="停止／開始できる 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">停止／開始できる</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-running" data-graph-node data-state="running" class="graph-node g-session" aria-label="計測中 画面・ブラウザー">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="88"><tspan x="559.9999999999999" dy="0">計測中</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">画面・ブラウザー</text></a><a href="#s-paused" data-graph-node data-state="paused" class="graph-node g-session" aria-label="一時停止中 画面・ブラウザー">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">一時停止中</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">画面・ブラウザー</text></a><a href="#s-reset-hold" data-graph-node data-state="reset-hold" class="graph-node g-session" aria-label="リセット後・保存待ち 画面・ブラウザー">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">リセット後・保存待ち</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="stopped" data-to="running" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 開始<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-stopped">停止／開始できる</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-running">計測中</a></td>
+      <td>計測中またはリセット後の保存待ちではない</td><td>start_perfとstart_atをセットし、操作版を進める</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:652</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-02" data-transition data-from="running" data-to="paused" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 一時停止<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-running">計測中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-paused">一時停止中</a></td>
+      <td>running=true</td><td>経過を累計し、候補を凍結。休止中は加算しない</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:663</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-03" data-transition data-from="paused" data-to="running" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 開始／小窓から再開<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-paused">一時停止中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-running">計測中</a></td>
+      <td>旧計測の start_at が存在、操作版は必要に応じて一致</td><td>元の開始時刻を保持し計測を再開</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:646</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-04" data-transition data-from="running" data-to="reset-hold" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> リセット<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-running">計測中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-reset-hold">リセット後・保存待ち</a></td>
+      <td>算出した経過が正、または既に保持候補がある</td><td>その候補を更新し、計測の時刻と累積を初期化</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:674</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-05" data-transition data-from="running" data-to="stopped" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> リセット<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-running">計測中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stopped">停止／開始できる</a></td>
+      <td>経過が正でなく未保存候補なし</td><td>計測のタイマー値を初期化</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:674</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-06" data-transition data-from="paused" data-to="reset-hold" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> リセット<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-paused">一時停止中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-reset-hold">リセット後・保存待ち</a></td>
+      <td>正の時間または未保存候補がある</td><td>候補を保ち、開始時刻を外す</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:674</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-07" data-transition data-from="paused" data-to="stopped" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> リセット<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-paused">一時停止中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stopped">停止／開始できる</a></td>
+      <td>経過が正でなく未保存候補なし</td><td>開始時刻と累積を初期化</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:674</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-08" data-transition data-from="reset-hold" data-to="reset-hold" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 開始を求める<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-reset-hold">リセット後・保存待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-reset-hold">リセット後・保存待ち</a></td>
+      <td>候補あり、start_atなし</td><td>操作を無効にし、先に保存・破棄を案内</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:687</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-09" data-transition data-from="running" data-to="running" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> ±60秒<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-running">計測中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-running">計測中</a></td>
+      <td>加減算後の累積は0以上</td><td>経過時計を再基準化し、負の繰越を作らない</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:359</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-10" data-transition data-from="paused" data-to="paused" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> ±60秒<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-paused">一時停止中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-paused">一時停止中</a></td>
+      <td>一時停止中</td><td>累積と候補の秒数及び金額を更新</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:359</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-11" data-transition data-from="reset-hold" data-to="reset-hold" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> ±60秒<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-reset-hold">リセット後・保存待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-reset-hold">リセット後・保存待ち</a></td>
+      <td>リセット後の候補がある</td><td>候補のみを補正し新しい計測は始めない</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:359</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-12" data-transition data-from="paused" data-to="stopped" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> 候補の保存・破棄を完了<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-paused">一時停止中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stopped">停止／開始できる</a></td>
+      <td>保存は正の秒数の候補、破棄は停止中</td><td>開始時刻と候補をクリアし操作版を更新</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:793</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr><tr id="t-13" data-transition data-from="reset-hold" data-to="stopped" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-13">13</a> 候補の保存・破棄を完了<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-reset-hold">リセット後・保存待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stopped">停止／開始できる</a></td>
+      <td>停止中の候補が処理できた</td><td>候補をクリアし、次の計測を許可</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:804</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-stopped" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>stopped</code></span></div><h3>停止／開始できる</h3><p>running=false、start_atなし、未保存候補なし。</p></article><article id="s-running" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>running</code></span></div><h3>計測中</h3><p>running=true。perf_counterとの差を経過時間へ加える。</p></article><article id="s-paused" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>paused</code></span></div><h3>一時停止中</h3><p>running=falseでstart_atあり。条件を満たしたとき未保存候補を保持する。</p></article><article id="s-reset-hold" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>reset-hold</code></span></div><h3>リセット後・保存待ち</h3><p>start_atなし、未保存候補あり。候補を保存か破棄するまで新規開始を止める。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-timer-runtime">計測中・未保存セッション</a> <span class="loc"><code>Streamlit session_state</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-timer-runtime-0">pending_session</a><a href="../../PROLOAG-ER/dictionary.html#f-timer-runtime-1">start_at / end_at</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-timer-control">タイマー小窓との通信</a> <span class="loc"><code>ブラウザーDocument Picture-in-Picture／Streamlit状態</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></li><li><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/timer-candidate.html">未保存セッションと確定・破棄</a><a href="../machines/timer-mini-window.html">小窓を開く・閉じる</a><a href="../machines/timer-mini-heartbeat.html">小窓の同期・鮮度</a><a href="../machines/timer-mini-command.html">小窓コマンドの反映と再操作</a><a href="../machines/study-task-status.html">日別タスクの進捗・繰越</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/01_時は金なり｜秒給カウンター.py:227</code></li><li><code>pages/01_時は金なり｜秒給カウンター.py:302</code></li><li><code>pages/01_時は金なり｜秒給カウンター.py:632</code></li><li><code>pages/01_時は金なり｜秒給カウンター.py:685</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

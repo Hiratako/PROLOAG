@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日別タスクの進捗・繰越 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>日別タスクの進捗・繰越</h1><p>タスクの保存値と計測からの自動更新を、別タスクを作る繰越から分けて追う。</p><span class="count-line">6 状態 · 19 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>daily_plans/YYYY/MM/YYYYMMDD.json の tasks[].status と carried_from_task_id</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-01">秒給カウンター</a><a href="../screens.html#screen-09">今日の記録・計画</a><a href="../screens.html#screen-19">学習ロードマップ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="not-started">未着手</option><option value="in-progress">進行中</option><option value="done">完了</option><option value="pending">保留</option><option value="old-paused">旧形式 paused</option><option value="missing">未作成・削除済み</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="日別タスクの進捗・繰越の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="missing" data-to="not-started" data-types="user"
+      aria-label="01 タスクの追加／繰越" class="graph-edge normal"><title>01 タスクの追加／繰越</title>
+      <path class="hit" d="M 326.3230854637599 453.865334794732 Q 256.24999999999983 390.932667397366 191.7442207034254 333"/><path class="curve" d="M 326.3230854637599 453.865334794732 Q 256.24999999999983 390.932667397366 191.7442207034254 333" marker-end="url(#arrow-normal)"/>
+      <rect x="232.64182654179626" y="382.182667397366" width="50" height="20" rx="6"/><text class="edge-num" x="257.64182654179626" y="396.182667397366">01</text></a><a href="#t-02" data-graph-edge data-from="not-started" data-to="in-progress" data-types="system"
+      aria-label="02 計測セッションを紐づけ" class="graph-edge normal"><title>02 計測セッションを紐づけ</title>
+      <path class="hit" d="M 211.58956173459902 272 Q 281.64097466685797 237.3391985733648 336.4995584457891 151.1346652052679"/><path class="curve" d="M 211.58956173459902 272 Q 281.64097466685797 237.3391985733648 336.4995584457891 151.1346652052679" marker-end="url(#arrow-normal)"/>
+      <rect x="252.842767378526" y="214.45326558799937" width="50" height="20" rx="6"/><text class="edge-num" x="277.842767378526" y="228.45326558799937">02</text></a><a href="#t-03" data-graph-edge data-from="not-started" data-to="done" data-types="user"
+      aria-label="03 進捗を手動で選び保存" class="graph-edge normal"><title>03 進捗を手動で選び保存</title>
+      <path class="hit" d="M 245.5 284.31622923112957 Q 469.64807045178026 245.47106950460636 686.6056496901455 151.1346652052678"/><path class="curve" d="M 245.5 284.31622923112957 Q 469.64807045178026 245.47106950460636 686.6056496901455 151.1346652052678" marker-end="url(#arrow-normal)"/>
+      <rect x="442.8504476484265" y="221.59825836140251" width="50" height="20" rx="6"/><text class="edge-num" x="467.8504476484265" y="235.59825836140251">03</text></a><a href="#t-04" data-graph-edge data-from="not-started" data-to="pending" data-types="user"
+      aria-label="04 進捗を手動で選び保存" class="graph-edge normal"><title>04 進捗を手動で選び保存</title>
+      <path class="hit" d="M 245.5 308.49135802469135 Q 560 338 869.5 308.96049382716046"/><path class="curve" d="M 245.5 308.49135802469135 Q 560 338 869.5 308.96049382716046" marker-end="url(#arrow-normal)"/>
+      <rect x="533.75" y="313.36296296296297" width="50" height="20" rx="6"/><text class="edge-num" x="558.75" y="327.36296296296297">04</text></a><a href="#t-05" data-graph-edge data-from="in-progress" data-to="done" data-types="user"
+      aria-label="05 進捗を手動で選び保存" class="graph-edge normal"><title>05 進捗を手動で選び保存</title>
+      <path class="hit" d="M 447.99999999999983 135.1173812546506 Q 559.9999999999998 156.13466520526785 666.9999999999998 136.0556528595888"/><path class="curve" d="M 447.99999999999983 135.1173812546506 Q 559.9999999999998 156.13466520526785 666.9999999999998 136.0556528595888" marker-end="url(#arrow-normal)"/>
+      <rect x="533.7499999999998" y="135.86059113119376" width="50" height="20" rx="6"/><text class="edge-num" x="558.7499999999998" y="149.86059113119376">05</text></a><a href="#t-06" data-graph-edge data-from="in-progress" data-to="pending" data-types="user"
+      aria-label="06 進捗を手動で選び保存" class="graph-edge normal"><title>06 進捗を手動で選び保存</title>
+      <path class="hit" d="M 421.8952063235127 146.1346652052679 Q 650.3519295482196 245.47106950460642 869.5 283.44972255881623"/><path class="curve" d="M 421.8952063235127 146.1346652052679 Q 650.3519295482196 245.47106950460642 869.5 283.44972255881623" marker-end="url(#arrow-normal)"/>
+      <rect x="623.024766354988" y="220.13163169332424" width="50" height="20" rx="6"/><text class="edge-num" x="648.024766354988" y="234.13163169332424">06</text></a><a href="#t-07" data-graph-edge data-from="pending" data-to="in-progress" data-types="user"
+      aria-label="07 進捗を手動で選び保存" class="graph-edge normal"><title>07 進捗を手動で選び保存</title>
+      <path class="hit" d="M 900.6047936764871 271.99999999999994 Q 672.1480704517802 172.66359570066146 452.99999999999983 134.68494264645162"/><path class="curve" d="M 900.6047936764871 271.99999999999994 Q 672.1480704517802 172.66359570066146 452.99999999999983 134.68494264645162" marker-end="url(#arrow-normal)"/>
+      <rect x="649.4752336450118" y="178.0030335119436" width="50" height="20" rx="6"/><text class="edge-num" x="674.4752336450118" y="192.0030335119436">07</text></a><a href="#t-08" data-graph-edge data-from="pending" data-to="done" data-types="user"
+      aria-label="08 進捗を手動で選び保存" class="graph-edge normal"><title>08 進捗を手動で選び保存</title>
+      <path class="hit" d="M 947.1814435297606 271.99999999999994 Q 889.1409746668579 180.795466631903 829.1948406157773 151.1346652052678"/><path class="curve" d="M 947.1814435297606 271.99999999999994 Q 889.1409746668579 180.795466631903 829.1948406157773 151.1346652052678" marker-end="url(#arrow-normal)"/>
+      <rect x="863.6645583698134" y="186.18139961726843" width="50" height="20" rx="6"/><text class="edge-num" x="888.6645583698134" y="200.18139961726843">08</text></a><a href="#t-09" data-graph-edge data-from="done" data-to="in-progress" data-types="user"
+      aria-label="09 進捗を手動で選び保存" class="graph-edge normal"><title>09 進捗を手動で選び保存</title>
+      <path class="hit" d="M 671.9999999999998 101.1519491558851 Q 559.9999999999998 80.13466520526785 452.99999999999983 100.2136775509469"/><path class="curve" d="M 671.9999999999998 101.1519491558851 Q 559.9999999999998 80.13466520526785 452.99999999999983 100.2136775509469" marker-end="url(#arrow-normal)"/>
+      <rect x="536.2499999999998" y="80.40873927934193" width="50" height="20" rx="6"/><text class="edge-num" x="561.2499999999998" y="94.40873927934193">09</text></a><a href="#t-10" data-graph-edge data-from="done" data-to="pending" data-types="user"
+      aria-label="10 進捗を手動で選び保存" class="graph-edge normal"><title>10 進捗を手動で選び保存</title>
+      <path class="hit" d="M 780.3185564702392 146.1346652052678 Q 838.3590253331419 237.33919857336477 898.3051593842224 266.99999999999994"/><path class="curve" d="M 780.3185564702392 146.1346652052678 Q 838.3590253331419 237.33919857336477 898.3051593842224 266.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="813.8354416301863" y="211.95326558799934" width="50" height="20" rx="6"/><text class="edge-num" x="838.8354416301863" y="225.95326558799934">10</text></a><a href="#t-11" data-graph-edge data-from="done" data-to="not-started" data-types="user"
+      aria-label="11 進捗を手動で選び保存" class="graph-edge normal"><title>11 進捗を手動で選び保存</title>
+      <path class="hit" d="M 671.9999999999998 133.81843597413825 Q 447.8519295482195 172.6635957006614 230.8943503098543 267"/><path class="curve" d="M 671.9999999999998 133.81843597413825 Q 447.8519295482195 172.6635957006614 230.8943503098543 267" marker-end="url(#arrow-normal)"/>
+      <rect x="424.6495523515733" y="176.53640684386528" width="50" height="20" rx="6"/><text class="edge-num" x="449.6495523515733" y="190.53640684386528">11</text></a><a href="#t-12" data-graph-edge data-from="pending" data-to="not-started" data-types="user"
+      aria-label="12 進捗を手動で選び保存" class="graph-edge normal"><title>12 進捗を手動で選び保存</title>
+      <path class="hit" d="M 874.5 291.5086419753086 Q 560 262 250.5 291.0395061728395"/><path class="curve" d="M 874.5 291.5086419753086 Q 560 262 250.5 291.0395061728395" marker-end="url(#arrow-normal)"/>
+      <rect x="536.25" y="266.63703703703703" width="50" height="20" rx="6"/><text class="edge-num" x="561.25" y="280.63703703703703">12</text></a><a href="#t-13" data-graph-edge data-from="in-progress" data-to="not-started" data-types="user"
+      aria-label="13 進捗を手動で選び保存" class="graph-edge normal"><title>13 進捗を手動で選び保存</title>
+      <path class="hit" d="M 300.9104382654007 146.1346652052679 Q 230.85902533314177 180.79546663190308 176.0004415542107 267"/><path class="curve" d="M 300.9104382654007 146.1346652052679 Q 230.85902533314177 180.79546663190308 176.0004415542107 267" marker-end="url(#arrow-normal)"/>
+      <rect x="209.65723262147372" y="183.6813996172685" width="50" height="20" rx="6"/><text class="edge-num" x="234.65723262147372" y="197.6813996172685">13</text></a><a href="#t-14" data-graph-edge data-from="old-paused" data-to="pending" data-types="system"
+      aria-label="14 旧計画を読込" class="graph-edge normal"><title>14 旧計画を読込</title>
+      <path class="hit" d="M 793.67691453624 453.86533479473206 Q 863.7500000000001 390.932667397366 928.2557792965746 332.99999999999994"/><path class="curve" d="M 793.67691453624 453.86533479473206 Q 863.7500000000001 390.932667397366 928.2557792965746 332.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="837.3581734582037" y="382.182667397366" width="50" height="20" rx="6"/><text class="edge-num" x="862.3581734582037" y="396.182667397366">14</text></a><a href="#t-15" data-graph-edge data-from="done" data-to="done" data-types="blocked"
+      aria-label="15 前日の候補を検索" class="graph-edge blocked"><title>15 前日の候補を検索</title>
+      <path class="hit" d="M 730.4999999999998 90.1346652052678 C 703.4999999999998 26.134665205267794 821.4999999999998 26.134665205267794 794.4999999999998 90.1346652052678"/><path class="curve" d="M 730.4999999999998 90.1346652052678 C 703.4999999999998 26.134665205267794 821.4999999999998 26.134665205267794 794.4999999999998 90.1346652052678" marker-end="url(#arrow-blocked)"/>
+      <rect x="737.4999999999998" y="31.134665205267794" width="50" height="20" rx="6"/><text class="edge-num" x="762.4999999999998" y="45.134665205267794">15</text></a><a href="#t-16" data-graph-edge data-from="in-progress" data-to="in-progress" data-types="user"
+      aria-label="16 前日から繰越" class="graph-edge normal"><title>16 前日から繰越</title>
+      <path class="hit" d="M 325.49999999999983 90.13466520526791 C 298.49999999999983 26.134665205267908 416.49999999999983 26.134665205267908 389.49999999999983 90.13466520526791"/><path class="curve" d="M 325.49999999999983 90.13466520526791 C 298.49999999999983 26.134665205267908 416.49999999999983 26.134665205267908 389.49999999999983 90.13466520526791" marker-end="url(#arrow-normal)"/>
+      <rect x="332.49999999999983" y="31.134665205267908" width="50" height="20" rx="6"/><text class="edge-num" x="357.49999999999983" y="45.13466520526791">16</text></a><a href="#t-17" data-graph-edge data-from="pending" data-to="pending" data-types="user"
+      aria-label="17 前日から繰越" class="graph-edge normal"><title>17 前日から繰越</title>
+      <path class="hit" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994"/><path class="curve" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="940" y="212.99999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="965" y="226.99999999999994">17</text></a><a href="#t-18" data-graph-edge data-from="not-started" data-to="not-started" data-types="user"
+      aria-label="18 前日から繰越" class="graph-edge normal"><title>18 前日から繰越</title>
+      <path class="hit" d="M 123 328 C 96 392 214 392 187 328"/><path class="curve" d="M 123 328 C 96 392 214 392 187 328" marker-end="url(#arrow-normal)"/>
+      <rect x="130" y="367" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="381">18</text></a><a href="#t-19" data-graph-edge data-from="done" data-to="missing" data-types="user"
+      aria-label="19 選んだタスクを削除" class="graph-edge normal"><title>19 選んだタスクを削除</title>
+      <path class="hit" d="M 731.32308546376 146.1346652052678 Q 559.9999999999998 299.9999999999999 394.2442207034251 448.865334794732"/><path class="curve" d="M 731.32308546376 146.1346652052678 Q 559.9999999999998 299.9999999999999 394.2442207034251 448.865334794732" marker-end="url(#arrow-normal)"/>
+      <rect x="536.3918265417961" y="288.7499999999999" width="50" height="20" rx="6"/><text class="edge-num" x="561.3918265417961" y="302.7499999999999">19</text></a></g><g class="graph-nodes"><a href="#s-not-started" data-graph-node data-state="not-started" class="graph-node g-stored" aria-label="未着手 保存値">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">未着手</tspan></text>
+      <text class="node-kind" x="155" y="319">保存値</text></a><a href="#s-in-progress" data-graph-node data-state="in-progress" class="graph-node g-stored" aria-label="進行中 保存値">
+      <rect class="node-box" x="266.99999999999983" y="90.13466520526791" width="181" height="56" rx="11"/>
+      <text class="node-title" x="357.49999999999983" y="116.13466520526791"><tspan x="357.49999999999983" dy="0">進行中</tspan></text>
+      <text class="node-kind" x="357.49999999999983" y="137.1346652052679">保存値</text></a><a href="#s-done" data-graph-node data-state="done" class="graph-node g-stored" aria-label="完了 保存値">
+      <rect class="node-box" x="671.9999999999998" y="90.1346652052678" width="181" height="56" rx="11"/>
+      <text class="node-title" x="762.4999999999998" y="116.1346652052678"><tspan x="762.4999999999998" dy="0">完了</tspan></text>
+      <text class="node-kind" x="762.4999999999998" y="137.1346652052678">保存値</text></a><a href="#s-pending" data-graph-node data-state="pending" class="graph-node g-stored" aria-label="保留 保存値">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">保留</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">保存値</text></a><a href="#s-old-paused" data-graph-node data-state="old-paused" class="graph-node g-legacy" aria-label="旧形式 paused 読込互換">
+      <rect class="node-box" x="672.0000000000002" y="453.86533479473206" width="181" height="56" rx="11"/>
+      <text class="node-title" x="762.5000000000002" y="479.86533479473206"><tspan x="762.5000000000002" dy="0">旧形式 paused</tspan></text>
+      <text class="node-kind" x="762.5000000000002" y="500.86533479473206">読込互換</text></a><a href="#s-missing" data-graph-node data-state="missing" class="graph-node g-derived" aria-label="未作成・削除済み 派生判定">
+      <rect class="node-box" x="266.99999999999966" y="453.865334794732" width="181" height="56" rx="11"/>
+      <text class="node-title" x="357.49999999999966" y="479.865334794732"><tspan x="357.49999999999966" dy="0">未作成・削除済み</tspan></text>
+      <text class="node-kind" x="357.49999999999966" y="500.865334794732">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="missing" data-to="not-started" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> タスクの追加／繰越<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-missing">未作成・削除済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-not-started">未着手</a></td>
+      <td>新しい独立IDで現行計画へ追加</td><td>新しい記録を未着手にする</td><td class="refs"><code>pages/09_今日の学習プラン.py:573</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-carry.html">前日の未完了タスクを繰り越す</a></div></td></tr><tr id="t-02" data-transition data-from="not-started" data-to="in-progress" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 計測セッションを紐づけ<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-not-started">未着手</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-in-progress">進行中</a></td>
+      <td>選んだ日の対象が一意で有効</td><td>逆参照のIDを追加して進行中にする</td><td class="refs"><code>data_utils.py:864</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></div></td></tr><tr id="t-03" data-transition data-from="not-started" data-to="done" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-not-started">未着手</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-done">完了</a></td>
+      <td>既存タスクと編集時の版が有効</td><td>完了を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-04" data-transition data-from="not-started" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-not-started">未着手</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">保留</a></td>
+      <td>状態を保留にした</td><td>保留を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-05" data-transition data-from="in-progress" data-to="done" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-in-progress">進行中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-done">完了</a></td>
+      <td>状態を完了にした</td><td>完了を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-06" data-transition data-from="in-progress" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-in-progress">進行中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">保留</a></td>
+      <td>状態を保留にした</td><td>保留を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-07" data-transition data-from="pending" data-to="in-progress" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-pending">保留</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-in-progress">進行中</a></td>
+      <td>状態を進行中にした</td><td>進行中を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-08" data-transition data-from="pending" data-to="done" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-pending">保留</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-done">完了</a></td>
+      <td>状態を完了にした</td><td>完了を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-09" data-transition data-from="done" data-to="in-progress" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-done">完了</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-in-progress">進行中</a></td>
+      <td>既存タスクについて進行中に戻す</td><td>選んだ進行中を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-10" data-transition data-from="done" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-done">完了</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">保留</a></td>
+      <td>既存タスクについて保留に変更</td><td>選んだ保留を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-11" data-transition data-from="done" data-to="not-started" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-done">完了</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-not-started">未着手</a></td>
+      <td>既存タスクについて未着手に戻す</td><td>選んだ未着手を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-12" data-transition data-from="pending" data-to="not-started" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-pending">保留</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-not-started">未着手</a></td>
+      <td>既存タスクについて未着手に戻す</td><td>選んだ未着手を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-13" data-transition data-from="in-progress" data-to="not-started" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-13">13</a> 進捗を手動で選び保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-in-progress">進行中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-not-started">未着手</a></td>
+      <td>既存タスクについて未着手に戻す</td><td>選んだ未着手を保存</td><td class="refs"><code>pages/09_今日の学習プラン.py:718</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr><tr id="t-14" data-transition data-from="old-paused" data-to="pending" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-14">14</a> 旧計画を読込<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-old-paused">旧形式 paused</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">保留</a></td>
+      <td>旧フィールドがpaused</td><td>画面では保留として扱う。読込時の書戻しはオプション</td><td class="refs"><code>data_utils.py:789</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-entry.html">日別計画・新規タスク・予定と実績の表示</a></div></td></tr><tr id="t-15" data-transition data-from="done" data-to="done" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-15">15</a> 前日の候補を検索<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-done">完了</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-done">完了</a></td>
+      <td>完了済み</td><td>繰越候補には含めない</td><td class="refs"><code>pages/09_今日の学習プラン.py:556</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-carry.html">前日の未完了タスクを繰り越す</a></div></td></tr><tr id="t-16" data-transition data-from="in-progress" data-to="in-progress" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-16">16</a> 前日から繰越<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-in-progress">進行中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-in-progress">進行中</a></td>
+      <td>当日に同じ繰越元IDがない</td><td>当日に未着手の新規タスクを作り、元の実績はそのまま</td><td class="refs"><code>pages/09_今日の学習プラン.py:573</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-carry.html">前日の未完了タスクを繰り越す</a></div></td></tr><tr id="t-17" data-transition data-from="pending" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-17">17</a> 前日から繰越<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-pending">保留</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">保留</a></td>
+      <td>当日に同じ繰越元IDがない</td><td>当日に未着手の新規タスクを作り、元を維持</td><td class="refs"><code>pages/09_今日の学習プラン.py:573</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-carry.html">前日の未完了タスクを繰り越す</a></div></td></tr><tr id="t-18" data-transition data-from="not-started" data-to="not-started" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-18">18</a> 前日から繰越<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-not-started">未着手</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-not-started">未着手</a></td>
+      <td>当日に同じ繰越元IDがない</td><td>当日に未着手の別タスクを作り、元を維持</td><td class="refs"><code>pages/09_今日の学習プラン.py:573</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-carry.html">前日の未完了タスクを繰り越す</a></div></td></tr><tr id="t-19" data-transition data-from="done" data-to="missing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-19">19</a> 選んだタスクを削除<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-done">完了</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-missing">未作成・削除済み</a></td>
+      <td>同じ日とIDの対象が保存時にも一意</td><td>タスクを親計画から除く。削除は他の進捗値でも同じ</td><td class="refs"><code>app_core/daily_task_service.py:85</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-not-started" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>not-started</code></span></div><h3>未着手</h3><p>status=not_started。新しいタスクの初期値。</p></article><article id="s-in-progress" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>in-progress</code></span></div><h3>進行中</h3><p>status=in_progress。計測結果を紐づけた未着手タスクはこの値になる。</p></article><article id="s-done" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>done</code></span></div><h3>完了</h3><p>status=done。繰越候補の対象から外れる。</p></article><article id="s-pending" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>pending</code></span></div><h3>保留</h3><p>status=pending。繰越の候補に含まれうる。</p></article><article id="s-old-paused" class="state-note">
+    <div><span class="state-kind legacy">読込互換</span> <span><code>old-paused</code></span></div><h3>旧形式 paused</h3><p>読込でpendingへ正規化する旧値。</p></article><article id="s-missing" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>missing</code></span></div><h3>未作成・削除済み</h3><p>タスクが所有日に存在しないことを表す。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-task">日別タスク</a> <span class="loc"><code>daily_plans/YYYY/MM/YYYYMMDD.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-task-6">status</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-day-plan">日別計画</a> <span class="loc"><code>daily_plans/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-session">通常の勉強セッション</a> <span class="loc"><code>study_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-allocation-task-key">割当に属した日別タスクの識別子</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></li><li><a href="../../PROLOAG-DFD/flows/study-day-plan-carry.html">前日の未完了タスクを繰り越す</a></li><li><a href="../../PROLOAG-DFD/flows/study-day-plan-entry.html">日別計画・新規タスク・予定と実績の表示</a></li><li><a href="../../PROLOAG-DFD/flows/study-timer-commit.html">確定した計測結果と関連付けを保存する</a></li><li><a href="../../PROLOAG-DFD/flows/study-roadmap-distribute.html">工程の残り時間を日別タスクに配分する</a></li><li><a href="../../PROLOAG-DFD/flows/study-roadmap-link-actuals.html">日別タスクを工程へ割り当て、実績を照合する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/timer-running.html">秒給カウンターの計測</a><a href="../machines/timer-candidate.html">未保存セッションと確定・破棄</a><a href="../machines/study-daily-plan.html">日別計画の作成と表示時点の照合</a><a href="../machines/study-task-edit.html">既存タスクの編集版と削除確認</a><a href="../machines/roadmap-progress.html">工程の進捗と超過表示</a><a href="../machines/roadmap-archive.html">工程・節目の反映、非反映、削除</a><a href="../machines/roadmap-allocation-status.html">割当の有効・解除と工程実績</a><a href="../machines/roadmap-schedule-preview.html">日付の調整・配分のプレビュー</a><a href="../machines/roadmap-calendar-capacity.html">学習可能時間の曜日設定と例外</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>data_utils.py:778</code></li><li><code>data_utils.py:789</code></li><li><code>data_utils.py:864</code></li><li><code>pages/09_今日の学習プラン.py:556</code></li><li><code>pages/09_今日の学習プラン.py:718</code></li><li><code>app_core/daily_task_service.py:67</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

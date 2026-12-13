@@ -165,6 +165,30 @@ class MasterSnapshotPageTests(unittest.TestCase):
                     else:
                         self.assertEqual(actual, dict.fromkeys(self.record, ""))
 
+    def test_display_sort_keeps_the_current_ids_when_other_choices_move(self) -> None:
+        self.master["subjects"].insert(0, {"subject_id": "later", "project_id": "p1", "name": "補助"})
+        self.master["materials"].extend([
+            {"material_id": "m10", "project_id": "p1", "subject_id": "s1", "name": "問題10"},
+            {"material_id": "m2a", "project_id": "p1", "subject_id": "s1", "name": "問題２"},
+            {"material_id": "other", "project_id": "p1", "subject_id": "later", "name": "別の科目の資料"},
+        ])
+        original = deepcopy(self.master)
+        for number in ("01", "04", "07", "08", "09"):
+            with self.subTest(page=number):
+                ui = PageUI()
+                with patch.object(master_snapshot, "load_master_data", return_value=self.master):
+                    scope = page_scope(number, ui)
+                    if number == "01":
+                        selected = scope["master_selects"]("test", self.record, MasterSnapshot(self.master))
+                    else:
+                        selected = scope["master_selects"]("test", self.record)
+                self.assertEqual(selected, self.record)
+                self.assertEqual(ui.choices[1][1], ["未設定", "統計 [s1]", "補助 [later]"])
+                materials = ui.choices[2][1]
+                self.assertLess(materials.index("問題２ [m2a]"), materials.index("問題10 [m10]"))
+                self.assertNotIn("別の科目の資料 [other]", materials)
+        self.assertEqual(self.master, original)
+
     def test_next_render_reloads_updated_candidates(self) -> None:
         changed = deepcopy(self.master)
         changed["projects"].append({"project_id": "p3", "name": "新規"})

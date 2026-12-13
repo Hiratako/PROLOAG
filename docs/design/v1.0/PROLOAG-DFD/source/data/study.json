@@ -1,0 +1,332 @@
+[
+  {
+    "id": "study-roadmap",
+    "title": "学習ロードマップ",
+    "summary": "工程・節目を編集し、日別計画へ時間を割り当て、勉強ログを工程の実績に集約する。",
+    "flows": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理",
+        "summary": "工程・節目の日程、分類や進捗を保存し、選んだ対象の非反映・削除と影響を確認する。",
+        "screens": ["19"],
+        "steps": [
+          {"id":"roadmap-edit-select","title":"対象と編集時点を取り出す","detail":"新規／既存、工程／節目を選び、表示した文書の状態を固定する。編集する工程では前提工程と分類候補を絞り込む。","inputs":[["user","選んだ対象と編集操作"],["roadmap-file","工程・節目・基準の状態"],["master-file","有効な分類候補"]],"outputs":[["display","工程・節目の編集欄"],["step:roadmap-edit-commit","対象ID・元の状態・入力候補"]],"refs":["app_core/roadmap_ui.py:69","app_core/roadmap_ui.py:115","app_core/roadmap_workspace.py:98","app_core/roadmap_service.py:201"]},
+          {"id":"roadmap-edit-commit","title":"工程・節目の入力を検証し保存する","detail":"日付、前提の循環、分類の所属、完了時の進捗を確かめる。新規の工程は当初の開始・終了日を記録する。変更時は既存IDを持ち越す。","inputs":[["user","確認した日付・状態・分類・進捗"],["roadmap-item","前提工程と既存の情報"]],"outputs":[["operation","編集操作ID・確認時点の版"],["roadmap-item","確定した工程・手入力の進捗"],["milestone","選択した場合の確定した節目"],["roadmap-schedule-history","工程日程変更時の直前の情報"],["display","更新後の工程・節目"]],"refs":["app_core/roadmap_service.py:88","app_core/roadmap_service.py:225","app_core/roadmap_service.py:252","app_core/roadmap_service.py:266","app_core/roadmap_planning.py:41"]},
+          {"id":"roadmap-bulk-preview","title":"対象の非反映・削除の影響を確認する","detail":"対象の工程・節目を選び、削除を選んだ場合は外れる前提工程、割当、日別タスクの関係を候補として表示する。","inputs":[["user","非反映または削除、および対象の日程"],["roadmap-item","選んだ工程と他の工程からの前提参照"],["milestone","選んだ試験・節目"],["allocation","対象工程への割当"],["task","対象工程に結び付く日別タスク"]],"outputs":[["roadmap-preview","対象、変更候補、日別計画と日程の版"],["display","非反映・削除で変わる対象と影響"],["step:roadmap-bulk-apply","明示確認する対象と版"]],"refs":["app_core/roadmap_bulk_ui.py:98","app_core/roadmap_bulk.py:38","app_core/roadmap_bulk.py:62","app_core/roadmap_bulk.py:99"]},
+          {"id":"roadmap-bulk-apply","title":"確認した非反映または関連解除を保存する","detail":"非反映ではフラグを更新する。削除では工程・節目と該当する割当を除き、残る工程の前提参照と日別タスクの工程・割当IDを整理する。学習セッションとタスクの記録本体は維持する。","inputs":[["user","一括操作を適用"],["roadmap-preview","確認した対象と版"]],"outputs":[["operation","一括操作IDと照合値"],["roadmap-item","非反映の更新／削除／前提参照の整理"],["milestone","対象節目の非反映または削除"],["allocation","削除した工程の割当を除いた状態"],["task","工程・割当IDの参照を外した日別タスク"],["display","確定結果または最新状態の再確認"]],"refs":["app_core/roadmap_bulk_ui.py:17","app_core/roadmap_bulk.py:113","app_core/roadmap_bulk.py:131","app_core/roadmap_bulk.py:138","app_core/roadmap_bulk.py:153"],"when":"日程の一括管理で確認した場合"}
+        ],
+        "branches": [["前提が循環する・存在しない、または対象の版が変化","確定を中止する。入力を保った状態で対象を確認する。"],["進捗の手入力を更新","実績の学習秒数は別の照合結果として表示する。"],["一括操作の確認後に日程・計画が変化した","現在の版に古い非反映・削除操作を適用しない。"]]
+      },
+      {
+        "id": "study-roadmap-shift",
+        "title": "ドラッグ・手入力で工程の日付を一括移動する",
+        "summary": "ドラッグ・手入力・一括操作で動かす工程を指定し、先行関係や既存割当への影響を確認する。",
+        "screens": ["19"],
+        "steps": [
+          {"id":"roadmap-shift-receive","title":"画面イベントと基準版を確認する","detail":"キャンバスの操作識別子と元の文書版を見て、古い表示からの操作を判定する。手入力・一括管理でも対象と変更量を受け取る。","inputs":[["user","移動操作・対象・変更量"],["roadmap-event","event_id・source_revision・対象"],["roadmap-file","表示元と最新の予定"]],"outputs":[["step:roadmap-shift-preview","採用できる対象・移動案"],["display","不一致・無効なドラッグの理由"]],"refs":["app_core/roadmap_workspace.py:29","app_core/roadmap_workspace.py:50","app_core/roadmap_planning_ui.py:43","app_core/roadmap_planning_ui.py:158","app_core/roadmap_planning_ui.py:185"]},
+          {"id":"roadmap-shift-preview","title":"前提順と割当に対する影響を計算する","detail":"依存する工程の移動候補、期限、日別タスクと割当への影響を読み、プレビューを作る。","inputs":[["roadmap-item","予定と前提工程の一覧"],["allocation-task-key","割当済みタスクの識別子"]],"outputs":[["roadmap-preview","元の版と日程変更候補"],["display","日付差分・依存や割当の警告"],["step:roadmap-shift-apply","確認した日程変更候補"]],"refs":["app_core/roadmap_planning.py:202","app_core/roadmap_planning.py:258","app_core/roadmap_planning.py:277","app_core/roadmap_planning_ui.py:101"]},
+          {"id":"roadmap-shift-apply","title":"変更の確定と直前の予定の保存","detail":"元の版と内容を照合し、対象工程と変更前履歴を同じ文書に保存する。日別割当の影響は事前表示する。","inputs":[["user","確認済みの日程候補を適用"],["roadmap-preview","固定した候補と版"]],"outputs":[["operation","日程変更の確定操作"],["roadmap-item","確定した開始日と終了日"],["roadmap-schedule-history","変更直前の予定"],["display","反映した日程と警告"]],"refs":["app_core/roadmap_planning.py:296","app_core/roadmap_planning.py:304","app_core/roadmap_planning.py:324","app_core/roadmap_planning_ui.py:101"]}
+        ],
+        "branches": [["イベントの元版が古い","保存先を書き換えず最新の図を読み直す。"],["既存の日別タスクが新しい工程期間から外れる","その対象と件数を確認できる。タスクを自動で別日へ移さない。"]]
+      },
+      {
+        "id": "study-roadmap-capacity",
+        "title": "曜日別・例外日の学習可能時間を設定する",
+        "summary": "曜日と特定日の学習可能時間を分で管理し、日別の空き時間の計算に使う。",
+        "screens": ["19"],
+        "steps": [
+          {"id":"roadmap-capacity-input","title":"曜日・例外日の設定を読む","detail":"週の各曜日とISO日付の例外を、分数の入力欄へ展開する。","inputs":[["roadmap-calendar","現行の規則"],["weekday-capacity","7曜日の分数"],["date-capacity","指定日別の上書き分数"]],"outputs":[["display","曜日・例外日ごとの入力値"],["step:roadmap-capacity-update","設定の基準となる版"]],"refs":["app_core/roadmap_planning.py:82","app_core/roadmap_planning_ui.py:237"]},
+          {"id":"roadmap-capacity-update","title":"整合する設定を保存する","detail":"分数の範囲と例外日の形式を確認し、元のロードマップ版に一致する場合に更新する。","inputs":[["user","修正した曜日・例外日の分数"]],"outputs":[["operation","学習可能時間の確定操作"],["roadmap-calendar","新しい学習可能時間の規則"],["weekday-capacity","曜日ごとの保存値"],["date-capacity","例外日の保存値"],["display","更新した学習可能時間"]],"refs":["app_core/roadmap_planning.py:82","app_core/roadmap_planning.py:341","app_core/roadmap_planning_ui.py:237"]},
+          {"id":"roadmap-capacity-show","title":"日別の負荷と空きを求める","detail":"既存の日別予定と、対象日の上書き値または曜日値を比較する。","inputs":[["task","登録済みタスクの予定分数"],["roadmap-calendar","曜日値と日付別上書き"]],"outputs":[["display","予定済み分数・空き時間・超過"]],"refs":["app_core/roadmap_planning.py:105","app_core/roadmap_planning.py:404","app_core/roadmap_planning.py:433","app_core/roadmap_planning_ui.py:325","app_core/roadmap_planning.py:685"]}
+        ],
+        "branches": [["例外日を明示して0分","曜日の標準値への代替にせず0分として配分を計算する。"]]
+      },
+      {
+        "id": "study-roadmap-distribute",
+        "title": "工程の残り時間を日別タスクに配分する",
+        "summary": "前提順、予定期間、日別容量、既存タスクを使って配分案を作り、確認後にロードマップと日次計画へ保存する。",
+        "screens": ["19"],
+        "steps": [
+          {"id":"roadmap-distribute-preview","title":"工程と日別の余力から候補を作る","detail":"選んだ工程の希望分を、前提と実施可能な期間、日次予定の負荷に従って候補へ配る。配り切れなかった分も明示する。","inputs":[["user","工程・期間・希望する分数"],["roadmap-file","現在の工程と版"],["day-plan","既存の日次計画と版"],["task","既存タスクの予定分数"],["roadmap-calendar","曜日と例外日の容量"]],"outputs":[["roadmap-preview","候補、未配分の分数、照合する文書の版"],["display","日別候補と配分できない分の理由"],["step:roadmap-distribute-commit","確認対象の日別配分案"]],"refs":["app_core/roadmap_planning.py:374","app_core/roadmap_planning.py:452","app_core/roadmap_planning.py:577","app_core/roadmap_planning_ui.py:386"]},
+          {"id":"roadmap-distribute-commit","title":"候補と版を照合し確定する","detail":"許可された配分案を確定し、追加される日別タスクID、工程ID、割当IDの組を一致させる。割当は確定操作のIDを保持する。","inputs":[["user","日別案の確定と未配分の許容有無"],["roadmap-preview","元の配分候補と版"]],"outputs":[["operation","配分確定の操作IDと照合値"],["allocation","工程と日別タスクを結ぶ新しい割当"],["allocation-task-key","追加したタスクの所属日とID"],["day-plan","対象日ごとの日次計画"],["task","その日の分類・予定分数・割当付きタスク"],["display","確定した対象日・件数"]],"refs":["app_core/roadmap_planning.py:584","app_core/roadmap_planning.py:617","app_core/roadmap_planning.py:647","app_core/roadmap_planning_ui.py:386"]}
+        ],
+        "branches": [["候補と最新の入力状態が違う","候補を作り直す。変更された状態へ以前の配分を適用しない。"],["同じ確定操作を再送","処理済み操作を識別し、日別タスクの再作成を防ぐ。"]]
+      },
+      {
+        "id": "study-roadmap-link-actuals",
+        "title": "日別タスクを工程へ割り当て、実績を照合する",
+        "summary": "新しいタスクを作る／既存を結ぶ／割当を解除する操作と、工程別に学習実績を読み直す操作。",
+        "screens": ["19"],
+        "steps": [
+          {"id":"roadmap-link-plan","title":"割当候補を選ぶ","detail":"日別タスクを見て、選択した工程へ新規作成または既存タスクとの接続を選べるようにする。","inputs":[["user","工程・対象日・新規または既存の選択"],["day-plan","対象日の計画"],["task","対象日のタスク"],["roadmap-item","割当元の分類と工程ID"]],"outputs":[["display","候補タスクと割当の状態"],["step:roadmap-link-commit","関連付ける工程と日別タスク候補"]],"refs":["app_core/roadmap_ui.py:408","app_core/roadmap_service.py:297","app_core/roadmap_service.py:323"]},
+          {"id":"roadmap-link-commit","title":"割当を更新する","detail":"割当を作る場合は工程・日別タスク・割当のIDを対応させ、解除の場合は割当だけ無効化する。","inputs":[["user","関連付け・解除の確認"],["allocation","既存の割当"],["task","関連付け候補"]],"outputs":[["operation","割当の保存操作"],["allocation","有効になった、または無効化した割当"],["allocation-task-key","新規割当の元タスク識別子"],["task","新規または関連付けたタスク"],["display","更新した割当"]],"refs":["app_core/roadmap_service.py:323","app_core/roadmap_service.py:415","app_core/roadmap_service.py:465","app_core/roadmap_ui.py:408"]},
+          {"id":"roadmap-link-actuals","title":"通常セッションを工程へ集める","detail":"有効な割当の元タスクまたは繰越履歴の所有日とIDを使い、工程に帰属する通常セッションの秒数と件数を算出する。","inputs":[["user","表示または実績の更新"],["allocation","有効な割当の一覧"],["allocation-task-key","所有日とタスクIDの系列"],["task","関連セッションIDと所属"],["session","計測日、タスク所有日・ID、実時間"]],"outputs":[["roadmap-item-actual","工程別の実績秒数、対応できない割当や記録"],["display","実績・進捗・確認が必要な箇所"]],"refs":["app_core/roadmap_service.py:503","app_core/roadmap_service.py:523","app_core/roadmap_service.py:572","app_core/roadmap_service.py:587","app_core/roadmap_service.py:624","app_core/roadmap_ui.py:592"]}
+        ],
+        "branches": [["同じセッションが複数工程に解決される／重複IDで内容が違う","該当記録を工程の実績から外し、警告を表示する。"],["割当を解除","日別タスクと学習ログを保存済みのまま保持する。"]]
+      },
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "summary": "入力JSONの工程・節目と分類名を、重複を照合しながら実在する分類IDに変換する。",
+        "screens": ["19"],
+        "steps": [
+          {"id":"roadmap-import-diagnose","title":"入力JSONを読む","detail":"入力整形のガイドから受け取った計画を読み、工程・節目の ref と前提を検証する。","inputs":[["local-input","利用者が選んだ計画JSON"],["user","診断・対象の選択"]],"outputs":[["roadmap-import-source","解析済みの入力行と参照"],["display","形式エラー、分類名、対象行"],["step:roadmap-import-preview","入力行と診断結果"],["local-output","選択した場合のAI向け指示書・入力例"]],"refs":["app_core/roadmap_import.py:105","app_core/roadmap_import.py:216","app_core/roadmap_import_ui.py:51","app_core/roadmap_import_ui.py:176","app_core/roadmap_import_ui.py:341","app_core/roadmap_import_ui.py:351","app_core/roadmap_import_ui.py:361"]},
+          {"id":"roadmap-import-preview","title":"分類対応と重複を照合する","detail":"完全一致で一意の分類候補を探し、曖昧な所属は入力に戻す。元行の内容指紋で取込済みかを確認する。","inputs":[["user","分類の対応先と類似工程の確認"],["master-file","有効な分類ID"],["roadmap-import-record","既存の行指紋と反映先"],["roadmap-file","現在の工程・節目"]],"outputs":[["roadmap-import-mapping","分類名の組から分類IDへの候補"],["display","追加・既存・類似と分類候補"],["step:roadmap-import-commit","確認した取込候補・版・指紋"]],"refs":["app_core/roadmap_import.py:316","app_core/roadmap_import.py:346","app_core/roadmap_import.py:361","app_core/roadmap_import.py:431","app_core/roadmap_import.py:511","app_core/roadmap_import_ui.py:231"]},
+          {"id":"roadmap-import-commit","title":"確認した工程・節目と台帳を確定する","detail":"プレビュー時の文書版と再計算した候補を照合して、工程の前提IDに解決した値を入れて保存する。","inputs":[["user","一括追加の確認"]],"outputs":[["operation","取込操作ID・再送の照合値"],["roadmap-item","追加工程と前提工程ID"],["milestone","追加した試験・節目"],["roadmap-import-origin","反映先に記録する入力refと来歴"],["roadmap-import-batch","取込単位の操作履歴"],["roadmap-import-record","行ごとの指紋と反映先ID"],["display","確定した件数と閲覧できる履歴"]],"refs":["app_core/roadmap_import.py:494","app_core/roadmap_import.py:528","app_core/roadmap_import.py:554","app_core/roadmap_import_ui.py:320"]}
+        ],
+        "branches": [["内容が同一の行が既に取り込まれている","元の反映先が削除されていても履歴の照合結果を保持し、重複投入を防ぐ。"],["分類・予定・台帳がプレビュー後に変更","保存を中止して候補を作り直す。"]]
+      }
+    ]
+  },
+  {
+    "id": "study-day-plan",
+    "title": "今日の学習計画と関連記録",
+    "summary": "日付を選び、目標とタスクを保存し、ノートや実績を結び付ける。",
+    "flows": [
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "summary": "日別目標・復習対象とタスクのフォームを分けて確定し、時間と関連記録を表示する。",
+        "screens": ["09"],
+        "steps": [
+          {"id":"day-plan-view","title":"対象日の計画と参照候補を読む","detail":"選んだ日付の計画と版を読み、分類・タスク・ノート・カードから現在の設定と選択候補を組み立てる。","inputs":[["user","表示対象の日付"],["day-plan","日別目標と復習対象"],["task","今日のタスクと分類ID"],["master-file","分類選択肢"],["note","復習・関連ノート候補"],["card","復習カード候補"],["learning-context","教材ごとの資料リンクと引き継ぎ"]],"outputs":[["display","今日の計画・復習対象・引き継ぎ"],["step:day-plan-commit","日付・計画の版・現在の対象"],["step:day-plan-actuals","表示するタスクと日付"]],"refs":["pages/09_今日の学習プラン.py:484","pages/09_今日の学習プラン.py:512","pages/09_今日の学習プラン.py:528","pages/09_今日の学習プラン.py:833"]},
+          {"id":"day-plan-commit","title":"基本計画または新規タスクを保存する","detail":"基本計画は学習目標・自由入力の科目や教材・復習対象を保存する。新規タスクは独立したIDを採番し分類や関連ノートとともに日別計画へ追記する。","inputs":[["user","基本計画の確定、または新規タスク名・時間等"],["form-baseline","開いたときの文書版"],["master-file","確定時の分類候補"]],"outputs":[["day-plan","日別計画の確定内容"],["task","追加を選んだ場合の新規タスク"],["display","反映結果と入力欄の更新"],["step:day-plan-actuals","保存後の対象日と最新タスク"]],"refs":["pages/09_今日の学習プラン.py:145","pages/09_今日の学習プラン.py:540","pages/09_今日の学習プラン.py:650","pages/09_今日の学習プラン.py:668","app_core/ids.py:68"]},
+          {"id":"day-plan-actuals","title":"対象日の学習量とタスク実績を表示する","detail":"通常・ざっくり記録を合わせた日別時間を出す。タスクの実績はそのタスクが保持する関連セッションの秒数から計算し、予定分との差を出す。","inputs":[["session","通常記録の日付・ID・秒数"],["rough-row","対象日に秒数を記録したざっくり行"],["task","予定分・関連セッションID"],["note","関連ノートの表示情報"]],"outputs":[["study-day-total","当日の計測済み時間とざっくり時間"],["display","学習時間、関連記録、タスクの予定対実績"]],"refs":["pages/09_今日の学習プラン.py:70","pages/09_今日の学習プラン.py:124","pages/09_今日の学習プラン.py:615","pages/09_今日の学習プラン.py:833","pages/09_今日の学習プラン.py:860","pages/09_今日の学習プラン.py:890"]},
+          {"id":"day-plan-integrity","title":"選んだ日別計画の参照を点検する","detail":"関連の更新ボタンで表示用記録を再取得する。点検を選んだ場合は日付と版を固定して、その日のノート・カード・セッションが見つかるか数える。","inputs":[["user","関連を更新、または整合性を確認"],["day-plan","対象日の計画と版"],["task","関連セッション・ノートID"],["session","照合に使うセッションID"],["note","照合に使うノートID"],["card","照合に使うカードID"]],"outputs":[["display","参照件数・欠落・更新を求める表示"]],"refs":["pages/09_今日の学習プラン.py:784","pages/09_今日の学習プラン.py:807","pages/09_今日の学習プラン.py:898","pages/09_今日の学習プラン.py:904"]}
+        ],
+        "branches": [["他の操作で計画の版が更新された","古い入力で上書きせず、再読込してから確認する。"],["保存直後の関連IDと画面の実績計算が食い違う","古い数値を当てはめず、関連記録を更新するよう表示する。"]]
+      },
+      {
+        "id": "study-day-plan-carry",
+        "title": "前日の未完了タスクを繰り越す",
+        "summary": "前日の完了していない項目を、繰越元のIDを記録した新規タスクとして今日の計画へ追加する。",
+        "screens": ["09"],
+        "steps": [
+          {"id":"day-carry-select","title":"前日と当日のタスクを比較する","detail":"前日の未着手・進行中・保留を候補にし、当日の carried_from_task_id にあるものを除く。","inputs":[["user","対象日・繰越欄の表示"],["day-plan","前日と当日の計画"],["task","状態、繰越元ID、分類・ノート・割当"]],"outputs":[["display","まだ繰り越していない候補一覧"],["step:day-carry-confirm","元タスクと当日計画の版"]],"refs":["pages/09_今日の学習プラン.py:556","pages/09_今日の学習プラン.py:564"]},
+          {"id":"day-carry-confirm","title":"別IDで当日のタスクを作る","detail":"元の分類・関連ノート・ロードマップ割当を引き継ぐ。新しいタスクIDを発行し、関連セッションの空の配列と元タスクIDを入れる。","inputs":[["user","繰越を確定"],["allocation","元タスクにあるロードマップ割当"]],"outputs":[["day-plan","繰越先の日別計画"],["task","新しい日別タスクと繰越元ID"],["allocation-task-key","関連する割当がある場合の新しい所属日・ID"],["display","追加件数と既存フォームの状態"]],"refs":["pages/09_今日の学習プラン.py:145","pages/09_今日の学習プラン.py:573","pages/09_今日の学習プラン.py:593","app_core/roadmap_service.py:432","app_core/ids.py:68"]}
+        ],
+        "branches": [["すでに同じ元タスクから繰越済み","そのタスクを候補から外す。"],["割当の工程やIDが現状に一致しない","繰越内容を保存しない。元の予定や実績が残る。"]]
+      },
+      {
+        "id": "study-day-task-mutate",
+        "title": "既存タスクの編集・削除を確定する",
+        "summary": "対象タスクを開いたときの版と、他タスク修正後の版を照合し、入力や削除の意図を保つ。",
+        "screens": ["09"],
+        "steps": [
+          {"id":"day-task-edit-open","title":"対象タスクと他の編集欄の版を保持する","detail":"日付とタスクIDで該当記録を取り出し、他のタスクや選択中の分類が変わった場合にも表示中の入力を維持できるようにする。","inputs":[["user","対象タスクを開く"],["day-plan","対象日の計画と版"],["task","タスクID、現行内容、関連配列"],["master-file","選べる分類の階層"]],"outputs":[["form-baseline","対象日・ID・表示時点の版・操作ID"],["display","保持したタスク入力欄"],["step:day-task-edit-apply","対象タスクと編集時点の版"]],"refs":["pages/09_今日の学習プラン.py:160","pages/09_今日の学習プラン.py:196","pages/09_今日の学習プラン.py:680","pages/09_今日の学習プラン.py:708"]},
+          {"id":"day-task-edit-apply","title":"更新・削除の意思と対象を照合する","detail":"対象日、ID、操作種別と更新内容の指紋を作り、重複せず存在する対象だけを変更する。未更新の他の入力を維持できるようにする。","inputs":[["user","編集値、または確認した削除操作"],["form-baseline","版と操作ID"],["task","最新の対象状態"]],"outputs":[["operation","操作IDと更新／削除の指紋"],["day-plan","タスク更新または除去後の計画"],["task","更新したタスク、または削除の反映"],["form-baseline","自分の更新に続いて整合する編集元の版"],["display","成功または入力を保持したままの確認結果"]],"refs":["pages/09_今日の学習プラン.py:722","pages/09_今日の学習プラン.py:732","pages/09_今日の学習プラン.py:742","app_core/daily_task_service.py:39","app_core/daily_task_service.py:72","app_core/daily_task_service.py:85"]}
+        ],
+        "branches": [["既に削除された／同じIDが複数ある","対象を再作成しない。フォームの入力を保持する。"],["同じ操作IDが同じ指紋で再送された","処理済み操作として追加変更なし。異なる作業の再送は競合として扱う。"]]
+      }
+    ]
+  },
+  {
+    "id": "study-records",
+    "title": "秒給カウンターと学習記録の管理",
+    "summary": "計測・手動記録・ざっくり記録の作成から、保存済みログの修正や確認まで。",
+    "flows": [
+      {
+        "id": "study-timer-run",
+        "title": "計測の開始・一時停止・再開と小窓",
+        "summary": "本体・小窓から時間と換算額を確認し、保存前の候補を調整する。",
+        "screens": ["01"],
+        "steps": [
+          {"id":"timer-form-defaults","title":"日付・設定・分類から入力欄を組み立てる","detail":"計測対象日の健康ログを使って睡眠などを初期表示し、対象日を保った飲酒値は画面入力で変更できる。対象のタスクと分類を選べるようにする。","inputs":[["clock","表示日"],["day-plan","対象日のタスク候補"],["master-file","分類の候補"],["category-catalog","勉強カテゴリの選択肢"],["user-settings","タイマーと表示の設定"],["health-log","睡眠時間・前日の飲酒などの初期値"]],"outputs":[["display","時給・条件・タスクの選択欄"],["step:timer-track","保存候補へ使う条件とタスクの入力"]],"refs":["pages/01_時は金なり｜秒給カウンター.py:248","pages/01_時は金なり｜秒給カウンター.py:263","pages/01_時は金なり｜秒給カウンター.py:546","pages/01_時は金なり｜秒給カウンター.py:583"]},
+          {"id":"timer-track","title":"計測中の時間を更新し、候補を保持する","detail":"本体の操作で開始・一時停止・再開・リセットし、経過時間を使って正味秒数と換算額を出す。任意の秒数調整を保存候補へ反映する。","inputs":[["user","開始・停止・再開・リセット・時間調整"],["clock","経過時間の計算用時刻"],["timer-control","同じ revision の小窓操作"],["timer-runtime","計測中の状態、前の保存候補"],["session","当日の計測値・上乗せ計算に使う正味秒数"]],"outputs":[["timer-runtime","走行中フラグ、累計、補正、確定前の時刻・正味秒数"],["display","経過時間、換算額、保存前候補"],["step:timer-mini-exchange","表示値・操作の状態版"]],"refs":["pages/01_時は金なり｜秒給カウンター.py:302","pages/01_時は金なり｜秒給カウンター.py:309","pages/01_時は金なり｜秒給カウンター.py:338","pages/01_時は金なり｜秒給カウンター.py:359","pages/01_時は金なり｜秒給カウンター.py:632","pages/01_時は金なり｜秒給カウンター.py:652","pages/01_時は金なり｜秒給カウンター.py:663","pages/01_時は金なり｜秒給カウンター.py:674"]},
+          {"id":"timer-mini-exchange","title":"小窓へ同期し、操作の版を照合する","detail":"部分更新した時間や操作の状態版を表示に送る。小窓経由の命令は受け付ける版かを検証して、本体の操作へ渡す。","inputs":[["browser","開いた小窓の操作と版"],["timer-runtime","表示の元になる値と状態"]],"outputs":[["timer-control","適用を判断する命令・版"],["browser","小窓へ送る現在の計測状態"],["display","本体と小窓の表示"]],"refs":["pages/01_時は金なり｜秒給カウンター.py:452","pages/01_時は金なり｜秒給カウンター.py:504","pages/01_時は金なり｜秒給カウンター.py:632","pages/01_時は金なり｜秒給カウンター.py:636","prolog_ui/timer_miniwindow.py:1"]}
+        ],
+        "branches": [["小窓の命令に古い revision が付く","本体操作へ渡さない。現在の計測状態を保持する。"],["保存を押していない","経過時間や換算額はセッション候補として画面状態にとどまる。"]]
+      },
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "summary": "停止中の候補を分類、関連タスク・ノート、保存時の条件と結び付け、共通の操作単位として書く。",
+        "screens": ["01"],
+        "steps": [
+          {"id":"timer-commit-prepare","title":"保存候補・現在の参照先を確かめる","detail":"正味時間が正で、停止中の入力から計算する。タスクがある場合は、その所有日の計画を使う。採番時は現行・ごみ箱・予約IDを参照する。","inputs":[["user","停止中の保存候補を確定"],["timer-runtime","開始・終了、実時間、操作ID、タスクの所有日"],["day-plan","選んだ日付の計画と既存タスク"],["note","確定時に実在する関連ノート"],["session","同日に先行する記録と既存ID"],["session-id-reservation","今後再利用しないセッションID"],["session-trash","過去に使ったID"]],"outputs":[["display","条件・関連付けの確認結果"],["step:timer-commit-write","検証したセッションID、計算値、参照先、操作ID"]],"refs":["pages/01_時は金なり｜秒給カウンター.py:151","pages/01_時は金なり｜秒給カウンター.py:731","pages/01_時は金なり｜秒給カウンター.py:757","pages/01_時は金なり｜秒給カウンター.py:765","app_core/study_log_service.py:179"]},
+          {"id":"timer-commit-write","title":"セッションとタスク・ノートを確定する","detail":"操作IDで再送を照合する。ノート新規作成や関連タスクを選択したときは対応する逆参照も更新候補へ入れる。換算の設定と現在の入力条件をセッションに内包する。","inputs":[["task","対象タスクの所有日とID"],["note","関連ノートID・既存の逆参照"]],"outputs":[["operation","学習セッション追加の操作ID・確定状態"],["operation-document","関連ファイルの更新計画と修正前の状態"],["study-log-file","開始日に配置した日別ログ"],["session","ID・保存時刻・換算額・関連ID"],["session-condition","保存した条件"],["session-money-policy","保存時の換算規則"],["task","関連セッションIDと進行状況"],["note","必要に応じて追加・更新した逆参照"],["step:timer-commit-display","成功、処理済み、または競合結果"]],"refs":["pages/01_時は金なり｜秒給カウンター.py:747","pages/01_時は金なり｜秒給カウンター.py:763","pages/01_時は金なり｜秒給カウンター.py:774","pages/01_時は金なり｜秒給カウンター.py:784","data_utils.py:845","app_core/study_log_service.py:265","app_core/json_operations.py:207"]},
+          {"id":"timer-commit-display","title":"結果を返して日別表示を更新する","detail":"結果を通知し、保存が完了した場合は次の計測に向けて候補を片付け、日別時間と累計を更新する。","inputs":[["session","保存後の通常セッション"],["rough-row","現時点のざっくり時間"]],"outputs":[["study-day-total","更新後の今日の学習時間と累計用の値"],["display","保存先・完了通知、または残した候補とエラー"]],"refs":["pages/01_時は金なり｜秒給カウンター.py:791","pages/01_時は金なり｜秒給カウンター.py:801","pages/01_時は金なり｜秒給カウンター.py:819","pages/01_時は金なり｜秒給カウンター.py:827","pages/01_時は金なり｜秒給カウンター.py:104"]}
+        ],
+        "branches": [["同じ保存操作の再送","時間や関連ノートを重複して追加しない。"],["選択タスク・ノートを確認できない／保存に失敗","保存候補と理由を表示する。未完了操作は復旧導線を使える。"]]
+      },
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する",
+        "summary": "手動入力の日時から正味秒数を求め、金額計算設定を固定して通常ログに追記する。",
+        "screens": ["02"],
+        "steps": [
+          {"id":"manual-log-form","title":"日時・条件・分類を入力できるようにする","detail":"学習日と時刻、時給、分類・条件から候補を作る。入力上の学習時間は開始・終了の差から計算する。","inputs":[["user","学習日、開始・終了、時給、条件、メモ、分類"],["master-file","選べる分類"],["category-catalog","勉強カテゴリ"],["user-settings","換算と残業の設定"]],"outputs":[["display","入力値と結果・入力エラー"],["step:manual-log-commit","検証した日時・秒数・換算の規則"]],"refs":["pages/02_勉強ログ.py:194","pages/02_勉強ログ.py:202","pages/02_勉強ログ.py:424","pages/02_勉強ログ.py:453","pages/02_勉強ログ.py:472"]},
+          {"id":"manual-log-commit","title":"操作指紋を照合して新規記録を追記する","detail":"同じ入力の操作と仮採番IDを維持する。保存当日の先行記録を使い換算額を確定し、影響する同日内の後続記録は再計算する。","inputs":[["user","手動ログの登録"],["session","当日の先行・後続記録"],["session-id-reservation","採番時の予約済みID"]],"outputs":[["operation","手動追加の操作IDと状態"],["study-log-file","当日の勉強ログ"],["session","新しいセッションID、実時間、金額"],["session-condition","入力した条件"],["session-money-policy","採用した換算規則"],["display","追加済み・再送済みまたはエラー"]],"refs":["pages/02_勉強ログ.py:472","pages/02_勉強ログ.py:489","app_core/study_entry_service.py:17","app_core/study_log_service.py:219","app_core/study_log_service.py:265"]}
+        ],
+        "branches": [["終了が開始と同じか以前","入力の矛盾を知らせ、追加を行わない。"],["同じ操作が確定済み","元のセッション・日付・金額を維持する。"]]
+      },
+      {
+        "id": "study-session-edit",
+        "title": "保存済みセッションを修正し、必要なら日付を移す",
+        "summary": "セッションIDを変えずに日時・時間・分類・条件・金額の編集を確定する。",
+        "screens": ["02"],
+        "steps": [
+          {"id":"stored-session-edit-preview","title":"元データと編集値から差分を作る","detail":"IDで既存行を読み、入力時のファイル版を固定する。開始日が変わる場合は移動先の文書と重複ID、元と先の日の再計算を確認する。","inputs":[["user","選んだセッションと修正値"],["session","元の保存済み記録と設定"],["study-log-file","元日と移動先の文書版"],["master-file","変更内容に合う分類"]],"outputs":[["form-baseline","元セッションと文書版"],["display","修正・移動・金額変更のプレビュー"],["step:stored-session-edit-write","確認済みの差分、移動先、版"]],"refs":["app_core/study_log_editor_ui.py:210","app_core/study_log_editor_ui.py:296","app_core/study_log_editor_ui.py:360","app_core/study_log_editor.py:108","app_core/study_log_editor.py:300","app_core/study_log_editor.py:330"]},
+          {"id":"stored-session-edit-write","title":"対象の版を照合し、修正を確定する","detail":"影響箇所を編集用履歴へ記録してから書き込む。日付移動でもsession_idと関連先が別の記録へ付け替わらないよう、既存IDを予約する。","inputs":[["user","修正を確定"],["form-baseline","表示した時点の版"],["session-id-reservation","既存の予約集合"]],"outputs":[["study-edit","修正の操作IDと状態"],["study-edit-document","変更対象ファイルと修正前後"],["session-id-reservation","対象IDの追加予約"],["study-log-file","更新した元日・必要な場合の移動先"],["session","同じIDで確定した内容"],["display","編集完了または保持した入力と理由"]],"refs":["app_core/study_log_editor_ui.py:296","app_core/study_log_editor.py:658","app_core/study_log_editor.py:679","app_core/study_log_editor.py:683"]}
+        ],
+        "branches": [["元ログか移動先が他の操作で変わった","古い差分を適用せず、候補を取り直す。"],["ファイル更新に途中で失敗","直前の状態へ戻すか、復旧できる編集履歴を残す。"]]
+      },
+      {
+        "id": "study-session-trash",
+        "title": "勉強セッションのごみ箱・復元・中断時の復旧",
+        "summary": "記録本体と参照元を確認して削除し、再び必要になったとき安全に復元する。",
+        "screens": ["02"],
+        "steps": [
+          {"id":"session-trash-delete","title":"削除する記録と関係する逆参照を確認する","detail":"元のセッションを保存先の一覧から外す候補と、関連ノート・日別タスクに残るIDを除く候補を準備する。ごみ箱に元セッションと除いた参照の情報を保持する。","inputs":[["user","削除対象と確認"],["session","元セッションのIDと内容"],["note","ノートが保持する逆参照"],["task","日別タスクが保持する逆参照"]],"outputs":[["study-edit","削除操作の履歴"],["study-edit-document","変更前後の対象"],["session-trash","trash_id、元のセッション、戻せる参照情報"],["study-log-file","削除を反映した該当日のログ"],["note","参照を除いたノート"],["task","参照を除いた日別タスク"],["display","削除差分と確定結果"]],"refs":["app_core/study_log_editor.py:385","app_core/study_log_editor.py:397","app_core/study_log_editor.py:406","app_core/study_log_editor.py:412","app_core/study_log_editor.py:658","app_core/study_log_editor_ui.py:296"]},
+          {"id":"session-trash-restore","title":"ごみ箱と現存する参照先を比較して復元する","detail":"元IDを使い、現存するノート・タスクを照合して復元可能な情報を確認する。現在の別記録と重複する場合や曖昧な参照は明示する。","inputs":[["user","復元対象と適用の確認"],["session-trash","trash_id・元セッション・参照元の履歴"],["study-log-file","復元先と生存ID"],["note","現存する関連ノート"],["task","現存する関連タスク"]],"outputs":[["study-edit","復元の操作IDと履歴"],["study-edit-document","復元する対象の修正前後"],["session","復元された勉強記録"],["study-log-file","復元した保存先"],["note","安全に戻せた逆参照"],["task","安全に戻せた関連"],["session-trash","復元済みの項目を除いた状態"],["display","復元対象・確認しておく参照・復元結果"]],"refs":["app_core/study_log_editor.py:435","app_core/study_log_editor.py:486","app_core/study_log_editor.py:501","app_core/study_log_editor.py:658","app_core/study_log_editor_ui.py:420"]},
+          {"id":"session-edit-recover","title":"中断した勉強ログ編集を確認して取り消す","detail":"保存前の状態と、書き込み後の内容を付き合わせて、元の各文書へ安全に戻す。関係するファイルが別の操作で変わっている場合を区別する。","inputs":[["user","中断操作を選び、復旧を確認"],["study-edit","操作IDと状態"],["study-edit-document","対象の変更前後"],["study-log-file","影響を受けた現在のファイル"]],"outputs":[["study-edit","復旧後の状態"],["study-log-file","対象に応じて修正前へ戻したログ"],["display","復旧できた／入力確認が必要"]],"refs":["app_core/study_log_editor_ui.py:466","app_core/study_log_editor.py:544","app_core/study_log_editor.py:641","app_core/study_log_editor.py:709"]}
+        ],
+        "branches": [["対象のIDが現行記録と競合する","別セッションの上書きは行わず、どの記録が重複するか表示する。"],["関連先が削除済み・曖昧","解決できた関連だけを戻し、候補を確認してもらう。"]]
+      },
+      {
+        "id": "study-rough-create",
+        "title": "週まとめ・期間案からざっくり記録を確定する",
+        "summary": "学習日だけが分かる記録を日別の行にし、確認した行を専用のバッチへ保存する。",
+        "screens": ["02"],
+        "steps": [
+          {"id":"rough-create-compose","title":"週の入力または期間案を準備する","detail":"週まとめの行入力、前週からの入力候補、平均時間を期間へ配る候補を作る。既存の記録と科目候補を照合し、下書きに保存する。","inputs":[["user","週・期間、日別の内容や秒数・科目"],["rough-draft","保存済みの下書き"],["rough-row","既存行と前週の候補"],["session","重なりを確認する既存学習日"],["master-file","分類候補"]],"outputs":[["rough-draft","編集中の行と操作ID"],["display","既存の記録と重なる日、候補となる行"],["step:rough-create-review","確定前の正味時間・日付・分類候補"]],"refs":["app_core/rough_study_ui.py:296","app_core/rough_study_ui.py:326","app_core/rough_study_ui.py:580","app_core/rough_study_ui.py:608","app_core/rough_study_ui.py:713","app_core/rough_study_ui.py:737"]},
+          {"id":"rough-create-review","title":"確定する行を検証する","detail":"日付と入力行を確認し、時間または内容・分類がある行を採用する。時間が空欄の記録を区別し、秒数がある分を合計して表示する。","inputs":[["user","確定したい行・プレビューの要求"]],"outputs":[["display","対象日の行、時間が分からない行、見積時間"],["step:rough-create-apply","承認対象の行と保存操作ID"]],"refs":["app_core/rough_study_service.py:129","app_core/rough_study_service.py:171","app_core/rough_study_ui.py:467","app_core/rough_study_ui.py:558"]},
+          {"id":"rough-create-apply","title":"確認の一致を見て確定する","detail":"対象行を一括バッチにし、各行IDと保存操作の照合値を作る。週下書きの確認時点と合わない場合は現況を先に比較する。","inputs":[["user","確認後の保存操作"],["rough-draft","保存直前に確認した週の状態"],["rough-receipt","同じ操作の処理情報"]],"outputs":[["rough-file","一括記録と受領情報を更新"],["rough-batch","選択した入力方式・版・日付範囲"],["rough-row","日付と時間／内容の行"],["rough-receipt","操作ID・対象バッチと版"],["display","保存件数または候補の差し戻し"]],"refs":["app_core/rough_study_service.py:258","app_core/rough_study_service.py:269","app_core/rough_study_ui.py:512","app_core/rough_study_ui.py:541"]}
+        ],
+        "branches": [["同じ週の下書きに別編集がある","共通の元値・自分の入力・保存済み下書きを比較し、競合を確認する。"],["同じ確定操作が再送された","受領情報で照合し、行を重複して作成しない。"]]
+      },
+      {
+        "id": "study-rough-update",
+        "title": "ざっくり記録を一括編集・削除する",
+        "summary": "日別一覧から対象行へ進めるようにし、親バッチの版を照合して変更を確定する。",
+        "screens": ["02"],
+        "steps": [
+          {"id":"rough-update-open","title":"明細の所属バッチと対象行を開く","detail":"一覧の batch_id と record_id から対象を選ぶ。保存済みの行と下書きの版を使い、変更前後の差分を表示する。","inputs":[["user","選んだバッチまたは記録行"],["rough-batch","編集対象の版"],["rough-row","保存済みの行と record_id"],["rough-draft","編集途中の行と比較版"]],"outputs":[["rough-draft","編集値と比較した版"],["display","修正・削除対象のプレビュー"],["step:rough-update-apply","対象バッチ・版・承認した操作"]],"refs":["app_core/rough_study_ui.py:94","app_core/rough_study_ui.py:499","app_core/rough_study_ui.py:810","app_core/rough_study_ui.py:838","pages/02_勉強ログ.py:417"]},
+          {"id":"rough-update-apply","title":"修正したバッチまたは削除を確定する","detail":"同じバッチに属する行IDと版を照合する。編集ではバッチの版を更新し、削除では行とバッチを除いた操作の受領情報を残す。","inputs":[["user","上書きまたは一括削除を確認"],["rough-receipt","処理済み操作と指紋"]],"outputs":[["rough-batch","修正後の版、または削除反映"],["rough-row","追加・修正・除いた行"],["rough-receipt","保存／削除操作IDに対応する受領"],["rough-draft","保存後に片付けた作業中の下書き"],["display","確定結果またはもう一度選び直す案内"]],"refs":["app_core/rough_study_service.py:244","app_core/rough_study_service.py:258","app_core/rough_study_service.py:289","app_core/rough_study_service.py:306","app_core/rough_study_ui.py:838"]}
+        ],
+        "branches": [["比較時の版と最新のバッチの版が違う","上書きせず対象を読み直す。"],["同じ ID を持つ操作の内容が変わった","以前の受領情報を使って競合として扱う。"]]
+      }
+    ]
+  },
+  {
+    "id": "study-analysis",
+    "title": "学習の明細・可視化・統計演習",
+    "summary": "通常記録とざっくり記録を目的に応じて読み合わせ、集計・可視化・固定した演習問題を生成する。",
+    "flows": [
+      {
+        "id": "study-log-list-and-export",
+        "title": "勉強ログの明細・期間集計・CSV",
+        "summary": "期間と分類で通常セッションとざっくり明細を絞り、目的に応じて明細や集計表を作る。",
+        "screens": ["02"],
+        "steps": [
+          {"id":"study-list-assemble","title":"通常記録とざっくり行を照合する","detail":"日時のある通常記録と、学習日があるざっくり行を一覧にまとめ、分類・関係するノートやタスクの表示値を用意する。","inputs":[["user","絞り込む日付範囲・分類"],["study-log-file","元の勉強ログ群"],["session","開始時刻、秒数、分類、関連ID"],["rough-row","学習日、任意の秒数、batch_id と record_id"],["master-file","分類名"],["note","関連先のノート名"],["task","関連先のタスク名"]],"outputs":[["display","明細と関連リンク"],["step:study-list-summarize","絞込み後の学習日・秒数・分類・金額"]],"refs":["pages/02_勉強ログ.py:237","pages/02_勉強ログ.py:244","pages/02_勉強ログ.py:300","pages/02_勉強ログ.py:504","pages/02_勉強ログ.py:507"]},
+          {"id":"study-list-summarize","title":"時間・件数と換算額を集計する","detail":"時間を持つ記録を合計し、時間未記録の件数を別に扱う。換算額は通常セッションの値を使い、週別は月曜日を起点とする。","inputs":[["user","日別・週別・月別・分類の表示選択"]],"outputs":[["study-day-total","対象日の学習時間の集計値"],["display","週・月・分類別の集計と明細"],["step:study-list-download","画面の対象データと出力項目"]],"refs":["pages/02_勉強ログ.py:355","pages/02_勉強ログ.py:536","pages/02_勉強ログ.py:557","pages/02_勉強ログ.py:618","docs/current-specification.md:475"]},
+          {"id":"study-list-download","title":"必要な明細・集計をCSVへ出す","detail":"表示している明細または集計表をファイルとして取得する。明細には通常の時刻情報、ざっくり行の時間未記録などを反映する。","inputs":[["user","CSVのダウンロード選択"],["diary","全データ統合CSVの選択時に合わせる日記の行"]],"outputs":[["local-output","勉強ログ明細・表示集計のCSV"],["local-output","日記と勉強ログの全データ統合CSV（選択時）"]],"refs":["pages/02_勉強ログ.py:557","pages/02_勉強ログ.py:601","pages/02_勉強ログ.py:618","pages/02_勉強ログ.py:532","pages/02_勉強ログ.py:605","pages/02_勉強ログ.py:615"]}
+        ],
+        "branches": [["ざっくり行の時間が空欄","明細と時間未記録件数に残し、時間と換算額の合計に影響させない。"]]
+      },
+      {
+        "id": "study-dashboard-series",
+        "title": "可視化ダッシュボードの集計と描画",
+        "summary": "開始日時を持つ通常記録と日付指定のざっくり記録を集め、グラフごとに必要な観測単位へ整形する。",
+        "screens": ["03"],
+        "steps": [
+          {"id":"dashboard-load-series","title":"日時と観測の種類をそろえる","detail":"通常記録から日付・時間帯・金額を変換し、ざっくり行には学習日を使う。日時を解釈できない通常記録は集計前に判別できるようにする。","inputs":[["user","表示の期間・絞り込み条件"],["study-log-file","日別のJSONログ"],["session","開始時刻・時間・金額・メモ"],["rough-row","学習日、秒数、メモ"],["user-settings","表示の設定"]],"outputs":[["display","読み込めない記録の情報"],["step:dashboard-compute","日時のある通常行、日付を持つざっくり行"]],"refs":["pages/03_可視化_ダッシュボード.py:118","pages/03_可視化_ダッシュボード.py:129","pages/03_可視化_ダッシュボード.py:143","pages/03_可視化_ダッシュボード.py:397"]},
+          {"id":"dashboard-compute","title":"暦日・曜日・時間帯・メモを集計する","detail":"日別系列は期間内で日付をそろえる。開始時刻が必要なヒートマップには通常記録を使い、時間があるメモの語を学習量と合わせて集計する。","inputs":[],"outputs":[["dashboard-series","日別・移動平均・時間帯・メモの派生値"],["study-day-total","日別時間に整形した合計"],["display","合計・曜日差、推移グラフ、ヒートマップ、メモの語"],["step:dashboard-download","CSVに対応する日別系列"]],"refs":["pages/03_可視化_ダッシュボード.py:183","pages/03_可視化_ダッシュボード.py:195","pages/03_可視化_ダッシュボード.py:336","pages/03_可視化_ダッシュボード.py:440","pages/03_可視化_ダッシュボード.py:574","pages/03_可視化_ダッシュボード.py:661","app_core/daily_analysis_service.py:9"]},
+          {"id":"dashboard-download","title":"日別サマリをダウンロードする","detail":"表示を生成した集計値を用い、日別CSVに変換して利用者に渡す。","inputs":[["user","日別サマリCSVの選択"]],"outputs":[["local-output","visualization_daily_summary.csv"]],"refs":["pages/03_可視化_ダッシュボード.py:167","pages/03_可視化_ダッシュボード.py:682"]}
+        ],
+        "branches": [["ざっくり行に記録時間がある","日合計へ加算する。時刻や換算額のグラフは通常セッションから作る。"],["選択した期間内に無記録の日がある","カレンダー上の系列に埋める日を表現し、実際の学習日数の定義も区別する。"]]
+      },
+      {
+        "id": "study-learning-visualizer",
+        "title": "学習蓄積の分類別・日別表示と可視化",
+        "summary": "保存した記録から、分類ごとの成長、稼働日、インプット／アウトプットを組み立てる。",
+        "screens": ["11"],
+        "steps": [
+          {"id":"learning-visual-filter","title":"記録と分類の候補をまとめて取得する","detail":"学習記録、計画、ノート・復習の見たい関係、表示したい期間の条件をそろえる。","inputs":[["user","範囲、選んだ分類や表示指標"],["session","時刻と分類付きのセッション"],["rough-row","日別のざっくり記録"],["day-plan","日付ごとの目標"],["note","関連ノートと逆参照"],["master-file","4段の分類と名称"],["category-catalog","登録区分と旧名称"]],"outputs":[["step:learning-visual-compute","選択された観測と名称、関連候補"]],"refs":["pages/11_学習蓄積ビジュアライザー.py:574","pages/11_学習蓄積ビジュアライザー.py:579","pages/11_学習蓄積ビジュアライザー.py:583","pages/11_学習蓄積ビジュアライザー.py:585","app_core/analytics_service.py:166","app_core/analytics_service.py:223"]},
+          {"id":"learning-visual-compute","title":"学習量の推移と分類の表示構造を生成する","detail":"日別データから科目別の成長や継続率、月の学習の偏りを計算する。ノート等をグラフへ結び、分類の内部IDの組から描画するノードのキーを生成する。","inputs":[],"outputs":[["learning-view","分類別、日別、単元別の描画用データ"],["display","成長グラフ、継続指標、分類の可視化・関連ノート"],["step:learning-visual-csv","日別・分類別の選んだ単位のデータ"]],"refs":["pages/11_学習蓄積ビジュアライザー.py:156","pages/11_学習蓄積ビジュアライザー.py:441","pages/11_学習蓄積ビジュアライザー.py:483","pages/11_学習蓄積ビジュアライザー.py:579","pages/11_学習蓄積ビジュアライザー.py:649","app_core/learning_visual_service.py:37","app_core/learning_visual_service.py:210"]},
+          {"id":"learning-visual-csv","title":"集計した単位のデータをCSVにする","detail":"画面の表単位に合わせて日付表記を揃え、出力選択に応じてローカルで受け取れるCSVにする。","inputs":[["user","表示集計のCSVをダウンロード"]],"outputs":[["local-output","選んだ粒度の学習蓄積CSV"]],"refs":["pages/11_学習蓄積ビジュアライザー.py:85","pages/11_学習蓄積ビジュアライザー.py:112","pages/11_学習蓄積ビジュアライザー.py:677","pages/11_学習蓄積ビジュアライザー.py:680"]}
+        ],
+        "branches": [["分類や参照が未設定","表示用の未設定ラベルや解決した関連を用いる。元の分類値は維持する。"]]
+      },
+      {
+        "id": "study-statistics-generate",
+        "title": "統計演習の出題可能範囲と出題",
+        "summary": "学習期間・出題タイプ・データ種別を選び、検定などに必要なデータが足りる問題を組み立てる。",
+        "screens": ["05"],
+        "steps": [
+          {"id":"statistics-source-choose","title":"データ種別・テンプレートを絞る","detail":"実ログ、補助用の架空データ、両方から出題する選択を反映し、分野とテンプレート候補を整える。実ログ対象の場合は日別データとセッションを取得する。","inputs":[["user","期間・分野・出題タイプ・実ログ／架空"],["stat-template","出題条件とテンプレート"],["session","実ログのセッション観測"],["condition-day-features","実ログの日別特徴量"],["category-catalog","実ログのカテゴリ名照合"]],"outputs":[["display","利用可能な問題タイプと不足する観測"],["step:statistics-problem-freeze","利用可能な候補と観測"]],"refs":["pages/05_高度AI分析.py:105","pages/05_高度AI分析.py:146","pages/05_高度AI分析.py:461","app_core/statistics_practice_service.py:131","app_core/statistics_practice_service.py:1248","app_core/statistics_practice_service.py:1308"]},
+          {"id":"statistics-problem-freeze","title":"候補から固定した問題を組み立てる","detail":"苦手優先の指定がある場合はテンプレート別の履歴を重み付けへ使う。確定した観測、乱数、採点規約等から問題IDを作り、出題内容を固定する。","inputs":[["user","無作為／苦手優先またはタイプ指定"],["stat-attempt","苦手優先のための型別の既存解答"]],"outputs":[["stat-problem","現在の画面に固定したデータ・問題ID・出典情報"],["stat-answer-part","設問キーと採点条件"],["display","出題、表示データ、注意・補助ヒント"]],"refs":["app_core/statistics_practice_service.py:1116","app_core/statistics_practice_service.py:1127","app_core/statistics_practice_service.py:1154","app_core/statistics_practice_service.py:1204","app_core/statistics_practice_service.py:1276","pages/05_高度AI分析.py:514"]}
+        ],
+        "branches": [["必要な件数・変動が足りない","そのデータから作れる問題に制限し、候補がない場合は範囲の不足を表示する。"],["架空データだけを選択","補助用テンプレートから問題を作り、元の学習ログを出題素材にしない。"]]
+      },
+      {
+        "id": "study-statistics-grade-history",
+        "title": "設問を採点して日別履歴へ保存する",
+        "summary": "当時の問題と設問キーに対して入力を採点し、復習や苦手分野の選択に使えるよう履歴を残す。",
+        "screens": ["05"],
+        "steps": [
+          {"id":"statistics-score","title":"固定した設問と入力を照合する","detail":"問題の各設問キーに対応する回答を受け取り、規約に従って数値の丸めや選択の一致を判定する。","inputs":[["user","設問別の回答と採点の選択"],["stat-problem","問題IDと当時の観測・採点規約"],["stat-answer-part","設問キー・正答・配点"]],"outputs":[["stat-grade-part","各設問の採点結果"],["step:statistics-save","固定問題・入力回答・採点結果"]],"refs":["pages/05_高度AI分析.py:268","pages/05_高度AI分析.py:317","app_core/statistics_practice_service.py:1426","app_core/statistics_practice_service.py:1483"]},
+          {"id":"statistics-save","title":"解答と固定問題を一緒に追記する","detail":"保存前に採点結果の整合を再確認し、解答日を所有日とするファイルに新しい解答IDを追加する。入力、結果、元の問題スナップショットを同じ履歴行に持つ。","inputs":[["stat-practice-day","当日の既存解答履歴"]],"outputs":[["stat-attempt","解答ID・問題ID・回答・採点"],["stat-practice-day","追記した日別履歴"],["stat-problem","保存した当時の問題スナップショット"],["display","採点の点数、解説、保存結果"]],"refs":["pages/05_高度AI分析.py:317","pages/05_高度AI分析.py:329","app_core/statistics_practice_service.py:1510","app_core/statistics_practice_service.py:1544","app_core/statistics_practice_service.py:1560","app_core/statistics_practice_service.py:1587"]},
+          {"id":"statistics-history","title":"採点履歴と当時の問題を開く","detail":"期間やテンプレートに対応する履歴を読み、選んだ解答内の問題データを表示する。苦手モードの選定では同じ履歴をタイプ別に集計する。","inputs":[["user","履歴の対象・解答ID"],["stat-attempt","過去の解答ID・タイプ・採点結果"],["stat-problem","過去の履歴行に内包した観測と問題"],["stat-template","現在の問題タイプと履歴の照合に使う定義"]],"outputs":[["display","履歴・成績・選んだ問題の当時の表示"]],"refs":["pages/05_高度AI分析.py:553","pages/05_高度AI分析.py:612","pages/05_高度AI分析.py:623","app_core/statistics_practice_service.py:1204","app_core/statistics_practice_service.py:1605"]}
+        ],
+        "branches": [["採点後に問題や回答と合わない値が渡された","追記せず当時の問題に対して再採点する。"],["過去の問題を開く","その解答に保存したデータ・観測値を使い、現在の学習ログから問題を作り直さない。"]]
+      }
+    ]
+  },
+  {
+    "id": "study-maintenance",
+    "title": "分類・教材情報・旧版ログの移行",
+    "summary": "共通分類を保ち、教材資料を更新し、診断済みの旧記録だけを現行ログに追加する。",
+    "flows": [
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示",
+        "summary": "マスタから選択候補と管理一覧を作る。科目はプロジェクト内、教材は科目内で名前順にし、既存の分類IDで参照・選択する。",
+        "screens": ["09","19","01","02","11","10","04","15","07","08"],
+        "steps": [
+          {"id":"get-candidates","title":"マスタと表示する範囲を取得する","detail":"マスタ一覧では全項目を取得する。通常の候補画面では有効状態と所属条件を使って、その場で利用できる範囲を絞る。","inputs":[["user","画面・選んだプロジェクトや科目"],["master-file","既存の分類配列"],["subject","科目の所属と有効状態"],["material","教材の所属と有効状態"]],"outputs":[["step:order-candidates","対象範囲の候補または管理一覧の行"]],"refs":["app_core/master_snapshot.py:30","app_core/master_snapshot.py:37","app_core/master_edit_service.py:18","pages/02_勉強ログ.py:110","pages/10_マスタ管理.py:103"]},
+          {"id":"order-candidates","title":"所属別に名前を比較して並べる","detail":"プロジェクトの順序を基準に、科目はプロジェクト内、教材は科目内で名前順にする。比較では全角・半角の違いなどを正規化し、数字列は数の大きさで扱う。","inputs":[["step:get-candidates","所属と名前を持つ行"]],"outputs":[["classification-display-options","並べ替えた表示候補・一覧行"],["step:present-candidates","IDを持つ表示用の並び"]],"refs":["data_utils.py:220","data_utils.py:232","data_utils.py:269","app_core/master_snapshot.py:30"]},
+          {"id":"present-candidates","title":"表示と選択を既存IDに結び付ける","detail":"表示対象と編集対象を既存IDで解決する。現在のIDが候補にある場合は再表示で使い続ける。マスタや履歴への書き込みは、それぞれの保存操作で行う。","inputs":[["step:order-candidates","表示順を付けた候補"],["user","編集対象または現在の選択ID"]],"outputs":[["display","並べ替えた候補・マスタ一覧と選択状態"]],"refs":["app_core/study_log_editor_ui.py:155","pages/10_マスタ管理.py:152","pages/10_マスタ管理.py:169","app_core/roadmap_ui.py:69","app_core/roadmap_import_ui.py:135"]}
+        ],
+        "branches": [["科目と教材を管理一覧で表示","無効項目も同じ順序の中で確認できる。"],["通常の選択欄で表示","有効かつ所属に合う候補を使う。旧値が必要な編集画面は既存の保持規則を使う。"],["表示順だけを更新","候補の並びを変更し、マスタと既存ログのID・所属は保持する。"]]
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "summary": "分類マスタの所属IDと、別のカタログが管理する勉強カテゴリ名を、それぞれの形式で保存する。",
+        "screens": ["10","01","02","09"],
+        "steps": [
+          {"id":"study-master-select","title":"分類を表示して対象を選ぶ","detail":"プロジェクト・科目・教材・単元・タグの候補を出す。既存レコードの所属と最新の選択肢を対応させ、無効・未登録の元の値を確認できるようにする。","inputs":[["user","対象タブと編集対象"],["master-file","現行の分類とファイル版"],["project","上位分類"],["subject","科目"],["material","教材"],["unit","単元と親単元"],["tag","タグマスタの項目"],["classification-display-options","描画時に並べた科目・教材の候補"]],"outputs":[["display","現在の値、選択候補、所属情報"],["step:study-master-save","選んだ種類・対象ID・編集前の所属"]],"refs":["pages/10_マスタ管理.py:28","pages/10_マスタ管理.py:49","pages/10_マスタ管理.py:73","app_core/master_edit_service.py:18"]},
+          {"id":"study-master-save","title":"分類ID・所属を照合して登録する","detail":"未登録や無効な所属への変更、親単元の循環を確認する。保存のための再取得で最新の候補との整合をとり、対象IDで追加・更新する。","inputs":[["user","名称・所属・有効状態を保存"],["master-file","保存時点の分類の値"]],"outputs":[["master-file","更新した分類の配列"],["project","選んだ場合のプロジェクト変更"],["subject","選んだ場合の科目変更"],["material","選んだ場合の教材変更"],["unit","選んだ場合の単元変更"],["tag","選んだ場合のタグ変更"],["display","保存済み内容または所属の確認"]],"refs":["pages/10_マスタ管理.py:49","pages/10_マスタ管理.py:73","app_core/master_edit_service.py:45","app_core/master_edit_service.py:65"],"when":"分類マスタのタブで保存した場合"},
+          {"id":"study-category-save","title":"勉強カテゴリ名と旧名称を保存する","detail":"名前・旧名称全体の重複を検査し、改名では category_id を維持して以前の名前を別名に残す。記録が持つ名称は読込時に解決する。","inputs":[["user","カテゴリの新規追加・改名・有効状態の変更"],["category-catalog","カテゴリ名、旧名称、現在の版"],["form-baseline","表示時のカテゴリ文書版"]],"outputs":[["operation","カテゴリ保存の操作"],["category-catalog","更新した設定文書"],["category","識別子・現名称・旧名・有効状態"],["display","新しい名称・重複確認結果"]],"refs":["pages/10_マスタ管理.py:258","app_core/study_category_ui.py:56","app_core/study_category_ui.py:78","app_core/study_category_service.py:113","app_core/study_category_service.py:138"],"when":"勉強カテゴリのタブで保存した場合"},
+          {"id":"study-classification-quick-add","title":"記録画面から不足する分類を追加する","detail":"計測、勉強ログ、日別計画で必要になった分類だけを追加できる。名称と所属の同じ項目の重複を確認し、追加後は登録済みの選択肢を更新する。","inputs":[["user","未登録の分類名・所属の入力"],["master-file","現在の分類と所属"],["category-catalog","現在の名称と登録版"]],"outputs":[["master-file","簡易追加したプロジェクト・科目・教材・単元"],["category-catalog","簡易追加した勉強カテゴリ"],["display","追加した分類の選択肢と反映結果"]],"refs":["pages/01_時は金なり｜秒給カウンター.py:595","pages/02_勉強ログ.py:539","pages/09_今日の学習プラン.py:642","master_ui.py:33","master_ui.py:87","master_ui.py:189","app_core/study_category_ui.py:28"],"when":"01・02・09の簡易追加欄を開いた場合"}
+        ],
+        "branches": [["未登録・無効な分類が履歴に残る","既存値は表示用に保持し、新規に所属を選ぶときは有効で一致する候補に限る。"],["カテゴリ名または旧名称が重複","台帳のカテゴリ名を変更せず、確認を求める。"]]
+      },
+      {
+        "id": "study-material-context",
+        "title": "教材の資料リンクと「次はここから」を更新する",
+        "summary": "教材IDを起点に資料リンクと再開時の情報を読み書きする。",
+        "screens": ["10"],
+        "steps": [
+          {"id":"material-context-open","title":"教材と編集時点の引き継ぎ情報を読む","detail":"教材IDと上位分類から表示名を作り、資料リンクと再開メモを現在の版から取り出す。","inputs":[["user","対象教材を選ぶ"],["material","選んだ教材IDと所属"],["master-file","現行の教材・科目の候補"],["learning-context","教材ごとのメモと元の版"],["learning-resource","登録済みの資料リンクID・名称・URL"]],"outputs":[["form-baseline","引き継ぎ文書と分類文書の表示時点の版"],["display","既存資料・再開メモ・編集欄"],["step:material-context-save","教材IDと編集時点の版"]],"refs":["pages/10_マスタ管理.py:255","app_core/learning_context_ui.py:21","app_core/learning_context_ui.py:117","app_core/learning_context_service.py:169"]},
+          {"id":"material-context-save","title":"追加・変更・削除の確定を照合する","detail":"教材に属する既存リンクIDを保ち、新しいリンクだけにIDを発行する。リンク削除と文章の消去を選んだ場合は確認を行う。","inputs":[["user","資料リンク・次の作業・削除等の確認"],["form-baseline","教材と引き継ぎの比較対象の版"],["learning-resource","同じ教材に属する既存リンクID"]],"outputs":[["learning-context","更新した教材ID単位の引き継ぎ"],["learning-resource","保存したリンクの情報と識別子"],["display","保存結果・版の差異や入力の案内"]],"refs":["app_core/learning_context_ui.py:214","app_core/learning_context_ui.py:223","app_core/learning_context_ui.py:231","app_core/learning_context_service.py:181","app_core/learning_context_service.py:198"]}
+        ],
+        "branches": [["教材の削除や編集中の版更新","保存を保留し、入力を保った状態で対象を再確認する。"],["資料リンク削除・再開メモの消去を未確認","既存情報を保持する。"]]
+      },
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "summary": "入力CSVと保管済み記録を照合し、選んだ行だけを履歴付きで通常の勉強ログに追加する。",
+        "screens": ["94"],
+        "steps": [
+          {"id":"legacy-import-diagnose","title":"旧セッション・日別集計CSVを診断する","detail":"時刻・秒数・元の金額を変換し、明細内容の指紋を算出する。任意の日次集計CSVと日別の時間、件数、金額が一致するか確認する。","inputs":[["local-input","旧セッションCSV、任意の日次集計CSV"],["user","診断を実行"]],"outputs":[["legacy-csv-row","元行・開始終了・実時間・分類・指紋"],["legacy-daily-summary-row","旧日次集計の照合結果"],["display","読み取り・重複・整合性の診断"],["local-output","診断CSV（選択した場合）"],["step:legacy-import-preview","サービスが変換できた行と診断"]],"refs":["pages/94_旧版ログ移行.py:6","app_core/legacy_study_csv.py:216","app_core/legacy_study_csv.py:276","app_core/legacy_study_csv.py:333","app_core/legacy_study_import_ui.py:126","app_core/legacy_study_import_ui.py:189"]},
+          {"id":"legacy-import-preview","title":"入力行を選別して既存ログや台帳と照合する","detail":"旧カテゴリに対する分類先を選ぶ。元CSV内の同内容、既存ファイル・ごみ箱・取込履歴の同じ指紋を判別し、選べる行と候補を表示する。","inputs":[["user","旧分類の対応先・対象行と要確認行の選択"],["master-file","移行先の分類ID"],["session","同じ時間帯・内容の現行記録"],["session-trash","削除済み記録の来歴"],["legacy-import-record","過去の取り込み行指紋"],["session-id-reservation","予約済みのセッションID"]],"outputs":[["legacy-topic-mapping","旧分類名から分類IDへの候補"],["display","反映見込み、重複、確認対象"],["local-output","診断・変換候補CSV（選択した場合）"],["step:legacy-import-commit","確認対象行・候補の版・操作IDと指紋"]],"refs":["app_core/legacy_study_import.py:227","app_core/legacy_study_import.py:293","app_core/legacy_study_import.py:330","app_core/legacy_study_import.py:427","app_core/legacy_study_import_ui.py:194","app_core/legacy_study_import_ui.py:258"]},
+          {"id":"legacy-import-commit","title":"確認した明細を現行形式として追加する","detail":"対象の版と元CSVの指紋を照合して、旧金額と出所を保持したセッション、確定操作・明細別の取込台帳、予約IDを同じ操作で保存する。","inputs":[["user","バックアップと反映の確定"],["legacy-import-batch","再送時に照合する記録"],["study-log-file","書き込む日次ファイルの現在の値"]],"outputs":[["operation","旧版ログ移行の確定操作"],["operation-document","取込先の変更前後"],["study-log-file","選択行を追記した日別ファイル"],["session","現在の記録IDを持つ変換行"],["legacy-session-origin","新しいセッションに組み込んだ元CSV来歴"],["legacy-import-batch","確定操作、採用明細と入力ファイルの指紋"],["legacy-import-record","元明細の指紋、行番号、session_id"],["session-id-reservation","確定した取込済みIDの予約"],["display","反映した件数、対象外・要再確認の通知"]],"refs":["app_core/legacy_study_import_ui.py:274","app_core/legacy_study_import.py:452","app_core/legacy_study_import.py:465","app_core/legacy_study_import.py:488","app_core/legacy_study_import.py:506"]}
+        ],
+        "branches": [["同じ内容の旧記録が既に台帳にある","同じ行を重複追加しない。元のセッションが削除済みでも台帳は有効。"],["日次集計と明細が矛盾する／対象ファイルが変化","競合や診断を示し、確定前のログを保つ。"]]
+      }
+    ]
+  }
+]

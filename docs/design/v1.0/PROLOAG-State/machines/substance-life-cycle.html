@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成分の有効化・アーカイブと版 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>成分の有効化・アーカイブと版</h1><p>成分はIDを保ったまま表示可否を変え、過去の摂取が保持するモデル値と設定の新しい版を区別する。</p><span class="count-line">4 状態 · 7 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>settings/substance_profiles.json の is_active と model_revision、摂取行の model_snapshot</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-98">ユーザー設定</a><a href="../screens.html#screen-18">服薬ログ</a><a href="../screens.html#screen-16">成分リズム・コンディション分析</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="new">成分を新規入力</option><option value="active">追加できる成分</option><option value="archived">アーカイブ</option><option value="error">設定保存のエラー</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="成分の有効化・アーカイブと版の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="new" data-to="active" data-types="user"
+      aria-label="01 成分を追加" class="graph-edge normal"><title>01 成分を追加</title>
+      <path class="hit" d="M 209 272 Q 357.49999999999994 195 496.3571428571428 123"/><path class="curve" d="M 209 272 Q 357.49999999999994 195 496.3571428571428 123" marker-end="url(#arrow-normal)"/>
+      <rect x="330.08928571428567" y="186.25" width="50" height="20" rx="6"/><text class="edge-num" x="355.08928571428567" y="200.25">01</text></a><a href="#t-02" data-graph-edge data-from="active" data-to="archived" data-types="user"
+      aria-label="02 設定で非表示にする" class="graph-edge normal"><title>02 設定で非表示にする</title>
+      <path class="hit" d="M 597.339062074811 118 Q 745.00794775071 228.7346721950593 869.5 269.06325144119467"/><path class="curve" d="M 597.339062074811 118 Q 745.00794775071 228.7346721950593 869.5 269.06325144119467" marker-end="url(#arrow-normal)"/>
+      <rect x="714.2137393940577" y="201.13314895782833" width="50" height="20" rx="6"/><text class="edge-num" x="739.2137393940577" y="215.13314895782833">02</text></a><a href="#t-03" data-graph-edge data-from="archived" data-to="active" data-types="user"
+      aria-label="03 設定で再表示" class="graph-edge normal"><title>03 設定で再表示</title>
+      <path class="hit" d="M 927.6609379251889 271.99999999999994 Q 779.99205224929 161.26532780494065 655.4999999999999 120.93674855880523"/><path class="curve" d="M 927.6609379251889 271.99999999999994 Q 779.99205224929 161.26532780494065 655.4999999999999 120.93674855880523" marker-end="url(#arrow-normal)"/>
+      <rect x="760.7862606059423" y="168.86685104217162" width="50" height="20" rx="6"/><text class="edge-num" x="785.7862606059423" y="182.86685104217162">03</text></a><a href="#t-04" data-graph-edge data-from="active" data-to="active" data-types="user"
+      aria-label="04 設定を変更" class="graph-edge normal"><title>04 設定を変更</title>
+      <path class="hit" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62"/><path class="curve" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62" marker-end="url(#arrow-normal)"/>
+      <rect x="534.9999999999999" y="3" width="50" height="20" rx="6"/><text class="edge-num" x="559.9999999999999" y="17">04</text></a><a href="#t-05" data-graph-edge data-from="archived" data-to="archived" data-types="blocked"
+      aria-label="05 新規摂取を拒否" class="graph-edge blocked"><title>05 新規摂取を拒否</title>
+      <path class="hit" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994"/><path class="curve" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994" marker-end="url(#arrow-blocked)"/>
+      <rect x="940" y="212.99999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="965" y="226.99999999999994">05</text></a><a href="#t-06" data-graph-edge data-from="active" data-to="error" data-types="blocked"
+      aria-label="06 設定の確定を拒否" class="graph-edge blocked"><title>06 設定の確定を拒否</title>
+      <path class="hit" d="M 559.9999999999999 118 Q 560 300 560.0000000000001 477"/><path class="curve" d="M 559.9999999999999 118 Q 560 300 560.0000000000001 477" marker-end="url(#arrow-blocked)"/>
+      <rect x="535" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="560" y="302.75">06</text></a><a href="#t-07" data-graph-edge data-from="new" data-to="error" data-types="blocked"
+      aria-label="07 初回の保存が失敗" class="graph-edge blocked"><title>07 初回の保存が失敗</title>
+      <path class="hit" d="M 209 328 Q 357.50000000000006 405 496.35714285714295 477"/><path class="curve" d="M 209 328 Q 357.50000000000006 405 496.35714285714295 477" marker-end="url(#arrow-blocked)"/>
+      <rect x="330.0892857142858" y="393.75" width="50" height="20" rx="6"/><text class="edge-num" x="355.0892857142858" y="407.75">07</text></a></g><g class="graph-nodes"><a href="#s-new" data-graph-node data-state="new" class="graph-node g-session" aria-label="成分を新規入力 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">成分を新規入力</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-active" data-graph-node data-state="active" class="graph-node g-stored" aria-label="追加できる成分 保存値">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="88"><tspan x="559.9999999999999" dy="0">追加できる成分</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">保存値</text></a><a href="#s-archived" data-graph-node data-state="archived" class="graph-node g-stored" aria-label="アーカイブ 保存値">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">アーカイブ</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">保存値</text></a><a href="#s-error" data-graph-node data-state="error" class="graph-node g-session" aria-label="設定保存のエラー 画面・ブラウザー">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">設定保存のエラー</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="new" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 成分を追加<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-new">成分を新規入力</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">追加できる成分</a></td>
+      <td>名称とモデル条件が妥当</td><td>custom_ のIDを付け保存、モデル版1</td><td class="refs"><code>app_core/substance_service.py:305</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-profile-edit.html">成分プロファイルを作成・更新する</a></div></td></tr><tr id="t-02" data-transition data-from="active" data-to="archived" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 設定で非表示にする<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-active">追加できる成分</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-archived">アーカイブ</a></td>
+      <td>対象のIDで版・入力値が妥当</td><td>固定IDと既存履歴を保持し、追加受付を止める</td><td class="refs"><code>pages/98_ユーザー設定.py:324</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-profile-edit.html">成分プロファイルを作成・更新する</a></div></td></tr><tr id="t-03" data-transition data-from="archived" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 設定で再表示<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-archived">アーカイブ</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">追加できる成分</a></td>
+      <td>対象IDと保存版が妥当</td><td>同じ成分IDで再び新規追加を有効にする</td><td class="refs"><code>pages/98_ユーザー設定.py:308</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-profile-edit.html">成分プロファイルを作成・更新する</a></div></td></tr><tr id="t-04" data-transition data-from="active" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 設定を変更<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-active">追加できる成分</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">追加できる成分</a></td>
+      <td>同じIDの設定保存が成立</td><td>モデル係数変更時だけ model_revision を加算</td><td class="refs"><code>app_core/substance_service.py:253</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-profile-edit.html">成分プロファイルを作成・更新する</a></div></td></tr><tr id="t-05" data-transition data-from="archived" data-to="archived" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 新規摂取を拒否<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-archived">アーカイブ</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-archived">アーカイブ</a></td>
+      <td>is_active=false</td><td>現存する履歴を編集・削除できるが新規IDを付けられない</td><td class="refs"><code>app_core/substance_service.py:496</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-intake-entry.html">服薬ログで摂取を追加し、履歴を更新する</a></div></td></tr><tr id="t-06" data-transition data-from="active" data-to="error" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 設定の確定を拒否<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-active">追加できる成分</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-error">設定保存のエラー</a></td>
+      <td>競合・名称重複・モデル値不成立</td><td>既存設定と摂取時のモデルを維持</td><td class="refs"><code>app_core/substance_service.py:222</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-profile-edit.html">成分プロファイルを作成・更新する</a></div></td></tr><tr id="t-07" data-transition data-from="new" data-to="error" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 初回の保存が失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-new">成分を新規入力</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-error">設定保存のエラー</a></td>
+      <td>名称や値に不備</td><td>新規の成分は保存されない</td><td class="refs"><code>pages/98_ユーザー設定.py:378</code><div class="chips"><a href="../../PROLOAG-DFD/flows/substance-profile-edit.html">成分プロファイルを作成・更新する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-new" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>new</code></span></div><h3>成分を新規入力</h3><p>まだ保存された成分IDが無い。</p></article><article id="s-active" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>active</code></span></div><h3>追加できる成分</h3><p>is_active=true。入力の候補に載る。</p></article><article id="s-archived" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>archived</code></span></div><h3>アーカイブ</h3><p>is_active=false。既存の履歴の修正・削除はできる。</p></article><article id="s-error" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>error</code></span></div><h3>設定保存のエラー</h3><p>名前・係数・文書版の検証が成立せず入力が残る。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-substance-profile-file">成分設定文書</a> <span class="loc"><code>settings/substance_profiles.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-substance-profile">成分プロファイル</a> <span class="loc"><code>settings/substance_profiles.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-substance-profile-11">is_active</a><a href="../../PROLOAG-ER/dictionary.html#f-substance-profile-13">model_revision</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-substance-intake">時刻がある成分摂取</a> <span class="loc"><code>diary_entries/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-substance-model-snapshot">摂取行に残す推定モデル条件</a> <span class="loc"><code>diary_entries/YYYY/MM/YYYYMMDD.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/substance-profile-edit.html">成分プロファイルを作成・更新する</a></li><li><a href="../../PROLOAG-DFD/flows/substance-intake-entry.html">服薬ログで摂取を追加し、履歴を更新する</a></li><li><a href="../../PROLOAG-DFD/flows/substance-residual-view.html">摂取時のモデルで成分ごとの推定残存量を描く</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/substance-entry.html">摂取の追加・履歴の確定と競合</a><a href="../machines/substance-residual-chart.html">成分の推定残存量の表示</a><a href="../machines/form-edit-baseline.html">共通フォームの編集基準</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/98_ユーザー設定.py:308</code></li><li><code>pages/98_ユーザー設定.py:324</code></li><li><code>app_core/substance_service.py:235</code></li><li><code>app_core/substance_service.py:265</code></li><li><code>app_core/substance_service.py:337</code></li><li><code>pages/18_カフェイン記録.py:255</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

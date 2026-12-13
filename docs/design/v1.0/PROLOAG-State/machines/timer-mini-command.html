@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小窓コマンドの反映と再操作 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>小窓コマンドの反映と再操作</h1><p>操作命令の反映待ちを、本体の計測状態と同期の鮮度から分けて追う。</p><span class="count-line">4 状態 · 8 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>小窓 JS pending.sentAt と snapshot.controlRevision、本体 miniwindow_control_revision</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-01">秒給カウンター</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="ready">操作待受</option><option value="awaiting">反映待ち</option><option value="rejected">本体で無視</option><option value="send-failed">ブラウザー送信エラー</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="小窓コマンドの反映と再操作の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="ready" data-to="awaiting" data-types="user"
+      aria-label="01 一時停止／再開を送る" class="graph-edge normal"><title>01 一時停止／再開を送る</title>
+      <path class="hit" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123"/><path class="curve" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123" marker-end="url(#arrow-normal)"/>
+      <rect x="351.85294385157147" y="203.11733609752966" width="50" height="20" rx="6"/><text class="edge-num" x="376.85294385157147" y="217.11733609752966">01</text></a><a href="#t-02" data-graph-edge data-from="awaiting" data-to="ready" data-types="system time"
+      aria-label="02 新しい版が返る／03 約10秒後に再操作可能" class="graph-edge normal"><title>02 新しい版が返る／03 約10秒後に再操作可能</title>
+      <path class="hit" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267"/><path class="curve" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267" marker-end="url(#arrow-normal)"/>
+      <rect x="313.1470561484284" y="166.88266390247034" width="50" height="20" rx="6"/><text class="edge-num" x="338.1470561484284" y="180.88266390247034">02·03</text></a><a href="#t-04" data-graph-edge data-from="awaiting" data-to="awaiting" data-types="blocked"
+      aria-label="04 同じボタンを押す" class="graph-edge blocked"><title>04 同じボタンを押す</title>
+      <path class="hit" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62"/><path class="curve" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62" marker-end="url(#arrow-blocked)"/>
+      <rect x="534.9999999999999" y="3" width="50" height="20" rx="6"/><text class="edge-num" x="559.9999999999999" y="17">04</text></a><a href="#t-05" data-graph-edge data-from="awaiting" data-to="rejected" data-types="blocked"
+      aria-label="05 本体側で命令を照合" class="graph-edge blocked"><title>05 本体側で命令を照合</title>
+      <path class="hit" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994"/><path class="curve" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994" marker-end="url(#arrow-blocked)"/>
+      <rect x="735.0892857142857" y="183.74999999999997" width="50" height="20" rx="6"/><text class="edge-num" x="760.0892857142857" y="197.74999999999997">05</text></a><a href="#t-06" data-graph-edge data-from="rejected" data-to="ready" data-types="system"
+      aria-label="06 新しい状態または待機解除を表示" class="graph-edge normal"><title>06 新しい状態または待機解除を表示</title>
+      <path class="hit" d="M 874.5 299.99999999999994 Q 560 300 250.5 300"/><path class="curve" d="M 874.5 299.99999999999994 Q 560 300 250.5 300" marker-end="url(#arrow-normal)"/>
+      <rect x="536.25" y="290" width="50" height="20" rx="6"/><text class="edge-num" x="561.25" y="304">06</text></a><a href="#t-07" data-graph-edge data-from="awaiting" data-to="send-failed" data-types="system"
+      aria-label="07 ブラウザー発送時に例外" class="graph-edge normal"><title>07 ブラウザー発送時に例外</title>
+      <path class="hit" d="M 554.9333333333333 118 Q 522 300 554.0285714285715 477"/><path class="curve" d="M 554.9333333333333 118 Q 522 300 554.0285714285715 477" marker-end="url(#arrow-normal)"/>
+      <rect x="513.2404761904762" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="538.2404761904762" y="302.75">07</text></a><a href="#t-08" data-graph-edge data-from="send-failed" data-to="awaiting" data-types="user"
+      aria-label="08 接続を確認してもう一度押す" class="graph-edge normal"><title>08 接続を確認してもう一度押す</title>
+      <path class="hit" d="M 565.0666666666667 482 Q 598 300 565.9714285714285 123"/><path class="curve" d="M 565.0666666666667 482 Q 598 300 565.9714285714285 123" marker-end="url(#arrow-normal)"/>
+      <rect x="556.7595238095238" y="291.25" width="50" height="20" rx="6"/><text class="edge-num" x="581.7595238095238" y="305.25">08</text></a></g><g class="graph-nodes"><a href="#s-ready" data-graph-node data-state="ready" class="graph-node g-session" aria-label="操作待受 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">操作待受</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-awaiting" data-graph-node data-state="awaiting" class="graph-node g-session" aria-label="反映待ち 画面・ブラウザー">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="88"><tspan x="559.9999999999999" dy="0">反映待ち</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">画面・ブラウザー</text></a><a href="#s-rejected" data-graph-node data-state="rejected" class="graph-node g-process" aria-label="本体で無視 実行中">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">本体で無視</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">実行中</text></a><a href="#s-send-failed" data-graph-node data-state="send-failed" class="graph-node g-session" aria-label="ブラウザー送信エラー 画面・ブラウザー">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">ブラウザー送信エラー</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="ready" data-to="awaiting" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 一時停止／再開を送る<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-ready">操作待受</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-awaiting">反映待ち</a></td>
+      <td>鮮度、ボタン、現在状態の条件が合う</td><td>actionとcontrolRevisionを送りpendingを設置</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:138</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-02" data-transition data-from="awaiting" data-to="ready" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 新しい版が返る<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-awaiting">反映待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-ready">操作待受</a></td>
+      <td>controlRevisionが前の値と異なる</td><td>待機を解除し、現在の本体状態に合わせる</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:284</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-03" data-transition data-from="awaiting" data-to="ready" data-trigger="time">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 約10秒後に再操作可能<br><span class="trigger time">時刻・経過</span></th>
+      <td><a href="#s-awaiting">反映待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-ready">操作待受</a></td>
+      <td>heartbeatが新鮮、未反映の待ちが10000ms以上</td><td>待機を解除し手動の再操作を許す</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:115</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-04" data-transition data-from="awaiting" data-to="awaiting" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 同じボタンを押す<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-awaiting">反映待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-awaiting">反映待ち</a></td>
+      <td>反映待ちまたは同期が途切れている</td><td>重複送信しない</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:130</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-05" data-transition data-from="awaiting" data-to="rejected" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 本体側で命令を照合<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-awaiting">反映待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rejected">本体で無視</a></td>
+      <td>操作版の不一致・型エラー・対象状態が違う</td><td>本体の計測状態に操作を適用しない</td><td class="refs"><code>pages/01_時は金なり｜秒給カウンター.py:636</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-06" data-transition data-from="rejected" data-to="ready" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 新しい状態または待機解除を表示<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-rejected">本体で無視</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-ready">操作待受</a></td>
+      <td>最新の有効な状態では操作可能</td><td>小窓は最新の操作可否を使う</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:115</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-07" data-transition data-from="awaiting" data-to="send-failed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> ブラウザー発送時に例外<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-awaiting">反映待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-send-failed">ブラウザー送信エラー</a></td>
+      <td>送信が成立しない</td><td>pendingを解除し、同じ画面で案内</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:150</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-08" data-transition data-from="send-failed" data-to="awaiting" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 接続を確認してもう一度押す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-send-failed">ブラウザー送信エラー</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-awaiting">反映待ち</a></td>
+      <td>その時点で操作可能</td><td>現在版で命令を送り直す</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:138</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-ready" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>ready</code></span></div><h3>操作待受</h3><p>現在版が新鮮で、pauseまたはresumeを送れる。</p></article><article id="s-awaiting" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>awaiting</code></span></div><h3>反映待ち</h3><p>pending.sentAtがあり、同じ命令の重複送信を抑える。</p></article><article id="s-rejected" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>rejected</code></span></div><h3>本体で無視</h3><p>不正な型、版不一致、操作時点の計測状態が条件に合わない。</p></article><article id="s-send-failed" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>send-failed</code></span></div><h3>ブラウザー送信エラー</h3><p>待機を解除し、接続確認の案内を表示する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-timer-control">タイマー小窓との通信</a> <span class="loc"><code>ブラウザーDocument Picture-in-Picture／Streamlit状態</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-timer-runtime">計測中・未保存セッション</a> <span class="loc"><code>Streamlit session_state</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/timer-running.html">秒給カウンターの計測</a><a href="../machines/timer-candidate.html">未保存セッションと確定・破棄</a><a href="../machines/timer-mini-window.html">小窓を開く・閉じる</a><a href="../machines/timer-mini-heartbeat.html">小窓の同期・鮮度</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>prolog_ui/timer_miniwindow.py:115</code></li><li><code>prolog_ui/timer_miniwindow.py:138</code></li><li><code>prolog_ui/timer_miniwindow.py:284</code></li><li><code>pages/01_時は金なり｜秒給カウンター.py:636</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

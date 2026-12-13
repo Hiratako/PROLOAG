@@ -7,6 +7,7 @@ from typing import Any
 from data_utils import (
     build_master_name_lookup,
     load_master_data,
+    master_items_in_display_order,
     resolve_master_names_from_lookup,
 )
 
@@ -31,7 +32,10 @@ class MasterSnapshot:
         for key, value in filters.items():
             if value:
                 items = [item for item in items if item.get(key) == value]
-        return items
+        return master_items_in_display_order(self.data, collection, items)
+
+    def display_items(self, collection: str) -> list[dict[str, Any]]:
+        return master_items_in_display_order(self.data, collection)
 
     def names(self, record: dict[str, Any]) -> dict[str, str]:
         return resolve_master_names_from_lookup(record, self._names)

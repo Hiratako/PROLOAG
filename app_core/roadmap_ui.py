@@ -71,7 +71,7 @@ def _classification(master, current, prefix, disabled=False, project_only=False)
     keys = CLASS_KEYS[:1] if project_only else CLASS_KEYS
     for index, key in enumerate(keys):
         collection = key.removesuffix("_id") + "s"
-        records = master.data.get(collection, [])
+        records = master.display_items(collection)
         options = [
             "",
             *[

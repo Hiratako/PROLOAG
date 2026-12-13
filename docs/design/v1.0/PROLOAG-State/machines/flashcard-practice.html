@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カード出題と適応型復習への登録 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>カード出題と適応型復習への登録</h1><p>カード選択・解答開示は一時状態で、予定へ登録を確定したときだけ復習リマインダーに書く。</p><span class="count-line">5 状態 · 9 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>session_state.p07_current_card / p07_show_answer、flashcards.json、reminders.json</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-07">記憶フラッシュ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="empty">候補が無い</option><option value="question">問題を表示</option><option value="answer">解答を表示</option><option value="existing">有効な復習予定がある</option><option value="scheduled">新規の適応型復習</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="カード出題と適応型復習への登録の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="empty" data-to="question" data-types="system"
+      aria-label="01 候補が得られる" class="graph-edge normal"><title>01 候補が得られる</title>
+      <path class="hit" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776"/><path class="curve" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="289.9790318775798" y="206.8544346674659" width="50" height="20" rx="6"/><text class="edge-num" x="314.9790318775798" y="220.8544346674659">01</text></a><a href="#t-02" data-graph-edge data-from="question" data-to="answer" data-types="user"
+      aria-label="02 解答表示に切替" class="graph-edge normal"><title>02 解答表示に切替</title>
+      <path class="hit" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724"/><path class="curve" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724" marker-end="url(#arrow-normal)"/>
+      <rect x="629.5928622585088" y="154.08867116645206" width="50" height="20" rx="6"/><text class="edge-num" x="654.5928622585088" y="168.08867116645206">02</text></a><a href="#t-03" data-graph-edge data-from="answer" data-to="question" data-types="user system"
+      aria-label="03 閉じる・次へ進む／04 現在のカードが条件外になる" class="graph-edge normal"><title>03 閉じる・次へ進む／04 現在のカードが条件外になる</title>
+      <path class="hit" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411"/><path class="curve" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411" marker-end="url(#arrow-normal)"/>
+      <rect x="642.9071377414912" y="102.7545574301463" width="50" height="20" rx="6"/><text class="edge-num" x="667.9071377414912" y="116.7545574301463">03·04</text></a><a href="#t-05" data-graph-edge data-from="question" data-to="empty" data-types="system"
+      aria-label="05 候補が無くなる" class="graph-edge normal"><title>05 候補が無くなる</title>
+      <path class="hit" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267"/><path class="curve" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267" marker-end="url(#arrow-normal)"/>
+      <rect x="249.8690854005664" y="173.42369691055188" width="50" height="20" rx="6"/><text class="edge-num" x="274.8690854005664" y="187.42369691055188">05</text></a><a href="#t-06" data-graph-edge data-from="answer" data-to="existing" data-types="system"
+      aria-label="06 既存予定を検出" class="graph-edge normal"><title>06 既存予定を検出</title>
+      <path class="hit" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193"/><path class="curve" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="862.6518827218538" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218538" y="302.74999999999994">06</text></a><a href="#t-07" data-graph-edge data-from="answer" data-to="scheduled" data-types="user"
+      aria-label="07 適応型復習に登録" class="graph-edge normal"><title>07 適応型復習に登録</title>
+      <path class="hit" d="M 848.4185862095642 204.5650970185806 Q 661.25 338.14348272028144 481.08735959620185 466.72186842198226"/><path class="curve" d="M 848.4185862095642 204.5650970185806 Q 661.25 338.14348272028144 481.08735959620185 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="638.0014864514415" y="326.89348272028144" width="50" height="20" rx="6"/><text class="edge-num" x="663.0014864514415" y="340.89348272028144">07</text></a><a href="#t-08" data-graph-edge data-from="answer" data-to="answer" data-types="blocked"
+      aria-label="08 登録の保存失敗" class="graph-edge blocked"><title>08 登録の保存失敗</title>
+      <path class="hit" d="M 855.6518827218537 148.5650970185806 C 828.6518827218537 84.56509701858059 946.6518827218537 84.56509701858059 919.6518827218537 148.5650970185806"/><path class="curve" d="M 855.6518827218537 148.5650970185806 C 828.6518827218537 84.56509701858059 946.6518827218537 84.56509701858059 919.6518827218537 148.5650970185806" marker-end="url(#arrow-blocked)"/>
+      <rect x="862.6518827218537" y="89.56509701858059" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218537" y="103.56509701858059">08</text></a><a href="#t-09" data-graph-edge data-from="scheduled" data-to="existing" data-types="system"
+      aria-label="09 関連予定を再取得" class="graph-edge normal"><title>09 関連予定を再取得</title>
+      <path class="hit" d="M 525.3481172781464 484.4747108246825 Q 661.2500000000001 461.57838570170077 792.1518827218538 439.5244449763599"/><path class="curve" d="M 525.3481172781464 484.4747108246825 Q 661.2500000000001 461.57838570170077 792.1518827218538 439.5244449763599" marker-end="url(#arrow-normal)"/>
+      <rect x="635.0000000000001" y="451.788981801111" width="50" height="20" rx="6"/><text class="edge-num" x="660.0000000000001" y="465.788981801111">09</text></a></g><g class="graph-nodes"><a href="#s-empty" data-graph-node data-state="empty" class="graph-node g-derived" aria-label="候補が無い 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">候補が無い</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-question" data-graph-node data-state="question" class="graph-node g-session" aria-label="問題を表示 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">問題を表示</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-answer" data-graph-node data-state="answer" class="graph-node g-session" aria-label="解答を表示 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">解答を表示</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">画面・ブラウザー</text></a><a href="#s-existing" data-graph-node data-state="existing" class="graph-node g-derived" aria-label="有効な復習予定がある 派生判定">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">有効な復習予定がある</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">派生判定</text></a><a href="#s-scheduled" data-graph-node data-state="scheduled" class="graph-node g-stored" aria-label="新規の適応型復習 保存値">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">新規の適応型復習</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="empty" data-to="question" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 候補が得られる<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-empty">候補が無い</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-question">問題を表示</a></td>
+      <td>条件に一致するカードがある</td><td>要復習カードを重く抽選し選択、解答を閉じる</td><td class="refs"><code>pages/07_記憶フラッシュ.py:168</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-practice-link.html">カードを出題し、SM-2復習へ登録する</a></div></td></tr><tr id="t-02" data-transition data-from="question" data-to="answer" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 解答表示に切替<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-question">問題を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-answer">解答を表示</a></td>
+      <td>表示テストの対象カードがある</td><td>解答を開く</td><td class="refs"><code>pages/07_記憶フラッシュ.py:198</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-practice-link.html">カードを出題し、SM-2復習へ登録する</a></div></td></tr><tr id="t-03" data-transition data-from="answer" data-to="question" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 閉じる・次へ進む<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-answer">解答を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-question">問題を表示</a></td>
+      <td>現在のカードまたは次の候補がある</td><td>解答を閉じる。次へでは可能なら別カードを選ぶ</td><td class="refs"><code>pages/07_記憶フラッシュ.py:193</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-practice-link.html">カードを出題し、SM-2復習へ登録する</a></div></td></tr><tr id="t-04" data-transition data-from="answer" data-to="question" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 現在のカードが条件外になる<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-answer">解答を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-question">問題を表示</a></td>
+      <td>条件を変え候補に旧カードが残らない</td><td>新しい候補を選び解答を閉じる</td><td class="refs"><code>pages/07_記憶フラッシュ.py:168</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-practice-link.html">カードを出題し、SM-2復習へ登録する</a></div></td></tr><tr id="t-05" data-transition data-from="question" data-to="empty" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 候補が無くなる<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-question">問題を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-empty">候補が無い</a></td>
+      <td>条件に一致するカードが0件</td><td>登録・解答の表示を出さない</td><td class="refs"><code>pages/07_記憶フラッシュ.py:189</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-practice-link.html">カードを出題し、SM-2復習へ登録する</a></div></td></tr><tr id="t-06" data-transition data-from="answer" data-to="existing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 既存予定を検出<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-answer">解答を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-existing">有効な復習予定がある</a></td>
+      <td>同じカードからの未完了 active の予定あり</td><td>登録ボタンの代わりに既存の関連情報を出す</td><td class="refs"><code>pages/07_記憶フラッシュ.py:221</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-practice-link.html">カードを出題し、SM-2復習へ登録する</a></div></td></tr><tr id="t-07" data-transition data-from="answer" data-to="scheduled" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 適応型復習に登録<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-answer">解答を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-scheduled">新規の適応型復習</a></td>
+      <td>同じカードの有効な既存予定なし、登録を選択</td><td>source_card_id と元ノートを持つ予定・系列を保存</td><td class="refs"><code>pages/07_記憶フラッシュ.py:229</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-practice-link.html">カードを出題し、SM-2復習へ登録する</a></div></td></tr><tr id="t-08" data-transition data-from="answer" data-to="answer" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 登録の保存失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-answer">解答を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-answer">解答を表示</a></td>
+      <td>入力値または書込みに失敗</td><td>失敗を表示、予定を再描画へ進めない</td><td class="refs"><code>pages/07_記憶フラッシュ.py:254</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-practice-link.html">カードを出題し、SM-2復習へ登録する</a></div></td></tr><tr id="t-09" data-transition data-from="scheduled" data-to="existing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 関連予定を再取得<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-scheduled">新規の適応型復習</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-existing">有効な復習予定がある</a></td>
+      <td>確定後に再描画</td><td>新規予定を有効な既存予定として表示</td><td class="refs"><code>pages/07_記憶フラッシュ.py:257</code><div class="chips"><a href="../../PROLOAG-DFD/flows/flashcard-practice-link.html">カードを出題し、SM-2復習へ登録する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-empty" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>empty</code></span></div><h3>候補が無い</h3><p>条件で絞ったカードが0件。</p></article><article id="s-question" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>question</code></span></div><h3>問題を表示</h3><p>選んだ card_id と重複ID内の出現位置を保持、解答は閉じている。</p></article><article id="s-answer" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>answer</code></span></div><h3>解答を表示</h3><p>現在のカードを維持したまま解答を表示。</p></article><article id="s-existing" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>existing</code></span></div><h3>有効な復習予定がある</h3><p>選択中カードの予定が active かつ完了していない。</p></article><article id="s-scheduled" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>scheduled</code></span></div><h3>新規の適応型復習</h3><p>予定を新規保存し SM-2 の反復系列を設定した。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-card">記憶カード</a> <span class="loc"><code>flashcards.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-reminder">復習リマインダー</a> <span class="loc"><code>reminders.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-review-schedule">反復スケジュール</a> <span class="loc"><code>reminders.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/flashcard-practice-link.html">カードを出題し、SM-2復習へ登録する</a></li></ul></div></section>
+
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/07_記憶フラッシュ.py:158</code></li><li><code>pages/07_記憶フラッシュ.py:189</code></li><li><code>pages/07_記憶フラッシュ.py:221</code></li><li><code>pages/07_記憶フラッシュ.py:229</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

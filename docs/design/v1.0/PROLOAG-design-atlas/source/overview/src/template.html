@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="PROLOAGローカル版の画面とデータの流れをたどる全体図と詳細図。">
+<title>PROLOAG ローカル版の設計書</title>
+<style>/* OVERVIEW_CSS */
+/* DETAILS_CSS */</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="identity">
+    <div class="brand"><span>PROLOAG</span><span class="platform">Windows / Streamlit</span></div>
+    <h1>ローカル版の設計書</h1>
+  </div>
+  <div class="header-tools">
+    <div class="edition"><strong id="edition-count"></strong><span id="edition-date"></span></div>
+    <div class="search">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="5.9"/><path d="m15.3 15.3 4.2 4.2"/></svg>
+        <input id="search" type="search" placeholder="画面・保存先を検索" aria-label="画面・保存先を検索" aria-controls="search-results" aria-expanded="false" autocomplete="off">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <div class="search-results" id="search-results" hidden></div>
+    </div>
+    <button type="button" class="plain-button index-button" id="open-index">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      画面一覧
+    </button>
+  </div>
+</header>
+
+<nav class="document-bar" id="document-bar" aria-label="設計書の図"></nav>
+<nav class="route-bar" id="overview-routes" aria-label="図の経路">
+  <span class="route-caption">経路</span>
+  <div class="route-tabs" id="route-tabs"></div>
+  <button type="button" class="all-lines" id="all-lines" aria-pressed="false">全接続</button>
+</nav>
+
+<main class="workspace" id="overview-workspace" aria-label="PROLOAGの構成図">
+  <section class="canvas-shell" id="canvas-shell" aria-label="拡大・移動できる一枚の設計図">
+    <svg id="canvas" xmlns="http://www.w3.org/2000/svg" role="group" tabindex="0" aria-labelledby="canvas-title canvas-desc">
+      <title id="canvas-title">PROLOAG ローカル版の画面とデータの流れ</title>
+      <desc id="canvas-desc">PC内と外部を示す一枚の図です。箱を選択すると接続先が強調され、詳細を表示します。</desc>
+      <defs id="defs">
+        <pattern id="graph-paper" width="28" height="28" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.3" fill="#c8d3e2"/>
+        </pattern>
+      </defs>
+      <g id="world">
+        <g id="zones" aria-hidden="true"></g>
+        <g id="wires" aria-hidden="true"></g>
+        <g id="wire-labels" aria-hidden="true"></g>
+        <g id="boxes"></g>
+      </g>
+    </svg>
+
+    <div class="route-note" id="route-note" hidden>
+      <div class="route-note-copy">
+        <strong id="route-note-title"></strong>
+        <div id="route-note-summary"></div>
+      </div>
+      <div class="route-chain" id="route-chain" aria-label="経路の主な順番"></div>
+    </div>
+
+    <div class="map-controls" aria-label="拡大率と表示範囲">
+      <button type="button" id="zoom-out" title="縮小 (−)" aria-label="縮小">−</button>
+      <output id="zoom-label" aria-label="拡大率">100%</output>
+      <button type="button" id="zoom-in" title="拡大 (+)" aria-label="拡大">+</button>
+      <span class="control-divider" aria-hidden="true"></span>
+      <button type="button" id="fit" title="全体を表示 (0)">全体</button>
+    </div>
+
+    <div class="legend" aria-label="線種と図の操作">
+      <div class="legend-lines">
+        <span><i class="swatch write"></i>保存・生成</span>
+        <span><i class="swatch read"></i>読み取り</span>
+        <span><i class="swatch link"></i>参照・実行</span>
+        <span><i class="swatch manual"></i>手動操作・引き渡し</span>
+      </div>
+      <div class="legend-hint">詳細の「線」で一本をたどる <span>／</span> ホイール・ピンチで拡大 <span>／</span> ドラッグで移動</div>
+    </div>
+
+    <div class="navigator" id="navigator">
+      <svg id="minimap" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4760 2370" aria-label="地図内の位置。選択した場所へ移動" role="button" tabindex="0">
+        <g id="mini-zones"></g>
+        <rect id="mini-camera" x="0" y="0" width="4760" height="2370"></rect>
+      </svg>
+    </div>
+    <noscript>図を操作するには、ブラウザーでJavaScriptを有効にしてください。</noscript>
+  </section>
+
+  <aside id="inspector" class="inspector" aria-label="選択中の箱の詳細" hidden>
+    <div class="inspector-top">
+      <span id="detail-kicker" class="detail-kicker"></span>
+      <button type="button" id="close-detail" class="icon-button" aria-label="詳細を閉じる" title="閉じる (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="inspector-body" id="inspector-body">
+      <h2 id="detail-title"></h2>
+      <p id="detail-description"></p>
+      <div class="related-diagrams" id="related-diagrams" hidden></div>
+      <div id="detail-paths" class="path-box" hidden></div>
+      <div class="trace-status" id="trace-status" hidden>
+        <span id="trace-label"></span><button type="button" id="clear-trace">解除</button>
+      </div>
+      <div id="detail-relations"></div>
+      <div id="detail-refs" class="references"></div>
+    </div>
+  </aside>
+</main>
+<section class="document-workspace" id="document-workspace" aria-label="詳細図" hidden>
+  <header class="document-heading">
+    <div><h2 id="document-title"></h2><p id="document-description"></p></div>
+    <div class="document-actions" id="document-actions"></div>
+  </header>
+  <div class="document-body">
+    <section class="detail-stage" id="detail-stage" aria-label="拡大できる詳細図">
+      <svg id="detail-svg" xmlns="http://www.w3.org/2000/svg" role="group" tabindex="0" aria-label="詳細図"></svg>
+      <div class="map-controls detail-controls" aria-label="詳細図の拡大率">
+        <button type="button" id="detail-zoom-out" aria-label="詳細図を縮小">−</button>
+        <output id="detail-zoom-label" aria-label="詳細図の拡大率">100%</output>
+        <button type="button" id="detail-zoom-in" aria-label="詳細図を拡大">＋</button>
+        <span class="control-divider" aria-hidden="true"></span>
+        <button type="button" id="detail-fit">全体</button>
+      </div>
+      <div class="detail-legend" id="detail-legend"></div>
+    </section>
+    <aside class="document-inspector" id="document-inspector" aria-label="詳細図の選択内容" hidden>
+      <div class="inspector-top"><span id="document-detail-kind" class="detail-kicker"></span><button type="button" class="icon-button" id="close-document-detail" aria-label="選択内容を閉じる">×</button></div>
+      <div class="inspector-body" id="document-inspector-body"></div>
+    </aside>
+  </div>
+</section>
+
+<dialog id="index-dialog" aria-labelledby="index-title">
+  <div class="dialog-head">
+    <div>
+      <h2 id="index-title">画面一覧</h2>
+      <p>ホームと、サイドバー定義の全<span id="index-count"></span>画面。選ぶと図の該当箇所へ移動します。</p>
+    </div>
+    <form method="dialog">
+      <button class="icon-button" type="submit" aria-label="画面一覧を閉じる">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </form>
+  </div>
+  <div id="index-list" class="index-list"></div>
+</dialog>
+
+<div class="sr-only" id="announcement" aria-live="polite"></div>
+<script type="application/json" id="map-data">/* OVERVIEW_DATA */</script>
+<script type="application/json" id="detail-data">/* DETAIL_DATA */</script>
+<script>/* OVERVIEW_JS */</script>
+<script>/* DETAILS_JS */</script>
+</body>
+</html>

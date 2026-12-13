@@ -1,0 +1,5876 @@
+{
+  "byEntity": {
+    "roadmap-file": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理",
+        "area": "study-roadmap",
+        "read": [
+          "工程・節目・基準の状態"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-roadmap-shift",
+        "title": "ドラッグ・手入力で工程の日付を一括移動する",
+        "area": "study-roadmap",
+        "read": [
+          "表示元と最新の予定"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-roadmap-distribute",
+        "title": "工程の残り時間を日別タスクに配分する",
+        "area": "study-roadmap",
+        "read": [
+          "現在の工程と版"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "area": "study-roadmap",
+        "read": [
+          "現在の工程・節目"
+        ],
+        "write": []
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "工程・節目・割当"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "工程・割当とタスクの参照"
+        ],
+        "write": []
+      }
+    ],
+    "master-file": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理",
+        "area": "study-roadmap",
+        "read": [
+          "有効な分類候補"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "area": "study-roadmap",
+        "read": [
+          "有効な分類ID"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "area": "study-day-plan",
+        "read": [
+          "分類選択肢",
+          "確定時の分類候補"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-day-task-mutate",
+        "title": "既存タスクの編集・削除を確定する",
+        "area": "study-day-plan",
+        "read": [
+          "選べる分類の階層"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-timer-run",
+        "title": "計測の開始・一時停止・再開と小窓",
+        "area": "study-records",
+        "read": [
+          "分類の候補"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する",
+        "area": "study-records",
+        "read": [
+          "選べる分類"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-session-edit",
+        "title": "保存済みセッションを修正し、必要なら日付を移す",
+        "area": "study-records",
+        "read": [
+          "変更内容に合う分類"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-rough-create",
+        "title": "週まとめ・期間案からざっくり記録を確定する",
+        "area": "study-records",
+        "read": [
+          "分類候補"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-log-list-and-export",
+        "title": "勉強ログの明細・期間集計・CSV",
+        "area": "study-analysis",
+        "read": [
+          "分類名"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-learning-visualizer",
+        "title": "学習蓄積の分類別・日別表示と可視化",
+        "area": "study-analysis",
+        "read": [
+          "4段の分類と名称"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示",
+        "area": "study-maintenance",
+        "read": [
+          "既存の分類配列"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [
+          "現行の分類とファイル版",
+          "保存時点の分類の値",
+          "現在の分類と所属"
+        ],
+        "write": [
+          "更新した分類の配列",
+          "簡易追加したプロジェクト・科目・教材・単元"
+        ]
+      },
+      {
+        "id": "study-material-context",
+        "title": "教材の資料リンクと「次はここから」を更新する",
+        "area": "study-maintenance",
+        "read": [
+          "現行の教材・科目の候補"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [
+          "移行先の分類ID"
+        ],
+        "write": []
+      },
+      {
+        "id": "note-edit-export",
+        "title": "ノートを編集・保存し、本文を出力する",
+        "area": "dfd-knowledge",
+        "read": [
+          "分類選択用マスタ"
+        ],
+        "write": []
+      },
+      {
+        "id": "flashcard-direct-add",
+        "title": "記憶フラッシュでカードを直接登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "分類候補"
+        ],
+        "write": []
+      },
+      {
+        "id": "reminder-direct-add",
+        "title": "復習リマインダーで予定を登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "分類の選択候補"
+        ],
+        "write": []
+      },
+      {
+        "id": "knowledge-city",
+        "title": "知識都市で単元別に集計する",
+        "area": "dfd-knowledge",
+        "read": [
+          "分類の表示名"
+        ],
+        "write": []
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "分類階層とタグ"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "分類階層との対応"
+        ],
+        "write": []
+      }
+    ],
+    "roadmap-item": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理",
+        "area": "study-roadmap",
+        "read": [
+          "前提工程と既存の情報",
+          "選んだ工程と他の工程からの前提参照"
+        ],
+        "write": [
+          "確定した工程・手入力の進捗",
+          "非反映の更新／削除／前提参照の整理"
+        ]
+      },
+      {
+        "id": "study-roadmap-shift",
+        "title": "ドラッグ・手入力で工程の日付を一括移動する",
+        "area": "study-roadmap",
+        "read": [
+          "予定と前提工程の一覧"
+        ],
+        "write": [
+          "確定した開始日と終了日"
+        ]
+      },
+      {
+        "id": "study-roadmap-link-actuals",
+        "title": "日別タスクを工程へ割り当て、実績を照合する",
+        "area": "study-roadmap",
+        "read": [
+          "割当元の分類と工程ID"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "追加工程と前提工程ID"
+        ]
+      }
+    ],
+    "operation": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "編集操作ID・確認時点の版",
+          "一括操作IDと照合値"
+        ]
+      },
+      {
+        "id": "study-roadmap-shift",
+        "title": "ドラッグ・手入力で工程の日付を一括移動する",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "日程変更の確定操作"
+        ]
+      },
+      {
+        "id": "study-roadmap-capacity",
+        "title": "曜日別・例外日の学習可能時間を設定する",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "学習可能時間の確定操作"
+        ]
+      },
+      {
+        "id": "study-roadmap-distribute",
+        "title": "工程の残り時間を日別タスクに配分する",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "配分確定の操作IDと照合値"
+        ]
+      },
+      {
+        "id": "study-roadmap-link-actuals",
+        "title": "日別タスクを工程へ割り当て、実績を照合する",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "割当の保存操作"
+        ]
+      },
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "取込操作ID・再送の照合値"
+        ]
+      },
+      {
+        "id": "study-day-task-mutate",
+        "title": "既存タスクの編集・削除を確定する",
+        "area": "study-day-plan",
+        "read": [],
+        "write": [
+          "操作IDと更新／削除の指紋"
+        ]
+      },
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "学習セッション追加の操作ID・確定状態"
+        ]
+      },
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "手動追加の操作IDと状態"
+        ]
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [],
+        "write": [
+          "カテゴリ保存の操作"
+        ]
+      },
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [],
+        "write": [
+          "旧版ログ移行の確定操作"
+        ]
+      },
+      {
+        "id": "note-structure",
+        "title": "ノート階層を追加する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "note_add 操作記録"
+        ]
+      },
+      {
+        "id": "note-edit-export",
+        "title": "ノートを編集・保存し、本文を出力する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "note_edit 操作記録"
+        ]
+      },
+      {
+        "id": "note-linked-create",
+        "title": "ノートからカード・復習予定を作る",
+        "area": "dfd-knowledge",
+        "read": [
+          "同じ操作が既に完了したか"
+        ],
+        "write": [
+          "多文書操作の記録"
+        ]
+      },
+      {
+        "id": "note-trash-plan",
+        "title": "ノート削除を確認してごみ箱に移す",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "note_delete 操作記録"
+        ]
+      },
+      {
+        "id": "note-trash-restore",
+        "title": "ごみ箱のノートを復元する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "note_restore 操作記録"
+        ]
+      },
+      {
+        "id": "flashcard-direct-add",
+        "title": "記憶フラッシュでカードを直接登録する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "flashcard_add 操作記録"
+        ]
+      },
+      {
+        "id": "flashcard-practice-link",
+        "title": "カードを出題し、SM-2復習へ登録する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "card_reminder_add 操作記録"
+        ]
+      },
+      {
+        "id": "reminder-direct-add",
+        "title": "復習リマインダーで予定を登録する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "reminder_add 操作記録"
+        ]
+      },
+      {
+        "id": "diary-edit-sync",
+        "title": "日記を保存し、選んだ場合は運動へ同期する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "日記と必要な運動更新の操作結果"
+        ]
+      },
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "daily_save 操作結果"
+        ]
+      },
+      {
+        "id": "learning-context-edit",
+        "title": "教材の資料リンク・再開メモを更新",
+        "area": "consultation-proposals",
+        "read": [],
+        "write": [
+          "教材引き継ぎを更新した操作"
+        ]
+      },
+      {
+        "id": "proposal-apply",
+        "title": "提案の反映前後を確認し採用",
+        "area": "consultation-proposals",
+        "read": [],
+        "write": [
+          "提案箱と反映先を同時に保存する操作"
+        ]
+      },
+      {
+        "id": "proposal-revert",
+        "title": "提案の採用を取り消す",
+        "area": "consultation-proposals",
+        "read": [],
+        "write": [
+          "対象ファイルを戻した取消操作"
+        ]
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴",
+        "area": "maintenance",
+        "read": [
+          "既に確定した操作IDの照合結果"
+        ],
+        "write": [
+          "prepared の履歴行",
+          "committed または失敗時の履歴"
+        ]
+      },
+      {
+        "id": "recover-operation",
+        "title": "保存中断後に変更前へ戻す",
+        "area": "maintenance",
+        "read": [
+          "prepared／needs_recovery の操作"
+        ],
+        "write": [
+          "共通履歴を rolled_back に更新"
+        ]
+      }
+    ],
+    "milestone": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理",
+        "area": "study-roadmap",
+        "read": [
+          "選んだ試験・節目"
+        ],
+        "write": [
+          "選択した場合の確定した節目",
+          "対象節目の非反映または削除"
+        ]
+      },
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "追加した試験・節目"
+        ]
+      }
+    ],
+    "roadmap-schedule-history": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "工程日程変更時の直前の情報"
+        ]
+      },
+      {
+        "id": "study-roadmap-shift",
+        "title": "ドラッグ・手入力で工程の日付を一括移動する",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "変更直前の予定"
+        ]
+      }
+    ],
+    "allocation": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理",
+        "area": "study-roadmap",
+        "read": [
+          "対象工程への割当"
+        ],
+        "write": [
+          "削除した工程の割当を除いた状態"
+        ]
+      },
+      {
+        "id": "study-roadmap-distribute",
+        "title": "工程の残り時間を日別タスクに配分する",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "工程と日別タスクを結ぶ新しい割当"
+        ]
+      },
+      {
+        "id": "study-roadmap-link-actuals",
+        "title": "日別タスクを工程へ割り当て、実績を照合する",
+        "area": "study-roadmap",
+        "read": [
+          "既存の割当",
+          "有効な割当の一覧"
+        ],
+        "write": [
+          "有効になった、または無効化した割当"
+        ]
+      },
+      {
+        "id": "study-day-plan-carry",
+        "title": "前日の未完了タスクを繰り越す",
+        "area": "study-day-plan",
+        "read": [
+          "元タスクにあるロードマップ割当"
+        ],
+        "write": []
+      }
+    ],
+    "task": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理",
+        "area": "study-roadmap",
+        "read": [
+          "対象工程に結び付く日別タスク"
+        ],
+        "write": [
+          "工程・割当IDの参照を外した日別タスク"
+        ]
+      },
+      {
+        "id": "study-roadmap-capacity",
+        "title": "曜日別・例外日の学習可能時間を設定する",
+        "area": "study-roadmap",
+        "read": [
+          "登録済みタスクの予定分数"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-roadmap-distribute",
+        "title": "工程の残り時間を日別タスクに配分する",
+        "area": "study-roadmap",
+        "read": [
+          "既存タスクの予定分数"
+        ],
+        "write": [
+          "その日の分類・予定分数・割当付きタスク"
+        ]
+      },
+      {
+        "id": "study-roadmap-link-actuals",
+        "title": "日別タスクを工程へ割り当て、実績を照合する",
+        "area": "study-roadmap",
+        "read": [
+          "対象日のタスク",
+          "関連付け候補",
+          "関連セッションIDと所属"
+        ],
+        "write": [
+          "新規または関連付けたタスク"
+        ]
+      },
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "area": "study-day-plan",
+        "read": [
+          "今日のタスクと分類ID",
+          "予定分・関連セッションID",
+          "関連セッション・ノートID"
+        ],
+        "write": [
+          "追加を選んだ場合の新規タスク"
+        ]
+      },
+      {
+        "id": "study-day-plan-carry",
+        "title": "前日の未完了タスクを繰り越す",
+        "area": "study-day-plan",
+        "read": [
+          "状態、繰越元ID、分類・ノート・割当"
+        ],
+        "write": [
+          "新しい日別タスクと繰越元ID"
+        ]
+      },
+      {
+        "id": "study-day-task-mutate",
+        "title": "既存タスクの編集・削除を確定する",
+        "area": "study-day-plan",
+        "read": [
+          "タスクID、現行内容、関連配列",
+          "最新の対象状態"
+        ],
+        "write": [
+          "更新したタスク、または削除の反映"
+        ]
+      },
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [
+          "対象タスクの所有日とID"
+        ],
+        "write": [
+          "関連セッションIDと進行状況"
+        ]
+      },
+      {
+        "id": "study-session-trash",
+        "title": "勉強セッションのごみ箱・復元・中断時の復旧",
+        "area": "study-records",
+        "read": [
+          "日別タスクが保持する逆参照",
+          "現存する関連タスク"
+        ],
+        "write": [
+          "参照を除いた日別タスク",
+          "安全に戻せた関連"
+        ]
+      },
+      {
+        "id": "study-log-list-and-export",
+        "title": "勉強ログの明細・期間集計・CSV",
+        "area": "study-analysis",
+        "read": [
+          "関連先のタスク名"
+        ],
+        "write": []
+      },
+      {
+        "id": "note-trash-plan",
+        "title": "ノート削除を確認してごみ箱に移す",
+        "area": "dfd-knowledge",
+        "read": [
+          "linked_note_ids"
+        ],
+        "write": [
+          "対象のノート参照だけ解除"
+        ]
+      },
+      {
+        "id": "note-trash-restore",
+        "title": "ごみ箱のノートを復元する",
+        "area": "dfd-knowledge",
+        "read": [
+          "現存する対象タスク"
+        ],
+        "write": [
+          "条件を満たした関連ノート参照"
+        ]
+      }
+    ],
+    "roadmap-preview": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理",
+        "area": "study-roadmap",
+        "read": [
+          "確認した対象と版"
+        ],
+        "write": [
+          "対象、変更候補、日別計画と日程の版"
+        ]
+      },
+      {
+        "id": "study-roadmap-shift",
+        "title": "ドラッグ・手入力で工程の日付を一括移動する",
+        "area": "study-roadmap",
+        "read": [
+          "固定した候補と版"
+        ],
+        "write": [
+          "元の版と日程変更候補"
+        ]
+      },
+      {
+        "id": "study-roadmap-distribute",
+        "title": "工程の残り時間を日別タスクに配分する",
+        "area": "study-roadmap",
+        "read": [
+          "元の配分候補と版"
+        ],
+        "write": [
+          "候補、未配分の分数、照合する文書の版"
+        ]
+      }
+    ],
+    "roadmap-event": [
+      {
+        "id": "study-roadmap-shift",
+        "title": "ドラッグ・手入力で工程の日付を一括移動する",
+        "area": "study-roadmap",
+        "read": [
+          "event_id・source_revision・対象"
+        ],
+        "write": []
+      }
+    ],
+    "allocation-task-key": [
+      {
+        "id": "study-roadmap-shift",
+        "title": "ドラッグ・手入力で工程の日付を一括移動する",
+        "area": "study-roadmap",
+        "read": [
+          "割当済みタスクの識別子"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-roadmap-distribute",
+        "title": "工程の残り時間を日別タスクに配分する",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "追加したタスクの所属日とID"
+        ]
+      },
+      {
+        "id": "study-roadmap-link-actuals",
+        "title": "日別タスクを工程へ割り当て、実績を照合する",
+        "area": "study-roadmap",
+        "read": [
+          "所有日とタスクIDの系列"
+        ],
+        "write": [
+          "新規割当の元タスク識別子"
+        ]
+      },
+      {
+        "id": "study-day-plan-carry",
+        "title": "前日の未完了タスクを繰り越す",
+        "area": "study-day-plan",
+        "read": [],
+        "write": [
+          "関連する割当がある場合の新しい所属日・ID"
+        ]
+      }
+    ],
+    "roadmap-calendar": [
+      {
+        "id": "study-roadmap-capacity",
+        "title": "曜日別・例外日の学習可能時間を設定する",
+        "area": "study-roadmap",
+        "read": [
+          "現行の規則",
+          "曜日値と日付別上書き"
+        ],
+        "write": [
+          "新しい学習可能時間の規則"
+        ]
+      },
+      {
+        "id": "study-roadmap-distribute",
+        "title": "工程の残り時間を日別タスクに配分する",
+        "area": "study-roadmap",
+        "read": [
+          "曜日と例外日の容量"
+        ],
+        "write": []
+      }
+    ],
+    "weekday-capacity": [
+      {
+        "id": "study-roadmap-capacity",
+        "title": "曜日別・例外日の学習可能時間を設定する",
+        "area": "study-roadmap",
+        "read": [
+          "7曜日の分数"
+        ],
+        "write": [
+          "曜日ごとの保存値"
+        ]
+      }
+    ],
+    "date-capacity": [
+      {
+        "id": "study-roadmap-capacity",
+        "title": "曜日別・例外日の学習可能時間を設定する",
+        "area": "study-roadmap",
+        "read": [
+          "指定日別の上書き分数"
+        ],
+        "write": [
+          "例外日の保存値"
+        ]
+      }
+    ],
+    "day-plan": [
+      {
+        "id": "study-roadmap-distribute",
+        "title": "工程の残り時間を日別タスクに配分する",
+        "area": "study-roadmap",
+        "read": [
+          "既存の日次計画と版"
+        ],
+        "write": [
+          "対象日ごとの日次計画"
+        ]
+      },
+      {
+        "id": "study-roadmap-link-actuals",
+        "title": "日別タスクを工程へ割り当て、実績を照合する",
+        "area": "study-roadmap",
+        "read": [
+          "対象日の計画"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "area": "study-day-plan",
+        "read": [
+          "日別目標と復習対象",
+          "対象日の計画と版"
+        ],
+        "write": [
+          "日別計画の確定内容"
+        ]
+      },
+      {
+        "id": "study-day-plan-carry",
+        "title": "前日の未完了タスクを繰り越す",
+        "area": "study-day-plan",
+        "read": [
+          "前日と当日の計画"
+        ],
+        "write": [
+          "繰越先の日別計画"
+        ]
+      },
+      {
+        "id": "study-day-task-mutate",
+        "title": "既存タスクの編集・削除を確定する",
+        "area": "study-day-plan",
+        "read": [
+          "対象日の計画と版"
+        ],
+        "write": [
+          "タスク更新または除去後の計画"
+        ]
+      },
+      {
+        "id": "study-timer-run",
+        "title": "計測の開始・一時停止・再開と小窓",
+        "area": "study-records",
+        "read": [
+          "対象日のタスク候補"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [
+          "選んだ日付の計画と既存タスク"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-learning-visualizer",
+        "title": "学習蓄積の分類別・日別表示と可視化",
+        "area": "study-analysis",
+        "read": [
+          "日付ごとの目標"
+        ],
+        "write": []
+      },
+      {
+        "id": "note-trash-plan",
+        "title": "ノート削除を確認してごみ箱に移す",
+        "area": "dfd-knowledge",
+        "read": [
+          "review_note_ids"
+        ],
+        "write": [
+          "対象の復習ノート参照だけ解除"
+        ]
+      },
+      {
+        "id": "note-trash-restore",
+        "title": "ごみ箱のノートを復元する",
+        "area": "dfd-knowledge",
+        "read": [
+          "現存する日別計画"
+        ],
+        "write": [
+          "条件を満たした復習ノート参照"
+        ]
+      },
+      {
+        "id": "health-study-report",
+        "title": "睡眠・体調から学習記録との日別表を作る",
+        "area": "dfd-life",
+        "read": [
+          "タスク数・完了状態"
+        ],
+        "write": []
+      },
+      {
+        "id": "life-health-dashboard",
+        "title": "生活・健康ダッシュボードを作る",
+        "area": "dfd-life",
+        "read": [
+          "日別タスクと実行状況"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-rhythm-analysis",
+        "title": "成分リズム・運動と条件の比較を作る",
+        "area": "dfd-life",
+        "read": [
+          "対象日の計画"
+        ],
+        "write": []
+      },
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する",
+        "area": "dfd-life",
+        "read": [
+          "計画時間・タスク"
+        ],
+        "write": []
+      },
+      {
+        "id": "proposal-apply",
+        "title": "提案の反映前後を確認し採用",
+        "area": "consultation-proposals",
+        "read": [
+          "選択日の計画と既存メモ"
+        ],
+        "write": []
+      },
+      {
+        "id": "proposal-revert",
+        "title": "提案の採用を取り消す",
+        "area": "consultation-proposals",
+        "read": [
+          "対象が日別メモの場合の現在値"
+        ],
+        "write": []
+      },
+      {
+        "id": "daily-consultation-readback",
+        "title": "日別計画に採用済みの相談メモを表示",
+        "area": "consultation-proposals",
+        "read": [
+          "対象日の保存済みの日別計画"
+        ],
+        "write": []
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "日別計画・タスク・相談メモ"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "日付、タスクと参照"
+        ],
+        "write": []
+      }
+    ],
+    "session": [
+      {
+        "id": "study-roadmap-link-actuals",
+        "title": "日別タスクを工程へ割り当て、実績を照合する",
+        "area": "study-roadmap",
+        "read": [
+          "計測日、タスク所有日・ID、実時間"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "area": "study-day-plan",
+        "read": [
+          "通常記録の日付・ID・秒数",
+          "照合に使うセッションID"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-timer-run",
+        "title": "計測の開始・一時停止・再開と小窓",
+        "area": "study-records",
+        "read": [
+          "当日の計測値・上乗せ計算に使う正味秒数"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [
+          "同日に先行する記録と既存ID",
+          "保存後の通常セッション"
+        ],
+        "write": [
+          "ID・保存時刻・換算額・関連ID"
+        ]
+      },
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する",
+        "area": "study-records",
+        "read": [
+          "当日の先行・後続記録"
+        ],
+        "write": [
+          "新しいセッションID、実時間、金額"
+        ]
+      },
+      {
+        "id": "study-session-edit",
+        "title": "保存済みセッションを修正し、必要なら日付を移す",
+        "area": "study-records",
+        "read": [
+          "元の保存済み記録と設定"
+        ],
+        "write": [
+          "同じIDで確定した内容"
+        ]
+      },
+      {
+        "id": "study-session-trash",
+        "title": "勉強セッションのごみ箱・復元・中断時の復旧",
+        "area": "study-records",
+        "read": [
+          "元セッションのIDと内容"
+        ],
+        "write": [
+          "復元された勉強記録"
+        ]
+      },
+      {
+        "id": "study-rough-create",
+        "title": "週まとめ・期間案からざっくり記録を確定する",
+        "area": "study-records",
+        "read": [
+          "重なりを確認する既存学習日"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-log-list-and-export",
+        "title": "勉強ログの明細・期間集計・CSV",
+        "area": "study-analysis",
+        "read": [
+          "開始時刻、秒数、分類、関連ID"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-dashboard-series",
+        "title": "可視化ダッシュボードの集計と描画",
+        "area": "study-analysis",
+        "read": [
+          "開始時刻・時間・金額・メモ"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-learning-visualizer",
+        "title": "学習蓄積の分類別・日別表示と可視化",
+        "area": "study-analysis",
+        "read": [
+          "時刻と分類付きのセッション"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-statistics-generate",
+        "title": "統計演習の出題可能範囲と出題",
+        "area": "study-analysis",
+        "read": [
+          "実ログのセッション観測"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [
+          "同じ時間帯・内容の現行記録"
+        ],
+        "write": [
+          "現在の記録IDを持つ変換行"
+        ]
+      },
+      {
+        "id": "note-trash-plan",
+        "title": "ノート削除を確認してごみ箱に移す",
+        "area": "dfd-knowledge",
+        "read": [
+          "linked_note_ids"
+        ],
+        "write": [
+          "変更対象のノート参照だけ解除"
+        ]
+      },
+      {
+        "id": "note-trash-restore",
+        "title": "ごみ箱のノートを復元する",
+        "area": "dfd-knowledge",
+        "read": [
+          "現存する勉強と参照"
+        ],
+        "write": [
+          "条件を満たした参照"
+        ]
+      },
+      {
+        "id": "knowledge-city",
+        "title": "知識都市で単元別に集計する",
+        "area": "dfd-knowledge",
+        "read": [
+          "勉強時間と分類ID"
+        ],
+        "write": []
+      },
+      {
+        "id": "health-study-report",
+        "title": "睡眠・体調から学習記録との日別表を作る",
+        "area": "dfd-life",
+        "read": [
+          "通常学習のセッションと時間"
+        ],
+        "write": []
+      },
+      {
+        "id": "exercise-study-report",
+        "title": "運動の内訳と学習時間を表示・出力する",
+        "area": "dfd-life",
+        "read": [
+          "通常学習の秒数"
+        ],
+        "write": []
+      },
+      {
+        "id": "life-health-dashboard",
+        "title": "生活・健康ダッシュボードを作る",
+        "area": "dfd-life",
+        "read": [
+          "日別の学習時間と件数"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-rhythm-analysis",
+        "title": "成分リズム・運動と条件の比較を作る",
+        "area": "dfd-life",
+        "read": [
+          "学習セッションと開始時刻"
+        ],
+        "write": []
+      },
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する",
+        "area": "dfd-life",
+        "read": [
+          "通常学習の観測値・条件"
+        ],
+        "write": []
+      },
+      {
+        "id": "sheets-preview",
+        "title": "Sheetsで共有する表をプレビュー",
+        "area": "google-publications",
+        "read": [
+          "通常の学習セッション"
+        ],
+        "write": []
+      },
+      {
+        "id": "docs-report-preview",
+        "title": "日次・週次のGoogle Docs相談レポートを作る",
+        "area": "google-publications",
+        "read": [
+          "通常セッションの対象・比較期間データ"
+        ],
+        "write": []
+      },
+      {
+        "id": "home-summary",
+        "title": "ホームの今日の集計",
+        "area": "home-settings",
+        "read": [
+          "当日の日別ログ"
+        ],
+        "write": []
+      }
+    ],
+    "roadmap-item-actual": [
+      {
+        "id": "study-roadmap-link-actuals",
+        "title": "日別タスクを工程へ割り当て、実績を照合する",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "工程別の実績秒数、対応できない割当や記録"
+        ]
+      }
+    ],
+    "roadmap-import-source": [
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "解析済みの入力行と参照"
+        ]
+      }
+    ],
+    "roadmap-import-record": [
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "area": "study-roadmap",
+        "read": [
+          "既存の行指紋と反映先"
+        ],
+        "write": [
+          "行ごとの指紋と反映先ID"
+        ]
+      }
+    ],
+    "roadmap-import-mapping": [
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "分類名の組から分類IDへの候補"
+        ]
+      }
+    ],
+    "roadmap-import-origin": [
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "反映先に記録する入力refと来歴"
+        ]
+      }
+    ],
+    "roadmap-import-batch": [
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加",
+        "area": "study-roadmap",
+        "read": [],
+        "write": [
+          "取込単位の操作履歴"
+        ]
+      }
+    ],
+    "note": [
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "area": "study-day-plan",
+        "read": [
+          "復習・関連ノート候補",
+          "関連ノートの表示情報",
+          "照合に使うノートID"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [
+          "確定時に実在する関連ノート",
+          "関連ノートID・既存の逆参照"
+        ],
+        "write": [
+          "必要に応じて追加・更新した逆参照"
+        ]
+      },
+      {
+        "id": "study-session-trash",
+        "title": "勉強セッションのごみ箱・復元・中断時の復旧",
+        "area": "study-records",
+        "read": [
+          "ノートが保持する逆参照",
+          "現存する関連ノート"
+        ],
+        "write": [
+          "参照を除いたノート",
+          "安全に戻せた逆参照"
+        ]
+      },
+      {
+        "id": "study-log-list-and-export",
+        "title": "勉強ログの明細・期間集計・CSV",
+        "area": "study-analysis",
+        "read": [
+          "関連先のノート名"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-learning-visualizer",
+        "title": "学習蓄積の分類別・日別表示と可視化",
+        "area": "study-analysis",
+        "read": [
+          "関連ノートと逆参照"
+        ],
+        "write": []
+      },
+      {
+        "id": "note-edit-export",
+        "title": "ノートを編集・保存し、本文を出力する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "本文・表示名・タグ・分類・更新時刻"
+        ]
+      },
+      {
+        "id": "note-linked-create",
+        "title": "ノートからカード・復習予定を作る",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "新規IDの逆参照"
+        ]
+      },
+      {
+        "id": "note-trash-plan",
+        "title": "ノート削除を確認してごみ箱に移す",
+        "area": "dfd-knowledge",
+        "read": [
+          "削除対象と既存の逆参照"
+        ],
+        "write": []
+      },
+      {
+        "id": "flashcard-direct-add",
+        "title": "記憶フラッシュでカードを直接登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "ノート候補"
+        ],
+        "write": [
+          "指定された場合の linked_flashcard_ids"
+        ]
+      },
+      {
+        "id": "flashcard-practice-link",
+        "title": "カードを出題し、SM-2復習へ登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "元ノートがある場合の対象"
+        ],
+        "write": [
+          "元ノートがある場合の逆参照"
+        ]
+      },
+      {
+        "id": "reminder-direct-add",
+        "title": "復習リマインダーで予定を登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "ノートの選択候補"
+        ],
+        "write": [
+          "元ノートを選んだ場合の linked_reminder_ids"
+        ]
+      },
+      {
+        "id": "knowledge-city",
+        "title": "知識都市で単元別に集計する",
+        "area": "dfd-knowledge",
+        "read": [
+          "作成されたノートと分類ID"
+        ],
+        "write": []
+      }
+    ],
+    "card": [
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "area": "study-day-plan",
+        "read": [
+          "復習カード候補",
+          "照合に使うカードID"
+        ],
+        "write": []
+      },
+      {
+        "id": "note-linked-create",
+        "title": "ノートからカード・復習予定を作る",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "カード選択時の card_id と元ノートへの参照"
+        ]
+      },
+      {
+        "id": "note-trash-plan",
+        "title": "ノート削除を確認してごみ箱に移す",
+        "area": "dfd-knowledge",
+        "read": [
+          "元・関連ノートID"
+        ],
+        "write": [
+          "対象の元・関連ノート参照だけ解除"
+        ]
+      },
+      {
+        "id": "note-trash-restore",
+        "title": "ごみ箱のノートを復元する",
+        "area": "dfd-knowledge",
+        "read": [
+          "現存するカード"
+        ],
+        "write": [
+          "条件を満たした元・関連ノート参照"
+        ]
+      },
+      {
+        "id": "flashcard-direct-add",
+        "title": "記憶フラッシュでカードを直接登録する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "新しいカードの正本"
+        ]
+      },
+      {
+        "id": "flashcard-practice-link",
+        "title": "カードを出題し、SM-2復習へ登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "問題・解答・分類"
+        ],
+        "write": []
+      },
+      {
+        "id": "reminder-direct-add",
+        "title": "復習リマインダーで予定を登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "カードの選択候補"
+        ],
+        "write": []
+      },
+      {
+        "id": "knowledge-city",
+        "title": "知識都市で単元別に集計する",
+        "area": "dfd-knowledge",
+        "read": [
+          "作成されたカードと分類ID"
+        ],
+        "write": []
+      }
+    ],
+    "learning-context": [
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "area": "study-day-plan",
+        "read": [
+          "教材ごとの資料リンクと引き継ぎ"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-material-context",
+        "title": "教材の資料リンクと「次はここから」を更新する",
+        "area": "study-maintenance",
+        "read": [
+          "教材ごとのメモと元の版"
+        ],
+        "write": [
+          "更新した教材ID単位の引き継ぎ"
+        ]
+      },
+      {
+        "id": "docs-report-preview",
+        "title": "日次・週次のGoogle Docs相談レポートを作る",
+        "area": "google-publications",
+        "read": [
+          "選択した教材の再開メモ・資料"
+        ],
+        "write": []
+      },
+      {
+        "id": "learning-context-edit",
+        "title": "教材の資料リンク・再開メモを更新",
+        "area": "consultation-proposals",
+        "read": [
+          "教材別の再開メモと版",
+          "書き込み時の対象ファイルの版"
+        ],
+        "write": [
+          "教材別の再開メモ・保存時刻"
+        ]
+      },
+      {
+        "id": "proposal-apply",
+        "title": "提案の反映前後を確認し採用",
+        "area": "consultation-proposals",
+        "read": [
+          "教材の既存再開メモ"
+        ],
+        "write": [
+          "教材を選んだ場合の再開メモ"
+        ]
+      },
+      {
+        "id": "proposal-revert",
+        "title": "提案の採用を取り消す",
+        "area": "consultation-proposals",
+        "read": [
+          "対象が教材の場合の現在値"
+        ],
+        "write": [
+          "採用前の教材情報、または対象項目の削除"
+        ]
+      }
+    ],
+    "form-baseline": [
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "area": "study-day-plan",
+        "read": [
+          "開いたときの文書版"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-day-task-mutate",
+        "title": "既存タスクの編集・削除を確定する",
+        "area": "study-day-plan",
+        "read": [
+          "版と操作ID"
+        ],
+        "write": [
+          "対象日・ID・表示時点の版・操作ID",
+          "自分の更新に続いて整合する編集元の版"
+        ]
+      },
+      {
+        "id": "study-session-edit",
+        "title": "保存済みセッションを修正し、必要なら日付を移す",
+        "area": "study-records",
+        "read": [
+          "表示した時点の版"
+        ],
+        "write": [
+          "元セッションと文書版"
+        ]
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [
+          "表示時のカテゴリ文書版"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-material-context",
+        "title": "教材の資料リンクと「次はここから」を更新する",
+        "area": "study-maintenance",
+        "read": [
+          "教材と引き継ぎの比較対象の版"
+        ],
+        "write": [
+          "引き継ぎ文書と分類文書の表示時点の版"
+        ]
+      },
+      {
+        "id": "note-edit-export",
+        "title": "ノートを編集・保存し、本文を出力する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "note_id、元のページ位置、本文、文書版"
+        ]
+      },
+      {
+        "id": "note-linked-create",
+        "title": "ノートからカード・復習予定を作る",
+        "area": "dfd-knowledge",
+        "read": [
+          "note_id、文書版"
+        ],
+        "write": []
+      },
+      {
+        "id": "diary-edit-sync",
+        "title": "日記を保存し、選んだ場合は運動へ同期する",
+        "area": "dfd-life",
+        "read": [
+          "文書版と operation_id"
+        ],
+        "write": [
+          "対象日、日記・運動の編集開始版、操作ID"
+        ]
+      },
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する",
+        "area": "dfd-life",
+        "read": [
+          "期待版と同じ operation_id"
+        ],
+        "write": [
+          "3文書の編集開始版、操作ID、表示用コピー"
+        ]
+      },
+      {
+        "id": "substance-intake-entry",
+        "title": "服薬ログで摂取を追加し、履歴を更新する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "対象日と選択成分の開始時点の版・履歴"
+        ]
+      },
+      {
+        "id": "substance-profile-edit",
+        "title": "成分プロファイルを作成・更新する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "表示版と編集中の成分"
+        ]
+      },
+      {
+        "id": "user-preferences",
+        "title": "ユーザー設定の確認・保存",
+        "area": "home-settings",
+        "read": [
+          "フォームを開いたときの版"
+        ],
+        "write": [
+          "編集開始時の設定とファイル版"
+        ]
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴",
+        "area": "maintenance",
+        "read": [
+          "編集時に観測した版（対応する操作）"
+        ],
+        "write": []
+      }
+    ],
+    "rough-row": [
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "area": "study-day-plan",
+        "read": [
+          "対象日に秒数を記録したざっくり行"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [
+          "現時点のざっくり時間"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-rough-create",
+        "title": "週まとめ・期間案からざっくり記録を確定する",
+        "area": "study-records",
+        "read": [
+          "既存行と前週の候補"
+        ],
+        "write": [
+          "日付と時間／内容の行"
+        ]
+      },
+      {
+        "id": "study-rough-update",
+        "title": "ざっくり記録を一括編集・削除する",
+        "area": "study-records",
+        "read": [
+          "保存済みの行と record_id"
+        ],
+        "write": [
+          "追加・修正・除いた行"
+        ]
+      },
+      {
+        "id": "study-log-list-and-export",
+        "title": "勉強ログの明細・期間集計・CSV",
+        "area": "study-analysis",
+        "read": [
+          "学習日、任意の秒数、batch_id と record_id"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-dashboard-series",
+        "title": "可視化ダッシュボードの集計と描画",
+        "area": "study-analysis",
+        "read": [
+          "学習日、秒数、メモ"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-learning-visualizer",
+        "title": "学習蓄積の分類別・日別表示と可視化",
+        "area": "study-analysis",
+        "read": [
+          "日別のざっくり記録"
+        ],
+        "write": []
+      },
+      {
+        "id": "knowledge-city",
+        "title": "知識都市で単元別に集計する",
+        "area": "dfd-knowledge",
+        "read": [
+          "範囲に入る時間付きのざっくり記録"
+        ],
+        "write": []
+      },
+      {
+        "id": "health-study-report",
+        "title": "睡眠・体調から学習記録との日別表を作る",
+        "area": "dfd-life",
+        "read": [
+          "その期間の時間付き学習記録"
+        ],
+        "write": []
+      },
+      {
+        "id": "exercise-study-report",
+        "title": "運動の内訳と学習時間を表示・出力する",
+        "area": "dfd-life",
+        "read": [
+          "時間を持つ概算学習記録"
+        ],
+        "write": []
+      },
+      {
+        "id": "life-health-dashboard",
+        "title": "生活・健康ダッシュボードを作る",
+        "area": "dfd-life",
+        "read": [
+          "日別の時間あり概算"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-rhythm-analysis",
+        "title": "成分リズム・運動と条件の比較を作る",
+        "area": "dfd-life",
+        "read": [
+          "時間付き概算記録"
+        ],
+        "write": []
+      },
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する",
+        "area": "dfd-life",
+        "read": [
+          "時間がある日別概算"
+        ],
+        "write": []
+      },
+      {
+        "id": "docs-report-preview",
+        "title": "日次・週次のGoogle Docs相談レポートを作る",
+        "area": "google-publications",
+        "read": [
+          "日ごとのざっくり記録の時間"
+        ],
+        "write": []
+      },
+      {
+        "id": "home-summary",
+        "title": "ホームの今日の集計",
+        "area": "home-settings",
+        "read": [
+          "学習日と確認済みの秒数"
+        ],
+        "write": []
+      }
+    ],
+    "study-day-total": [
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示",
+        "area": "study-day-plan",
+        "read": [],
+        "write": [
+          "当日の計測済み時間とざっくり時間"
+        ]
+      },
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "更新後の今日の学習時間と累計用の値"
+        ]
+      },
+      {
+        "id": "study-log-list-and-export",
+        "title": "勉強ログの明細・期間集計・CSV",
+        "area": "study-analysis",
+        "read": [],
+        "write": [
+          "対象日の学習時間の集計値"
+        ]
+      },
+      {
+        "id": "study-dashboard-series",
+        "title": "可視化ダッシュボードの集計と描画",
+        "area": "study-analysis",
+        "read": [],
+        "write": [
+          "日別時間に整形した合計"
+        ]
+      },
+      {
+        "id": "home-summary",
+        "title": "ホームの今日の集計",
+        "area": "home-settings",
+        "read": [],
+        "write": [
+          "通常＋ざっくりの学習時間"
+        ]
+      }
+    ],
+    "category-catalog": [
+      {
+        "id": "study-timer-run",
+        "title": "計測の開始・一時停止・再開と小窓",
+        "area": "study-records",
+        "read": [
+          "勉強カテゴリの選択肢"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する",
+        "area": "study-records",
+        "read": [
+          "勉強カテゴリ"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-learning-visualizer",
+        "title": "学習蓄積の分類別・日別表示と可視化",
+        "area": "study-analysis",
+        "read": [
+          "登録区分と旧名称"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-statistics-generate",
+        "title": "統計演習の出題可能範囲と出題",
+        "area": "study-analysis",
+        "read": [
+          "実ログのカテゴリ名照合"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [
+          "カテゴリ名、旧名称、現在の版",
+          "現在の名称と登録版"
+        ],
+        "write": [
+          "更新した設定文書",
+          "簡易追加した勉強カテゴリ"
+        ]
+      }
+    ],
+    "user-settings": [
+      {
+        "id": "study-timer-run",
+        "title": "計測の開始・一時停止・再開と小窓",
+        "area": "study-records",
+        "read": [
+          "タイマーと表示の設定"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する",
+        "area": "study-records",
+        "read": [
+          "換算と残業の設定"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-dashboard-series",
+        "title": "可視化ダッシュボードの集計と描画",
+        "area": "study-analysis",
+        "read": [
+          "表示の設定"
+        ],
+        "write": []
+      },
+      {
+        "id": "diary-edit-sync",
+        "title": "日記を保存し、選んだ場合は運動へ同期する",
+        "area": "dfd-life",
+        "read": [
+          "日記・費用行数の既定値"
+        ],
+        "write": []
+      },
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する",
+        "area": "dfd-life",
+        "read": [
+          "新規の記録への既定値"
+        ],
+        "write": []
+      },
+      {
+        "id": "health-form-save",
+        "title": "日次の睡眠・体調を入力・更新する",
+        "area": "dfd-life",
+        "read": [
+          "入力値の候補・画面の既定値"
+        ],
+        "write": []
+      },
+      {
+        "id": "health-study-report",
+        "title": "睡眠・体調から学習記録との日別表を作る",
+        "area": "dfd-life",
+        "read": [
+          "タスク指標の表示設定"
+        ],
+        "write": []
+      },
+      {
+        "id": "exercise-write",
+        "title": "運動明細を登録・削除する",
+        "area": "dfd-life",
+        "read": [
+          "運動入力の既定値"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-rhythm-analysis",
+        "title": "成分リズム・運動と条件の比較を作る",
+        "area": "dfd-life",
+        "read": [
+          "カフェイン欠測の扱い"
+        ],
+        "write": []
+      },
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する",
+        "area": "dfd-life",
+        "read": [
+          "カフェイン欠測と表示の設定"
+        ],
+        "write": []
+      },
+      {
+        "id": "home-navigation",
+        "title": "ホームとサイドバーの入口",
+        "area": "home-settings",
+        "read": [
+          "非表示にしたページの相対パス"
+        ],
+        "write": []
+      },
+      {
+        "id": "user-preferences",
+        "title": "ユーザー設定の確認・保存",
+        "area": "home-settings",
+        "read": [
+          "保存済みの設定"
+        ],
+        "write": [
+          "検証済みの設定値"
+        ]
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "出力対象の設定"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "設定の値"
+        ],
+        "write": []
+      }
+    ],
+    "health-log": [
+      {
+        "id": "study-timer-run",
+        "title": "計測の開始・一時停止・再開と小窓",
+        "area": "study-records",
+        "read": [
+          "睡眠時間・前日の飲酒などの初期値"
+        ],
+        "write": []
+      },
+      {
+        "id": "diary-edit-sync",
+        "title": "日記を保存し、選んだ場合は運動へ同期する",
+        "area": "dfd-life",
+        "read": [
+          "同日の健康概要"
+        ],
+        "write": []
+      },
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する",
+        "area": "dfd-life",
+        "read": [
+          "同日の睡眠・体調"
+        ],
+        "write": []
+      },
+      {
+        "id": "health-form-save",
+        "title": "日次の睡眠・体調を入力・更新する",
+        "area": "dfd-life",
+        "read": [
+          "選んだ日の睡眠・体調",
+          "現在の記録と日別ファイル版"
+        ],
+        "write": [
+          "更新済みの日別健康文書"
+        ]
+      },
+      {
+        "id": "health-study-report",
+        "title": "睡眠・体調から学習記録との日別表を作る",
+        "area": "dfd-life",
+        "read": [
+          "その期間の健康記録"
+        ],
+        "write": []
+      },
+      {
+        "id": "life-health-dashboard",
+        "title": "生活・健康ダッシュボードを作る",
+        "area": "dfd-life",
+        "read": [
+          "睡眠と体調の観測"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-rhythm-analysis",
+        "title": "成分リズム・運動と条件の比較を作る",
+        "area": "dfd-life",
+        "read": [
+          "日次の睡眠・体調"
+        ],
+        "write": []
+      },
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する",
+        "area": "dfd-life",
+        "read": [
+          "睡眠・疲労等の観測"
+        ],
+        "write": []
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "睡眠・体調の日別記録"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "日付・睡眠記録"
+        ],
+        "write": []
+      }
+    ],
+    "timer-control": [
+      {
+        "id": "study-timer-run",
+        "title": "計測の開始・一時停止・再開と小窓",
+        "area": "study-records",
+        "read": [
+          "同じ revision の小窓操作"
+        ],
+        "write": [
+          "適用を判断する命令・版"
+        ]
+      }
+    ],
+    "timer-runtime": [
+      {
+        "id": "study-timer-run",
+        "title": "計測の開始・一時停止・再開と小窓",
+        "area": "study-records",
+        "read": [
+          "計測中の状態、前の保存候補",
+          "表示の元になる値と状態"
+        ],
+        "write": [
+          "走行中フラグ、累計、補正、確定前の時刻・正味秒数"
+        ]
+      },
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [
+          "開始・終了、実時間、操作ID、タスクの所有日"
+        ],
+        "write": []
+      }
+    ],
+    "session-id-reservation": [
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [
+          "今後再利用しないセッションID"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する",
+        "area": "study-records",
+        "read": [
+          "採番時の予約済みID"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-session-edit",
+        "title": "保存済みセッションを修正し、必要なら日付を移す",
+        "area": "study-records",
+        "read": [
+          "既存の予約集合"
+        ],
+        "write": [
+          "対象IDの追加予約"
+        ]
+      },
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [
+          "予約済みのセッションID"
+        ],
+        "write": [
+          "確定した取込済みIDの予約"
+        ]
+      }
+    ],
+    "session-trash": [
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [
+          "過去に使ったID"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-session-trash",
+        "title": "勉強セッションのごみ箱・復元・中断時の復旧",
+        "area": "study-records",
+        "read": [
+          "trash_id・元セッション・参照元の履歴"
+        ],
+        "write": [
+          "trash_id、元のセッション、戻せる参照情報",
+          "復元済みの項目を除いた状態"
+        ]
+      },
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [
+          "削除済み記録の来歴"
+        ],
+        "write": []
+      }
+    ],
+    "operation-document": [
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "関連ファイルの更新計画と修正前の状態"
+        ]
+      },
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [],
+        "write": [
+          "取込先の変更前後"
+        ]
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴",
+        "area": "maintenance",
+        "read": [],
+        "write": [
+          "path、before_raw、after、after_revision"
+        ]
+      },
+      {
+        "id": "recover-operation",
+        "title": "保存中断後に変更前へ戻す",
+        "area": "maintenance",
+        "read": [
+          "変更前後の版、パス、変更前の値"
+        ],
+        "write": []
+      }
+    ],
+    "study-log-file": [
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "開始日に配置した日別ログ"
+        ]
+      },
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "当日の勉強ログ"
+        ]
+      },
+      {
+        "id": "study-session-edit",
+        "title": "保存済みセッションを修正し、必要なら日付を移す",
+        "area": "study-records",
+        "read": [
+          "元日と移動先の文書版"
+        ],
+        "write": [
+          "更新した元日・必要な場合の移動先"
+        ]
+      },
+      {
+        "id": "study-session-trash",
+        "title": "勉強セッションのごみ箱・復元・中断時の復旧",
+        "area": "study-records",
+        "read": [
+          "復元先と生存ID",
+          "影響を受けた現在のファイル"
+        ],
+        "write": [
+          "削除を反映した該当日のログ",
+          "復元した保存先",
+          "対象に応じて修正前へ戻したログ"
+        ]
+      },
+      {
+        "id": "study-log-list-and-export",
+        "title": "勉強ログの明細・期間集計・CSV",
+        "area": "study-analysis",
+        "read": [
+          "元の勉強ログ群"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-dashboard-series",
+        "title": "可視化ダッシュボードの集計と描画",
+        "area": "study-analysis",
+        "read": [
+          "日別のJSONログ"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [
+          "書き込む日次ファイルの現在の値"
+        ],
+        "write": [
+          "選択行を追記した日別ファイル"
+        ]
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "日別学習ファイルとコンテナの情報"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "学習ファイルとセッションID"
+        ],
+        "write": []
+      }
+    ],
+    "session-condition": [
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "保存した条件"
+        ]
+      },
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "入力した条件"
+        ]
+      }
+    ],
+    "session-money-policy": [
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "保存時の換算規則"
+        ]
+      },
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "採用した換算規則"
+        ]
+      }
+    ],
+    "study-edit": [
+      {
+        "id": "study-session-edit",
+        "title": "保存済みセッションを修正し、必要なら日付を移す",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "修正の操作IDと状態"
+        ]
+      },
+      {
+        "id": "study-session-trash",
+        "title": "勉強セッションのごみ箱・復元・中断時の復旧",
+        "area": "study-records",
+        "read": [
+          "操作IDと状態"
+        ],
+        "write": [
+          "削除操作の履歴",
+          "復元の操作IDと履歴",
+          "復旧後の状態"
+        ]
+      },
+      {
+        "id": "recover-operation",
+        "title": "保存中断後に変更前へ戻す",
+        "area": "maintenance",
+        "read": [
+          "勉強ログ編集専用の未完了履歴"
+        ],
+        "write": [
+          "専用履歴を rolled_back に更新"
+        ]
+      }
+    ],
+    "study-edit-document": [
+      {
+        "id": "study-session-edit",
+        "title": "保存済みセッションを修正し、必要なら日付を移す",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "変更対象ファイルと修正前後"
+        ]
+      },
+      {
+        "id": "study-session-trash",
+        "title": "勉強セッションのごみ箱・復元・中断時の復旧",
+        "area": "study-records",
+        "read": [
+          "対象の変更前後"
+        ],
+        "write": [
+          "変更前後の対象",
+          "復元する対象の修正前後"
+        ]
+      },
+      {
+        "id": "recover-operation",
+        "title": "保存中断後に変更前へ戻す",
+        "area": "maintenance",
+        "read": [
+          "勉強ログ編集専用の変更前後とパス"
+        ],
+        "write": []
+      }
+    ],
+    "rough-draft": [
+      {
+        "id": "study-rough-create",
+        "title": "週まとめ・期間案からざっくり記録を確定する",
+        "area": "study-records",
+        "read": [
+          "保存済みの下書き",
+          "保存直前に確認した週の状態"
+        ],
+        "write": [
+          "編集中の行と操作ID"
+        ]
+      },
+      {
+        "id": "study-rough-update",
+        "title": "ざっくり記録を一括編集・削除する",
+        "area": "study-records",
+        "read": [
+          "編集途中の行と比較版"
+        ],
+        "write": [
+          "編集値と比較した版",
+          "保存後に片付けた作業中の下書き"
+        ]
+      }
+    ],
+    "rough-receipt": [
+      {
+        "id": "study-rough-create",
+        "title": "週まとめ・期間案からざっくり記録を確定する",
+        "area": "study-records",
+        "read": [
+          "同じ操作の処理情報"
+        ],
+        "write": [
+          "操作ID・対象バッチと版"
+        ]
+      },
+      {
+        "id": "study-rough-update",
+        "title": "ざっくり記録を一括編集・削除する",
+        "area": "study-records",
+        "read": [
+          "処理済み操作と指紋"
+        ],
+        "write": [
+          "保存／削除操作IDに対応する受領"
+        ]
+      }
+    ],
+    "rough-file": [
+      {
+        "id": "study-rough-create",
+        "title": "週まとめ・期間案からざっくり記録を確定する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "一括記録と受領情報を更新"
+        ]
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "ざっくり記録"
+        ],
+        "write": []
+      }
+    ],
+    "rough-batch": [
+      {
+        "id": "study-rough-create",
+        "title": "週まとめ・期間案からざっくり記録を確定する",
+        "area": "study-records",
+        "read": [],
+        "write": [
+          "選択した入力方式・版・日付範囲"
+        ]
+      },
+      {
+        "id": "study-rough-update",
+        "title": "ざっくり記録を一括編集・削除する",
+        "area": "study-records",
+        "read": [
+          "編集対象の版"
+        ],
+        "write": [
+          "修正後の版、または削除反映"
+        ]
+      }
+    ],
+    "diary": [
+      {
+        "id": "study-log-list-and-export",
+        "title": "勉強ログの明細・期間集計・CSV",
+        "area": "study-analysis",
+        "read": [
+          "全データ統合CSVの選択時に合わせる日記の行"
+        ],
+        "write": []
+      },
+      {
+        "id": "diary-edit-sync",
+        "title": "日記を保存し、選んだ場合は運動へ同期する",
+        "area": "dfd-life",
+        "read": [
+          "日記既存値、費用・摂取の内容、版",
+          "記録済みの摂取等の未編集内容"
+        ],
+        "write": [
+          "本文・気分・天気・簡易運動等"
+        ]
+      },
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する",
+        "area": "dfd-life",
+        "read": [
+          "日記、座席、費用"
+        ],
+        "write": [
+          "本文・気分・天気・座席"
+        ]
+      },
+      {
+        "id": "substance-rhythm-analysis",
+        "title": "成分リズム・運動と条件の比較を作る",
+        "area": "dfd-life",
+        "read": [
+          "日付、摂取日計と記録状況"
+        ],
+        "write": []
+      },
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する",
+        "area": "dfd-life",
+        "read": [
+          "摂取量と座席の記録状況"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-intake-entry",
+        "title": "服薬ログで摂取を追加し、履歴を更新する",
+        "area": "dfd-life",
+        "read": [
+          "対象日の日記と版",
+          "その日の現行日記",
+          "保存直前の版"
+        ],
+        "write": [
+          "摂取を追加した日別文書",
+          "他成分と本文を残した日別文書"
+        ]
+      },
+      {
+        "id": "home-summary",
+        "title": "ホームの今日の集計",
+        "area": "home-settings",
+        "read": [
+          "日記と自己投資費用"
+        ],
+        "write": []
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "日記と成分、費用明細"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "日記、費用と成分"
+        ],
+        "write": []
+      }
+    ],
+    "dashboard-series": [
+      {
+        "id": "study-dashboard-series",
+        "title": "可視化ダッシュボードの集計と描画",
+        "area": "study-analysis",
+        "read": [],
+        "write": [
+          "日別・移動平均・時間帯・メモの派生値"
+        ]
+      }
+    ],
+    "learning-view": [
+      {
+        "id": "study-learning-visualizer",
+        "title": "学習蓄積の分類別・日別表示と可視化",
+        "area": "study-analysis",
+        "read": [],
+        "write": [
+          "分類別、日別、単元別の描画用データ"
+        ]
+      }
+    ],
+    "stat-template": [
+      {
+        "id": "study-statistics-generate",
+        "title": "統計演習の出題可能範囲と出題",
+        "area": "study-analysis",
+        "read": [
+          "出題条件とテンプレート"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-statistics-grade-history",
+        "title": "設問を採点して日別履歴へ保存する",
+        "area": "study-analysis",
+        "read": [
+          "現在の問題タイプと履歴の照合に使う定義"
+        ],
+        "write": []
+      }
+    ],
+    "condition-day-features": [
+      {
+        "id": "study-statistics-generate",
+        "title": "統計演習の出題可能範囲と出題",
+        "area": "study-analysis",
+        "read": [
+          "実ログの日別特徴量"
+        ],
+        "write": []
+      },
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "日次フレームと記録有無"
+        ]
+      }
+    ],
+    "stat-attempt": [
+      {
+        "id": "study-statistics-generate",
+        "title": "統計演習の出題可能範囲と出題",
+        "area": "study-analysis",
+        "read": [
+          "苦手優先のための型別の既存解答"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-statistics-grade-history",
+        "title": "設問を採点して日別履歴へ保存する",
+        "area": "study-analysis",
+        "read": [
+          "過去の解答ID・タイプ・採点結果"
+        ],
+        "write": [
+          "解答ID・問題ID・回答・採点"
+        ]
+      }
+    ],
+    "stat-problem": [
+      {
+        "id": "study-statistics-generate",
+        "title": "統計演習の出題可能範囲と出題",
+        "area": "study-analysis",
+        "read": [],
+        "write": [
+          "現在の画面に固定したデータ・問題ID・出典情報"
+        ]
+      },
+      {
+        "id": "study-statistics-grade-history",
+        "title": "設問を採点して日別履歴へ保存する",
+        "area": "study-analysis",
+        "read": [
+          "問題IDと当時の観測・採点規約",
+          "過去の履歴行に内包した観測と問題"
+        ],
+        "write": [
+          "保存した当時の問題スナップショット"
+        ]
+      }
+    ],
+    "stat-answer-part": [
+      {
+        "id": "study-statistics-generate",
+        "title": "統計演習の出題可能範囲と出題",
+        "area": "study-analysis",
+        "read": [],
+        "write": [
+          "設問キーと採点条件"
+        ]
+      },
+      {
+        "id": "study-statistics-grade-history",
+        "title": "設問を採点して日別履歴へ保存する",
+        "area": "study-analysis",
+        "read": [
+          "設問キー・正答・配点"
+        ],
+        "write": []
+      }
+    ],
+    "stat-grade-part": [
+      {
+        "id": "study-statistics-grade-history",
+        "title": "設問を採点して日別履歴へ保存する",
+        "area": "study-analysis",
+        "read": [],
+        "write": [
+          "各設問の採点結果"
+        ]
+      }
+    ],
+    "stat-practice-day": [
+      {
+        "id": "study-statistics-grade-history",
+        "title": "設問を採点して日別履歴へ保存する",
+        "area": "study-analysis",
+        "read": [
+          "当日の既存解答履歴"
+        ],
+        "write": [
+          "追記した日別履歴"
+        ]
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "採点履歴"
+        ],
+        "write": []
+      }
+    ],
+    "subject": [
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示",
+        "area": "study-maintenance",
+        "read": [
+          "科目の所属と有効状態"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [
+          "科目"
+        ],
+        "write": [
+          "選んだ場合の科目変更"
+        ]
+      }
+    ],
+    "material": [
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示",
+        "area": "study-maintenance",
+        "read": [
+          "教材の所属と有効状態"
+        ],
+        "write": []
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [
+          "教材"
+        ],
+        "write": [
+          "選んだ場合の教材変更"
+        ]
+      },
+      {
+        "id": "study-material-context",
+        "title": "教材の資料リンクと「次はここから」を更新する",
+        "area": "study-maintenance",
+        "read": [
+          "選んだ教材IDと所属"
+        ],
+        "write": []
+      },
+      {
+        "id": "sheets-preview",
+        "title": "Sheetsで共有する表をプレビュー",
+        "area": "google-publications",
+        "read": [
+          "教材分類のID・表示名"
+        ],
+        "write": []
+      },
+      {
+        "id": "docs-report-preview",
+        "title": "日次・週次のGoogle Docs相談レポートを作る",
+        "area": "google-publications",
+        "read": [
+          "選択可能な教材ID・表示名"
+        ],
+        "write": []
+      },
+      {
+        "id": "learning-context-edit",
+        "title": "教材の資料リンク・再開メモを更新",
+        "area": "consultation-proposals",
+        "read": [
+          "教材IDと表示名",
+          "保存時点で存在する教材ID"
+        ],
+        "write": []
+      },
+      {
+        "id": "proposal-apply",
+        "title": "提案の反映前後を確認し採用",
+        "area": "consultation-proposals",
+        "read": [
+          "対象が教材の場合は現在も有効な教材ID"
+        ],
+        "write": []
+      }
+    ],
+    "classification-display-options": [
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示",
+        "area": "study-maintenance",
+        "read": [],
+        "write": [
+          "並べ替えた表示候補・一覧行"
+        ]
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [
+          "描画時に並べた科目・教材の候補"
+        ],
+        "write": []
+      }
+    ],
+    "project": [
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [
+          "上位分類"
+        ],
+        "write": [
+          "選んだ場合のプロジェクト変更"
+        ]
+      }
+    ],
+    "unit": [
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [
+          "単元と親単元"
+        ],
+        "write": [
+          "選んだ場合の単元変更"
+        ]
+      }
+    ],
+    "tag": [
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [
+          "タグマスタの項目"
+        ],
+        "write": [
+          "選んだ場合のタグ変更"
+        ]
+      },
+      {
+        "id": "note-edit-export",
+        "title": "ノートを編集・保存し、本文を出力する",
+        "area": "dfd-knowledge",
+        "read": [
+          "選択候補に表示する名称"
+        ],
+        "write": []
+      }
+    ],
+    "category": [
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する",
+        "area": "study-maintenance",
+        "read": [],
+        "write": [
+          "識別子・現名称・旧名・有効状態"
+        ]
+      },
+      {
+        "id": "substance-rhythm-analysis",
+        "title": "成分リズム・運動と条件の比較を作る",
+        "area": "dfd-life",
+        "read": [
+          "勉強カテゴリの表示名"
+        ],
+        "write": []
+      },
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する",
+        "area": "dfd-life",
+        "read": [
+          "勉強カテゴリ定義"
+        ],
+        "write": []
+      },
+      {
+        "id": "sheets-preview",
+        "title": "Sheetsで共有する表をプレビュー",
+        "area": "google-publications",
+        "read": [
+          "学習カテゴリの定義"
+        ],
+        "write": []
+      }
+    ],
+    "learning-resource": [
+      {
+        "id": "study-material-context",
+        "title": "教材の資料リンクと「次はここから」を更新する",
+        "area": "study-maintenance",
+        "read": [
+          "登録済みの資料リンクID・名称・URL",
+          "同じ教材に属する既存リンクID"
+        ],
+        "write": [
+          "保存したリンクの情報と識別子"
+        ]
+      },
+      {
+        "id": "learning-context-edit",
+        "title": "教材の資料リンク・再開メモを更新",
+        "area": "consultation-proposals",
+        "read": [
+          "既存の資料リンク"
+        ],
+        "write": [
+          "教材IDとリンクIDごとのリンク情報"
+        ]
+      }
+    ],
+    "legacy-csv-row": [
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [],
+        "write": [
+          "元行・開始終了・実時間・分類・指紋"
+        ]
+      }
+    ],
+    "legacy-daily-summary-row": [
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [],
+        "write": [
+          "旧日次集計の照合結果"
+        ]
+      }
+    ],
+    "legacy-import-record": [
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [
+          "過去の取り込み行指紋"
+        ],
+        "write": [
+          "元明細の指紋、行番号、session_id"
+        ]
+      }
+    ],
+    "legacy-topic-mapping": [
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [],
+        "write": [
+          "旧分類名から分類IDへの候補"
+        ]
+      }
+    ],
+    "legacy-import-batch": [
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [
+          "再送時に照合する記録"
+        ],
+        "write": [
+          "確定操作、採用明細と入力ファイルの指紋"
+        ]
+      }
+    ],
+    "legacy-session-origin": [
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映",
+        "area": "study-maintenance",
+        "read": [],
+        "write": [
+          "新しいセッションに組み込んだ元CSV来歴"
+        ]
+      }
+    ],
+    "note-file": [
+      {
+        "id": "note-structure",
+        "title": "ノート階層を追加する",
+        "area": "dfd-knowledge",
+        "read": [
+          "階層、ID集合、保存版",
+          "現在の保存版"
+        ],
+        "write": [
+          "変更後の階層"
+        ]
+      },
+      {
+        "id": "note-edit-export",
+        "title": "ノートを編集・保存し、本文を出力する",
+        "area": "dfd-knowledge",
+        "read": [
+          "元の階層と文書版",
+          "保存直前の現在版"
+        ],
+        "write": []
+      },
+      {
+        "id": "note-linked-create",
+        "title": "ノートからカード・復習予定を作る",
+        "area": "dfd-knowledge",
+        "read": [
+          "期待文書版との照合、元ノート"
+        ],
+        "write": []
+      },
+      {
+        "id": "note-trash-plan",
+        "title": "ノート削除を確認してごみ箱に移す",
+        "area": "dfd-knowledge",
+        "read": [
+          "現在の文書版"
+        ],
+        "write": [
+          "対象ページが外れた階層"
+        ]
+      },
+      {
+        "id": "note-trash-restore",
+        "title": "ごみ箱のノートを復元する",
+        "area": "dfd-knowledge",
+        "read": [
+          "現在の親とページ",
+          "現在の保存版"
+        ],
+        "write": [
+          "元セクションに戻るページ"
+        ]
+      },
+      {
+        "id": "flashcard-direct-add",
+        "title": "記憶フラッシュでカードを直接登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "関連ノートと文書版"
+        ],
+        "write": []
+      },
+      {
+        "id": "reminder-direct-add",
+        "title": "復習リマインダーで予定を登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "関連先ノート"
+        ],
+        "write": []
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "ノート階層と参照"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "ノート階層と関連ID"
+        ],
+        "write": []
+      }
+    ],
+    "note-trash": [
+      {
+        "id": "note-structure",
+        "title": "ノート階層を追加する",
+        "area": "dfd-knowledge",
+        "read": [
+          "削除済みページの予約済みID"
+        ],
+        "write": []
+      },
+      {
+        "id": "note-trash-plan",
+        "title": "ノート削除を確認してごみ箱に移す",
+        "area": "dfd-knowledge",
+        "read": [
+          "現在のごみ箱"
+        ],
+        "write": [
+          "trash_id、本文、元の親・位置、参照情報"
+        ]
+      },
+      {
+        "id": "note-trash-restore",
+        "title": "ごみ箱のノートを復元する",
+        "area": "dfd-knowledge",
+        "read": [
+          "本文、旧IDと元の親・位置"
+        ],
+        "write": [
+          "復元日時"
+        ]
+      }
+    ],
+    "notebook": [
+      {
+        "id": "note-structure",
+        "title": "ノート階層を追加する",
+        "area": "dfd-knowledge",
+        "read": [
+          "既存ノートブックのIDと名前"
+        ],
+        "write": [
+          "ノートブック追加を選んだ場合、新しいノートブックと階層"
+        ]
+      }
+    ],
+    "section": [
+      {
+        "id": "note-structure",
+        "title": "ノート階層を追加する",
+        "area": "dfd-knowledge",
+        "read": [
+          "選択中の親階層とセクションID"
+        ],
+        "write": [
+          "セクション追加を選んだ場合、新しいセクション"
+        ]
+      }
+    ],
+    "card-file": [
+      {
+        "id": "note-linked-create",
+        "title": "ノートからカード・復習予定を作る",
+        "area": "dfd-knowledge",
+        "read": [
+          "既存のカード配列"
+        ],
+        "write": []
+      },
+      {
+        "id": "flashcard-direct-add",
+        "title": "記憶フラッシュでカードを直接登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "既存カード配列"
+        ],
+        "write": []
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "記憶カード配列"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "カードIDと元ノート"
+        ],
+        "write": []
+      }
+    ],
+    "reminder-file": [
+      {
+        "id": "note-linked-create",
+        "title": "ノートからカード・復習予定を作る",
+        "area": "dfd-knowledge",
+        "read": [
+          "既存の復習行と系列ID"
+        ],
+        "write": []
+      },
+      {
+        "id": "flashcard-practice-link",
+        "title": "カードを出題し、SM-2復習へ登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "既存の復習予定と系列ID"
+        ],
+        "write": []
+      },
+      {
+        "id": "reminder-direct-add",
+        "title": "復習リマインダーで予定を登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "現在の予定配列とID集合"
+        ],
+        "write": []
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "復習予定と履歴"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "予定と反復履歴"
+        ],
+        "write": []
+      }
+    ],
+    "reminder": [
+      {
+        "id": "note-linked-create",
+        "title": "ノートからカード・復習予定を作る",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "予定選択時の reminder_id、必要な場合 schedule_id"
+        ]
+      },
+      {
+        "id": "note-trash-plan",
+        "title": "ノート削除を確認してごみ箱に移す",
+        "area": "dfd-knowledge",
+        "read": [
+          "元・関連ノートID"
+        ],
+        "write": [
+          "対象の元・関連ノート参照だけ解除"
+        ]
+      },
+      {
+        "id": "note-trash-restore",
+        "title": "ごみ箱のノートを復元する",
+        "area": "dfd-knowledge",
+        "read": [
+          "現存する予定"
+        ],
+        "write": [
+          "条件を満たした元・関連ノート参照"
+        ]
+      },
+      {
+        "id": "flashcard-practice-link",
+        "title": "カードを出題し、SM-2復習へ登録する",
+        "area": "dfd-knowledge",
+        "read": [
+          "カードを元とする既存の予定"
+        ],
+        "write": [
+          "新規予定・source_card_id・必要な元ノート参照"
+        ]
+      },
+      {
+        "id": "reminder-direct-add",
+        "title": "復習リマインダーで予定を登録する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "復習予定・任意の元参照"
+        ]
+      },
+      {
+        "id": "reminder-complete-skip",
+        "title": "復習を実施またはスキップする",
+        "area": "dfd-knowledge",
+        "read": [
+          "予定と状態",
+          "現在の予定"
+        ],
+        "write": [
+          "進んだ予定日、完了等の状態"
+        ]
+      },
+      {
+        "id": "reminder-reschedule-state",
+        "title": "延期・一時停止・再開・取消",
+        "area": "dfd-knowledge",
+        "read": [
+          "保存済み reminder_id と予定日"
+        ],
+        "write": [
+          "延期の場合の scheduled_date と next_review_date、または状態変更を含む行"
+        ]
+      },
+      {
+        "id": "knowledge-city",
+        "title": "知識都市で単元別に集計する",
+        "area": "dfd-knowledge",
+        "read": [
+          "復習予定・状態・分類ID"
+        ],
+        "write": []
+      }
+    ],
+    "note-trash-reference": [
+      {
+        "id": "note-trash-restore",
+        "title": "ごみ箱のノートを復元する",
+        "area": "dfd-knowledge",
+        "read": [
+          "参照先の種類・ID・位置・指紋"
+        ],
+        "write": []
+      }
+    ],
+    "review-schedule": [
+      {
+        "id": "flashcard-practice-link",
+        "title": "カードを出題し、SM-2復習へ登録する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "SM-2 の反復系列"
+        ]
+      },
+      {
+        "id": "reminder-direct-add",
+        "title": "復習リマインダーで予定を登録する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "反復の指定時の schedule_id・間隔"
+        ]
+      },
+      {
+        "id": "reminder-complete-skip",
+        "title": "復習を実施またはスキップする",
+        "area": "dfd-knowledge",
+        "read": [
+          "方式・現在段階・間隔"
+        ],
+        "write": [
+          "設定方式に応じた次回と状態"
+        ]
+      },
+      {
+        "id": "reminder-reschedule-state",
+        "title": "延期・一時停止・再開・取消",
+        "area": "dfd-knowledge",
+        "read": [
+          "保存済み系列状態"
+        ],
+        "write": [
+          "選んだ場合の新しい系列状態"
+        ]
+      }
+    ],
+    "review-history": [
+      {
+        "id": "reminder-complete-skip",
+        "title": "復習を実施またはスキップする",
+        "area": "dfd-knowledge",
+        "read": [
+          "過去の履歴件数"
+        ],
+        "write": [
+          "今回の日時、元予定日、結果と必要な評価"
+        ]
+      }
+    ],
+    "review-cycle": [
+      {
+        "id": "reminder-complete-skip",
+        "title": "復習を実施またはスキップする",
+        "area": "dfd-knowledge",
+        "read": [
+          "画面で確認した回"
+        ],
+        "write": [
+          "表示回の比較用キー"
+        ]
+      }
+    ],
+    "knowledge-view": [
+      {
+        "id": "knowledge-city",
+        "title": "知識都市で単元別に集計する",
+        "area": "dfd-knowledge",
+        "read": [],
+        "write": [
+          "分類別の件数・時間の派生行"
+        ]
+      }
+    ],
+    "exercise-log": [
+      {
+        "id": "diary-edit-sync",
+        "title": "日記を保存し、選んだ場合は運動へ同期する",
+        "area": "dfd-life",
+        "read": [
+          "同日の運動・同期するときの版",
+          "同期時の対象文書"
+        ],
+        "write": []
+      },
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する",
+        "area": "dfd-life",
+        "read": [
+          "同日の運動と日次ハブの行",
+          "対象日の既存運動行"
+        ],
+        "write": []
+      },
+      {
+        "id": "exercise-write",
+        "title": "運動明細を登録・削除する",
+        "area": "dfd-life",
+        "read": [
+          "対象日の既存明細",
+          "同じ日の保存内容と版"
+        ],
+        "write": [
+          "差し替えた日別の records[]"
+        ]
+      },
+      {
+        "id": "substance-rhythm-analysis",
+        "title": "成分リズム・運動と条件の比較を作る",
+        "area": "dfd-life",
+        "read": [
+          "運動記録とランニング有無"
+        ],
+        "write": []
+      },
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する",
+        "area": "dfd-life",
+        "read": [
+          "運動・ランニングの観測"
+        ],
+        "write": []
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [
+          "運動の日別ファイルと明細"
+        ],
+        "write": []
+      },
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [
+          "日付・運動明細"
+        ],
+        "write": []
+      }
+    ],
+    "diary-cost": [
+      {
+        "id": "diary-edit-sync",
+        "title": "日記を保存し、選んだ場合は運動へ同期する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "変更後の自己投資費用明細"
+        ]
+      },
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する",
+        "area": "dfd-life",
+        "read": [
+          "他の用途の費用明細"
+        ],
+        "write": [
+          "日次ハブ専用費用行だけ入替"
+        ]
+      }
+    ],
+    "exercise": [
+      {
+        "id": "diary-edit-sync",
+        "title": "日記を保存し、選んだ場合は運動へ同期する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "同期を選んだ場合の専用ランニング行更新"
+        ]
+      },
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "日次ハブ専用運動行の挿入または削除"
+        ]
+      },
+      {
+        "id": "exercise-write",
+        "title": "運動明細を登録・削除する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "追加時の新規明細、または指定行の除去"
+        ]
+      },
+      {
+        "id": "exercise-study-report",
+        "title": "運動の内訳と学習時間を表示・出力する",
+        "area": "dfd-life",
+        "read": [
+          "運動明細と種目"
+        ],
+        "write": []
+      },
+      {
+        "id": "life-health-dashboard",
+        "title": "生活・健康ダッシュボードを作る",
+        "area": "dfd-life",
+        "read": [
+          "同日の運動明細"
+        ],
+        "write": []
+      }
+    ],
+    "health-sleep": [
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "就寝・起床・睡眠時間・質・眠気・覚醒回数等"
+        ]
+      },
+      {
+        "id": "health-form-save",
+        "title": "日次の睡眠・体調を入力・更新する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "日別の睡眠欄"
+        ]
+      }
+    ],
+    "health-condition": [
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "疲労・ストレス・集中・前日の飲酒等"
+        ]
+      },
+      {
+        "id": "health-form-save",
+        "title": "日次の睡眠・体調を入力・更新する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "日別の体調欄"
+        ]
+      }
+    ],
+    "day": [
+      {
+        "id": "life-health-dashboard",
+        "title": "生活・健康ダッシュボードを作る",
+        "area": "dfd-life",
+        "read": [
+          "選択期間内の各暦日"
+        ],
+        "write": []
+      },
+      {
+        "id": "daily-consultation-readback",
+        "title": "日別計画に採用済みの相談メモを表示",
+        "area": "consultation-proposals",
+        "read": [
+          "対象日"
+        ],
+        "write": []
+      },
+      {
+        "id": "daily-countdown",
+        "title": "選んだ日から目標日までを表示する",
+        "area": "home-settings",
+        "read": [
+          "画面で選んだ日"
+        ],
+        "write": []
+      }
+    ],
+    "life-day-summary": [
+      {
+        "id": "life-health-dashboard",
+        "title": "生活・健康ダッシュボードを作る",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "日付単位の集約"
+        ]
+      }
+    ],
+    "life-summary": [
+      {
+        "id": "life-health-dashboard",
+        "title": "生活・健康ダッシュボードを作る",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "日付で結んだ健康・運動・学習・計画の画面用サマリー"
+        ]
+      }
+    ],
+    "substance-intake": [
+      {
+        "id": "substance-rhythm-analysis",
+        "title": "成分リズム・運動と条件の比較を作る",
+        "area": "dfd-life",
+        "read": [
+          "記録済みの摂取時刻・量"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-residual-view",
+        "title": "摂取時のモデルで成分ごとの推定残存量を描く",
+        "area": "dfd-life",
+        "read": [
+          "時刻付き明細、量、対象ID"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-intake-entry",
+        "title": "服薬ログで摂取を追加し、履歴を更新する",
+        "area": "dfd-life",
+        "read": [
+          "対象成分の摂取履歴",
+          "現在の摂取IDと対象成分"
+        ],
+        "write": [
+          "新規摂取IDと時刻・量",
+          "選択成分の更新済み明細"
+        ]
+      }
+    ],
+    "substance-profile": [
+      {
+        "id": "substance-residual-view",
+        "title": "摂取時のモデルで成分ごとの推定残存量を描く",
+        "area": "dfd-life",
+        "read": [
+          "成分ID、表示色と現行設定",
+          "色、面塗り、旧記録への補完用係数"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-intake-entry",
+        "title": "服薬ログで摂取を追加し、履歴を更新する",
+        "area": "dfd-life",
+        "read": [
+          "成分の名称、入力既定値とモデル",
+          "IDと現在の推定係数"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-profile-edit",
+        "title": "成分プロファイルを作成・更新する",
+        "area": "dfd-life",
+        "read": [
+          "対象ID・現在の model_revision"
+        ],
+        "write": [
+          "固定または新規ID、モデル版と設定"
+        ]
+      }
+    ],
+    "substance-model-snapshot": [
+      {
+        "id": "substance-residual-view",
+        "title": "摂取時のモデルで成分ごとの推定残存量を描く",
+        "area": "dfd-life",
+        "read": [
+          "摂取時の半減期・ピークまでの分・打切り値"
+        ],
+        "write": []
+      },
+      {
+        "id": "substance-intake-entry",
+        "title": "服薬ログで摂取を追加し、履歴を更新する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "追加時点の保存モデル"
+        ]
+      }
+    ],
+    "condition-frame": [
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "前後の日付を含めた日次フレームと欠測情報"
+        ]
+      }
+    ],
+    "caffeine-intake-compat": [
+      {
+        "id": "substance-intake-entry",
+        "title": "服薬ログで摂取を追加し、履歴を更新する",
+        "area": "dfd-life",
+        "read": [],
+        "write": [
+          "該当時の互換配列更新"
+        ]
+      }
+    ],
+    "substance-profile-file": [
+      {
+        "id": "substance-profile-edit",
+        "title": "成分プロファイルを作成・更新する",
+        "area": "dfd-life",
+        "read": [
+          "既存プロファイルの配列と文書版",
+          "保存直前の対象文書と現在版"
+        ],
+        "write": [
+          "更新後のプロファイルJSON"
+        ]
+      }
+    ],
+    "media-conversion-source": [
+      {
+        "id": "mp3-conversion",
+        "title": "動画からMP3を抽出",
+        "area": "media-conversion",
+        "read": [
+          "確認した素材版と音声トラック"
+        ],
+        "write": [
+          "選択素材・入力の版・音声トラック"
+        ]
+      },
+      {
+        "id": "mp4-conversion",
+        "title": "MKVを確認・計画してMP4に変換",
+        "area": "media-conversion",
+        "read": [
+          "入力IDとトラック情報"
+        ],
+        "write": [
+          "映像・音声・字幕のトラック候補、入力の版"
+        ]
+      }
+    ],
+    "media-conversion": [
+      {
+        "id": "mp3-conversion",
+        "title": "動画からMP3を抽出",
+        "area": "media-conversion",
+        "read": [
+          "完了ジョブの一時出力"
+        ],
+        "write": [
+          "操作ID、条件、状態"
+        ]
+      },
+      {
+        "id": "mp4-conversion",
+        "title": "MKVを確認・計画してMP4に変換",
+        "area": "media-conversion",
+        "read": [],
+        "write": [
+          "開始操作ID・計画・ジョブ状態"
+        ]
+      }
+    ],
+    "media-conversion-output": [
+      {
+        "id": "mp3-conversion",
+        "title": "動画からMP3を抽出",
+        "area": "media-conversion",
+        "read": [],
+        "write": [
+          "完成したMP3"
+        ]
+      },
+      {
+        "id": "mp4-conversion",
+        "title": "MKVを確認・計画してMP4に変換",
+        "area": "media-conversion",
+        "read": [],
+        "write": [
+          "完成したMP4"
+        ]
+      }
+    ],
+    "mp4-plan": [
+      {
+        "id": "mp4-conversion",
+        "title": "MKVを確認・計画してMP4に変換",
+        "area": "media-conversion",
+        "read": [
+          "承認済みの計画IDと出力条件"
+        ],
+        "write": [
+          "計画ID・条件・保存先の照合情報"
+        ]
+      }
+    ],
+    "transcription-job": [
+      {
+        "id": "transcription-run",
+        "title": "音声・動画を文字起こし",
+        "area": "media-recognition",
+        "read": [
+          "ジョブIDと設定"
+        ],
+        "write": [
+          "ジョブID、要求・状態、入力参照またはコピー"
+        ]
+      },
+      {
+        "id": "transcription-edit-export",
+        "title": "文字起こしの修正と字幕出力",
+        "area": "media-recognition",
+        "read": [
+          "ジョブIDと処理状態"
+        ],
+        "write": []
+      },
+      {
+        "id": "transcription-history-delete",
+        "title": "文字起こしを中止し認識履歴を整理する",
+        "area": "media-recognition",
+        "read": [
+          "選択したジョブIDと状態",
+          "対象の状態と audio_memo_id"
+        ],
+        "write": [
+          "条件を満たす対象の履歴削除"
+        ]
+      },
+      {
+        "id": "memo-transcription",
+        "title": "録音メモの認識開始・再試行",
+        "area": "recording-memos",
+        "read": [
+          "既存ジョブIDと要求・状態",
+          "ジョブIDと終了状態"
+        ],
+        "write": [
+          "新しいジョブID・元ジョブID・メモとの対応"
+        ]
+      }
+    ],
+    "transcription-segment": [
+      {
+        "id": "transcription-run",
+        "title": "音声・動画を文字起こし",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "認識区間の開始・終了と原文"
+        ]
+      },
+      {
+        "id": "transcription-edit-export",
+        "title": "文字起こしの修正と字幕出力",
+        "area": "media-recognition",
+        "read": [
+          "時刻付き原文",
+          "区間・時刻・原文"
+        ],
+        "write": []
+      },
+      {
+        "id": "transcription-history-delete",
+        "title": "文字起こしを中止し認識履歴を整理する",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "対象履歴内の原文を削除"
+        ]
+      },
+      {
+        "id": "memo-transcription",
+        "title": "録音メモの認識開始・再試行",
+        "area": "recording-memos",
+        "read": [
+          "旧ジョブの確定済み区間",
+          "認識された時刻付き原文"
+        ],
+        "write": []
+      },
+      {
+        "id": "memo-edit-text",
+        "title": "録音メモの編集とTXT取得",
+        "area": "recording-memos",
+        "read": [
+          "ジョブ区間の原文と時刻"
+        ],
+        "write": []
+      }
+    ],
+    "transcription-checkpoint": [
+      {
+        "id": "transcription-run",
+        "title": "音声・動画を文字起こし",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "入力と条件の署名・確定時刻・ハッシュ"
+        ]
+      },
+      {
+        "id": "transcription-history-delete",
+        "title": "文字起こしを中止し認識履歴を整理する",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "対象履歴内の再開用情報を削除"
+        ]
+      },
+      {
+        "id": "memo-transcription",
+        "title": "録音メモの認識開始・再試行",
+        "area": "recording-memos",
+        "read": [
+          "開始元の条件と確定範囲・区間ハッシュ"
+        ],
+        "write": []
+      }
+    ],
+    "transcription-edits": [
+      {
+        "id": "transcription-edit-export",
+        "title": "文字起こしの修正と字幕出力",
+        "area": "media-recognition",
+        "read": [
+          "修正文・版",
+          "保存時点の版と既存修正",
+          "区間ごとの修正"
+        ],
+        "write": [
+          "区間IDと新本文、更新版"
+        ]
+      },
+      {
+        "id": "transcription-history-delete",
+        "title": "文字起こしを中止し認識履歴を整理する",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "対象履歴内の編集結果を削除"
+        ]
+      }
+    ],
+    "transcription-export": [
+      {
+        "id": "transcription-edit-export",
+        "title": "文字起こしの修正と字幕出力",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "選択形式の生成結果"
+        ]
+      }
+    ],
+    "ocr-job": [
+      {
+        "id": "ocr-run",
+        "title": "画像・PDFから原文を読み取る",
+        "area": "media-recognition",
+        "read": [
+          "対象ページとジョブID"
+        ],
+        "write": [
+          "原本コピー、要求、状態と入力ハッシュ"
+        ]
+      },
+      {
+        "id": "ocr-history-delete",
+        "title": "OCRを中止し読み取り履歴を整理する",
+        "area": "media-recognition",
+        "read": [
+          "対象ジョブIDと状態",
+          "削除対象のジョブIDと状態"
+        ],
+        "write": [
+          "該当ジョブと管理していた入力コピーを削除"
+        ]
+      }
+    ],
+    "ocr-page": [
+      {
+        "id": "ocr-run",
+        "title": "画像・PDFから原文を読み取る",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "処理済みページの情報・確認画像"
+        ]
+      },
+      {
+        "id": "ocr-edit-export",
+        "title": "OCRの原文を確認し修正・出力",
+        "area": "media-recognition",
+        "read": [
+          "処理済みページ・確認画像",
+          "ページと認識原文"
+        ],
+        "write": []
+      },
+      {
+        "id": "ocr-history-delete",
+        "title": "OCRを中止し読み取り履歴を整理する",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "同じジョブのページ成果を削除"
+        ]
+      }
+    ],
+    "ocr-block": [
+      {
+        "id": "ocr-run",
+        "title": "画像・PDFから原文を読み取る",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "ブロック番号・原文・座標"
+        ]
+      },
+      {
+        "id": "ocr-edit-export",
+        "title": "OCRの原文を確認し修正・出力",
+        "area": "media-recognition",
+        "read": [
+          "原文と領域"
+        ],
+        "write": []
+      },
+      {
+        "id": "ocr-history-delete",
+        "title": "OCRを中止し読み取り履歴を整理する",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "ページ内の原文ブロックを削除"
+        ]
+      }
+    ],
+    "ocr-edits": [
+      {
+        "id": "ocr-edit-export",
+        "title": "OCRの原文を確認し修正・出力",
+        "area": "media-recognition",
+        "read": [
+          "保存済み修正と版",
+          "最新の版と修正文",
+          "保存済み修正"
+        ],
+        "write": [
+          "更新版とブロック別の修正文"
+        ]
+      },
+      {
+        "id": "ocr-history-delete",
+        "title": "OCRを中止し読み取り履歴を整理する",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "ジョブ内の修正ファイルを削除"
+        ]
+      }
+    ],
+    "ocr-export": [
+      {
+        "id": "ocr-edit-export",
+        "title": "OCRの原文を確認し修正・出力",
+        "area": "media-recognition",
+        "read": [],
+        "write": [
+          "選択形式の結果"
+        ]
+      }
+    ],
+    "audio-memo": [
+      {
+        "id": "transcription-history-delete",
+        "title": "文字起こしを中止し認識履歴を整理する",
+        "area": "media-recognition",
+        "read": [
+          "関連メモの存在"
+        ],
+        "write": []
+      },
+      {
+        "id": "browser-recording",
+        "title": "ブラウザーで録音してメモを作る",
+        "area": "recording-memos",
+        "read": [
+          "同じIDの既存メモ"
+        ],
+        "write": [
+          "録音ID、タイトル、原音ハッシュ、初期本文"
+        ]
+      },
+      {
+        "id": "long-recording-import",
+        "title": "録音区間を復旧・結合してメモへ取り込む",
+        "area": "recording-memos",
+        "read": [],
+        "write": [
+          "録音と同じID、原音ハッシュ、タイトル"
+        ]
+      },
+      {
+        "id": "memo-transcription",
+        "title": "録音メモの認識開始・再試行",
+        "area": "recording-memos",
+        "read": [
+          "メモID、原音ハッシュ、開始操作ID、現在のジョブ",
+          "既存本文と編集有無"
+        ],
+        "write": [
+          "予約した開始操作IDと認識条件",
+          "現在のジョブ、原文、必要な場合のみ更新した本文"
+        ]
+      },
+      {
+        "id": "memo-edit-text",
+        "title": "録音メモの編集とTXT取得",
+        "area": "recording-memos",
+        "read": [
+          "メモの版・タイトル・本文",
+          "現在保存している編集版"
+        ],
+        "write": [
+          "保存した本文と更新版"
+        ]
+      }
+    ],
+    "audio-memo-capture": [
+      {
+        "id": "browser-recording",
+        "title": "ブラウザーで録音してメモを作る",
+        "area": "recording-memos",
+        "read": [],
+        "write": [
+          "ウィジェット上の録音内容に対応する capture_id"
+        ]
+      }
+    ],
+    "audio-memo-deleted": [
+      {
+        "id": "browser-recording",
+        "title": "ブラウザーで録音してメモを作る",
+        "area": "recording-memos",
+        "read": [
+          "同じ録音IDが既に削除されたことを示す記録"
+        ],
+        "write": []
+      },
+      {
+        "id": "long-recording-import",
+        "title": "録音区間を復旧・結合してメモへ取り込む",
+        "area": "recording-memos",
+        "read": [
+          "削除済みメモの再作成を検知するための記録"
+        ],
+        "write": []
+      }
+    ],
+    "audio-memo-wav": [
+      {
+        "id": "browser-recording",
+        "title": "ブラウザーで録音してメモを作る",
+        "area": "recording-memos",
+        "read": [],
+        "write": [
+          "保存した原音WAV"
+        ]
+      },
+      {
+        "id": "long-recording-import",
+        "title": "録音区間を復旧・結合してメモへ取り込む",
+        "area": "recording-memos",
+        "read": [],
+        "write": [
+          "照合済み断片を結合した原音WAV"
+        ]
+      },
+      {
+        "id": "memo-transcription",
+        "title": "録音メモの認識開始・再試行",
+        "area": "recording-memos",
+        "read": [
+          "保存済み原音"
+        ],
+        "write": []
+      },
+      {
+        "id": "memo-edit-text",
+        "title": "録音メモの編集とTXT取得",
+        "area": "recording-memos",
+        "read": [
+          "保存済み原音"
+        ],
+        "write": []
+      }
+    ],
+    "audio-memo-text": [
+      {
+        "id": "browser-recording",
+        "title": "ブラウザーで録音してメモを作る",
+        "area": "recording-memos",
+        "read": [],
+        "write": [
+          "初期本文から作成したTXT"
+        ]
+      },
+      {
+        "id": "memo-edit-text",
+        "title": "録音メモの編集とTXT取得",
+        "area": "recording-memos",
+        "read": [
+          "本文TXT"
+        ],
+        "write": [
+          "編集済み本文を反映したTXT"
+        ]
+      }
+    ],
+    "recording": [
+      {
+        "id": "long-recording-capture",
+        "title": "Windowsマイクの長時間録音",
+        "area": "recording-memos",
+        "read": [
+          "現在の録音状態"
+        ],
+        "write": [
+          "録音IDと開始条件・状態",
+          "区間一覧・保存済みフレーム・状態"
+        ]
+      },
+      {
+        "id": "long-recording-import",
+        "title": "録音区間を復旧・結合してメモへ取り込む",
+        "area": "recording-memos",
+        "read": [
+          "録音ID、台帳、保存済み区間一覧",
+          "録音の状態・既存のメモID"
+        ],
+        "write": [
+          "取り込んだメモIDまたは取込エラー"
+        ]
+      }
+    ],
+    "recording-control": [
+      {
+        "id": "long-recording-capture",
+        "title": "Windowsマイクの長時間録音",
+        "area": "recording-memos",
+        "read": [
+          "現在の制御版",
+          "一時停止・再開・停止の現在値"
+        ],
+        "write": [
+          "録音ID、最初の制御版、録音要求",
+          "予約した最新の意図と更新版"
+        ]
+      }
+    ],
+    "recording-chunk": [
+      {
+        "id": "long-recording-capture",
+        "title": "Windowsマイクの長時間録音",
+        "area": "recording-memos",
+        "read": [],
+        "write": [
+          "確定済みWAV断片とフレーム・ハッシュ"
+        ]
+      },
+      {
+        "id": "long-recording-import",
+        "title": "録音区間を復旧・結合してメモへ取り込む",
+        "area": "recording-memos",
+        "read": [
+          "WAV断片とハッシュ"
+        ],
+        "write": []
+      }
+    ],
+    "audio-memo-original": [
+      {
+        "id": "memo-transcription",
+        "title": "録音メモの認識開始・再試行",
+        "area": "recording-memos",
+        "read": [],
+        "write": [
+          "ジョブID別の認識原文履歴"
+        ]
+      },
+      {
+        "id": "memo-edit-text",
+        "title": "録音メモの編集とTXT取得",
+        "area": "recording-memos",
+        "read": [
+          "ジョブ別の認識原文"
+        ],
+        "write": []
+      }
+    ],
+    "article-plan-downloads": [
+      {
+        "id": "article-plan-resources",
+        "title": "読書計画テンプレート・AI向け指示書を取得",
+        "area": "article-english",
+        "read": [
+          "2つのMarkdown定数"
+        ],
+        "write": []
+      }
+    ],
+    "reading-plan": [
+      {
+        "id": "article-plan-resources",
+        "title": "読書計画テンプレート・AI向け指示書を取得",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "利用者が作成して設定欄から指定するUTF-8のMarkdown"
+        ]
+      },
+      {
+        "id": "article-plan-load",
+        "title": "読書計画を選び日付の記事を表示",
+        "area": "article-english",
+        "read": [
+          "Dayブロック、記事リンクと読む範囲"
+        ],
+        "write": []
+      },
+      {
+        "id": "article-generate-audio",
+        "title": "記事から選択形式の英語音声を生成",
+        "area": "article-english",
+        "read": [
+          "表示する計画と記事"
+        ],
+        "write": []
+      }
+    ],
+    "article-settings": [
+      {
+        "id": "article-plan-load",
+        "title": "読書計画を選び日付の記事を表示",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "計画のパスと出力指定"
+        ]
+      },
+      {
+        "id": "article-generate-audio",
+        "title": "記事から選択形式の英語音声を生成",
+        "area": "article-english",
+        "read": [
+          "指定された出力先"
+        ],
+        "write": []
+      },
+      {
+        "id": "article-copy-repair",
+        "title": "PCにある音声から保存先を修復",
+        "area": "article-english",
+        "read": [
+          "現在の出力先"
+        ],
+        "write": []
+      },
+      {
+        "id": "article-audio-import",
+        "title": "用意した音声を記事の版に手動で取り込む",
+        "area": "article-english",
+        "read": [
+          "音声の指定保存先"
+        ],
+        "write": []
+      }
+    ],
+    "reading-plan-cache": [
+      {
+        "id": "article-plan-load",
+        "title": "読書計画を選び日付の記事を表示",
+        "area": "article-english",
+        "read": [
+          "同じファイルパスの最後の控え"
+        ],
+        "write": [
+          "全体を正常に読めた場合の予定スナップショット"
+        ]
+      }
+    ],
+    "reading-plan-entry": [
+      {
+        "id": "article-plan-load",
+        "title": "読書計画を選び日付の記事を表示",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "解析した予定日と記事の組"
+        ]
+      }
+    ],
+    "article-excerpt": [
+      {
+        "id": "article-plan-load",
+        "title": "読書計画を選び日付の記事を表示",
+        "area": "article-english",
+        "read": [
+          "記事キーに対応する現在の抜粋"
+        ],
+        "write": []
+      },
+      {
+        "id": "article-source-preview",
+        "title": "記事URL・抜粋を取り込んだ範囲を確認",
+        "area": "article-english",
+        "read": [
+          "現在の抜粋"
+        ],
+        "write": [
+          "記事キーに対応する現在の抜粋"
+        ]
+      }
+    ],
+    "article-audio-file": [
+      {
+        "id": "article-plan-load",
+        "title": "読書計画を選び日付の記事を表示",
+        "area": "article-english",
+        "read": [
+          "現在版と保存済みの音声索引"
+        ],
+        "write": []
+      },
+      {
+        "id": "article-generate-audio",
+        "title": "記事から選択形式の英語音声を生成",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "検証済みのPC側音声と索引",
+          "指定先の音声コピーと索引"
+        ]
+      },
+      {
+        "id": "article-copy-repair",
+        "title": "PCにある音声から保存先を修復",
+        "area": "article-english",
+        "read": [
+          "PCと指定先の音声・索引"
+        ],
+        "write": [
+          "指定先に再作成した音声と索引"
+        ]
+      },
+      {
+        "id": "article-audio-import",
+        "title": "用意した音声を記事の版に手動で取り込む",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "PC側音声と指定先コピー・索引"
+        ]
+      }
+    ],
+    "article-worker-job": [
+      {
+        "id": "article-connect",
+        "title": "NotebookLMの接続を準備",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "接続ワーカーのIDと状態"
+        ]
+      },
+      {
+        "id": "article-source-preview",
+        "title": "記事URL・抜粋を取り込んだ範囲を確認",
+        "area": "article-english",
+        "read": [
+          "プレビュー要求に対応する版"
+        ],
+        "write": [
+          "確認用の文字数と抜粋"
+        ]
+      },
+      {
+        "id": "article-audio-import",
+        "title": "用意した音声を記事の版に手動で取り込む",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "対象版・形式・検査用一時音声のパス"
+        ]
+      }
+    ],
+    "article": [
+      {
+        "id": "article-source-preview",
+        "title": "記事URL・抜粋を取り込んだ範囲を確認",
+        "area": "article-english",
+        "read": [
+          "記事ID・URL・読む範囲",
+          "記事URLと範囲"
+        ],
+        "write": []
+      }
+    ],
+    "article-revision": [
+      {
+        "id": "article-source-preview",
+        "title": "記事URL・抜粋を取り込んだ範囲を確認",
+        "area": "article-english",
+        "read": [
+          "版に対応している外部ソースの控え"
+        ],
+        "write": [
+          "版に対応するノートブック・資料ID"
+        ]
+      },
+      {
+        "id": "article-generate-audio",
+        "title": "記事から選択形式の英語音声を生成",
+        "area": "article-english",
+        "read": [
+          "版とNotebookLMノートブック・ソースID"
+        ],
+        "write": []
+      },
+      {
+        "id": "article-copy-repair",
+        "title": "PCにある音声から保存先を修復",
+        "area": "article-english",
+        "read": [
+          "対象版と音声名の幹"
+        ],
+        "write": []
+      }
+    ],
+    "notebooklm-notebook": [
+      {
+        "id": "article-source-preview",
+        "title": "記事URL・抜粋を取り込んだ範囲を確認",
+        "area": "article-english",
+        "read": [
+          "資料が属する外部ノートブック"
+        ],
+        "write": []
+      }
+    ],
+    "notebooklm-source": [
+      {
+        "id": "article-source-preview",
+        "title": "記事URL・抜粋を取り込んだ範囲を確認",
+        "area": "article-english",
+        "read": [
+          "取得結果と選んだ資料の source ID"
+        ],
+        "write": []
+      }
+    ],
+    "article-mode": [
+      {
+        "id": "article-generate-audio",
+        "title": "記事から選択形式の英語音声を生成",
+        "area": "article-english",
+        "read": [
+          "形式の準備状態と既知のタスクID",
+          "期待するノートブック・形式別タスクID"
+        ],
+        "write": [
+          "受付照合用の資料・タスク情報、提出前のIDの控え",
+          "確認したタスクIDと処理結果"
+        ]
+      },
+      {
+        "id": "article-copy-repair",
+        "title": "PCにある音声から保存先を修復",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "コピー確認の状態"
+        ]
+      },
+      {
+        "id": "article-audio-import",
+        "title": "用意した音声を記事の版に手動で取り込む",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "手動取り込みの結果"
+        ]
+      }
+    ],
+    "notebooklm-task": [
+      {
+        "id": "article-generate-audio",
+        "title": "記事から選択形式の英語音声を生成",
+        "area": "article-english",
+        "read": [
+          "外部で生成した音声タスクとその状態"
+        ],
+        "write": []
+      }
+    ],
+    "article-output-index": [
+      {
+        "id": "article-generate-audio",
+        "title": "記事から選択形式の英語音声を生成",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "音声リンク付きの記事一覧Markdown"
+        ]
+      },
+      {
+        "id": "article-copy-repair",
+        "title": "PCにある音声から保存先を修復",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "更新した記事一覧"
+        ]
+      },
+      {
+        "id": "article-audio-import",
+        "title": "用意した音声を記事の版に手動で取り込む",
+        "area": "article-english",
+        "read": [],
+        "write": [
+          "更新した記事一覧"
+        ]
+      }
+    ],
+    "google-connection": [
+      {
+        "id": "google-connection-setup",
+        "title": "Googleに接続し専用の共有先を登録",
+        "area": "google-publications",
+        "read": [
+          "接続ID・現在の登録先"
+        ],
+        "write": [
+          "暗号化保存した接続情報と接続ID",
+          "Google発行の送信先識別子",
+          "ローカルの接続登録を解除"
+        ]
+      },
+      {
+        "id": "sheets-publish",
+        "title": "Sheetsへ送信し結果を照合",
+        "area": "google-publications",
+        "read": [
+          "接続ID・登録先spreadsheet ID",
+          "登録された接続と送信先"
+        ],
+        "write": []
+      }
+    ],
+    "google-spreadsheet": [
+      {
+        "id": "google-connection-setup",
+        "title": "Googleに接続し専用の共有先を登録",
+        "area": "google-publications",
+        "read": [],
+        "write": [
+          "Sheetsの専用表作成・登録（対象モードで使う）"
+        ]
+      },
+      {
+        "id": "sheets-publish",
+        "title": "Sheetsへ送信し結果を照合",
+        "area": "google-publications",
+        "read": [
+          "対象のスプレッドシートIDと所有マーカー"
+        ],
+        "write": []
+      }
+    ],
+    "sheets-pending": [
+      {
+        "id": "google-connection-setup",
+        "title": "Googleに接続し専用の共有先を登録",
+        "area": "google-publications",
+        "read": [
+          "Sheets送信の保留状態"
+        ],
+        "write": []
+      },
+      {
+        "id": "sheets-publish",
+        "title": "Sheetsへ送信し結果を照合",
+        "area": "google-publications",
+        "read": [
+          "送信先ID・固定した表・同一性情報",
+          "未解決の操作ID・snapshot_id・payload hash"
+        ],
+        "write": [
+          "操作ID・固定内容・payload hash・宛先",
+          "成功時はnull、確認できなければ状態と同じ固定内容"
+        ]
+      }
+    ],
+    "docs-pending": [
+      {
+        "id": "google-connection-setup",
+        "title": "Googleに接続し専用の共有先を登録",
+        "area": "google-publications",
+        "read": [
+          "Docs送信の保留状態"
+        ],
+        "write": []
+      },
+      {
+        "id": "docs-report-publish",
+        "title": "相談レポートをDocsへ送信し確認",
+        "area": "google-publications",
+        "read": [
+          "送信先・固定した本文とハッシュ",
+          "固定済み操作・文書・送信内容"
+        ],
+        "write": [
+          "操作ID・文書ID・本文・payload hash",
+          "未完了の状態または成功時のnull"
+        ]
+      }
+    ],
+    "sheets-preferences": [
+      {
+        "id": "sheets-preview",
+        "title": "Sheetsで共有する表をプレビュー",
+        "area": "google-publications",
+        "read": [
+          "前回の項目選択"
+        ],
+        "write": [
+          "使用した項目の既定値"
+        ]
+      }
+    ],
+    "sheets-snapshot": [
+      {
+        "id": "sheets-preview",
+        "title": "Sheetsで共有する表をプレビュー",
+        "area": "google-publications",
+        "read": [],
+        "write": [
+          "snapshot_id、期間・項目、日別・分類別・任意明細などの表"
+        ]
+      },
+      {
+        "id": "sheets-publish",
+        "title": "Sheetsへ送信し結果を照合",
+        "area": "google-publications",
+        "read": [
+          "確認した共有表の固定版"
+        ],
+        "write": []
+      }
+    ],
+    "google-sheet": [
+      {
+        "id": "sheets-publish",
+        "title": "Sheetsへ送信し結果を照合",
+        "area": "google-publications",
+        "read": [
+          "役割に対応する外部管理タブのID"
+        ],
+        "write": [
+          "日次・分類別の管理タブへ確定した表を保存"
+        ]
+      }
+    ],
+    "sheets-manifest": [
+      {
+        "id": "sheets-publish",
+        "title": "Sheetsへ送信し結果を照合",
+        "area": "google-publications",
+        "read": [
+          "外部から読み取った公開内容の識別子"
+        ],
+        "write": [
+          "送信ID・payload hash・期間等の外部照合情報"
+        ]
+      }
+    ],
+    "sheets-publication": [
+      {
+        "id": "sheets-publish",
+        "title": "Sheetsへ送信し結果を照合",
+        "area": "google-publications",
+        "read": [],
+        "write": [
+          "確認できた成功の操作ID・公開日時・宛先"
+        ]
+      }
+    ],
+    "docs-report": [
+      {
+        "id": "docs-report-preview",
+        "title": "日次・週次のGoogle Docs相談レポートを作る",
+        "area": "google-publications",
+        "read": [],
+        "write": [
+          "レポートID、元の集計ID、本文と掲載条件"
+        ]
+      },
+      {
+        "id": "docs-report-publish",
+        "title": "相談レポートをDocsへ送信し確認",
+        "area": "google-publications",
+        "read": [
+          "固定プレビュー、レポートID、条件"
+        ],
+        "write": []
+      }
+    ],
+    "docs-destination": [
+      {
+        "id": "docs-report-publish",
+        "title": "相談レポートをDocsへ送信し確認",
+        "area": "google-publications",
+        "read": [
+          "日次または週次のdocument_id"
+        ],
+        "write": []
+      }
+    ],
+    "docs-publication-marker": [
+      {
+        "id": "docs-report-publish",
+        "title": "相談レポートをDocsへ送信し確認",
+        "area": "google-publications",
+        "read": [
+          "外部で確認できる公開内容の識別子"
+        ],
+        "write": [
+          "外部保存したレポートID・payload hash・本文ハッシュ"
+        ]
+      }
+    ],
+    "docs-publication": [
+      {
+        "id": "docs-report-publish",
+        "title": "相談レポートをDocsへ送信し確認",
+        "area": "google-publications",
+        "read": [],
+        "write": [
+          "確定した成功履歴と日次／週次の最新結果"
+        ]
+      }
+    ],
+    "proposal": [
+      {
+        "id": "proposal-import",
+        "title": "外部相談の返答を提案箱へ取り込む",
+        "area": "consultation-proposals",
+        "read": [
+          "現在の提案箱の版",
+          "既存提案・版"
+        ],
+        "write": [
+          "出典・原文・候補対象を持つ未確認提案"
+        ]
+      },
+      {
+        "id": "proposal-apply",
+        "title": "提案の反映前後を確認し採用",
+        "area": "consultation-proposals",
+        "read": [
+          "提案ID・原文・採否と版",
+          "採用可能な状態と版"
+        ],
+        "write": [
+          "採用状態"
+        ]
+      },
+      {
+        "id": "proposal-revert",
+        "title": "提案の採用を取り消す",
+        "area": "consultation-proposals",
+        "read": [
+          "取消できる採用済み状態と現在の版"
+        ],
+        "write": [
+          "取消済みの状態"
+        ]
+      }
+    ],
+    "plan-consultation-memo": [
+      {
+        "id": "proposal-apply",
+        "title": "提案の反映前後を確認し採用",
+        "area": "consultation-proposals",
+        "read": [],
+        "write": [
+          "日付を選んだ場合の提案ID付き相談メモ"
+        ]
+      },
+      {
+        "id": "proposal-revert",
+        "title": "提案の採用を取り消す",
+        "area": "consultation-proposals",
+        "read": [],
+        "write": [
+          "採用前の日別計画内の相談メモ"
+        ]
+      },
+      {
+        "id": "daily-consultation-readback",
+        "title": "日別計画に採用済みの相談メモを表示",
+        "area": "consultation-proposals",
+        "read": [
+          "consultation_memos の proposal_id、title、text、adopted_at"
+        ],
+        "write": []
+      }
+    ],
+    "proposal-application": [
+      {
+        "id": "proposal-apply",
+        "title": "提案の反映前後を確認し採用",
+        "area": "consultation-proposals",
+        "read": [],
+        "write": [
+          "採用操作ID・対象・変更前・反映後の版"
+        ]
+      },
+      {
+        "id": "proposal-revert",
+        "title": "提案の採用を取り消す",
+        "area": "consultation-proposals",
+        "read": [
+          "過去の反映先・以前の値・変更後の版"
+        ],
+        "write": [
+          "取消の日時と別の操作ID"
+        ]
+      }
+    ],
+    "demo-clock-settings": [
+      {
+        "id": "home-summary",
+        "title": "ホームの今日の集計",
+        "area": "home-settings",
+        "read": [
+          "基準日の任意上書き"
+        ],
+        "write": []
+      }
+    ],
+    "clock-pref": [
+      {
+        "id": "clock-view",
+        "title": "ただの時計の表示",
+        "area": "home-settings",
+        "read": [
+          "表示形式・秒表示・テーマ"
+        ],
+        "write": []
+      },
+      {
+        "id": "clock-preferences",
+        "title": "時計の表示設定を保存",
+        "area": "home-settings",
+        "read": [
+          "保存済みの設定"
+        ],
+        "write": [
+          "proloag-clock-preferences-v1 の設定オブジェクト"
+        ]
+      }
+    ],
+    "clock-reading": [
+      {
+        "id": "clock-view",
+        "title": "ただの時計の表示",
+        "area": "home-settings",
+        "read": [],
+        "write": [
+          "画面用の針位置・整形時刻"
+        ]
+      }
+    ],
+    "countdown-settings": [
+      {
+        "id": "user-preferences",
+        "title": "ユーザー設定の確認・保存",
+        "area": "home-settings",
+        "read": [],
+        "write": [
+          "同じ設定ファイル内の目標日・表示名"
+        ]
+      },
+      {
+        "id": "daily-countdown",
+        "title": "選んだ日から目標日までを表示する",
+        "area": "home-settings",
+        "read": [
+          "指定した目標日・表示名・有効状態"
+        ],
+        "write": []
+      }
+    ],
+    "countdown-display": [
+      {
+        "id": "daily-countdown",
+        "title": "選んだ日から目標日までを表示する",
+        "area": "home-settings",
+        "read": [],
+        "write": [
+          "対象日から目標日までの日数と表示情報"
+        ]
+      }
+    ],
+    "csv-row": [
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [],
+        "write": [
+          "__source_file、__record_index、親行を追える列"
+        ]
+      }
+    ],
+    "csv-bundle": [
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る",
+        "area": "maintenance",
+        "read": [],
+        "write": [
+          "CSV、manifest.csv、任意の警告CSV"
+        ]
+      },
+      {
+        "id": "csv-bundle-download",
+        "title": "生成済みファイルをダウンロード",
+        "area": "maintenance",
+        "read": [
+          "生成済みの出力バイト列"
+        ],
+        "write": []
+      }
+    ],
+    "integrity-audit": [
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック",
+        "area": "maintenance",
+        "read": [],
+        "write": [
+          "検出した問題、ファイル、対象ID、重要度"
+        ]
+      },
+      {
+        "id": "integrity-export",
+        "title": "整合性チェック結果を出力",
+        "area": "maintenance",
+        "read": [
+          "検査した時点の結果一覧"
+        ],
+        "write": []
+      }
+    ],
+    "file-generation": [
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴",
+        "area": "maintenance",
+        "read": [],
+        "write": [
+          "旧版がある場合の自動世代"
+        ]
+      }
+    ]
+  },
+  "byScreen": {
+    "10": [
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示"
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する"
+      },
+      {
+        "id": "study-material-context",
+        "title": "教材の資料リンクと「次はここから」を更新する"
+      }
+    ],
+    "11": [
+      {
+        "id": "study-learning-visualizer",
+        "title": "学習蓄積の分類別・日別表示と可視化"
+      },
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示"
+      }
+    ],
+    "12": [
+      {
+        "id": "health-form-save",
+        "title": "日次の睡眠・体調を入力・更新する"
+      },
+      {
+        "id": "health-study-report",
+        "title": "睡眠・体調から学習記録との日別表を作る"
+      }
+    ],
+    "13": [
+      {
+        "id": "exercise-write",
+        "title": "運動明細を登録・削除する"
+      },
+      {
+        "id": "exercise-study-report",
+        "title": "運動の内訳と学習時間を表示・出力する"
+      }
+    ],
+    "14": [
+      {
+        "id": "life-health-dashboard",
+        "title": "生活・健康ダッシュボードを作る"
+      }
+    ],
+    "15": [
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示"
+      },
+      {
+        "id": "knowledge-city",
+        "title": "知識都市で単元別に集計する"
+      }
+    ],
+    "16": [
+      {
+        "id": "substance-rhythm-analysis",
+        "title": "成分リズム・運動と条件の比較を作る"
+      },
+      {
+        "id": "substance-residual-view",
+        "title": "摂取時のモデルで成分ごとの推定残存量を描く"
+      }
+    ],
+    "17": [
+      {
+        "id": "performance-condition-analysis",
+        "title": "学習パフォーマンスを日別・条件別に比較する"
+      }
+    ],
+    "18": [
+      {
+        "id": "substance-intake-entry",
+        "title": "服薬ログで摂取を追加し、履歴を更新する"
+      }
+    ],
+    "19": [
+      {
+        "id": "study-roadmap-maintain",
+        "title": "工程・試験や節目の編集と一括管理"
+      },
+      {
+        "id": "study-roadmap-shift",
+        "title": "ドラッグ・手入力で工程の日付を一括移動する"
+      },
+      {
+        "id": "study-roadmap-capacity",
+        "title": "曜日別・例外日の学習可能時間を設定する"
+      },
+      {
+        "id": "study-roadmap-distribute",
+        "title": "工程の残り時間を日別タスクに配分する"
+      },
+      {
+        "id": "study-roadmap-link-actuals",
+        "title": "日別タスクを工程へ割り当て、実績を照合する"
+      },
+      {
+        "id": "study-roadmap-import",
+        "title": "AI計画JSONの診断と一括追加"
+      },
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示"
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴"
+      }
+    ],
+    "20": [
+      {
+        "id": "mp3-conversion",
+        "title": "動画からMP3を抽出"
+      },
+      {
+        "id": "mp4-conversion",
+        "title": "MKVを確認・計画してMP4に変換"
+      }
+    ],
+    "21": [
+      {
+        "id": "transcription-run",
+        "title": "音声・動画を文字起こし"
+      },
+      {
+        "id": "transcription-edit-export",
+        "title": "文字起こしの修正と字幕出力"
+      },
+      {
+        "id": "transcription-history-delete",
+        "title": "文字起こしを中止し認識履歴を整理する"
+      },
+      {
+        "id": "memo-transcription",
+        "title": "録音メモの認識開始・再試行"
+      }
+    ],
+    "22": [
+      {
+        "id": "ocr-run",
+        "title": "画像・PDFから原文を読み取る"
+      },
+      {
+        "id": "ocr-edit-export",
+        "title": "OCRの原文を確認し修正・出力"
+      },
+      {
+        "id": "ocr-history-delete",
+        "title": "OCRを中止し読み取り履歴を整理する"
+      }
+    ],
+    "23": [
+      {
+        "id": "browser-recording",
+        "title": "ブラウザーで録音してメモを作る"
+      },
+      {
+        "id": "long-recording-capture",
+        "title": "Windowsマイクの長時間録音"
+      },
+      {
+        "id": "long-recording-import",
+        "title": "録音区間を復旧・結合してメモへ取り込む"
+      },
+      {
+        "id": "memo-transcription",
+        "title": "録音メモの認識開始・再試行"
+      },
+      {
+        "id": "memo-edit-text",
+        "title": "録音メモの編集とTXT取得"
+      }
+    ],
+    "24": [
+      {
+        "id": "clock-view",
+        "title": "ただの時計の表示"
+      },
+      {
+        "id": "clock-preferences",
+        "title": "時計の表示設定を保存"
+      }
+    ],
+    "25": [
+      {
+        "id": "article-plan-resources",
+        "title": "読書計画テンプレート・AI向け指示書を取得"
+      },
+      {
+        "id": "article-plan-load",
+        "title": "読書計画を選び日付の記事を表示"
+      },
+      {
+        "id": "article-connect",
+        "title": "NotebookLMの接続を準備"
+      },
+      {
+        "id": "article-source-preview",
+        "title": "記事URL・抜粋を取り込んだ範囲を確認"
+      },
+      {
+        "id": "article-generate-audio",
+        "title": "記事から選択形式の英語音声を生成"
+      },
+      {
+        "id": "article-copy-repair",
+        "title": "PCにある音声から保存先を修復"
+      },
+      {
+        "id": "article-audio-import",
+        "title": "用意した音声を記事の版に手動で取り込む"
+      }
+    ],
+    "94": [
+      {
+        "id": "study-legacy-import",
+        "title": "旧版CSVの診断・変換プレビュー・反映"
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴"
+      }
+    ],
+    "95": [
+      {
+        "id": "user-guide",
+        "title": "使い方ガイドを読む"
+      }
+    ],
+    "96": [
+      {
+        "id": "google-guide",
+        "title": "Google連携のガイドを読む"
+      }
+    ],
+    "97": [
+      {
+        "id": "google-connection-setup",
+        "title": "Googleに接続し専用の共有先を登録"
+      },
+      {
+        "id": "sheets-preview",
+        "title": "Sheetsで共有する表をプレビュー"
+      },
+      {
+        "id": "sheets-publish",
+        "title": "Sheetsへ送信し結果を照合"
+      },
+      {
+        "id": "docs-report-preview",
+        "title": "日次・週次のGoogle Docs相談レポートを作る"
+      },
+      {
+        "id": "docs-report-publish",
+        "title": "相談レポートをDocsへ送信し確認"
+      },
+      {
+        "id": "learning-context-edit",
+        "title": "教材の資料リンク・再開メモを更新"
+      },
+      {
+        "id": "proposal-import",
+        "title": "外部相談の返答を提案箱へ取り込む"
+      },
+      {
+        "id": "proposal-apply",
+        "title": "提案の反映前後を確認し採用"
+      },
+      {
+        "id": "proposal-revert",
+        "title": "提案の採用を取り消す"
+      },
+      {
+        "id": "csv-bundle-build",
+        "title": "全件エクスポートのCSV・ZIPを作る"
+      },
+      {
+        "id": "csv-bundle-download",
+        "title": "生成済みファイルをダウンロード"
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴"
+      }
+    ],
+    "98": [
+      {
+        "id": "substance-profile-edit",
+        "title": "成分プロファイルを作成・更新する"
+      },
+      {
+        "id": "user-preferences",
+        "title": "ユーザー設定の確認・保存"
+      }
+    ],
+    "99": [
+      {
+        "id": "integrity-check",
+        "title": "標準・詳細の整合性チェック"
+      },
+      {
+        "id": "integrity-export",
+        "title": "整合性チェック結果を出力"
+      }
+    ],
+    "09": [
+      {
+        "id": "study-day-plan-entry",
+        "title": "日別計画・新規タスク・予定と実績の表示"
+      },
+      {
+        "id": "study-day-plan-carry",
+        "title": "前日の未完了タスクを繰り越す"
+      },
+      {
+        "id": "study-day-task-mutate",
+        "title": "既存タスクの編集・削除を確定する"
+      },
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示"
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する"
+      },
+      {
+        "id": "daily-hub-living-save",
+        "title": "今日の主要記録をまとめて保存する"
+      },
+      {
+        "id": "daily-consultation-readback",
+        "title": "日別計画に採用済みの相談メモを表示"
+      },
+      {
+        "id": "daily-countdown",
+        "title": "選んだ日から目標日までを表示する"
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴"
+      }
+    ],
+    "01": [
+      {
+        "id": "study-timer-run",
+        "title": "計測の開始・一時停止・再開と小窓"
+      },
+      {
+        "id": "study-timer-commit",
+        "title": "確定した計測結果と関連付けを保存する"
+      },
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示"
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する"
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴"
+      }
+    ],
+    "02": [
+      {
+        "id": "study-manual-log-entry",
+        "title": "開始・終了を指定して通常セッションを追加する"
+      },
+      {
+        "id": "study-session-edit",
+        "title": "保存済みセッションを修正し、必要なら日付を移す"
+      },
+      {
+        "id": "study-session-trash",
+        "title": "勉強セッションのごみ箱・復元・中断時の復旧"
+      },
+      {
+        "id": "study-rough-create",
+        "title": "週まとめ・期間案からざっくり記録を確定する"
+      },
+      {
+        "id": "study-rough-update",
+        "title": "ざっくり記録を一括編集・削除する"
+      },
+      {
+        "id": "study-log-list-and-export",
+        "title": "勉強ログの明細・期間集計・CSV"
+      },
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示"
+      },
+      {
+        "id": "study-master-and-category",
+        "title": "分類マスタと勉強カテゴリを管理する"
+      }
+    ],
+    "03": [
+      {
+        "id": "study-dashboard-series",
+        "title": "可視化ダッシュボードの集計と描画"
+      }
+    ],
+    "05": [
+      {
+        "id": "study-statistics-generate",
+        "title": "統計演習の出題可能範囲と出題"
+      },
+      {
+        "id": "study-statistics-grade-history",
+        "title": "設問を採点して日別履歴へ保存する"
+      }
+    ],
+    "04": [
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示"
+      },
+      {
+        "id": "note-structure",
+        "title": "ノート階層を追加する"
+      },
+      {
+        "id": "note-edit-export",
+        "title": "ノートを編集・保存し、本文を出力する"
+      },
+      {
+        "id": "note-linked-create",
+        "title": "ノートからカード・復習予定を作る"
+      },
+      {
+        "id": "note-trash-plan",
+        "title": "ノート削除を確認してごみ箱に移す"
+      },
+      {
+        "id": "note-trash-restore",
+        "title": "ごみ箱のノートを復元する"
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴"
+      }
+    ],
+    "07": [
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示"
+      },
+      {
+        "id": "flashcard-direct-add",
+        "title": "記憶フラッシュでカードを直接登録する"
+      },
+      {
+        "id": "flashcard-practice-link",
+        "title": "カードを出題し、SM-2復習へ登録する"
+      }
+    ],
+    "08": [
+      {
+        "id": "study-classification-display",
+        "title": "科目・教材を所属と名前で並べて表示"
+      },
+      {
+        "id": "reminder-direct-add",
+        "title": "復習リマインダーで予定を登録する"
+      },
+      {
+        "id": "reminder-complete-skip",
+        "title": "復習を実施またはスキップする"
+      },
+      {
+        "id": "reminder-reschedule-state",
+        "title": "延期・一時停止・再開・取消"
+      }
+    ],
+    "06": [
+      {
+        "id": "diary-edit-sync",
+        "title": "日記を保存し、選んだ場合は運動へ同期する"
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴"
+      }
+    ],
+    "home": [
+      {
+        "id": "home-summary",
+        "title": "ホームの今日の集計"
+      },
+      {
+        "id": "home-navigation",
+        "title": "ホームとサイドバーの入口"
+      }
+    ],
+    "sidebar": [
+      {
+        "id": "home-navigation",
+        "title": "ホームとサイドバーの入口"
+      },
+      {
+        "id": "json-commit",
+        "title": "共通JSON保存と操作履歴"
+      },
+      {
+        "id": "recover-operation",
+        "title": "保存中断後に変更前へ戻す"
+      }
+    ]
+  },
+  "total": 92
+}

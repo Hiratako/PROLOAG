@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>録音断片の確定・復旧とメモへの取り込み | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/peripheral.html">録音・メディア</a></nav><header class="intro"><h1>録音断片の確定・復旧とメモへの取り込み</h1><p>原音の断片、台帳で確認できる確定状態、取り込み済みメモを分けて扱う。</p><span class="count-line">5 状態 · 8 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>transcription_data/recordings/&lt;recording_id&gt;/chunks と recording.json の segments・memo_id・import_error。取り込み先は同IDのtranscription_data/memos。</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-23">録音・文字起こしメモ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="writing">保存途中の音声</option><option value="manifested">WAV断片と台帳を確定</option><option value="unconfirmed">未登録のWAV・中断断片を検出</option><option value="imported">録音メモへ取り込み済み</option><option value="import-error">原音保存済み・メモ取込失敗</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="録音断片の確定・復旧とメモへの取り込みの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="writing" data-to="manifested" data-types="worker"
+      aria-label="01 断片の保存を確定" class="graph-edge normal"><title>01 断片の保存を確定</title>
+      <path class="hit" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776"/><path class="curve" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="289.9790318775798" y="206.8544346674659" width="50" height="20" rx="6"/><text class="edge-num" x="314.9790318775798" y="220.8544346674659">01</text></a><a href="#t-02" data-graph-edge data-from="manifested" data-to="writing" data-types="worker"
+      aria-label="02 次の録音区間を受ける" class="graph-edge normal"><title>02 次の録音区間を受ける</title>
+      <path class="hit" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267"/><path class="curve" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267" marker-end="url(#arrow-normal)"/>
+      <rect x="249.8690854005664" y="173.42369691055188" width="50" height="20" rx="6"/><text class="edge-num" x="274.8690854005664" y="187.42369691055188">02</text></a><a href="#t-03" data-graph-edge data-from="writing" data-to="unconfirmed" data-types="system"
+      aria-label="03 書き込みの途中で中断" class="graph-edge normal"><title>03 書き込みの途中で中断</title>
+      <path class="hit" d="M 245.5 284.75284240270025 Q 521.3259413609269 238.28254850929028 792.1518827218537 192.65463901352118"/><path class="curve" d="M 245.5 284.75284240270025 Q 521.3259413609269 238.28254850929028 792.1518827218537 192.65463901352118" marker-end="url(#arrow-normal)"/>
+      <rect x="495.0759413609269" y="228.4931446087005" width="50" height="20" rx="6"/><text class="edge-num" x="520.0759413609269" y="242.4931446087005">03</text></a><a href="#t-04" data-graph-edge data-from="unconfirmed" data-to="manifested" data-types="recovery"
+      aria-label="04 保存できた断片を復旧" class="graph-edge recovery"><title>04 保存できた断片を復旧</title>
+      <path class="hit" d="M 797.1518827218537 161.31793942128087 Q 661.25 138.42161429829918 530.3481172781462 116.36767357295832"/><path class="curve" d="M 797.1518827218537 161.31793942128087 Q 661.25 138.42161429829918 530.3481172781462 116.36767357295832" marker-end="url(#arrow-recovery)"/>
+      <rect x="637.5" y="128.6322103977094" width="50" height="20" rx="6"/><text class="edge-num" x="662.5" y="142.6322103977094">04</text></a><a href="#t-05" data-graph-edge data-from="manifested" data-to="imported" data-types="worker"
+      aria-label="05 確定した音声をメモへ取り込む" class="graph-edge normal"><title>05 確定した音声をメモへ取り込む</title>
+      <path class="hit" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193"/><path class="curve" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="634.4985135485585" y="250.60651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="659.4985135485585" y="264.60651727971856">05</text></a><a href="#t-06" data-graph-edge data-from="manifested" data-to="import-error" data-types="worker"
+      aria-label="06 取り込み処理が失敗" class="graph-edge normal"><title>06 取り込み処理が失敗</title>
+      <path class="hit" d="M 434.8481172781462 128.27813157801776 Q 434.84811727814633 300 434.84811727814645 466.72186842198226"/><path class="curve" d="M 434.8481172781462 128.27813157801776 Q 434.84811727814633 300 434.84811727814645 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="409.84811727814633" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="434.84811727814633" y="302.75">06</text></a><a href="#t-07" data-graph-edge data-from="import-error" data-to="imported" data-types="recovery"
+      aria-label="07 履歴から復旧・再取り込み" class="graph-edge recovery"><title>07 履歴から復旧・再取り込み</title>
+      <path class="hit" d="M 525.3481172781464 484.4747108246825 Q 661.2500000000001 461.57838570170077 792.1518827218538 439.5244449763599"/><path class="curve" d="M 525.3481172781464 484.4747108246825 Q 661.2500000000001 461.57838570170077 792.1518827218538 439.5244449763599" marker-end="url(#arrow-recovery)"/>
+      <rect x="635.0000000000001" y="451.788981801111" width="50" height="20" rx="6"/><text class="edge-num" x="660.0000000000001" y="465.788981801111">07</text></a><a href="#t-08" data-graph-edge data-from="imported" data-to="imported" data-types="system"
+      aria-label="08 同じ録音を取り込み直す" class="graph-edge normal"><title>08 同じ録音を取り込み直す</title>
+      <path class="hit" d="M 855.6518827218538 451.4349029814193 C 828.6518827218538 515.4349029814193 946.6518827218538 515.4349029814193 919.6518827218538 451.4349029814193"/><path class="curve" d="M 855.6518827218538 451.4349029814193 C 828.6518827218538 515.4349029814193 946.6518827218538 515.4349029814193 919.6518827218538 451.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="862.6518827218538" y="490.4349029814193" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218538" y="504.4349029814193">08</text></a></g><g class="graph-nodes"><a href="#s-writing" data-graph-node data-state="writing" class="graph-node g-process" aria-label="保存途中の音声 実行中">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">保存途中の音声</tspan></text>
+      <text class="node-kind" x="155" y="319">実行中</text></a><a href="#s-manifested" data-graph-node data-state="manifested" class="graph-node g-stored" aria-label="WAV断片と台帳を確定 保存値">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">WAV断片と台帳を確定</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">保存値</text></a><a href="#s-unconfirmed" data-graph-node data-state="unconfirmed" class="graph-node g-derived" aria-label="未登録のWAV・中断断片を検出 派生判定">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="168.5650970185806"><tspan x="887.6518827218537" dy="0">未登録のWAV・中断断片</tspan><tspan x="887.6518827218537" dy="16">を検出</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">派生判定</text></a><a href="#s-imported" data-graph-node data-state="imported" class="graph-node g-stored" aria-label="録音メモへ取り込み済み 保存値">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">録音メモへ取り込み済み</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">保存値</text></a><a href="#s-import-error" data-graph-node data-state="import-error" class="graph-node g-stored" aria-label="原音保存済み・メモ取込失敗 保存値">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="491.72186842198226"><tspan x="434.84811727814645" dy="0">原音保存済み・メモ取込失</tspan><tspan x="434.84811727814645" dy="16">敗</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="writing" data-to="manifested" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 断片の保存を確定<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-writing">保存途中の音声</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-manifested">WAV断片と台帳を確定</a></td>
+      <td>保存可能なフレームがあり、入力と整合する</td><td>WAVを確定し、台帳に順序・フレーム・ハッシュを追記する。</td><td class="refs"><code>app_core/recording_worker.py:110</code><div class="chips"><a href="../../PROLOAG-DFD/flows/long-recording-capture.html">Windowsマイクの長時間録音</a><a href="../../PROLOAG-DFD/flows/long-recording-import.html">録音区間を復旧・結合してメモへ取り込む</a></div></td></tr><tr id="t-02" data-transition data-from="manifested" data-to="writing" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 次の録音区間を受ける<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-manifested">WAV断片と台帳を確定</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-writing">保存途中の音声</a></td>
+      <td>録音を続ける条件がある</td><td>次の断片へ音声を蓄積する。</td><td class="refs"><code>app_core/recording_worker.py:438</code><div class="chips"><a href="../../PROLOAG-DFD/flows/long-recording-capture.html">Windowsマイクの長時間録音</a><a href="../../PROLOAG-DFD/flows/long-recording-import.html">録音区間を復旧・結合してメモへ取り込む</a></div></td></tr><tr id="t-03" data-transition data-from="writing" data-to="unconfirmed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 書き込みの途中で中断<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-writing">保存途中の音声</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-unconfirmed">未登録のWAV・中断断片を検出</a></td>
+      <td>記録した範囲と現物がそろっていない</td><td>現物の断片を保持し、復旧へつなぐ。</td><td class="refs"><code>app_core/recording_worker.py:160</code><div class="chips"><a href="../../PROLOAG-DFD/flows/long-recording-capture.html">Windowsマイクの長時間録音</a><a href="../../PROLOAG-DFD/flows/long-recording-import.html">録音区間を復旧・結合してメモへ取り込む</a></div></td></tr><tr id="t-04" data-transition data-from="unconfirmed" data-to="manifested" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 保存できた断片を復旧<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-unconfirmed">未登録のWAV・中断断片を検出</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-manifested">WAV断片と台帳を確定</a></td>
+      <td>復旧処理でフレーム・ハッシュと断片を照合できる</td><td>確認できた範囲を台帳へ反映する。</td><td class="refs"><code>app_core/recording_worker.py:160</code><div class="chips"><a href="../../PROLOAG-DFD/flows/long-recording-import.html">録音区間を復旧・結合してメモへ取り込む</a></div></td></tr><tr id="t-05" data-transition data-from="manifested" data-to="imported" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 確定した音声をメモへ取り込む<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-manifested">WAV断片と台帳を確定</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-imported">録音メモへ取り込み済み</a></td>
+      <td>対象録音の断片・台帳が一致し、同じメモIDに取り込める</td><td>原音WAVを結合し、メモIDを台帳へ書く。</td><td class="refs"><code>app_core/recording_worker.py:299</code><div class="chips"><a href="../../PROLOAG-DFD/flows/long-recording-capture.html">Windowsマイクの長時間録音</a><a href="../../PROLOAG-DFD/flows/long-recording-import.html">録音区間を復旧・結合してメモへ取り込む</a></div></td></tr><tr id="t-06" data-transition data-from="manifested" data-to="import-error" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 取り込み処理が失敗<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-manifested">WAV断片と台帳を確定</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-import-error">原音保存済み・メモ取込失敗</a></td>
+      <td>結合・版・書き込みなどに不整合がある</td><td>原音と台帳を残し、取込エラーを示す。</td><td class="refs"><code>app_core/recording_worker.py:299</code><div class="chips"><a href="../../PROLOAG-DFD/flows/long-recording-capture.html">Windowsマイクの長時間録音</a><a href="../../PROLOAG-DFD/flows/long-recording-import.html">録音区間を復旧・結合してメモへ取り込む</a></div></td></tr><tr id="t-07" data-transition data-from="import-error" data-to="imported" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 履歴から復旧・再取り込み<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-import-error">原音保存済み・メモ取込失敗</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-imported">録音メモへ取り込み済み</a></td>
+      <td>断片と保存先を検証して取り込める</td><td>同じ録音IDのメモへ反映する。</td><td class="refs"><code>app_core/long_recording.py:351</code><div class="chips"><a href="../../PROLOAG-DFD/flows/long-recording-capture.html">Windowsマイクの長時間録音</a><a href="../../PROLOAG-DFD/flows/long-recording-import.html">録音区間を復旧・結合してメモへ取り込む</a></div></td></tr><tr id="t-08" data-transition data-from="imported" data-to="imported" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 同じ録音を取り込み直す<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-imported">録音メモへ取り込み済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-imported">録音メモへ取り込み済み</a></td>
+      <td>メモIDと原音・該当録音の署名が一致</td><td>同じメモを返し、二重に作らない。</td><td class="refs"><code>app_core/audio_memo_service.py:415</code><div class="chips"><a href="../../PROLOAG-DFD/flows/long-recording-import.html">録音区間を復旧・結合してメモへ取り込む</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-writing" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>writing</code></span></div><h3>保存途中の音声</h3><p>受け取った音声を一時PCMへ書いている。</p></article><article id="s-manifested" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>manifested</code></span></div><h3>WAV断片と台帳を確定</h3><p>対象のWAV、フレームとSHA-256等が台帳に登録されている。</p></article><article id="s-unconfirmed" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>unconfirmed</code></span></div><h3>未登録のWAV・中断断片を検出</h3><p>原音ファイルと台帳の確定地点が異なり、復旧に向けた照合が必要。</p></article><article id="s-imported" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>imported</code></span></div><h3>録音メモへ取り込み済み</h3><p>断片からまとめた原音と同じIDの録音メモを作り、台帳にmemo_idを保持。</p></article><article id="s-import-error" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>import-error</code></span></div><h3>原音保存済み・メモ取込失敗</h3><p>録音の状態と断片を保持し、録音台帳にimport_errorを記録。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-recording">長時間録音</a> <span class="loc"><code>transcription_data/recordings/&lt;recording_id&gt;/recording.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-recording-chunk">長時間録音の断片</a> <span class="loc"><code>transcription_data/recordings/&lt;recording_id&gt;/recording.json と chunks/&lt;index&gt;.wav</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-audio-memo">録音メモ</a> <span class="loc"><code>transcription_data/memos/&lt;memo_id&gt;/memo.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-audio-memo-wav">録音メモの原音WAV</a> <span class="loc"><code>transcription_data/memos/&lt;memo_id&gt;/audio.wav</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/long-recording-capture.html">Windowsマイクの長時間録音</a></li><li><a href="../../PROLOAG-DFD/flows/long-recording-import.html">録音区間を復旧・結合してメモへ取り込む</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/long-recording-status.html">Windows録音ワーカーの開始から停止</a><a href="../machines/long-recording-control.html">Windows録音の制御要求</a><a href="../machines/memo-status.html">録音メモの認識ジョブと再試行</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/recording_worker.py:90</code></li><li><code>app_core/recording_worker.py:110</code></li><li><code>app_core/recording_worker.py:150</code></li><li><code>app_core/recording_worker.py:160</code></li><li><code>app_core/recording_worker.py:299</code></li><li><code>app_core/audio_memo_service.py:401</code></li><li><code>app_core/audio_memo_service.py:415</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

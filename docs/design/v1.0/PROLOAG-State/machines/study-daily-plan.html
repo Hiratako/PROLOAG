@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日別計画の作成と表示時点の照合 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>日別計画の作成と表示時点の照合</h1><p>対象日の既定値・保存済み値・編集中の版を追う。</p><span class="count-line">4 状態 · 7 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>daily_plans/YYYY/MM/YYYYMMDD.json と、画面09の plan_revision・render_daily_inputs</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-09">今日の記録・計画</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="default">保存前の既定値</option><option value="stored">対象日の日別計画</option><option value="editing">計画または新規タスクを編集中</option><option value="conflict">保存前に版競合</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="日別計画の作成と表示時点の照合の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="default" data-to="editing" data-types="user"
+      aria-label="01 対象日の計画入力を開く" class="graph-edge normal"><title>01 対象日の計画入力を開く</title>
+      <path class="hit" d="M 245.5 300 Q 560 300 869.5 299.99999999999994"/><path class="curve" d="M 245.5 300 Q 560 300 869.5 299.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="533.75" y="290" width="50" height="20" rx="6"/><text class="edge-num" x="558.75" y="304">01</text></a><a href="#t-02" data-graph-edge data-from="stored" data-to="editing" data-types="user"
+      aria-label="02 基本計画または新規タスクを入力" class="graph-edge normal"><title>02 基本計画または新規タスクを入力</title>
+      <path class="hit" d="M 597.339062074811 118 Q 745.00794775071 228.7346721950593 869.5 269.06325144119467"/><path class="curve" d="M 597.339062074811 118 Q 745.00794775071 228.7346721950593 869.5 269.06325144119467" marker-end="url(#arrow-normal)"/>
+      <rect x="714.2137393940577" y="201.13314895782833" width="50" height="20" rx="6"/><text class="edge-num" x="739.2137393940577" y="215.13314895782833">02</text></a><a href="#t-03" data-graph-edge data-from="editing" data-to="stored" data-types="user"
+      aria-label="03 基本計画を保存／04 日別タスクを追加" class="graph-edge normal"><title>03 基本計画を保存／04 日別タスクを追加</title>
+      <path class="hit" d="M 927.6609379251889 271.99999999999994 Q 779.99205224929 161.26532780494065 655.4999999999999 120.93674855880523"/><path class="curve" d="M 927.6609379251889 271.99999999999994 Q 779.99205224929 161.26532780494065 655.4999999999999 120.93674855880523" marker-end="url(#arrow-normal)"/>
+      <rect x="760.7862606059423" y="168.86685104217162" width="50" height="20" rx="6"/><text class="edge-num" x="785.7862606059423" y="182.86685104217162">03·04</text></a><a href="#t-05" data-graph-edge data-from="editing" data-to="conflict" data-types="blocked"
+      aria-label="05 別の更新を検知" class="graph-edge blocked"><title>05 別の更新を検知</title>
+      <path class="hit" d="M 878.5655773612667 327.99999999999994 Q 745.00794775071 371.2653278049407 604.0067517310274 477"/><path class="curve" d="M 878.5655773612667 327.99999999999994 Q 745.00794775071 371.2653278049407 604.0067517310274 477" marker-end="url(#arrow-blocked)"/>
+      <rect x="718.1470561484285" y="376.8826639024703" width="50" height="20" rx="6"/><text class="edge-num" x="743.1470561484285" y="390.8826639024703">05</text></a><a href="#t-06" data-graph-edge data-from="conflict" data-to="editing" data-types="user"
+      aria-label="06 最新を確認して入力を見直す" class="graph-edge normal"><title>06 最新を確認して入力を見直す</title>
+      <path class="hit" d="M 646.4344226387335 482 Q 779.99205224929 438.7346721950593 920.9932482689727 332.99999999999994"/><path class="curve" d="M 646.4344226387335 482 Q 779.99205224929 438.7346721950593 920.9932482689727 332.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="756.8529438515716" y="413.1173360975297" width="50" height="20" rx="6"/><text class="edge-num" x="781.8529438515716" y="427.1173360975297">06</text></a><a href="#t-07" data-graph-edge data-from="stored" data-to="stored" data-types="user"
+      aria-label="07 関連記録や整合性を更新" class="graph-edge normal"><title>07 関連記録や整合性を更新</title>
+      <path class="hit" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62"/><path class="curve" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62" marker-end="url(#arrow-normal)"/>
+      <rect x="534.9999999999999" y="3" width="50" height="20" rx="6"/><text class="edge-num" x="559.9999999999999" y="17">07</text></a></g><g class="graph-nodes"><a href="#s-default" data-graph-node data-state="default" class="graph-node g-derived" aria-label="保存前の既定値 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">保存前の既定値</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-stored" data-graph-node data-state="stored" class="graph-node g-stored" aria-label="対象日の日別計画 保存値">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="88"><tspan x="559.9999999999999" dy="0">対象日の日別計画</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">保存値</text></a><a href="#s-editing" data-graph-node data-state="editing" class="graph-node g-session" aria-label="計画または新規タスクを編集中 画面・ブラウザー">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="291.99999999999994"><tspan x="965" dy="0">計画または新規タスクを編</tspan><tspan x="965" dy="16">集中</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">画面・ブラウザー</text></a><a href="#s-conflict" data-graph-node data-state="conflict" class="graph-node g-session" aria-label="保存前に版競合 画面・ブラウザー">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">保存前に版競合</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="default" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 対象日の計画入力を開く<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-default">保存前の既定値</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">計画または新規タスクを編集中</a></td>
+      <td>対象日にまだファイルがない</td><td>既定目標と空のタスクを表示する</td><td class="refs"><code>data_utils.py:810</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-entry.html">日別計画・新規タスク・予定と実績の表示</a></div></td></tr><tr id="t-02" data-transition data-from="stored" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 基本計画または新規タスクを入力<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-stored">対象日の日別計画</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">計画または新規タスクを編集中</a></td>
+      <td>対象日を選択</td><td>現場面の計画版を保存比較に使う</td><td class="refs"><code>pages/09_今日の学習プラン.py:484</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-entry.html">日別計画・新規タスク・予定と実績の表示</a></div></td></tr><tr id="t-03" data-transition data-from="editing" data-to="stored" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 基本計画を保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">計画または新規タスクを編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stored">対象日の日別計画</a></td>
+      <td>期待版と現在版が一致</td><td>日別目標、自由入力、復習対象を保存して基準版を進める</td><td class="refs"><code>pages/09_今日の学習プラン.py:540</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-entry.html">日別計画・新規タスク・予定と実績の表示</a></div></td></tr><tr id="t-04" data-transition data-from="editing" data-to="stored" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 日別タスクを追加<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">計画または新規タスクを編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stored">対象日の日別計画</a></td>
+      <td>タイトルと計画版が有効</td><td>新しい日別タスクIDを計画に追加し、関連候補を表示</td><td class="refs"><code>pages/09_今日の学習プラン.py:650</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-entry.html">日別計画・新規タスク・予定と実績の表示</a></div></td></tr><tr id="t-05" data-transition data-from="editing" data-to="conflict" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 別の更新を検知<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-editing">計画または新規タスクを編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-conflict">保存前に版競合</a></td>
+      <td>save時の版が異なる</td><td>古い入力で計画を上書きしない</td><td class="refs"><code>pages/09_今日の学習プラン.py:145</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-entry.html">日別計画・新規タスク・予定と実績の表示</a></div></td></tr><tr id="t-06" data-transition data-from="conflict" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 最新を確認して入力を見直す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-conflict">保存前に版競合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">計画または新規タスクを編集中</a></td>
+      <td>表示用の読み直しができる</td><td>最新計画を基準に対象を再選択</td><td class="refs"><code>pages/09_今日の学習プラン.py:484</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-entry.html">日別計画・新規タスク・予定と実績の表示</a></div></td></tr><tr id="t-07" data-transition data-from="stored" data-to="stored" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 関連記録や整合性を更新<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-stored">対象日の日別計画</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stored">対象日の日別計画</a></td>
+      <td>表示日の計画と関連IDで確認</td><td>実績集計・照合結果を再表示</td><td class="refs"><code>pages/09_今日の学習プラン.py:904</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-entry.html">日別計画・新規タスク・予定と実績の表示</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-default" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>default</code></span></div><h3>保存前の既定値</h3><p>対象日のファイルがないときに既定の日次計画を表示。</p></article><article id="s-stored" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>stored</code></span></div><h3>対象日の日別計画</h3><p>dateとplan_id、目標・復習対象・tasksが保存済み。</p></article><article id="s-editing" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>editing</code></span></div><h3>計画または新規タスクを編集中</h3><p>表示時点の計画版と入力を使う。</p></article><article id="s-conflict" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>conflict</code></span></div><h3>保存前に版競合</h3><p>他操作の最新版と編集時の計画版が一致しない。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-day-plan">日別計画</a> <span class="loc"><code>daily_plans/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-task">日別タスク</a> <span class="loc"><code>daily_plans/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-form-baseline">未保存フォームの基準版</a> <span class="loc"><code>Streamlit session_state</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-study-day-total">日別の学習時間集計</a> <span class="loc"><code>画面で集計・保存ファイルなし</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-day-plan-entry.html">日別計画・新規タスク・予定と実績の表示</a></li><li><a href="../../PROLOAG-DFD/flows/study-day-plan-carry.html">前日の未完了タスクを繰り越す</a></li><li><a href="../../PROLOAG-DFD/flows/study-day-task-mutate.html">既存タスクの編集・削除を確定する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-task-status.html">日別タスクの進捗・繰越</a><a href="../machines/study-task-edit.html">既存タスクの編集版と削除確認</a><a href="../machines/roadmap-allocation-status.html">割当の有効・解除と工程実績</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>data_utils.py:724</code></li><li><code>data_utils.py:810</code></li><li><code>pages/09_今日の学習プラン.py:145</code></li><li><code>pages/09_今日の学習プラン.py:484</code></li><li><code>pages/09_今日の学習プラン.py:540</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

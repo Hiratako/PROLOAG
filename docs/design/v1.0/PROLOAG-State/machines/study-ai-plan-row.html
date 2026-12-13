@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI計画の新規行・既存行・類似警告 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>AI計画の新規行・既存行・類似警告</h1><p>正規化した由来照合で追加か既存かを判定し、類似警告や既存親の不在を確定条件として評価する。</p><span class="count-line">6 状態 · 6 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>app_core/roadmap_import.py の候補行 action=add/existing、類似警告、既存の由来・依存先を照合する処理</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-19">学習ロードマップ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="matched">由来と内容を照合</option><option value="existing">既存の由来に一致</option><option value="add">新規の候補</option><option value="warning">類似警告の確認が必要</option><option value="dependency-error">既存の依存先を使えない</option><option value="saved">新規行の保存済み</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="AI計画の新規行・既存行・類似警告の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="matched" data-to="existing" data-types="system"
+      aria-label="01 由来を照合" class="graph-edge normal"><title>01 由来を照合</title>
+      <path class="hit" d="M 186.17691453623976 272 Q 256.2499999999999 209.06733260263394 320.75577929657436 151.1346652052679"/><path class="curve" d="M 186.17691453623976 272 Q 256.2499999999999 209.06733260263394 320.75577929657436 151.1346652052679" marker-end="url(#arrow-normal)"/>
+      <rect x="229.85817345820348" y="200.31733260263394" width="50" height="20" rx="6"/><text class="edge-num" x="254.85817345820348" y="214.31733260263394">01</text></a><a href="#t-02" data-graph-edge data-from="matched" data-to="add" data-types="system"
+      aria-label="02 由来を照合" class="graph-edge normal"><title>02 由来を照合</title>
+      <path class="hit" d="M 245.5 272.9073040346942 Q 458.7499999999999 209.06733260263388 666.9999999999998 146.72419520180594"/><path class="curve" d="M 245.5 272.9073040346942 Q 458.7499999999999 209.06733260263388 666.9999999999998 146.72419520180594" marker-end="url(#arrow-normal)"/>
+      <rect x="432.4999999999999" y="199.441541110442" width="50" height="20" rx="6"/><text class="edge-num" x="457.4999999999999" y="213.441541110442">02</text></a><a href="#t-03" data-graph-edge data-from="add" data-to="warning" data-types="blocked"
+      aria-label="03 類似候補を確認" class="graph-edge blocked"><title>03 類似候補を確認</title>
+      <path class="hit" d="M 780.3185564702392 146.1346652052678 Q 838.3590253331419 237.33919857336477 898.3051593842224 266.99999999999994"/><path class="curve" d="M 780.3185564702392 146.1346652052678 Q 838.3590253331419 237.33919857336477 898.3051593842224 266.99999999999994" marker-end="url(#arrow-blocked)"/>
+      <rect x="813.8354416301863" y="211.95326558799934" width="50" height="20" rx="6"/><text class="edge-num" x="838.8354416301863" y="225.95326558799934">03</text></a><a href="#t-04" data-graph-edge data-from="warning" data-to="add" data-types="user"
+      aria-label="04 類似を確認し候補を再作成" class="graph-edge normal"><title>04 類似を確認し候補を再作成</title>
+      <path class="hit" d="M 947.1814435297606 271.99999999999994 Q 889.1409746668579 180.795466631903 829.1948406157773 151.1346652052678"/><path class="curve" d="M 947.1814435297606 271.99999999999994 Q 889.1409746668579 180.795466631903 829.1948406157773 151.1346652052678" marker-end="url(#arrow-normal)"/>
+      <rect x="863.6645583698134" y="186.18139961726843" width="50" height="20" rx="6"/><text class="edge-num" x="888.6645583698134" y="200.18139961726843">04</text></a><a href="#t-05" data-graph-edge data-from="existing" data-to="dependency-error" data-types="blocked"
+      aria-label="05 関連する新規行の親を照合" class="graph-edge blocked"><title>05 関連する新規行の親を照合</title>
+      <path class="hit" d="M 388.6769145362397 146.1346652052679 Q 560 300 725.7557792965747 448.86533479473206"/><path class="curve" d="M 388.6769145362397 146.1346652052679 Q 560 300 725.7557792965747 448.86533479473206" marker-end="url(#arrow-blocked)"/>
+      <rect x="533.6081734582036" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="558.6081734582036" y="302.75">05</text></a><a href="#t-06" data-graph-edge data-from="add" data-to="saved" data-types="system"
+      aria-label="06 確認済みの候補を保存" class="graph-edge normal"><title>06 確認済みの候補を保存</title>
+      <path class="hit" d="M 731.32308546376 146.1346652052678 Q 559.9999999999998 299.9999999999999 394.2442207034251 448.865334794732"/><path class="curve" d="M 731.32308546376 146.1346652052678 Q 559.9999999999998 299.9999999999999 394.2442207034251 448.865334794732" marker-end="url(#arrow-normal)"/>
+      <rect x="536.3918265417961" y="288.7499999999999" width="50" height="20" rx="6"/><text class="edge-num" x="561.3918265417961" y="302.7499999999999">06</text></a></g><g class="graph-nodes"><a href="#s-matched" data-graph-node data-state="matched" class="graph-node g-process" aria-label="由来と内容を照合 実行中">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">由来と内容を照合</tspan></text>
+      <text class="node-kind" x="155" y="319">実行中</text></a><a href="#s-existing" data-graph-node data-state="existing" class="graph-node g-derived" aria-label="既存の由来に一致 派生判定">
+      <rect class="node-box" x="266.99999999999983" y="90.13466520526791" width="181" height="56" rx="11"/>
+      <text class="node-title" x="357.49999999999983" y="116.13466520526791"><tspan x="357.49999999999983" dy="0">既存の由来に一致</tspan></text>
+      <text class="node-kind" x="357.49999999999983" y="137.1346652052679">派生判定</text></a><a href="#s-add" data-graph-node data-state="add" class="graph-node g-derived" aria-label="新規の候補 派生判定">
+      <rect class="node-box" x="671.9999999999998" y="90.1346652052678" width="181" height="56" rx="11"/>
+      <text class="node-title" x="762.4999999999998" y="116.1346652052678"><tspan x="762.4999999999998" dy="0">新規の候補</tspan></text>
+      <text class="node-kind" x="762.4999999999998" y="137.1346652052678">派生判定</text></a><a href="#s-warning" data-graph-node data-state="warning" class="graph-node g-derived" aria-label="類似警告の確認が必要 派生判定">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">類似警告の確認が必要</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">派生判定</text></a><a href="#s-dependency-error" data-graph-node data-state="dependency-error" class="graph-node g-derived" aria-label="既存の依存先を使えない 派生判定">
+      <rect class="node-box" x="672.0000000000002" y="453.86533479473206" width="181" height="56" rx="11"/>
+      <text class="node-title" x="762.5000000000002" y="479.86533479473206"><tspan x="762.5000000000002" dy="0">既存の依存先を使えない</tspan></text>
+      <text class="node-kind" x="762.5000000000002" y="500.86533479473206">派生判定</text></a><a href="#s-saved" data-graph-node data-state="saved" class="graph-node g-stored" aria-label="新規行の保存済み 保存値">
+      <rect class="node-box" x="266.99999999999966" y="453.865334794732" width="181" height="56" rx="11"/>
+      <text class="node-title" x="357.49999999999966" y="479.865334794732"><tspan x="357.49999999999966" dy="0">新規行の保存済み</tspan></text>
+      <text class="node-kind" x="357.49999999999966" y="500.865334794732">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="matched" data-to="existing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 由来を照合<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-matched">由来と内容を照合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-existing">既存の由来に一致</a></td>
+      <td>既存の正規化済み出典・内容と一致</td><td>既存の取込結果に解決し追加を省く</td><td class="refs"><code>app_core/roadmap_import.py:431</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-import.html">AI計画JSONの診断と一括追加</a></div></td></tr><tr id="t-02" data-transition data-from="matched" data-to="add" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 由来を照合<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-matched">由来と内容を照合</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-add">新規の候補</a></td>
+      <td>一意な既存由来に解決しない新規候補</td><td>追加候補として列挙</td><td class="refs"><code>app_core/roadmap_import.py:431</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-import.html">AI計画JSONの診断と一括追加</a></div></td></tr><tr id="t-03" data-transition data-from="add" data-to="warning" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 類似候補を確認<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-add">新規の候補</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-warning">類似警告の確認が必要</a></td>
+      <td>類似候補に未承認の警告あり</td><td>類似の明示確認まで確定を止める</td><td class="refs"><code>app_core/roadmap_import.py:494</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-import.html">AI計画JSONの診断と一括追加</a></div></td></tr><tr id="t-04" data-transition data-from="warning" data-to="add" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 類似を確認し候補を再作成<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-warning">類似警告の確認が必要</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-add">新規の候補</a></td>
+      <td>警告を承認し候補を再生成</td><td>確定候補として再評価</td><td class="refs"><code>app_core/roadmap_import.py:494</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-import.html">AI計画JSONの診断と一括追加</a></div></td></tr><tr id="t-05" data-transition data-from="existing" data-to="dependency-error" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 関連する新規行の親を照合<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-existing">既存の由来に一致</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-dependency-error">既存の依存先を使えない</a></td>
+      <td>旧取込の対象は残るが、実体の親が削除済み</td><td>依存する新規行の保存を止める</td><td class="refs"><code>app_core/roadmap_import.py:465</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-import.html">AI計画JSONの診断と一括追加</a></div></td></tr><tr id="t-06" data-transition data-from="add" data-to="saved" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 確認済みの候補を保存<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-add">新規の候補</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-saved">新規行の保存済み</a></td>
+      <td>確定前検証に成功</td><td>新規の項目または節目と由来台帳を保存</td><td class="refs"><code>app_core/roadmap_import.py:528</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-import.html">AI計画JSONの診断と一括追加</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-matched" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>matched</code></span></div><h3>由来と内容を照合</h3><p>既存の由来と内容が一致するか判定</p></article><article id="s-existing" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>existing</code></span></div><h3>既存の由来に一致</h3><p>action=existing、該当の由来が取込台帳にある</p></article><article id="s-add" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>add</code></span></div><h3>新規の候補</h3><p>action=add、取込候補として生成</p></article><article id="s-warning" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>warning</code></span></div><h3>類似警告の確認が必要</h3><p>新規候補の類似警告に承認が無い</p></article><article id="s-dependency-error" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>dependency-error</code></span></div><h3>既存の依存先を使えない</h3><p>節目の親などに必要な既存項目が削除済み</p></article><article id="s-saved" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>saved</code></span></div><h3>新規行の保存済み</h3><p>ロードマップ項目または節目と由来台帳を追記</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-roadmap-import-source">AI計画取込みの入力行</a> <span class="loc"><code>利用者から受け取るロードマップJSON</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-roadmap-import-record">AI計画の取込済み行の指紋</a> <span class="loc"><code>settings/roadmap_imports.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-roadmap-import-origin">工程・節目のAI計画取込来歴</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-roadmap-item">学習工程</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-milestone">試験・節目</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-roadmap-import.html">AI計画JSONの診断と一括追加</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-ai-plan-import.html">AI計画取込の診断・プレビュー・確定</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/roadmap_import.py:431</code></li><li><code>app_core/roadmap_import.py:465</code></li><li><code>app_core/roadmap_import.py:494</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

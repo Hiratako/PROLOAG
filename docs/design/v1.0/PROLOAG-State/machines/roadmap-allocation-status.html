@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>割当の有効・解除と工程実績 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>割当の有効・解除と工程実績</h1><p>割当の保存フラグと、照合した実績の表示を追う。</p><span class="count-line">5 状態 · 7 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>settings/study_roadmap.json allocations[].is_active、task_keys、build_actuals() の導出結果</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-19">学習ロードマップ</a><a href="../screens.html#screen-09">今日の記録・計画</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="unlinked">割当なし</option><option value="active">有効な割当</option><option value="inactive">解除済み</option><option value="actual">工程実績を集計</option><option value="unresolved">未解決・注意</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="割当の有効・解除と工程実績の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="unlinked" data-to="active" data-types="user"
+      aria-label="01 新しい割当を確定／02 日別配分を確定" class="graph-edge normal"><title>01 新しい割当を確定／02 日別配分を確定</title>
+      <path class="hit" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776"/><path class="curve" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876316" y="191.3890657890089" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876316" y="205.3890657890089">01·02</text></a><a href="#t-03" data-graph-edge data-from="active" data-to="active" data-types="system"
+      aria-label="03 繰越タスクを保存" class="graph-edge normal"><title>03 繰越タスクを保存</title>
+      <path class="hit" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776"/><path class="curve" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="409.8481172781462" y="13.278131578017764" width="50" height="20" rx="6"/><text class="edge-num" x="434.8481172781462" y="27.278131578017764">03</text></a><a href="#t-04" data-graph-edge data-from="active" data-to="inactive" data-types="user"
+      aria-label="04 関連付けを解除" class="graph-edge normal"><title>04 関連付けを解除</title>
+      <path class="hit" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003"/><path class="curve" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003" marker-end="url(#arrow-normal)"/>
+      <rect x="635" y="128.21101819888895" width="50" height="20" rx="6"/><text class="edge-num" x="660" y="142.21101819888895">04</text></a><a href="#t-05" data-graph-edge data-from="active" data-to="actual" data-types="system"
+      aria-label="05 現行実績を読み直す" class="graph-edge normal"><title>05 現行実績を読み直す</title>
+      <path class="hit" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193"/><path class="curve" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="634.4985135485585" y="250.60651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="659.4985135485585" y="264.60651727971856">05</text></a><a href="#t-06" data-graph-edge data-from="active" data-to="unresolved" data-types="system"
+      aria-label="06 工程の実績候補を照合" class="graph-edge normal"><title>06 工程の実績候補を照合</title>
+      <path class="hit" d="M 434.8481172781462 128.27813157801776 Q 434.84811727814633 300 434.84811727814645 466.72186842198226"/><path class="curve" d="M 434.8481172781462 128.27813157801776 Q 434.84811727814633 300 434.84811727814645 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="409.84811727814633" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="434.84811727814633" y="302.75">06</text></a><a href="#t-07" data-graph-edge data-from="unresolved" data-to="actual" data-types="user"
+      aria-label="07 参照を確認して実績を更新" class="graph-edge normal"><title>07 参照を確認して実績を更新</title>
+      <path class="hit" d="M 525.3481172781464 484.4747108246825 Q 661.2500000000001 461.57838570170077 792.1518827218538 439.5244449763599"/><path class="curve" d="M 525.3481172781464 484.4747108246825 Q 661.2500000000001 461.57838570170077 792.1518827218538 439.5244449763599" marker-end="url(#arrow-normal)"/>
+      <rect x="635.0000000000001" y="451.788981801111" width="50" height="20" rx="6"/><text class="edge-num" x="660.0000000000001" y="465.788981801111">07</text></a></g><g class="graph-nodes"><a href="#s-unlinked" data-graph-node data-state="unlinked" class="graph-node g-derived" aria-label="割当なし 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">割当なし</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-active" data-graph-node data-state="active" class="graph-node g-stored" aria-label="有効な割当 保存値">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">有効な割当</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">保存値</text></a><a href="#s-inactive" data-graph-node data-state="inactive" class="graph-node g-stored" aria-label="解除済み 保存値">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">解除済み</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">保存値</text></a><a href="#s-actual" data-graph-node data-state="actual" class="graph-node g-derived" aria-label="工程実績を集計 派生判定">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">工程実績を集計</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">派生判定</text></a><a href="#s-unresolved" data-graph-node data-state="unresolved" class="graph-node g-derived" aria-label="未解決・注意 派生判定">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">未解決・注意</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="unlinked" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 新しい割当を確定<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-unlinked">割当なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">有効な割当</a></td>
+      <td>有効工程、対象日とタスク候補を確認</td><td>工程ID・割当IDとタスクの所有日とIDを保存</td><td class="refs"><code>app_core/roadmap_service.py:415</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-link-actuals.html">日別タスクを工程へ割り当て、実績を照合する</a></div></td></tr><tr id="t-02" data-transition data-from="unlinked" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 日別配分を確定<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-unlinked">割当なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">有効な割当</a></td>
+      <td>配分候補と現在の版が一致</td><td>配分操作IDとともに工程・タスクに割当を作成</td><td class="refs"><code>app_core/roadmap_planning.py:647</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-distribute.html">工程の残り時間を日別タスクに配分する</a></div></td></tr><tr id="t-03" data-transition data-from="active" data-to="active" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 繰越タスクを保存<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-active">有効な割当</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">有効な割当</a></td>
+      <td>工程と割当の対応が一致</td><td>タスク系列に繰越先の所有日とIDを追加</td><td class="refs"><code>app_core/roadmap_service.py:432</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-day-plan-carry.html">前日の未完了タスクを繰り越す</a></div></td></tr><tr id="t-04" data-transition data-from="active" data-to="inactive" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 関連付けを解除<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-active">有効な割当</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-inactive">解除済み</a></td>
+      <td>選択した割当が存在</td><td>is_active=falseへ更新し日別タスクとセッションを保持</td><td class="refs"><code>app_core/roadmap_service.py:465</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-link-actuals.html">日別タスクを工程へ割り当て、実績を照合する</a></div></td></tr><tr id="t-05" data-transition data-from="active" data-to="actual" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 現行実績を読み直す<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-active">有効な割当</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-actual">工程実績を集計</a></td>
+      <td>関連セッションの工程候補が一意</td><td>duration_secと件数を集計</td><td class="refs"><code>app_core/roadmap_service.py:595</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-link-actuals.html">日別タスクを工程へ割り当て、実績を照合する</a></div></td></tr><tr id="t-06" data-transition data-from="active" data-to="unresolved" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 工程の実績候補を照合<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-active">有効な割当</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-unresolved">未解決・注意</a></td>
+      <td>複数工程・異内容の同ID・対象の不在</td><td>問題のある明細を警告し、必要に応じて集計から除外</td><td class="refs"><code>app_core/roadmap_service.py:580</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-link-actuals.html">日別タスクを工程へ割り当て、実績を照合する</a></div></td></tr><tr id="t-07" data-transition data-from="unresolved" data-to="actual" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 参照を確認して実績を更新<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-unresolved">未解決・注意</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-actual">工程実績を集計</a></td>
+      <td>現行の照合結果が一意</td><td>最新の実績を表示する</td><td class="refs"><code>app_core/roadmap_service.py:503</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-link-actuals.html">日別タスクを工程へ割り当て、実績を照合する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-unlinked" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>unlinked</code></span></div><h3>割当なし</h3><p>この日・タスクについて参照する割当がない。</p></article><article id="s-active" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>active</code></span></div><h3>有効な割当</h3><p>is_active=true。工程と元または繰越先のタスク所有日・IDを持つ。</p></article><article id="s-inactive" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>inactive</code></span></div><h3>解除済み</h3><p>is_active=false。実績集計の割当候補から外れる。</p></article><article id="s-actual" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>actual</code></span></div><h3>工程実績を集計</h3><p>有効割当から対象の通常セッションの秒数を工程別に積算。</p></article><article id="s-unresolved" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>unresolved</code></span></div><h3>未解決・注意</h3><p>候補の不在、曖昧な複数工程、同IDの不一致等を表示する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-allocation">学習工程の日別割当</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-allocation-4">is_active</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-allocation-task-key">割当に属した日別タスクの識別子</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-task">日別タスク</a> <span class="loc"><code>daily_plans/YYYY/MM/YYYYMMDD.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-task-7">is_active</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-session">通常の勉強セッション</a> <span class="loc"><code>study_logs/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-roadmap-item-actual">ロードマップの工程実績</a> <span class="loc"><code>画面で集計・保存ファイルなし</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-roadmap-distribute.html">工程の残り時間を日別タスクに配分する</a></li><li><a href="../../PROLOAG-DFD/flows/study-roadmap-link-actuals.html">日別タスクを工程へ割り当て、実績を照合する</a></li><li><a href="../../PROLOAG-DFD/flows/study-day-plan-carry.html">前日の未完了タスクを繰り越す</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-daily-plan.html">日別計画の作成と表示時点の照合</a><a href="../machines/study-task-status.html">日別タスクの進捗・繰越</a><a href="../machines/roadmap-progress.html">工程の進捗と超過表示</a><a href="../machines/roadmap-archive.html">工程・節目の反映、非反映、削除</a><a href="../machines/roadmap-schedule-preview.html">日付の調整・配分のプレビュー</a><a href="../machines/roadmap-calendar-capacity.html">学習可能時間の曜日設定と例外</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/roadmap_service.py:323</code></li><li><code>app_core/roadmap_service.py:415</code></li><li><code>app_core/roadmap_service.py:432</code></li><li><code>app_core/roadmap_service.py:465</code></li><li><code>app_core/roadmap_service.py:503</code></li><li><code>app_core/roadmap_service.py:587</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

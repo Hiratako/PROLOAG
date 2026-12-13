@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工程・節目の反映、非反映、削除 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>工程・節目の反映、非反映、削除</h1><p>アーカイブと削除を別の保存操作として追う。</p><span class="count-line">4 状態 · 7 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>settings/study_roadmap.json の items[].is_archived、milestones[].is_archived と行の有無</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-19">学習ロードマップ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="active">反映中</option><option value="archived">アーカイブ／非反映</option><option value="delete-preview">削除候補を確認</option><option value="removed">削除済み</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="工程・節目の反映、非反映、削除の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="active" data-to="archived" data-types="user"
+      aria-label="01 非反映にする" class="graph-edge normal"><title>01 非反映にする</title>
+      <path class="hit" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123"/><path class="curve" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123" marker-end="url(#arrow-normal)"/>
+      <rect x="351.85294385157147" y="203.11733609752966" width="50" height="20" rx="6"/><text class="edge-num" x="376.85294385157147" y="217.11733609752966">01</text></a><a href="#t-02" data-graph-edge data-from="archived" data-to="active" data-types="user"
+      aria-label="02 編集でアーカイブを解除" class="graph-edge normal"><title>02 編集でアーカイブを解除</title>
+      <path class="hit" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267"/><path class="curve" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267" marker-end="url(#arrow-normal)"/>
+      <rect x="313.1470561484284" y="166.88266390247034" width="50" height="20" rx="6"/><text class="edge-num" x="338.1470561484284" y="180.88266390247034">02</text></a><a href="#t-03" data-graph-edge data-from="active" data-to="delete-preview" data-types="user"
+      aria-label="03 削除対象を確認" class="graph-edge normal"><title>03 削除対象を確認</title>
+      <path class="hit" d="M 245.5 300 Q 560 300 869.5 299.99999999999994"/><path class="curve" d="M 245.5 300 Q 560 300 869.5 299.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="533.75" y="290" width="50" height="20" rx="6"/><text class="edge-num" x="558.75" y="304">03</text></a><a href="#t-04" data-graph-edge data-from="archived" data-to="delete-preview" data-types="user"
+      aria-label="04 削除対象を確認" class="graph-edge normal"><title>04 削除対象を確認</title>
+      <path class="hit" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994"/><path class="curve" d="M 613.9999999999999 118 Q 762.5 194.99999999999997 901.3571428571429 266.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="735.0892857142857" y="183.74999999999997" width="50" height="20" rx="6"/><text class="edge-num" x="760.0892857142857" y="197.74999999999997">04</text></a><a href="#t-05" data-graph-edge data-from="delete-preview" data-to="removed" data-types="user"
+      aria-label="05 削除を適用" class="graph-edge normal"><title>05 削除を適用</title>
+      <path class="hit" d="M 911 327.99999999999994 Q 762.5 405 623.6428571428572 477"/><path class="curve" d="M 911 327.99999999999994 Q 762.5 405 623.6428571428572 477" marker-end="url(#arrow-normal)"/>
+      <rect x="739.9107142857143" y="393.75" width="50" height="20" rx="6"/><text class="edge-num" x="764.9107142857143" y="407.75">05</text></a><a href="#t-06" data-graph-edge data-from="delete-preview" data-to="delete-preview" data-types="blocked"
+      aria-label="06 確定時に版競合" class="graph-edge blocked"><title>06 確定時に版競合</title>
+      <path class="hit" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994"/><path class="curve" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994" marker-end="url(#arrow-blocked)"/>
+      <rect x="940" y="212.99999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="965" y="226.99999999999994">06</text></a><a href="#t-07" data-graph-edge data-from="archived" data-to="archived" data-types="blocked"
+      aria-label="07 ガントから新しい日別割当を要求" class="graph-edge blocked"><title>07 ガントから新しい日別割当を要求</title>
+      <path class="hit" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62"/><path class="curve" d="M 527.9999999999999 62 C 500.9999999999999 -2 618.9999999999999 -2 591.9999999999999 62" marker-end="url(#arrow-blocked)"/>
+      <rect x="534.9999999999999" y="3" width="50" height="20" rx="6"/><text class="edge-num" x="559.9999999999999" y="17">07</text></a></g><g class="graph-nodes"><a href="#s-active" data-graph-node data-state="active" class="graph-node g-stored" aria-label="反映中 保存値">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">反映中</tspan></text>
+      <text class="node-kind" x="155" y="319">保存値</text></a><a href="#s-archived" data-graph-node data-state="archived" class="graph-node g-stored" aria-label="アーカイブ／非反映 保存値">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="88"><tspan x="559.9999999999999" dy="0">アーカイブ／非反映</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">保存値</text></a><a href="#s-delete-preview" data-graph-node data-state="delete-preview" class="graph-node g-session" aria-label="削除候補を確認 画面・ブラウザー">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">削除候補を確認</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">画面・ブラウザー</text></a><a href="#s-removed" data-graph-node data-state="removed" class="graph-node g-derived" aria-label="削除済み 派生判定">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">削除済み</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="active" data-to="archived" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 非反映にする<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-active">反映中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-archived">アーカイブ／非反映</a></td>
+      <td>編集保存、または一括で非反映を確認</td><td>対象行のフラグをtrueに設定</td><td class="refs"><code>app_core/roadmap_bulk.py:138</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-maintain.html">工程・試験や節目の編集と一括管理</a></div></td></tr><tr id="t-02" data-transition data-from="archived" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 編集でアーカイブを解除<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-archived">アーカイブ／非反映</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">反映中</a></td>
+      <td>保存が成立する</td><td>対象行のis_archivedをfalseに更新</td><td class="refs"><code>app_core/roadmap_ui.py:305</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-maintain.html">工程・試験や節目の編集と一括管理</a></div></td></tr><tr id="t-03" data-transition data-from="active" data-to="delete-preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 削除対象を確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-active">反映中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-delete-preview">削除候補を確認</a></td>
+      <td>選んだ工程・節目が存在</td><td>外れる前提工程・割当・関連する日別タスクを列挙する</td><td class="refs"><code>app_core/roadmap_bulk.py:99</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-maintain.html">工程・試験や節目の編集と一括管理</a></div></td></tr><tr id="t-04" data-transition data-from="archived" data-to="delete-preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 削除対象を確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-archived">アーカイブ／非反映</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-delete-preview">削除候補を確認</a></td>
+      <td>アーカイブ済みも削除候補として選択</td><td>取り除く対象と参照を表示</td><td class="refs"><code>app_core/roadmap_bulk_ui.py:98</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-maintain.html">工程・試験や節目の編集と一括管理</a></div></td></tr><tr id="t-05" data-transition data-from="delete-preview" data-to="removed" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 削除を適用<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-delete-preview">削除候補を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-removed">削除済み</a></td>
+      <td>元版と影響範囲が一致</td><td>工程・節目と割当を除去し、残るタスクの関連参照を外す</td><td class="refs"><code>app_core/roadmap_bulk.py:143</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-maintain.html">工程・試験や節目の編集と一括管理</a></div></td></tr><tr id="t-06" data-transition data-from="delete-preview" data-to="delete-preview" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 確定時に版競合<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-delete-preview">削除候補を確認</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-delete-preview">削除候補を確認</a></td>
+      <td>日程または関連タスクを別操作が更新</td><td>対象を確認し直す</td><td class="refs"><code>app_core/roadmap_bulk.py:131</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-maintain.html">工程・試験や節目の編集と一括管理</a></div></td></tr><tr id="t-07" data-transition data-from="archived" data-to="archived" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> ガントから新しい日別割当を要求<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-archived">アーカイブ／非反映</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-archived">アーカイブ／非反映</a></td>
+      <td>割当元がアーカイブ済み</td><td>割当操作に進めない</td><td class="refs"><code>app_core/roadmap_workspace.py:74</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-roadmap-link-actuals.html">日別タスクを工程へ割り当て、実績を照合する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-active" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>active</code></span></div><h3>反映中</h3><p>is_archived=false。工程に新しい割当を作れる候補。</p></article><article id="s-archived" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>archived</code></span></div><h3>アーカイブ／非反映</h3><p>is_archived=true。対象行は保持する。</p></article><article id="s-delete-preview" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>delete-preview</code></span></div><h3>削除候補を確認</h3><p>選択工程・節目・日別タスクに対する関係の変化を表示。</p></article><article id="s-removed" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>removed</code></span></div><h3>削除済み</h3><p>保存文書の行から除かれた状態。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-roadmap-item">学習工程</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-roadmap-item-14">is_archived</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-milestone">試験・節目</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-milestone-5">is_archived</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-allocation">学習工程の日別割当</a> <span class="loc"><code>settings/study_roadmap.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-task">日別タスク</a> <span class="loc"><code>daily_plans/YYYY/MM/YYYYMMDD.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-roadmap-maintain.html">工程・試験や節目の編集と一括管理</a></li><li><a href="../../PROLOAG-DFD/flows/study-roadmap-link-actuals.html">日別タスクを工程へ割り当て、実績を照合する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-task-status.html">日別タスクの進捗・繰越</a><a href="../machines/roadmap-progress.html">工程の進捗と超過表示</a><a href="../machines/roadmap-allocation-status.html">割当の有効・解除と工程実績</a><a href="../machines/roadmap-schedule-preview.html">日付の調整・配分のプレビュー</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/roadmap_ui.py:305</code></li><li><code>app_core/roadmap_bulk.py:99</code></li><li><code>app_core/roadmap_bulk.py:113</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

@@ -1,0 +1,222 @@
+{
+  "id": "classes",
+  "title": "UML クラス図",
+  "tag": "UML・型と操作",
+  "summary": "実装にあるクラスの属性と操作を、記事音声とJSON保存の例で示します。",
+  "scenes": [
+    {
+      "id": "article-types",
+      "title": "記事音声のクラス",
+      "summary": "記事の識別と版の計算はArticle、ファイルとジョブの管理はArticleLibraryにあります。",
+      "refs": [
+        "app_core/article_english.py:55",
+        "app_core/article_english.py:72",
+        "app_core/article_english.py:186",
+        "app_core/article_english.py:277",
+        "app_core/article_english.py:317",
+        "app_core/article_english.py:439"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 515,
+      "nodes": [
+        {
+          "id": "result",
+          "title": "PlanResult",
+          "kind": "class",
+          "x": 42,
+          "y": 231,
+          "w": 270,
+          "h": 166,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "articles: list[Article]",
+            "warnings: list[str]",
+            "using_cached: bool"
+          ],
+          "kicker": "読書計画の解釈結果"
+        },
+        {
+          "id": "article",
+          "title": "Article",
+          "kind": "class",
+          "x": 449,
+          "y": 177,
+          "w": 289,
+          "h": 252,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "article_id: str",
+            "url: str",
+            "scope: str",
+            "title: str"
+          ],
+          "kicker": "frozen dataclass",
+          "methods": [
+            "key",
+            "revision(excerpt: str)"
+          ]
+        },
+        {
+          "id": "library",
+          "title": "ArticleLibrary",
+          "kind": "class",
+          "x": 875,
+          "y": 154,
+          "w": 283,
+          "h": 302,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "root: Path",
+            "base: Path",
+            "job_file: Path"
+          ],
+          "kicker": "ローカル音声ライブラリ",
+          "methods": [
+            "folder(article, revision, output)",
+            "state(article, revision)",
+            "store_audio(article, …)",
+            "connected()"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "result-article",
+          "from": "result",
+          "to": "article",
+          "label": "articles",
+          "kind": "association",
+          "fromCard": "1",
+          "toCard": "0..*"
+        },
+        {
+          "id": "library-article",
+          "from": "library",
+          "to": "article",
+          "label": "版・保存先の引数",
+          "kind": "dependency",
+          "ports": "LR"
+        }
+      ],
+      "notes": [
+        {
+          "title": "版の計算",
+          "text": "記事ID、URL、読む範囲が記事のキーです。キーと抜粋から版のIDを計算します。"
+        }
+      ]
+    },
+    {
+      "id": "save-types",
+      "title": "共通保存のクラスとモジュール",
+      "summary": "JsonOperationが更新対象の変更前・変更予定を管理し、json_storeがファイル単位の読み書きを担当します。",
+      "refs": [
+        "app_core/json_operations.py:122",
+        "app_core/json_operations.py:154",
+        "app_core/json_operations.py:184",
+        "app_core/json_operations.py:297",
+        "app_core/json_store.py",
+        "docs/current-specification.md:156"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 515,
+      "nodes": [
+        {
+          "id": "caller",
+          "title": "保存を呼ぶ画面・サービス",
+          "kind": "module",
+          "x": 40,
+          "y": 248,
+          "w": 259,
+          "h": 132,
+          "features": [
+            "session",
+            "plan",
+            "review",
+            "recovery"
+          ],
+          "lines": [
+            "atomic_json_operation(…)",
+            "操作IDで処理"
+          ]
+        },
+        {
+          "id": "operation",
+          "title": "JsonOperation",
+          "kind": "class",
+          "x": 426,
+          "y": 143,
+          "w": 341,
+          "h": 300,
+          "features": [
+            "session",
+            "plan",
+            "review",
+            "proposal",
+            "recovery"
+          ],
+          "lines": [
+            "root: Path",
+            "operation_id: str",
+            "_reads、_writes",
+            "already_committed: bool"
+          ],
+          "kicker": "保存操作",
+          "methods": [
+            "read(path, default)",
+            "stage(path, data, …)",
+            "commit()"
+          ]
+        },
+        {
+          "id": "store",
+          "title": "json_store",
+          "kind": "module",
+          "x": 903,
+          "y": 235,
+          "w": 255,
+          "h": 145,
+          "features": [
+            "recovery",
+            "session",
+            "plan",
+            "review"
+          ],
+          "lines": [
+            "観測したリビジョン",
+            "ファイル単位のロック・保存"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "caller-operation",
+          "from": "caller",
+          "to": "operation",
+          "label": "操作を生成／使用",
+          "kind": "dependency"
+        },
+        {
+          "id": "operation-store",
+          "from": "operation",
+          "to": "store",
+          "label": "読込・書込・ロック",
+          "kind": "dependency"
+        }
+      ],
+      "notes": [
+        {
+          "title": "段階保存",
+          "text": "確定処理では検証した複数のJSONを順に書き、失敗時は操作記録から復元を試みます。"
+        }
+      ]
+    }
+  ]
+}

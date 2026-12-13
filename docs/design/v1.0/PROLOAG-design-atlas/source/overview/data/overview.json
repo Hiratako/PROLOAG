@@ -1,0 +1,3843 @@
+{
+  "W": 4760,
+  "H": 2370,
+  "sections": [
+    {
+      "id": "runtime",
+      "title": "起動と画面",
+      "copy": "WindowsからローカルのStreamlitを開く",
+      "x": 94,
+      "y": 124,
+      "w": 3834,
+      "h": 203,
+      "color": "#53657c",
+      "tint": "#edf1f6"
+    },
+    {
+      "id": "study",
+      "title": "学習計画・実績",
+      "copy": "工程の割当から計測、集計、振り返りへ",
+      "x": 94,
+      "y": 354,
+      "w": 2480,
+      "h": 715,
+      "color": "#1e5bb4",
+      "tint": "#edf4ff"
+    },
+    {
+      "id": "knowledge",
+      "title": "知識・復習",
+      "copy": "ノートIDを起点に学習の記録を結ぶ",
+      "x": 94,
+      "y": 1096,
+      "w": 1199,
+      "h": 594,
+      "color": "#6a4ba9",
+      "tint": "#f2eefb"
+    },
+    {
+      "id": "health",
+      "title": "生活・健康",
+      "copy": "日付で学習実績と照合する",
+      "x": 1321,
+      "y": 1096,
+      "w": 1253,
+      "h": 594,
+      "color": "#167363",
+      "tint": "#e9f6f0"
+    },
+    {
+      "id": "storage",
+      "title": "保存・設定・保守",
+      "copy": "分類と設定、操作履歴、移行、整合性",
+      "x": 94,
+      "y": 1718,
+      "w": 2480,
+      "h": 591,
+      "color": "#526881",
+      "tint": "#edf2f5"
+    },
+    {
+      "id": "media",
+      "title": "メディア処理",
+      "copy": "PC内の別プロセスとファイル履歴",
+      "x": 2602,
+      "y": 354,
+      "w": 1326,
+      "h": 749,
+      "color": "#965621",
+      "tint": "#fbf2e6"
+    },
+    {
+      "id": "article",
+      "title": "記事で英語",
+      "copy": "読書計画から記事別の英語音声へ",
+      "x": 2602,
+      "y": 1131,
+      "w": 1326,
+      "h": 559,
+      "color": "#31708c",
+      "tint": "#ecf6fa"
+    },
+    {
+      "id": "share",
+      "title": "出力・相談",
+      "copy": "ローカル出力、手動共有、採用後の反映",
+      "x": 2602,
+      "y": 1718,
+      "w": 1326,
+      "h": 591,
+      "color": "#645299",
+      "tint": "#f3effa"
+    },
+    {
+      "id": "external",
+      "title": "PCの外",
+      "copy": "外部サービスと配布元",
+      "x": 3998,
+      "y": 46,
+      "w": 714,
+      "h": 2290,
+      "color": "#77528c",
+      "tint": "#f4eff9"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "launcher",
+      "region": "runtime",
+      "kind": "process",
+      "x": 132,
+      "y": 204,
+      "w": 587,
+      "h": 106,
+      "title": "Windowsランチャー",
+      "subtitle": "起動済み確認・ヘルス確認",
+      "detail": "開発用の起動スクリプトがStreamlitのプロセスを開始し、ヘルス応答を待ってブラウザーを開きます。通常のローカルURLは localhost:8502 です。",
+      "refs": [
+        "run_app.ps1",
+        "app_core/startup_launcher.py"
+      ],
+      "path": ""
+    },
+    {
+      "id": "streamlit",
+      "region": "runtime",
+      "kind": "process",
+      "x": 839,
+      "y": 204,
+      "w": 628,
+      "h": 106,
+      "title": "Streamlit / Python",
+      "subtitle": "main.py と pages/ の実行",
+      "detail": "ホームとページスクリプトを実行します。app_core の保存・集計サービスと、prolog_ui の共通UIを呼び出します。サイドバーのリンク定義は5区分31画面です。",
+      "refs": [
+        "main.py",
+        "app_core/navigation.py:13",
+        "prolog_ui/components.py",
+        "docs/current-specification.md:685"
+      ],
+      "path": ""
+    },
+    {
+      "id": "browser",
+      "region": "runtime",
+      "kind": "process",
+      "x": 1587,
+      "y": 204,
+      "w": 573,
+      "h": 106,
+      "title": "PCのブラウザー",
+      "subtitle": "画面・入力・ローカルコンポーネント",
+      "detail": "ローカルのStreamlitに接続します。タイマー小窓、ロードマップのガント、時計にはブラウザー側のコンポーネントがあります。",
+      "refs": [
+        "prolog_ui/timer_miniwindow.py",
+        "prolog_ui/roadmap_canvas.py",
+        "prolog_ui/clock_page.py"
+      ],
+      "path": ""
+    },
+    {
+      "id": "home",
+      "region": "runtime",
+      "kind": "screen",
+      "x": 2280,
+      "y": 204,
+      "w": 688,
+      "h": 106,
+      "title": "ホーム",
+      "subtitle": "当日の勉強時間・金額・気分・自己投資",
+      "detail": "勉強セッションと時間のあるざっくり記録から当日の時間を集計し、通常セッションから金額を集計します。日記から気分・天気・自己投資を読みます。機能カードとサイドバーが画面への入口です。",
+      "refs": [
+        "main.py:44",
+        "app_core/navigation.py:13"
+      ],
+      "path": ""
+    },
+    {
+      "id": "p24",
+      "region": "runtime",
+      "kind": "screen",
+      "x": 3088,
+      "y": 204,
+      "w": 802,
+      "h": 106,
+      "title": "ただの時計ページ",
+      "subtitle": "ブラウザーの時刻・テーマ・全画面",
+      "detail": "端末の現在時刻を表示します。アナログとデジタルを切り替えられ、表示の選択はブラウザー側で保持します。共通UIにはユーザー設定のテーマも反映されます。",
+      "refs": [
+        "pages/24_時計.py",
+        "prolog_ui/clock_page.py",
+        "prolog_ui/clock/clock.js"
+      ],
+      "path": "",
+      "code": "24",
+      "menu": "Study Management"
+    },
+    {
+      "id": "p19",
+      "region": "study",
+      "kind": "screen",
+      "x": 132,
+      "y": 468,
+      "w": 412,
+      "h": 106,
+      "title": "学習ロードマップ",
+      "subtitle": "工程・試験・前提・日別配分",
+      "detail": "学習可能時間と工程の前提・期限を使って配分案を作り、確認後に日別タスクと割当を保存します。既存タスクの関連付けと繰越先も管理し、所有日とタスクIDをたどって工程ごとの実績時間を集計します。",
+      "refs": [
+        "pages/19_学習ロードマップ.py",
+        "app_core/roadmap_planning.py:584",
+        "app_core/roadmap_service.py",
+        "docs/current-specification.md:300"
+      ],
+      "path": "",
+      "code": "19",
+      "menu": "Study Management"
+    },
+    {
+      "id": "plans",
+      "region": "study",
+      "kind": "store",
+      "x": 625,
+      "y": 468,
+      "w": 411,
+      "h": 106,
+      "title": "日別計画・タスク",
+      "subtitle": "daily_plans/",
+      "detail": "日付ごとの計画、タスク、相談で採用した計画メモを保存します。タスクには分類、予定分数、状態、関連セッション、該当時の工程・割当IDが入ります。",
+      "refs": [
+        "data_utils.py:718",
+        "app_core/daily_task_service.py",
+        "app_core/roadmap_planning.py:653"
+      ],
+      "path": "daily_plans/"
+    },
+    {
+      "id": "p01",
+      "region": "study",
+      "kind": "screen",
+      "x": 1118,
+      "y": 468,
+      "w": 411,
+      "h": 106,
+      "title": "秒給カウンター",
+      "subtitle": "計測・コンディション・関連タスク",
+      "detail": "計測の開始・休止・時間補正と、保存前の分類・コンディションの編集を行います。保存時はセッションと、選択したノート・タスクへの関連を一つの操作で更新します。関連先は日をまたいでもタスクの所有日で解決します。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py",
+        "app_core/timer_study_summary.py",
+        "data_utils.py:845",
+        "docs/current-specification.md:202"
+      ],
+      "path": "",
+      "code": "01",
+      "menu": "Study Management"
+    },
+    {
+      "id": "studyLogs",
+      "region": "study",
+      "kind": "store",
+      "x": 1611,
+      "y": 468,
+      "w": 411,
+      "h": 106,
+      "title": "通常の勉強ログ",
+      "subtitle": "study_logs/",
+      "detail": "日付別JSONの学習セッションです。セッションID、開始・終了、実勉強秒数、金額、分類、コンディション、関連タスク・ノートを保持します。旧形式の読み取りには共通の互換処理を使います。",
+      "refs": [
+        "app_core/study_log_service.py:125",
+        "app_core/study_record_reader.py",
+        "docs/current-specification.md:190"
+      ],
+      "path": "study_logs/"
+    },
+    {
+      "id": "p02",
+      "region": "study",
+      "kind": "screen",
+      "x": 2090,
+      "y": 468,
+      "w": 444,
+      "h": 106,
+      "title": "勉強ログ",
+      "subtitle": "手動追加・編集・ざっくり記録",
+      "detail": "通常ログを手動追加し、確認差分を経て修正・削除・復元できます。ざっくり記録には週まとめ・期間から入力・まとめて編集があり、時間不明の内容も残せます。",
+      "refs": [
+        "pages/02_勉強ログ.py",
+        "app_core/study_entry_service.py",
+        "app_core/study_log_editor.py",
+        "app_core/rough_study_ui.py",
+        "docs/rough-study-logs.md"
+      ],
+      "path": "",
+      "code": "02",
+      "menu": "Study Management"
+    },
+    {
+      "id": "roadmap",
+      "region": "study",
+      "kind": "store",
+      "x": 132,
+      "y": 642,
+      "w": 412,
+      "h": 106,
+      "title": "ロードマップの正本",
+      "subtitle": "settings/study_roadmap.json",
+      "detail": "工程ID、前提工程、試験等の節目、進捗・日程履歴、学習可能時間、日別割当と繰越先を保持します。AI計画の取込台帳は隣接する別ファイルです。",
+      "refs": [
+        "app_core/roadmap_service.py",
+        "app_core/roadmap_import.py",
+        "docs/current-specification.md:300"
+      ],
+      "path": "settings/study_roadmap.json\nsettings/roadmap_imports.json"
+    },
+    {
+      "id": "p09",
+      "region": "study",
+      "kind": "screen",
+      "x": 625,
+      "y": 642,
+      "w": 411,
+      "h": 106,
+      "title": "今日の記録・計画",
+      "subtitle": "日次タスク・主要記録・引き継ぎ",
+      "detail": "計画とタスクを編集し、日付を選んで日記・睡眠体調・運動の主要項目も入力します。教材の再開メモ、関連学習記録、採用された相談の計画メモを参照できます。",
+      "refs": [
+        "pages/09_今日の学習プラン.py",
+        "app_core/daily_task_service.py",
+        "app_core/daily_save_service.py",
+        "app_core/learning_context_ui.py"
+      ],
+      "path": "",
+      "code": "09",
+      "menu": "Study Management"
+    },
+    {
+      "id": "pip",
+      "region": "study",
+      "kind": "process",
+      "x": 1118,
+      "y": 642,
+      "w": 411,
+      "h": 106,
+      "title": "タイマー小窓",
+      "subtitle": "経過表示・一時停止／再開",
+      "detail": "対応ブラウザーのDocument Picture-in-Pictureを使います。本体から値を受け取り、クリックを本体に返します。操作版を照合して本体の計測状態を更新します。",
+      "refs": [
+        "prolog_ui/timer_miniwindow.py",
+        "docs/current-specification.md:221"
+      ],
+      "path": ""
+    },
+    {
+      "id": "dailyRollup",
+      "region": "study",
+      "kind": "process",
+      "x": 1611,
+      "y": 642,
+      "w": 411,
+      "h": 106,
+      "title": "日付・分類別の集計",
+      "subtitle": "通常記録 ＋ 時間のあるざっくり記録",
+      "detail": "時間集計の経路です。各画面が通常記録と時間のあるざっくり記録を使い、用途に応じて暦日、週、月、プロジェクト、科目などに集約します。金額や開始時刻による分析は通常ログの項目を使います。",
+      "refs": [
+        "app_core/daily_analysis_service.py",
+        "app_core/timer_study_summary.py",
+        "app_core/health_service.py:180",
+        "app_core/performance_analysis_service.py:398"
+      ],
+      "path": ""
+    },
+    {
+      "id": "roughLogs",
+      "region": "study",
+      "kind": "store",
+      "x": 2090,
+      "y": 642,
+      "w": 444,
+      "h": 106,
+      "title": "ざっくり記録・下書き",
+      "subtitle": "rough_study_logs/",
+      "detail": "確定内容は batches.json、下書きは drafts.json に保持します。日ごとの明細に日付・内容・分類・任意の時間を持ち、集計には確定済みで時間のある記録が入ります。",
+      "refs": [
+        "app_core/rough_study_service.py:28",
+        "app_core/rough_study_drafts.py",
+        "docs/rough-study-logs.md:13"
+      ],
+      "path": "rough_study_logs/batches.json\nrough_study_logs/drafts.json"
+    },
+    {
+      "id": "p03",
+      "region": "study",
+      "kind": "screen",
+      "x": 132,
+      "y": 873,
+      "w": 412,
+      "h": 106,
+      "title": "可視化ダッシュボード",
+      "subtitle": "時間・金額・日別推移",
+      "detail": "勉強ログを日や期間で可視化します。日次の学習時間にはざっくり記録も含め、金額と開始時刻の系列は通常の勉強セッションから作ります。",
+      "refs": [
+        "pages/03_可視化_ダッシュボード.py",
+        "app_core/daily_analysis_service.py",
+        "app_core/analysis_dates.py",
+        "app_core/plot_style.py"
+      ],
+      "path": "",
+      "code": "03",
+      "menu": "Study Management"
+    },
+    {
+      "id": "p11",
+      "region": "study",
+      "kind": "screen",
+      "x": 625,
+      "y": 873,
+      "w": 411,
+      "h": 106,
+      "title": "学習蓄積ビジュアライザー",
+      "subtitle": "学習アトラス・時系列の蓄積",
+      "detail": "通常ログ・ざっくり記録と分類マスタを使って、時間の蓄積を分類や期間で可視化します。学習アトラスの描画では取得済みのセッション、分類、ノートを共有します。",
+      "refs": [
+        "pages/11_学習蓄積ビジュアライザー.py",
+        "app_core/analytics_service.py",
+        "app_core/learning_visual_service.py",
+        "prolog_ui/learning_visuals.py"
+      ],
+      "path": "",
+      "code": "11",
+      "menu": "Study Management"
+    },
+    {
+      "id": "p17",
+      "region": "study",
+      "kind": "screen",
+      "x": 1118,
+      "y": 873,
+      "w": 411,
+      "h": 106,
+      "title": "学習パフォーマンス・条件分析",
+      "subtitle": "学習成果を日次条件で比較",
+      "detail": "学習、日次計画、日記、睡眠・体調、運動等を日付で対応させます。条件別に日次成果を比較し、件数・効果量・統計指標を表示します。表示には条件や設定に対応した結果キャッシュも使います。",
+      "refs": [
+        "pages/17_学習パフォーマンス・条件分析.py",
+        "app_core/performance_analysis_service.py:398",
+        "app_core/performance_result_cache.py",
+        "app_core/analysis_statistics.py"
+      ],
+      "path": "",
+      "code": "17",
+      "menu": "Study Management"
+    },
+    {
+      "id": "p05",
+      "region": "study",
+      "kind": "screen",
+      "x": 1611,
+      "y": 873,
+      "w": 411,
+      "h": 106,
+      "title": "マイデータ統計演習",
+      "subtitle": "実ログを固定して問題作成・採点",
+      "detail": "勉強セッションや日次条件の抽出結果を問題スナップショットとして固定し、回答を採点します。一部の形式は補助用の架空データを使います。問題と採点済み解答を履歴として保存します。",
+      "refs": [
+        "pages/05_高度AI分析.py",
+        "app_core/statistics_practice_service.py",
+        "docs/current-specification.md:491"
+      ],
+      "path": "",
+      "code": "05",
+      "menu": "Study Management"
+    },
+    {
+      "id": "attempts",
+      "region": "study",
+      "kind": "store",
+      "x": 2090,
+      "y": 873,
+      "w": 444,
+      "h": 106,
+      "title": "統計演習の解答履歴",
+      "subtitle": "statistics_practice/",
+      "detail": "問題スナップショット、設問・回答、採点結果、解説に必要な記録を保持します。エクスポートと整合性検査の対象です。",
+      "refs": [
+        "app_core/statistics_practice_service.py:1510",
+        "docs/current-specification.md:546"
+      ],
+      "path": "statistics_practice/"
+    },
+    {
+      "id": "p04",
+      "region": "knowledge",
+      "kind": "screen",
+      "x": 132,
+      "y": 1204,
+      "w": 342,
+      "h": 106,
+      "title": "ノート・知識ベース",
+      "subtitle": "階層ノート・関連記録",
+      "detail": "ノートブック、セクション、ページを編集します。勉強セッションやタスクを参照し、ノートからカードや復習予定を作れます。ノート削除・復元では関連IDも検査します。",
+      "refs": [
+        "pages/04_ノート・知識ベース.py",
+        "app_core/note_editor.py",
+        "app_core/note_reference_guard.py",
+        "app_core/reference_snapshot.py"
+      ],
+      "path": "",
+      "code": "04",
+      "menu": "Knowledge & Review"
+    },
+    {
+      "id": "p07",
+      "region": "knowledge",
+      "kind": "screen",
+      "x": 539,
+      "y": 1204,
+      "w": 342,
+      "h": 106,
+      "title": "記憶フラッシュ",
+      "subtitle": "カードの作成・出題・学習",
+      "detail": "カードを作成して学習します。元ノートや関連ノートを参照でき、カードから復習予定を作る導線があります。",
+      "refs": [
+        "pages/07_記憶フラッシュ.py",
+        "app_core/flashcard_service.py",
+        "app_core/reminder_service.py:171"
+      ],
+      "path": "",
+      "code": "07",
+      "menu": "Knowledge & Review"
+    },
+    {
+      "id": "p08",
+      "region": "knowledge",
+      "kind": "screen",
+      "x": 946,
+      "y": 1204,
+      "w": 310,
+      "h": 106,
+      "title": "復習リマインダー",
+      "subtitle": "単発／間隔反復・実施結果",
+      "detail": "復習予定を管理し、実施結果に応じて次回を更新します。関連ノートやカードを参照できます。レビュー結果と次の予定は同じ復習記録に保持します。",
+      "refs": [
+        "pages/08_忘却曲線リマインダー.py",
+        "app_core/reminder_service.py",
+        "app_core/reminder_page_state.py"
+      ],
+      "path": "",
+      "code": "08",
+      "menu": "Knowledge & Review"
+    },
+    {
+      "id": "notes",
+      "region": "knowledge",
+      "kind": "store",
+      "x": 132,
+      "y": 1369,
+      "w": 342,
+      "h": 106,
+      "title": "ノートの正本",
+      "subtitle": "notes_data/notebooks.json",
+      "detail": "ノートブック階層、本文、分類・タグ、関連する勉強セッション等のIDを保持します。編集の競合、削除したノートの参照、復元した参照を検査します。",
+      "refs": [
+        "data_utils.py:356",
+        "app_core/note_editor.py",
+        "app_core/note_reference_guard.py"
+      ],
+      "path": "notes_data/notebooks.json"
+    },
+    {
+      "id": "cards",
+      "region": "knowledge",
+      "kind": "store",
+      "x": 539,
+      "y": 1369,
+      "w": 342,
+      "h": 106,
+      "title": "カードの正本",
+      "subtitle": "flashcards.json",
+      "detail": "問題と答え、分類、元ノートID・関連ノートID等を保持します。知識都市の分類別集計にも使われます。",
+      "refs": [
+        "app_core/flashcard_service.py:14"
+      ],
+      "path": "flashcards.json"
+    },
+    {
+      "id": "reminders",
+      "region": "knowledge",
+      "kind": "store",
+      "x": 946,
+      "y": 1369,
+      "w": 310,
+      "h": 106,
+      "title": "復習予定の正本",
+      "subtitle": "reminders.json",
+      "detail": "単発・反復の予定、実施履歴、関連ノート・カードのIDを保持します。間隔反復の結果は次回予定へ反映されます。",
+      "refs": [
+        "app_core/reminder_service.py:53"
+      ],
+      "path": "reminders.json"
+    },
+    {
+      "id": "p15",
+      "region": "knowledge",
+      "kind": "screen",
+      "x": 132,
+      "y": 1534,
+      "w": 342,
+      "h": 106,
+      "title": "知識都市ビュー",
+      "subtitle": "ノート・学習・復習を都市表現へ",
+      "detail": "ノート、カード、復習予定、通常・ざっくり学習記録、分類マスタを読み、分類別の蓄積や関係を描画します。",
+      "refs": [
+        "pages/15_知識都市ビュー.py",
+        "app_core/learning_visual_service.py",
+        "app_core/master_snapshot.py"
+      ],
+      "path": "",
+      "code": "15",
+      "menu": "Knowledge & Review"
+    },
+    {
+      "id": "reference",
+      "region": "knowledge",
+      "kind": "process",
+      "x": 539,
+      "y": 1534,
+      "w": 717,
+      "h": 106,
+      "title": "関連IDの参照",
+      "subtitle": "ノートID・セッションID・日付＋タスクID",
+      "detail": "保存されたIDを使ってノートや勉強セッション等の表示を解決します。タイマー保存では該当する関連先も更新し、表示用スナップショットは同じ画面実行の中で索引を共有します。",
+      "refs": [
+        "app_core/reference_snapshot.py",
+        "data_utils.py:557",
+        "data_utils.py:845"
+      ],
+      "path": ""
+    },
+    {
+      "id": "p06",
+      "region": "health",
+      "kind": "screen",
+      "x": 1358,
+      "y": 1204,
+      "w": 356,
+      "h": 106,
+      "title": "日記・ライフログ",
+      "subtitle": "気分・天気・自己投資・日記",
+      "detail": "日記を日付別に管理します。日記側の運動入力は運動ログと同期する保存フローを使います。自己投資や気分はホームにも表示されます。",
+      "refs": [
+        "pages/06_日記.py",
+        "app_core/diary_service.py",
+        "app_core/exercise_service.py",
+        "docs/current-specification.md:172"
+      ],
+      "path": "",
+      "code": "06",
+      "menu": "Life & Healthcare"
+    },
+    {
+      "id": "p12",
+      "region": "health",
+      "kind": "screen",
+      "x": 1762,
+      "y": 1204,
+      "w": 356,
+      "h": 106,
+      "title": "睡眠・体調ログ",
+      "subtitle": "睡眠・眠気・体調と学習",
+      "detail": "睡眠の質、中途覚醒、日中の体調などを編集し、学習時間やタスクと日付で並べます。「今日の記録・計画」と同じ健康ログを参照します。",
+      "refs": [
+        "pages/12_睡眠・体調ログ.py",
+        "app_core/health_service.py:118",
+        "app_core/health_service.py:322"
+      ],
+      "path": "",
+      "code": "12",
+      "menu": "Life & Healthcare"
+    },
+    {
+      "id": "p13",
+      "region": "health",
+      "kind": "screen",
+      "x": 2166,
+      "y": 1204,
+      "w": 367,
+      "h": 106,
+      "title": "運動ログ",
+      "subtitle": "強度・距離・疲労感",
+      "detail": "運動種目や時間、距離、強度、疲労感を記録します。日次の集計を生活・健康ダッシュボードや条件分析で使います。",
+      "refs": [
+        "pages/13_運動ログ.py",
+        "app_core/exercise_service.py",
+        "app_core/life_health_service.py:77"
+      ],
+      "path": "",
+      "code": "13",
+      "menu": "Life & Healthcare"
+    },
+    {
+      "id": "diary",
+      "region": "health",
+      "kind": "store",
+      "x": 1358,
+      "y": 1369,
+      "w": 356,
+      "h": 106,
+      "title": "日記・成分記録",
+      "subtitle": "diary_entries/",
+      "detail": "日付別に、日記、気分、天気、自己投資、成分の時刻付き摂取明細等を保持します。旧カフェイン形式も読み取り時に扱います。",
+      "refs": [
+        "app_core/diary_service.py",
+        "app_core/substance_service.py"
+      ],
+      "path": "diary_entries/"
+    },
+    {
+      "id": "health",
+      "region": "health",
+      "kind": "store",
+      "x": 1762,
+      "y": 1369,
+      "w": 356,
+      "h": 106,
+      "title": "睡眠・体調の正本",
+      "subtitle": "health_logs/",
+      "detail": "日付別に睡眠、体調、前日の飲酒などを保持します。タイマーのコンディションは、対象日の値を初期入力として使えます。",
+      "refs": [
+        "app_core/health_service.py:58",
+        "docs/current-specification.md:146"
+      ],
+      "path": "health_logs/"
+    },
+    {
+      "id": "exercise",
+      "region": "health",
+      "kind": "store",
+      "x": 2166,
+      "y": 1369,
+      "w": 367,
+      "h": 106,
+      "title": "運動記録の正本",
+      "subtitle": "exercise_logs/",
+      "detail": "日付別に運動の明細を保持します。今日の主要記録や日記の簡易入力と運動ログは、対象日の運動データを共有します。",
+      "refs": [
+        "app_core/exercise_service.py",
+        "app_core/daily_save_service.py"
+      ],
+      "path": "exercise_logs/"
+    },
+    {
+      "id": "p18",
+      "region": "health",
+      "kind": "screen",
+      "x": 1358,
+      "y": 1534,
+      "w": 356,
+      "h": 106,
+      "title": "服薬ログ",
+      "subtitle": "摂取時刻・量・履歴",
+      "detail": "薬やカフェイン等の摂取を、時刻・量・成分とともに日記側へ記録します。成分プロファイルを選び、記録した値とモデルのスナップショットを保持します。",
+      "refs": [
+        "pages/18_カフェイン記録.py",
+        "app_core/substance_service.py",
+        "app_core/diary_service.py"
+      ],
+      "path": "",
+      "code": "18",
+      "menu": "Life & Healthcare"
+    },
+    {
+      "id": "p14",
+      "region": "health",
+      "kind": "screen",
+      "x": 1762,
+      "y": 1534,
+      "w": 356,
+      "h": 106,
+      "title": "生活・健康ダッシュボード",
+      "subtitle": "生活・健康・学習を日付で結合",
+      "detail": "期間内の睡眠・体調、運動、学習時間等を日別に並べて表示します。タスクの進み方や他の生活指標も確認できます。",
+      "refs": [
+        "pages/14_生活・健康ダッシュボード.py",
+        "app_core/life_health_service.py:77",
+        "app_core/health_service.py:322"
+      ],
+      "path": "",
+      "code": "14",
+      "menu": "Life & Healthcare"
+    },
+    {
+      "id": "p16",
+      "region": "health",
+      "kind": "screen",
+      "x": 2166,
+      "y": 1534,
+      "w": 367,
+      "h": 106,
+      "title": "成分リズム・コンディション分析",
+      "subtitle": "摂取・残存推定と条件比較",
+      "detail": "時刻付きの成分摂取とモデルから残存を推定します。日付をまたぐタイミングも扱い、カフェイン・運動・学習・体調との関係を比較します。",
+      "refs": [
+        "pages/16_カフェイン・運動分析.py",
+        "app_core/substance_residual_service.py",
+        "app_core/caffeine_timing_service.py",
+        "app_core/performance_analysis_service.py"
+      ],
+      "path": "",
+      "code": "16",
+      "menu": "Life & Healthcare"
+    },
+    {
+      "id": "p10",
+      "region": "storage",
+      "kind": "screen",
+      "x": 132,
+      "y": 1824,
+      "w": 412,
+      "h": 106,
+      "title": "マスタ管理",
+      "subtitle": "プロジェクト・科目・教材・単元・タグ",
+      "detail": "学習分類とタグ、勉強カテゴリを管理します。教材情報とは別に資料リンクと「次はここから」を設定できます。登録済みの分類IDは計画・学習・ノート・復習から参照されます。 科目と教材は所属別の名前順で表示します。",
+      "refs": [
+        "pages/10_マスタ管理.py",
+        "app_core/master_edit_service.py",
+        "app_core/study_category_service.py",
+        "app_core/learning_context_ui.py",
+        "data_utils.py:232"
+      ],
+      "path": "",
+      "code": "10",
+      "menu": "Study Management"
+    },
+    {
+      "id": "master",
+      "region": "storage",
+      "kind": "store",
+      "x": 625,
+      "y": 1824,
+      "w": 411,
+      "h": 106,
+      "title": "分類マスタ・カテゴリ",
+      "subtitle": "master_data/master.json ほか",
+      "detail": "プロジェクト、科目、教材、単元、タグの名称と所属をIDで解決します。勉強カテゴリは有効状態・旧名称を別設定に保持します。",
+      "refs": [
+        "data_utils.py:107",
+        "app_core/master_snapshot.py",
+        "app_core/study_category_service.py"
+      ],
+      "path": "master_data/master.json\nsettings/study_categories.json"
+    },
+    {
+      "id": "p98",
+      "region": "storage",
+      "kind": "screen",
+      "x": 1118,
+      "y": 1824,
+      "w": 411,
+      "h": 106,
+      "title": "ユーザー設定",
+      "subtitle": "初期値・テーマ・表示・成分設定",
+      "detail": "目標日、サイドバーに表示する項目、テーマ、記録の初期値、成分プロファイル等を変更します。古い設定は既定値とマージして読みます。",
+      "refs": [
+        "pages/98_ユーザー設定.py",
+        "app_core/personalization_ui.py",
+        "app_core/settings_edit_service.py",
+        "app_core/settings_service.py"
+      ],
+      "path": "",
+      "code": "98",
+      "menu": "Administration"
+    },
+    {
+      "id": "prefs",
+      "region": "storage",
+      "kind": "store",
+      "x": 1611,
+      "y": 1824,
+      "w": 411,
+      "h": 106,
+      "title": "ユーザー設定",
+      "subtitle": "settings/user_settings.json",
+      "detail": "目標日、表示・テーマ、タイマーや日次入力の初期値を保持します。サイドバーの表示選択は、表示するナビゲーション項目に適用されます。",
+      "refs": [
+        "config.py:20",
+        "app_core/settings_service.py",
+        "app_core/navigation.py:73"
+      ],
+      "path": "settings/user_settings.json"
+    },
+    {
+      "id": "p95",
+      "region": "storage",
+      "kind": "screen",
+      "x": 2090,
+      "y": 1824,
+      "w": 444,
+      "h": 106,
+      "title": "使い方ガイド",
+      "subtitle": "日々の記録・分析・保管の案内",
+      "detail": "初期設定から日々の入力、学習、分析、修正、保管までの案内です。図の接続は案内先を示します。",
+      "refs": [
+        "pages/95_使い方ガイド.py",
+        "app_core/user_guide_ui.py"
+      ],
+      "path": "",
+      "code": "95",
+      "menu": "Administration"
+    },
+    {
+      "id": "p94",
+      "region": "storage",
+      "kind": "screen",
+      "x": 132,
+      "y": 1988,
+      "w": 412,
+      "h": 106,
+      "title": "旧版ログ移行",
+      "subtitle": "旧カウンターCSVの診断・照合",
+      "detail": "旧CSVを診断し、日時・分類・既存ログとの重複を照合します。変換内容を確認して取り込み、学習ログと取込台帳を更新します。",
+      "refs": [
+        "pages/94_旧版ログ移行.py",
+        "app_core/legacy_study_csv.py",
+        "app_core/legacy_study_import.py",
+        "docs/legacy-study-import.md"
+      ],
+      "path": "",
+      "code": "94",
+      "menu": "Administration"
+    },
+    {
+      "id": "importLedger",
+      "region": "storage",
+      "kind": "store",
+      "x": 625,
+      "y": 1988,
+      "w": 411,
+      "h": 106,
+      "title": "旧ログ取込台帳",
+      "subtitle": "settings/legacy_study_imports.json",
+      "detail": "旧版ログの出典と取り込み済みの操作を保持します。同一内容の取り込みを判定でき、既存ログや恒久ID台帳を照合して安全に追加します。",
+      "refs": [
+        "app_core/legacy_study_import.py:31",
+        "docs/legacy-study-import.md"
+      ],
+      "path": "settings/legacy_study_imports.json"
+    },
+    {
+      "id": "jsonIO",
+      "region": "storage",
+      "kind": "process",
+      "x": 1118,
+      "y": 1988,
+      "w": 411,
+      "h": 106,
+      "title": "共通JSON保存",
+      "subtitle": "ロック・競合検知・原子的置換",
+      "detail": "JSONを厳格に検証し、ロックと変更前のハッシュを照合して保存します。対応する複数ファイル操作は変更を準備してまとめて適用し、途中失敗から戻せる情報を記録します。矢印はこの機構を使う代表例です。",
+      "refs": [
+        "app_core/json_store.py",
+        "app_core/json_operations.py",
+        "docs/current-specification.md:156"
+      ],
+      "path": ""
+    },
+    {
+      "id": "backups",
+      "region": "storage",
+      "kind": "store",
+      "x": 1611,
+      "y": 1988,
+      "w": 411,
+      "h": 106,
+      "title": "バックアップ・操作履歴",
+      "subtitle": "backups/",
+      "detail": "保存前の世代バックアップ、操作単位の復旧情報、勉強ログのごみ箱・恒久ID台帳、学習ログの編集操作などを保持します。通常の記録集計からは除外されます。",
+      "refs": [
+        "app_core/json_operations.py:67",
+        "app_core/study_log_editor.py",
+        "docs/current-specification.md:272"
+      ],
+      "path": "backups/auto_save/\nbackups/json_operations/\nbackups/study_log_edits/\nbackups/study_log_trash.json\nbackups/study_session_ids.json"
+    },
+    {
+      "id": "p99",
+      "region": "storage",
+      "kind": "screen",
+      "x": 2090,
+      "y": 1988,
+      "w": 444,
+      "h": 106,
+      "title": "データ整合性チェック",
+      "subtitle": "JSON・ID・参照の読取専用検査",
+      "detail": "保存済みファイルの構文・ID重複・値域や、タスク・ノート等の参照切れを検査します。検査結果は診断として表示します。",
+      "refs": [
+        "pages/99_データ整合性チェック.py",
+        "app_core/integrity_service.py",
+        "app_core/integrity_rules.py",
+        "docs/current-specification.md:681"
+      ],
+      "path": "",
+      "code": "99",
+      "menu": "Administration"
+    },
+    {
+      "id": "legacyCsv",
+      "region": "storage",
+      "kind": "file",
+      "x": 132,
+      "y": 2152,
+      "w": 412,
+      "h": 106,
+      "title": "旧版カウンターCSV",
+      "subtitle": "利用者が選んだ入力ファイル",
+      "detail": "受け付ける旧フォーマットを診断し、行ごとの変換と分類対応を作ります。移行結果の出力や本取り込みは画面で確認できます。",
+      "refs": [
+        "app_core/legacy_study_csv.py",
+        "docs/legacy-study-import.md"
+      ],
+      "path": ""
+    },
+    {
+      "id": "learningContext",
+      "region": "storage",
+      "kind": "store",
+      "x": 625,
+      "y": 2152,
+      "w": 411,
+      "h": 106,
+      "title": "教材資料・再開メモ",
+      "subtitle": "settings/learning_context.json",
+      "detail": "教材IDに対して資料リンクと「次はここから」を保存します。マスタ管理とエクスポートから編集し、「今日の記録・計画」で読み取ります。選択した項目はDocs相談レポートにも含められます。",
+      "refs": [
+        "app_core/learning_context_service.py",
+        "docs/google-docs-reports.md:24"
+      ],
+      "path": "settings/learning_context.json"
+    },
+    {
+      "id": "profiles",
+      "region": "storage",
+      "kind": "store",
+      "x": 1118,
+      "y": 2152,
+      "w": 411,
+      "h": 106,
+      "title": "成分プロファイル",
+      "subtitle": "settings/substance_profiles.json",
+      "detail": "成分名、量や残存モデルの設定、表示対象を保持します。服薬ログは記録時のモデル情報を明細に残し、分析は成分プロファイルと摂取記録を参照します。",
+      "refs": [
+        "app_core/substance_service.py",
+        "config.py:22"
+      ],
+      "path": "settings/substance_profiles.json"
+    },
+    {
+      "id": "recover",
+      "region": "storage",
+      "kind": "process",
+      "x": 1611,
+      "y": 2152,
+      "w": 411,
+      "h": 106,
+      "title": "保存操作の復旧",
+      "subtitle": "未完了の更新を確認して取り消す",
+      "detail": "サイドバーの復旧画面で、未完了操作の保存前情報と現在内容を照合します。取り消しが可能な対象を確認して変更前に戻します。勉強ログ編集の復旧は勉強ログ画面にもあります。",
+      "refs": [
+        "app_core/save_recovery_ui.py",
+        "app_core/json_operations.py",
+        "app_core/study_log_editor.py"
+      ],
+      "path": ""
+    },
+    {
+      "id": "p20",
+      "region": "media",
+      "kind": "screen",
+      "x": 2640,
+      "y": 468,
+      "w": 386,
+      "h": 106,
+      "title": "メディア変換",
+      "subtitle": "MKV→MP4・MP4→MP3",
+      "detail": "音声・字幕トラックや方式を選択します。FFmpegで変換し、完了検査後にPCに保存します。中止時は処理用の一時ファイルを片付けます。",
+      "refs": [
+        "pages/20_メディア変換.py",
+        "app_core/media_conversion.py",
+        "app_core/video_conversion.py",
+        "docs/media-conversion.md"
+      ],
+      "path": "",
+      "code": "20",
+      "menu": "Hobby & Tools"
+    },
+    {
+      "id": "p21",
+      "region": "media",
+      "kind": "screen",
+      "x": 3072,
+      "y": 468,
+      "w": 386,
+      "h": 106,
+      "title": "音声・動画の文字起こし",
+      "subtitle": "音声トラック・日英・字幕出力",
+      "detail": "MKV／MP4／MP3の音声を選び、ローカル認識を開始します。区間ごとの修正、聞き直し、履歴、TXT／SRT／VTT／JSON出力に対応します。",
+      "refs": [
+        "pages/21_音声・動画の文字起こし.py",
+        "app_core/transcription_ui.py",
+        "app_core/transcription.py",
+        "docs/transcription.md"
+      ],
+      "path": "",
+      "code": "21",
+      "menu": "Hobby & Tools"
+    },
+    {
+      "id": "p23",
+      "region": "media",
+      "kind": "screen",
+      "x": 3504,
+      "y": 468,
+      "w": 386,
+      "h": 106,
+      "title": "録音・文字起こしメモ",
+      "subtitle": "マイク録音・編集・原文を保持",
+      "detail": "マイク録音の原音を先に保存します。文字起こしを開始するとファイルと同じ認識処理を使い、原文を残しながら本文を編集してTXTを保存できます。",
+      "refs": [
+        "pages/23_録音・文字起こしメモ.py",
+        "app_core/long_recording.py",
+        "app_core/audio_memo_service.py",
+        "docs/audio-memos.md"
+      ],
+      "path": "",
+      "code": "23",
+      "menu": "Hobby & Tools"
+    },
+    {
+      "id": "ffmpeg",
+      "region": "media",
+      "kind": "process",
+      "x": 2640,
+      "y": 625,
+      "w": 386,
+      "h": 106,
+      "title": "FFmpeg / FFprobe",
+      "subtitle": "トラック調査・変換・音声抽出",
+      "detail": "メディア変換と文字起こしが共通の実行ファイルを使います。圧縮音声では「記事で英語」の音声検証にも使われます。",
+      "refs": [
+        "app_core/media_conversion.py:550",
+        "app_core/transcription.py",
+        "app_core/article_english_audio.py"
+      ],
+      "path": ""
+    },
+    {
+      "id": "asr",
+      "region": "media",
+      "kind": "process",
+      "x": 3072,
+      "y": 625,
+      "w": 386,
+      "h": 106,
+      "title": "文字起こしワーカー",
+      "subtitle": "faster-whisper・CPU／NVIDIA GPU",
+      "detail": "専用の依存とモデルを使う別プロセスです。録音メモと音声・動画が認識処理を共有し、1件ずつ実行します。CPUが初期値で、対応する自動モードのGPUエラー時には完了区間を保持してCPUに切り替えます。",
+      "refs": [
+        "app_core/transcription.py:659",
+        "app_core/transcription_worker.py",
+        "docs/transcription.md:16"
+      ],
+      "path": ""
+    },
+    {
+      "id": "recording",
+      "region": "media",
+      "kind": "process",
+      "x": 3504,
+      "y": 625,
+      "w": 386,
+      "h": 106,
+      "title": "録音ワーカー",
+      "subtitle": "マイク → 短い区間を順次保存",
+      "detail": "Windows上でマイクから録音し、区間をPCに順次保存します。録音の状態と区間は録音用データに保存し、録音メモの音声として確定します。",
+      "refs": [
+        "app_core/long_recording.py:126",
+        "app_core/recording_worker.py",
+        "docs/audio-memos.md"
+      ],
+      "path": "transcription_data/recordings/"
+    },
+    {
+      "id": "converted",
+      "region": "media",
+      "kind": "file",
+      "x": 2640,
+      "y": 782,
+      "w": 386,
+      "h": 106,
+      "title": "変換後のメディア",
+      "subtitle": "選択先へのMP4・MP3出力",
+      "detail": "変換後のMP4／MP3です。保存先を指定してPCへ保存でき、MP3は試聴やダウンロードにも対応します。",
+      "refs": [
+        "app_core/media_conversion.py",
+        "docs/media-conversion.md"
+      ],
+      "path": ""
+    },
+    {
+      "id": "asrJobs",
+      "region": "media",
+      "kind": "store",
+      "x": 3072,
+      "y": 782,
+      "w": 386,
+      "h": 106,
+      "title": "文字起こしの履歴",
+      "subtitle": "transcription_data/jobs/",
+      "detail": "処理状態、認識済みの区間・時刻、原文と編集結果を管理します。履歴は録音メモの認識結果からも参照されます。",
+      "refs": [
+        "app_core/transcription.py:449",
+        "docs/transcription.md:34",
+        "docs/audio-memos.md:48"
+      ],
+      "path": "transcription_data/jobs/"
+    },
+    {
+      "id": "memos",
+      "region": "media",
+      "kind": "store",
+      "x": 3504,
+      "y": 782,
+      "w": 386,
+      "h": 106,
+      "title": "録音メモの原音と本文",
+      "subtitle": "transcription_data/memos/",
+      "detail": "録音IDごとの原音WAV、録音情報、編集メモ、TXTを保持します。文字起こしを再試行するときも、保存済みの原音を選べます。",
+      "refs": [
+        "app_core/audio_memo_service.py",
+        "docs/audio-memos.md:48"
+      ],
+      "path": "transcription_data/memos/"
+    },
+    {
+      "id": "p22",
+      "region": "media",
+      "kind": "screen",
+      "x": 2640,
+      "y": 939,
+      "w": 386,
+      "h": 106,
+      "title": "画像・PDFの文字読み取り",
+      "subtitle": "画像／PDF・照合修正・出力",
+      "detail": "画像・PDFを認識し、原本と結果を照合して修正します。PDF自動では既存文字を取得し、画像として検出した領域をOCRで補います。",
+      "refs": [
+        "pages/22_画像・PDFの文字読み取り.py",
+        "app_core/ocr_ui.py",
+        "app_core/ocr_service.py",
+        "docs/ocr.md:17"
+      ],
+      "path": "",
+      "code": "22",
+      "menu": "Hobby & Tools"
+    },
+    {
+      "id": "ocrWorker",
+      "region": "media",
+      "kind": "process",
+      "x": 3072,
+      "y": 939,
+      "w": 386,
+      "h": 106,
+      "title": "OCRワーカー",
+      "subtitle": "RapidOCR・PP-OCRv6・PDF描画",
+      "detail": "専用依存を使う別プロセスとCPUで処理します。取得済みの認識モデル、PDFの既存文字とページ描画を使い、完了したページから結果を保存します。",
+      "refs": [
+        "app_core/ocr_service.py:465",
+        "app_core/ocr_worker.py",
+        "docs/ocr.md:37"
+      ],
+      "path": ""
+    },
+    {
+      "id": "ocrData",
+      "region": "media",
+      "kind": "store",
+      "x": 3504,
+      "y": 939,
+      "w": 386,
+      "h": 106,
+      "title": "OCR履歴・原本・結果",
+      "subtitle": "ocr_data/",
+      "detail": "原本コピー、ページの原文・位置、修正内容、処理状態を保持します。履歴から照合してTXT、Markdown、JSONに出力します。",
+      "refs": [
+        "app_core/ocr_service.py:319",
+        "docs/ocr.md:29"
+      ],
+      "path": "ocr_data/"
+    },
+    {
+      "id": "reading",
+      "region": "article",
+      "kind": "file",
+      "x": 2640,
+      "y": 1239,
+      "w": 386,
+      "h": 106,
+      "title": "読書計画のMarkdown",
+      "subtitle": "日付・記事ID・URL・読む範囲",
+      "detail": "PCから読めるUTF-8のMarkdownです。選んだ日の記事と読む範囲を表示します。記事ID・URL・読む範囲・抜粋が音声再利用に関係します。 設定画面のひな型や指示書は計画を作る際に利用できます。",
+      "refs": [
+        "app_core/article_english.py:106",
+        "docs/article-english.md:13",
+        "app_core/article_english_templates.py:4"
+      ],
+      "path": ""
+    },
+    {
+      "id": "p25",
+      "region": "article",
+      "kind": "screen",
+      "x": 3072,
+      "y": 1239,
+      "w": 386,
+      "h": 106,
+      "title": "記事で英語",
+      "subtitle": "記事選択・音声生成・再生",
+      "detail": "選択記事の概要・詳細・議論を形式ごとに用意できます。保存済み音声を再生し、受付確認・再開・手動取り込み・保存先へのコピーを操作します。 接続と保存先から読書計画テンプレートとAI向け作成指示書を取得できます。",
+      "refs": [
+        "pages/25_記事で英語.py",
+        "app_core/article_english_ui.py:444",
+        "app_core/article_english.py",
+        "docs/article-english.md",
+        "app_core/article_english_ui.py:120"
+      ],
+      "path": "",
+      "code": "25",
+      "menu": "Study Management"
+    },
+    {
+      "id": "articleWorker",
+      "region": "article",
+      "kind": "process",
+      "x": 3504,
+      "y": 1239,
+      "w": 386,
+      "h": 106,
+      "title": "記事音声ワーカー",
+      "subtitle": "notebooklm-py・選択記事のソース",
+      "detail": "ブラウザーで接続したNotebookLMを、別プロセスから非公式ライブラリで操作します。選んだ1記事のソースを渡し、英語の3形式を生成・追跡します。URLまたは選択した抜粋でソースを作ります。",
+      "refs": [
+        "app_core/article_english.py:462",
+        "app_core/article_english_worker.py:354",
+        "docs/article-english.md:32"
+      ],
+      "path": ""
+    },
+    {
+      "id": "articlePrefs",
+      "region": "article",
+      "kind": "store",
+      "x": 2640,
+      "y": 1400,
+      "w": 386,
+      "h": 106,
+      "title": "計画と保存先の設定",
+      "subtitle": "settings/article_english.json",
+      "detail": "読書計画のパスと、音声をコピーする出力先の指定を保持します。",
+      "refs": [
+        "app_core/article_english.py",
+        "docs/current-specification.md:125"
+      ],
+      "path": "settings/article_english.json"
+    },
+    {
+      "id": "articleLocal",
+      "region": "article",
+      "kind": "store",
+      "x": 3072,
+      "y": 1400,
+      "w": 386,
+      "h": 106,
+      "title": "記事音声のPC側データ",
+      "subtitle": "音声・計画の控え・処理状態",
+      "detail": "配置したアプリごとに、接続状態・処理状態・計画の控え・抜粋・PC側音声を保持します。保存先が壊れたときは検証済みのPC側音声からコピーし直せます。",
+      "refs": [
+        "app_core/article_english.py:189",
+        "docs/article-english.md:26"
+      ],
+      "path": "%LOCALAPPDATA%/PROLOAG/ArticleEnglish/"
+    },
+    {
+      "id": "articleOutput",
+      "region": "article",
+      "kind": "file",
+      "x": 3504,
+      "y": 1400,
+      "w": 386,
+      "h": 106,
+      "title": "指定した音声保存先",
+      "subtitle": "記事ID・版別フォルダーと索引",
+      "detail": "検証済み音声と .proloag-audio.json を指定先へコピーします。Markdownと同じ場所を既定にし、希望時は記事一覧を作成します。",
+      "refs": [
+        "app_core/article_english.py:317",
+        "app_core/article_english.py:563",
+        "docs/article-english.md:26"
+      ],
+      "path": ""
+    },
+    {
+      "id": "manualAudio",
+      "region": "article",
+      "kind": "file",
+      "x": 2640,
+      "y": 1561,
+      "w": 386,
+      "h": 106,
+      "title": "手動で取得した音声",
+      "subtitle": "M4A・MP3・WAV",
+      "detail": "利用者がStudio等から取得した音声を、選択した記事・形式にひも付けて取り込めます。音声検証を通ったものを保存します。",
+      "refs": [
+        "app_core/article_english.py:482",
+        "docs/article-english.md:32"
+      ],
+      "path": ""
+    },
+    {
+      "id": "audioCheck",
+      "region": "article",
+      "kind": "process",
+      "x": 3072,
+      "y": 1561,
+      "w": 818,
+      "h": 106,
+      "title": "音声検証・コピー・修復",
+      "subtitle": "記事IDと版・形式ごとに検証済み音声を保持",
+      "detail": "音声を読めることと検証情報を確認します。内容・読む範囲等の変更は版を分けて保持し、正常なPC側音声は再生成せずに保存先へコピーして復旧できます。",
+      "refs": [
+        "app_core/article_english_audio.py",
+        "app_core/article_english.py:305",
+        "docs/article-english.md:26"
+      ],
+      "path": ""
+    },
+    {
+      "id": "p97",
+      "region": "share",
+      "kind": "screen",
+      "x": 2640,
+      "y": 1824,
+      "w": 386,
+      "h": 106,
+      "title": "データエクスポート",
+      "subtitle": "CSV／ZIP・Sheets・Docs・提案",
+      "detail": "ローカル全件出力と、確認済みの学習データを共有するモードを提供します。教材の引き継ぎ情報を編集し、相談提案を取り込む入口もあります。",
+      "refs": [
+        "pages/97_データエクスポート.py",
+        "app_core/export_ui.py",
+        "app_core/google_share_ui.py",
+        "app_core/consultation_report_ui.py"
+      ],
+      "path": "",
+      "code": "97",
+      "menu": "Administration"
+    },
+    {
+      "id": "csvZip",
+      "region": "share",
+      "kind": "file",
+      "x": 3072,
+      "y": 1824,
+      "w": 386,
+      "h": 106,
+      "title": "ローカルのCSV／ZIP",
+      "subtitle": "生成時点のデータをダウンロード",
+      "detail": "保存済み記録をCSVの各表とZIPに変換します。ざっくり記録、日次計画、設定、統計演習などを含み、生成時点の出力を保持します。",
+      "refs": [
+        "app_core/export_service.py:434",
+        "docs/current-specification.md:667"
+      ],
+      "path": ""
+    },
+    {
+      "id": "shareSnapshot",
+      "region": "share",
+      "kind": "process",
+      "x": 3504,
+      "y": 1824,
+      "w": 386,
+      "h": 106,
+      "title": "共有プレビュー",
+      "subtitle": "学習集計・選択項目・固定スナップショット",
+      "detail": "Sheetsの学習共有とDocsの日次・週次レポート用に、対象期間と共有項目を確定します。教材リンクや再開メモはDocsで対象教材と項目を選んだ場合に含まれます。",
+      "refs": [
+        "app_core/google_share_snapshot.py:243",
+        "app_core/consultation_report_service.py",
+        "docs/current-specification.md:621"
+      ],
+      "path": ""
+    },
+    {
+      "id": "p96",
+      "region": "share",
+      "kind": "screen",
+      "x": 2640,
+      "y": 1988,
+      "w": 386,
+      "h": 106,
+      "title": "Google連携ガイド",
+      "subtitle": "接続・共有・相談提案の案内",
+      "detail": "Google接続の導入、Sheets学習共有、Docs相談レポート、相談提案の使い方と復旧手順を表示します。",
+      "refs": [
+        "pages/96_Google連携ガイド.py",
+        "app_core/google_guide_ui.py"
+      ],
+      "path": "",
+      "code": "96",
+      "menu": "Administration"
+    },
+    {
+      "id": "inbox",
+      "region": "share",
+      "kind": "store",
+      "x": 3072,
+      "y": 1988,
+      "w": 386,
+      "h": 106,
+      "title": "相談提案箱",
+      "subtitle": "settings/consultation_inbox.json",
+      "detail": "貼り付け・取り込みした提案の原文・出典・状態・履歴を保存します。採用先は本人が選び、採用・取消の履歴を保持します。",
+      "refs": [
+        "app_core/consultation_proposal_service.py:83",
+        "docs/consultation-proposals.md"
+      ],
+      "path": "settings/consultation_inbox.json"
+    },
+    {
+      "id": "adopt",
+      "region": "share",
+      "kind": "process",
+      "x": 3504,
+      "y": 1988,
+      "w": 386,
+      "h": 106,
+      "title": "承認して提案を反映",
+      "subtitle": "教材の再開メモ／日次の計画メモ",
+      "detail": "反映先と差分をプレビューし、本人の承認を受けて、提案の状態と反映先を同じ操作で保存します。対象は教材の再開メモまたは指定日の日次計画メモです。",
+      "refs": [
+        "app_core/consultation_proposal_service.py",
+        "docs/current-specification.md:651",
+        "docs/consultation-proposals.md:59"
+      ],
+      "path": ""
+    },
+    {
+      "id": "googleAuth",
+      "region": "share",
+      "kind": "process",
+      "x": 2640,
+      "y": 2152,
+      "w": 386,
+      "h": 106,
+      "title": "Google接続",
+      "subtitle": "Desktop OAuth・Windows DPAPI",
+      "detail": "SheetsとDocsで接続を共用します。接続情報はプロジェクト外にDPAPIで暗号化保存し、送信はアプリ作成の専用ファイルを対象にします。",
+      "refs": [
+        "app_core/google_sheets_client.py",
+        "app_core/google_docs_client.py",
+        "docs/current-specification.md:629"
+      ],
+      "path": ""
+    },
+    {
+      "id": "shareState",
+      "region": "share",
+      "kind": "store",
+      "x": 3072,
+      "y": 2152,
+      "w": 386,
+      "h": 106,
+      "title": "共有の保留と履歴",
+      "subtitle": "backups/google_share/",
+      "detail": "確定した送信内容と操作IDを保留記録として保存します。結果不明時の照合、同じ内容の再送、成功履歴の表示に使います。",
+      "refs": [
+        "app_core/google_share_service.py",
+        "app_core/consultation_report_service.py",
+        "docs/current-specification.md:631"
+      ],
+      "path": "backups/google_share/"
+    },
+    {
+      "id": "googleSend",
+      "region": "share",
+      "kind": "process",
+      "x": 3504,
+      "y": 2152,
+      "w": 386,
+      "h": 106,
+      "title": "Googleへの送信",
+      "subtitle": "本人が確認・送信 → 専用ファイル更新",
+      "detail": "選択した固定プレビューを本人が送信し、Sheetsの管理タブまたは日次・週次の専用Docsを更新します。結果が不明な場合は送信マーカーなどを照合します。",
+      "refs": [
+        "app_core/google_share_service.py",
+        "app_core/consultation_report_service.py",
+        "docs/current-specification.md:645"
+      ],
+      "path": ""
+    },
+    {
+      "id": "models",
+      "region": "external",
+      "kind": "external",
+      "x": 4078,
+      "y": 625,
+      "w": 550,
+      "h": 106,
+      "title": "モデルの公開配布元",
+      "subtitle": "文字起こし・OCR 初回のモデル取得",
+      "detail": "必要なモデルは初回の処理で取得し、PC側のモデルフォルダーにキャッシュします。取得済みモデルを使う認識処理はPC内で行います。",
+      "refs": [
+        "docs/transcription.md:20",
+        "docs/ocr.md:37"
+      ],
+      "path": ""
+    },
+    {
+      "id": "notebooklm",
+      "region": "external",
+      "kind": "external",
+      "x": 4078,
+      "y": 1239,
+      "w": 550,
+      "h": 106,
+      "title": "NotebookLM",
+      "subtitle": "記事ソース・Studioの英語音声",
+      "detail": "利用者のGoogleアカウントで接続し、選択記事に対するBrief・Deep Dive・Debateの音声を生成します。追跡中の依頼を照合し、音声をPCに取得できます。",
+      "refs": [
+        "app_core/article_english_worker.py:354",
+        "docs/article-english.md:32"
+      ],
+      "path": ""
+    },
+    {
+      "id": "drive",
+      "region": "external",
+      "kind": "external",
+      "x": 4078,
+      "y": 1400,
+      "w": 550,
+      "h": 106,
+      "title": "Google Drive",
+      "subtitle": "同期フォルダーを指定した場合",
+      "detail": "指定した出力先がDrive同期フォルダーの場合、PCへのコピーを同期クライアントがDriveへ同期します。アプリのコピー完了はPC側の書き込みを指します。",
+      "refs": [
+        "docs/article-english.md:26"
+      ],
+      "path": ""
+    },
+    {
+      "id": "sheets",
+      "region": "external",
+      "kind": "external",
+      "x": 4078,
+      "y": 1810,
+      "w": 550,
+      "h": 106,
+      "title": "Google Sheets",
+      "subtitle": "学習集計を専用タブへ明示共有",
+      "detail": "送信対象の期間と項目を確認してから専用スプレッドシートの管理タブを更新します。元の記録はPCに正本があります。",
+      "refs": [
+        "app_core/google_sheets_client.py",
+        "docs/google-sheets-setup.md:80"
+      ],
+      "path": ""
+    },
+    {
+      "id": "gdocs",
+      "region": "external",
+      "kind": "external",
+      "x": 4078,
+      "y": 1968,
+      "w": 550,
+      "h": 106,
+      "title": "Google Docs",
+      "subtitle": "日次・週次の相談用レポート",
+      "detail": "日次と週次の専用文書に、確認済みレポートを更新します。教材の資料リンクや再開メモは選んだ項目だけを含められます。",
+      "refs": [
+        "app_core/google_docs_client.py",
+        "docs/google-docs-reports.md:44"
+      ],
+      "path": ""
+    },
+    {
+      "id": "ai",
+      "region": "external",
+      "kind": "external",
+      "x": 4078,
+      "y": 2126,
+      "w": 550,
+      "h": 106,
+      "title": "外部AIとの相談",
+      "subtitle": "人が計画JSON・提案を持ち込む",
+      "detail": "外部AIで作った学習計画JSONの確認・取り込みはロードマップへ、本文やJSONの相談提案は提案箱へ進みます。アプリ上の承認操作が保存や反映の起点です。",
+      "refs": [
+        "docs/roadmap-ai-import.md",
+        "docs/consultation-proposals.md:15"
+      ],
+      "path": ""
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "launcher",
+      "to": "streamlit",
+      "kind": "link",
+      "label": "起動と準備確認",
+      "main": true,
+      "ports": "RL",
+      "overviewLabel": "準備確認"
+    },
+    {
+      "id": "e2",
+      "from": "streamlit",
+      "to": "browser",
+      "kind": "link",
+      "label": "ローカル画面を提供",
+      "main": true,
+      "ports": "RL",
+      "overviewLabel": "画面"
+    },
+    {
+      "id": "e3",
+      "from": "browser",
+      "to": "home",
+      "kind": "link",
+      "label": "ホームを表示",
+      "main": true,
+      "ports": "RL",
+      "overviewLabel": "表示"
+    },
+    {
+      "id": "e4",
+      "from": "browser",
+      "to": "p24",
+      "kind": "link",
+      "label": "端末時刻とブラウザー内の表示設定",
+      "main": false,
+      "ports": "BB"
+    },
+    {
+      "id": "e5",
+      "from": "home",
+      "to": "p24",
+      "kind": "link",
+      "label": "機能カードから開く",
+      "main": true,
+      "ports": "RL",
+      "overviewLabel": "時計へ"
+    },
+    {
+      "id": "e6",
+      "from": "home",
+      "to": "p09",
+      "kind": "link",
+      "label": "ホームの「今日の入口」",
+      "main": true,
+      "ports": "BL"
+    },
+    {
+      "id": "e7",
+      "from": "studyLogs",
+      "to": "home",
+      "kind": "read",
+      "label": "当日の通常学習時間と換算金額",
+      "main": false,
+      "ports": "TT"
+    },
+    {
+      "id": "e8",
+      "from": "roughLogs",
+      "to": "home",
+      "kind": "read",
+      "label": "当日の時間のあるざっくり記録",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e9",
+      "from": "diary",
+      "to": "home",
+      "kind": "read",
+      "label": "気分・天気・自己投資",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e10",
+      "from": "prefs",
+      "to": "streamlit",
+      "kind": "read",
+      "label": "サイドバー表示と共通テーマ",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e11",
+      "from": "p19",
+      "to": "plans",
+      "kind": "write",
+      "label": "日別タスクを作成／割り当てる",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e12",
+      "from": "plans",
+      "to": "p01",
+      "kind": "read",
+      "label": "対象日から関連タスクを選ぶ",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e13",
+      "from": "p01",
+      "to": "studyLogs",
+      "kind": "write",
+      "label": "通常セッションを保存",
+      "main": true,
+      "ports": "RL",
+      "overviewLabel": "保存"
+    },
+    {
+      "id": "e14",
+      "from": "studyLogs",
+      "to": "p02",
+      "kind": "read",
+      "label": "日別のセッションを表示",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e15",
+      "from": "studyLogs",
+      "to": "p19",
+      "kind": "read",
+      "label": "所有日＋タスクIDで工程の実績時間を集計",
+      "main": true,
+      "note": "割当と繰越先を通じ、予定期間外の関連実績も集計します。",
+      "ports": "TT",
+      "overviewLabel": "工程へ実績を返す",
+      "via": [
+        [
+          1824,
+          445
+        ],
+        [
+          337,
+          445
+        ]
+      ]
+    },
+    {
+      "id": "e16",
+      "from": "p19",
+      "to": "roadmap",
+      "kind": "write",
+      "label": "工程・節目・前提・配分を保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e17",
+      "from": "roadmap",
+      "to": "p19",
+      "kind": "read",
+      "label": "工程・前提・可能時間・割当を読む",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e18",
+      "from": "plans",
+      "to": "p19",
+      "kind": "read",
+      "label": "既存タスクと日別負荷を確認",
+      "main": false,
+      "ports": "TT"
+    },
+    {
+      "id": "e19",
+      "from": "p09",
+      "to": "plans",
+      "kind": "write",
+      "label": "計画・日次タスクの編集と繰越",
+      "main": true,
+      "ports": "TB"
+    },
+    {
+      "id": "e20",
+      "from": "plans",
+      "to": "p09",
+      "kind": "read",
+      "label": "対象日のタスクと計画メモ",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e21",
+      "from": "p09",
+      "to": "roadmap",
+      "kind": "write",
+      "label": "関連タスクの繰越先を割当に追記",
+      "main": true,
+      "ports": "LR"
+    },
+    {
+      "id": "e22",
+      "from": "p01",
+      "to": "plans",
+      "kind": "write",
+      "label": "選んだタスクにセッションIDを追加",
+      "main": false,
+      "note": "関連付けがあるとき、未着手タスクは進行中に変わります。保存先は記録に指定したタスク所有日です。",
+      "ports": "TT"
+    },
+    {
+      "id": "e23",
+      "from": "p01",
+      "to": "pip",
+      "kind": "link",
+      "label": "経過時間と計測状態を送る",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e24",
+      "from": "pip",
+      "to": "p01",
+      "kind": "link",
+      "label": "一時停止・再開の要求を返す",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e25",
+      "from": "studyLogs",
+      "to": "p01",
+      "kind": "read",
+      "label": "当日と全期間の保存済み勉強時間",
+      "main": false,
+      "ports": "BB"
+    },
+    {
+      "id": "e26",
+      "from": "roughLogs",
+      "to": "p01",
+      "kind": "read",
+      "label": "ざっくり記録の時間を今日・全期間の累計へ",
+      "main": false,
+      "ports": "LR"
+    },
+    {
+      "id": "e27",
+      "from": "p02",
+      "to": "studyLogs",
+      "kind": "write",
+      "label": "手動追加・確認差分に基づく編集・削除・復元",
+      "main": false,
+      "ports": "TT"
+    },
+    {
+      "id": "e28",
+      "from": "p02",
+      "to": "roughLogs",
+      "kind": "write",
+      "label": "週まとめ・期間入力・編集・下書きを保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e29",
+      "from": "roughLogs",
+      "to": "p02",
+      "kind": "read",
+      "label": "確定内容と下書きの読み取り",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e30",
+      "from": "studyLogs",
+      "to": "dailyRollup",
+      "kind": "read",
+      "label": "通常セッションの時間を集計",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e31",
+      "from": "roughLogs",
+      "to": "dailyRollup",
+      "kind": "read",
+      "label": "確定した分数を合算",
+      "main": true,
+      "ports": "LR"
+    },
+    {
+      "id": "e32",
+      "from": "dailyRollup",
+      "to": "p03",
+      "kind": "read",
+      "label": "日別・週別等の時間集計",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e33",
+      "from": "dailyRollup",
+      "to": "p11",
+      "kind": "read",
+      "label": "期間・分類別の学習時間",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e34",
+      "from": "dailyRollup",
+      "to": "p17",
+      "kind": "read",
+      "label": "日別成果指標を作成",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e35",
+      "from": "dailyRollup",
+      "to": "p05",
+      "kind": "read",
+      "label": "学習時間・日次条件を抽出して問題化",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e36",
+      "from": "p05",
+      "to": "attempts",
+      "kind": "write",
+      "label": "問題スナップショットと解答を保存",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e37",
+      "from": "attempts",
+      "to": "p05",
+      "kind": "read",
+      "label": "過去の採点と解答を表示",
+      "main": false,
+      "ports": "LL"
+    },
+    {
+      "id": "e38",
+      "from": "studyLogs",
+      "to": "p09",
+      "kind": "read",
+      "label": "日付・タスク・分類に関連する学習記録",
+      "main": false,
+      "ports": "LR"
+    },
+    {
+      "id": "e39",
+      "from": "plans",
+      "to": "p17",
+      "kind": "read",
+      "label": "日次予定とタスク指標",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e40",
+      "from": "p04",
+      "to": "notes",
+      "kind": "write",
+      "label": "階層・本文・関連ノートを保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e41",
+      "from": "notes",
+      "to": "p04",
+      "kind": "read",
+      "label": "ノートを読み込み、参照を展開",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e42",
+      "from": "p04",
+      "to": "p07",
+      "kind": "link",
+      "label": "ノートからカードを作成できる",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e43",
+      "from": "p04",
+      "to": "p08",
+      "kind": "link",
+      "label": "ノートから単発・反復の復習を作成できる",
+      "main": false,
+      "ports": "TT"
+    },
+    {
+      "id": "e44",
+      "from": "p07",
+      "to": "p08",
+      "kind": "link",
+      "label": "カードから復習予定を作成できる",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e45",
+      "from": "p04",
+      "to": "cards",
+      "kind": "write",
+      "label": "関連カードを作り、元ノートIDを記録",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e46",
+      "from": "p04",
+      "to": "reminders",
+      "kind": "write",
+      "label": "ノートに関連する単発・反復予定を追加",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e47",
+      "from": "p07",
+      "to": "reminders",
+      "kind": "write",
+      "label": "カードIDを持つ復習予定を追加",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e48",
+      "from": "p07",
+      "to": "cards",
+      "kind": "write",
+      "label": "カードの内容を保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e49",
+      "from": "p08",
+      "to": "reminders",
+      "kind": "write",
+      "label": "予定・実施結果・次回日時を保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e50",
+      "from": "cards",
+      "to": "p07",
+      "kind": "read",
+      "label": "カードを選ぶ・出題する",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e51",
+      "from": "reminders",
+      "to": "p08",
+      "kind": "read",
+      "label": "期限や実施履歴を表示",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e52",
+      "from": "notes",
+      "to": "cards",
+      "kind": "link",
+      "label": "元ノートID・関連ノートIDを保持",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e53",
+      "from": "cards",
+      "to": "reminders",
+      "kind": "link",
+      "label": "関連カードIDで結ぶ",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e54",
+      "from": "notes",
+      "to": "reminders",
+      "kind": "link",
+      "label": "元ノートID・関連ノートIDを保持",
+      "main": false,
+      "ports": "BB"
+    },
+    {
+      "id": "e55",
+      "from": "p01",
+      "to": "notes",
+      "kind": "write",
+      "label": "選んだノートへセッションIDを書き込む",
+      "main": false,
+      "ports": "BL"
+    },
+    {
+      "id": "e56",
+      "from": "notes",
+      "to": "p01",
+      "kind": "read",
+      "label": "関連ノートの候補と名称を読む",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e57",
+      "from": "studyLogs",
+      "to": "reference",
+      "kind": "link",
+      "label": "セッションID・関連タスク・関連ノート",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e58",
+      "from": "plans",
+      "to": "reference",
+      "kind": "link",
+      "label": "タスクの所有日とID、関連セッション",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e59",
+      "from": "notes",
+      "to": "reference",
+      "kind": "link",
+      "label": "ノートIDと関連セッション",
+      "main": false,
+      "ports": "BR"
+    },
+    {
+      "id": "e60",
+      "from": "reference",
+      "to": "p04",
+      "kind": "read",
+      "label": "関連する学習記録やタスクを表示",
+      "main": false,
+      "ports": "LR"
+    },
+    {
+      "id": "e61",
+      "from": "reference",
+      "to": "p09",
+      "kind": "read",
+      "label": "関連するノート・勉強セッションを表示",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e62",
+      "from": "reference",
+      "to": "p02",
+      "kind": "read",
+      "label": "セッションから関連ノートの名称を表示",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e63",
+      "from": "notes",
+      "to": "p15",
+      "kind": "read",
+      "label": "ノートを分類別に集計",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e64",
+      "from": "cards",
+      "to": "p15",
+      "kind": "read",
+      "label": "カード数と分類を集計",
+      "main": false,
+      "ports": "LR"
+    },
+    {
+      "id": "e65",
+      "from": "reminders",
+      "to": "p15",
+      "kind": "read",
+      "label": "復習予定数を集計",
+      "main": false,
+      "ports": "LR"
+    },
+    {
+      "id": "e66",
+      "from": "dailyRollup",
+      "to": "p15",
+      "kind": "read",
+      "label": "分類ごとの学習蓄積",
+      "main": false,
+      "ports": "LR"
+    },
+    {
+      "id": "e67",
+      "from": "notes",
+      "to": "p11",
+      "kind": "read",
+      "label": "学習アトラス用のノートデータ",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e68",
+      "from": "p06",
+      "to": "diary",
+      "kind": "write",
+      "label": "対象日の気分・自己投資・日記を保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e69",
+      "from": "p12",
+      "to": "health",
+      "kind": "write",
+      "label": "対象日の睡眠・体調を保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e70",
+      "from": "p13",
+      "to": "exercise",
+      "kind": "write",
+      "label": "日別の運動記録を保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e71",
+      "from": "p18",
+      "to": "diary",
+      "kind": "write",
+      "label": "成分の摂取時刻と量を保存",
+      "main": true,
+      "ports": "TB"
+    },
+    {
+      "id": "e72",
+      "from": "diary",
+      "to": "p18",
+      "kind": "read",
+      "label": "対象日の時刻付き履歴",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e73",
+      "from": "diary",
+      "to": "p06",
+      "kind": "read",
+      "label": "日記の既存内容を表示",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e74",
+      "from": "health",
+      "to": "p12",
+      "kind": "read",
+      "label": "対象日の睡眠・体調と学習比較の基点",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e75",
+      "from": "exercise",
+      "to": "p13",
+      "kind": "read",
+      "label": "対象日の運動と期間内の明細",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e76",
+      "from": "p09",
+      "to": "health",
+      "kind": "write",
+      "label": "今日の主要記録から睡眠・体調・前日の飲酒を保存",
+      "main": true,
+      "note": "専用の睡眠・体調ページと保存先を共有します。",
+      "ports": "BR"
+    },
+    {
+      "id": "e77",
+      "from": "p09",
+      "to": "diary",
+      "kind": "write",
+      "label": "今日の主要記録で日記の項目を保存",
+      "main": false,
+      "ports": "BB"
+    },
+    {
+      "id": "e78",
+      "from": "p09",
+      "to": "exercise",
+      "kind": "write",
+      "label": "今日の主要記録から運動明細を更新",
+      "main": false,
+      "ports": "BL"
+    },
+    {
+      "id": "e79",
+      "from": "p06",
+      "to": "exercise",
+      "kind": "write",
+      "label": "日記の運動入力を運動ログに同期",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e80",
+      "from": "health",
+      "to": "p01",
+      "kind": "read",
+      "label": "対象日の睡眠・前日の飲酒を初期入力へ",
+      "main": true,
+      "note": "関連セッションが日をまたぐ場合も、セッションに対応する日付を使います。",
+      "ports": "LT"
+    },
+    {
+      "id": "e81",
+      "from": "diary",
+      "to": "p17",
+      "kind": "read",
+      "label": "気分・成分などの日付別条件",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e82",
+      "from": "health",
+      "to": "p17",
+      "kind": "read",
+      "label": "睡眠・体調条件を日付で結合",
+      "main": true,
+      "ports": "TL"
+    },
+    {
+      "id": "e83",
+      "from": "exercise",
+      "to": "p17",
+      "kind": "read",
+      "label": "運動・疲労の条件を日別に結合",
+      "main": false,
+      "ports": "LR"
+    },
+    {
+      "id": "e84",
+      "from": "dailyRollup",
+      "to": "p12",
+      "kind": "read",
+      "label": "同じ日の学習時間を表示",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e85",
+      "from": "dailyRollup",
+      "to": "p14",
+      "kind": "read",
+      "label": "学習の成果を日付別に表示",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e86",
+      "from": "health",
+      "to": "p14",
+      "kind": "read",
+      "label": "睡眠・体調と学習を日次結合",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e87",
+      "from": "exercise",
+      "to": "p14",
+      "kind": "read",
+      "label": "運動・疲労を日次結合",
+      "main": true,
+      "ports": "BL"
+    },
+    {
+      "id": "e88",
+      "from": "diary",
+      "to": "p16",
+      "kind": "read",
+      "label": "成分の時刻付き摂取記録",
+      "main": true,
+      "ports": "BR"
+    },
+    {
+      "id": "e89",
+      "from": "health",
+      "to": "p16",
+      "kind": "read",
+      "label": "コンディション要因を結合",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e90",
+      "from": "exercise",
+      "to": "p16",
+      "kind": "read",
+      "label": "運動要因を結合",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e91",
+      "from": "dailyRollup",
+      "to": "p16",
+      "kind": "read",
+      "label": "条件ごとの日別勉強時間",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e92",
+      "from": "p10",
+      "to": "master",
+      "kind": "write",
+      "label": "分類・カテゴリ・タグを保存",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e93",
+      "from": "master",
+      "to": "p10",
+      "kind": "read",
+      "label": "登録済みの階層とカテゴリ",
+      "main": false,
+      "ports": "TT"
+    },
+    {
+      "id": "e94",
+      "from": "master",
+      "to": "p19",
+      "kind": "read",
+      "label": "工程の分類候補・ID",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e95",
+      "from": "master",
+      "to": "p09",
+      "kind": "read",
+      "label": "タスクの教材・科目候補",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e96",
+      "from": "master",
+      "to": "p01",
+      "kind": "read",
+      "label": "プロジェクト・科目・教材・単元の候補",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e97",
+      "from": "master",
+      "to": "p02",
+      "kind": "read",
+      "label": "分類候補とID別名称",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e98",
+      "from": "master",
+      "to": "p04",
+      "kind": "read",
+      "label": "分類とノート階層の表示",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e99",
+      "from": "master",
+      "to": "p07",
+      "kind": "read",
+      "label": "カードの分類候補",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e100",
+      "from": "master",
+      "to": "p08",
+      "kind": "read",
+      "label": "復習の分類候補",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e101",
+      "from": "master",
+      "to": "p11",
+      "kind": "read",
+      "label": "分類ごとの集計と名称表示",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e102",
+      "from": "master",
+      "to": "p15",
+      "kind": "read",
+      "label": "都市ビューの分類解決",
+      "main": false,
+      "ports": "LR"
+    },
+    {
+      "id": "e103",
+      "from": "master",
+      "to": "p17",
+      "kind": "read",
+      "label": "集計に使う勉強カテゴリの定義",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e104",
+      "from": "master",
+      "to": "p94",
+      "kind": "read",
+      "label": "旧CSVと現行の分類を対応付ける",
+      "main": false,
+      "ports": "LR"
+    },
+    {
+      "id": "e105",
+      "from": "p10",
+      "to": "learningContext",
+      "kind": "write",
+      "label": "教材の資料リンク・再開メモを保存",
+      "main": false,
+      "ports": "BB"
+    },
+    {
+      "id": "e106",
+      "from": "learningContext",
+      "to": "p09",
+      "kind": "read",
+      "label": "「次はここから」に表示",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e107",
+      "from": "p98",
+      "to": "prefs",
+      "kind": "write",
+      "label": "目標日・初期値・テーマ・表示を保存",
+      "main": true,
+      "ports": "RL",
+      "overviewLabel": "保存"
+    },
+    {
+      "id": "e108",
+      "from": "prefs",
+      "to": "p98",
+      "kind": "read",
+      "label": "現在の設定と既定値",
+      "main": false,
+      "ports": "TT"
+    },
+    {
+      "id": "e109",
+      "from": "prefs",
+      "to": "p01",
+      "kind": "read",
+      "label": "時給やコンディションの初期値",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e110",
+      "from": "prefs",
+      "to": "p09",
+      "kind": "read",
+      "label": "目標日・主要記録の初期値",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e111",
+      "from": "p98",
+      "to": "profiles",
+      "kind": "write",
+      "label": "成分と残存モデルの設定を保存",
+      "main": false,
+      "ports": "BB"
+    },
+    {
+      "id": "e112",
+      "from": "profiles",
+      "to": "p18",
+      "kind": "read",
+      "label": "記録可能な成分・モデル",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e113",
+      "from": "profiles",
+      "to": "p16",
+      "kind": "read",
+      "label": "成分プロファイルで残存を推定",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e114",
+      "from": "p95",
+      "to": "p09",
+      "kind": "link",
+      "label": "日々の記録と計画の操作を案内",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e115",
+      "from": "p95",
+      "to": "p02",
+      "kind": "link",
+      "label": "記録の確認と編集方法を案内",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e116",
+      "from": "p95",
+      "to": "p97",
+      "kind": "link",
+      "label": "CSV・ZIPでの保管を案内",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e117",
+      "from": "legacyCsv",
+      "to": "p94",
+      "kind": "read",
+      "label": "利用者が選んだCSVを診断",
+      "main": true,
+      "ports": "TB"
+    },
+    {
+      "id": "e118",
+      "from": "p94",
+      "to": "importLedger",
+      "kind": "write",
+      "label": "結果を確認して取込台帳に記録",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e119",
+      "from": "p94",
+      "to": "studyLogs",
+      "kind": "write",
+      "label": "変換した勉強セッションを確認後に追加",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e120",
+      "from": "studyLogs",
+      "to": "p94",
+      "kind": "read",
+      "label": "既存セッションとの重複を照合",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e121",
+      "from": "p01",
+      "to": "jsonIO",
+      "kind": "link",
+      "label": "セッション・タスク・ノートを同じ操作で更新",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e122",
+      "from": "p02",
+      "to": "jsonIO",
+      "kind": "link",
+      "label": "手動追加・勉強ログ編集の操作管理",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e123",
+      "from": "p09",
+      "to": "jsonIO",
+      "kind": "link",
+      "label": "主要記録の一括保存と競合検知",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e124",
+      "from": "p04",
+      "to": "jsonIO",
+      "kind": "link",
+      "label": "ノートと関連IDを操作単位で更新",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e125",
+      "from": "p19",
+      "to": "jsonIO",
+      "kind": "link",
+      "label": "配分時に設定と対象日別計画をまとめて保存",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e126",
+      "from": "p94",
+      "to": "jsonIO",
+      "kind": "link",
+      "label": "ログと取込台帳を操作単位で保存",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e127",
+      "from": "jsonIO",
+      "to": "backups",
+      "kind": "write",
+      "label": "操作記録と変更前内容を保存",
+      "main": true,
+      "ports": "RL",
+      "overviewLabel": "記録"
+    },
+    {
+      "id": "e128",
+      "from": "backups",
+      "to": "recover",
+      "kind": "read",
+      "label": "未完了操作と変更前の内容を照合",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e129",
+      "from": "recover",
+      "to": "jsonIO",
+      "kind": "manual",
+      "label": "確認して中断前の状態へ戻す",
+      "main": true,
+      "ports": "LT"
+    },
+    {
+      "id": "e130",
+      "from": "backups",
+      "to": "p02",
+      "kind": "read",
+      "label": "ごみ箱と勉強ログの中断取消",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e131",
+      "from": "studyLogs",
+      "to": "p99",
+      "kind": "read",
+      "label": "ログIDと参照・日付配置を検査",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e132",
+      "from": "plans",
+      "to": "p99",
+      "kind": "read",
+      "label": "タスクや相談メモの参照を検査",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e133",
+      "from": "notes",
+      "to": "p99",
+      "kind": "read",
+      "label": "ノート・関連IDの整合性を検査",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e134",
+      "from": "master",
+      "to": "p99",
+      "kind": "read",
+      "label": "分類階層と存在するIDを照合",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e135",
+      "from": "roadmap",
+      "to": "p99",
+      "kind": "read",
+      "label": "工程・前提・割当の参照・循環を検査",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e136",
+      "from": "attempts",
+      "to": "p99",
+      "kind": "read",
+      "label": "問題と解答履歴の整合性を検査",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e137",
+      "from": "profiles",
+      "to": "p99",
+      "kind": "read",
+      "label": "成分とモデル値の形式を検査",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e138",
+      "from": "prefs",
+      "to": "p99",
+      "kind": "read",
+      "label": "ユーザー設定の型・値域を検査",
+      "main": true,
+      "ports": "BR"
+    },
+    {
+      "id": "e139",
+      "from": "inbox",
+      "to": "p99",
+      "kind": "read",
+      "label": "相談提案と反映先の参照・IDを検査",
+      "main": false,
+      "ports": "LR"
+    },
+    {
+      "id": "e140",
+      "from": "p20",
+      "to": "ffmpeg",
+      "kind": "link",
+      "label": "トラックを調べて変換する",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e141",
+      "from": "ffmpeg",
+      "to": "converted",
+      "kind": "write",
+      "label": "検査後にMP4／MP3をPCへ保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e142",
+      "from": "p21",
+      "to": "asr",
+      "kind": "link",
+      "label": "選んだトラックで認識を開始",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e143",
+      "from": "ffmpeg",
+      "to": "asr",
+      "kind": "link",
+      "label": "音声トラック抽出と区間処理",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e144",
+      "from": "asr",
+      "to": "asrJobs",
+      "kind": "write",
+      "label": "認識区間と途中状態を保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e145",
+      "from": "asrJobs",
+      "to": "p21",
+      "kind": "read",
+      "label": "区間、時刻、原文、履歴を表示",
+      "main": false,
+      "ports": "LL"
+    },
+    {
+      "id": "e146",
+      "from": "p21",
+      "to": "asrJobs",
+      "kind": "write",
+      "label": "区間の文章修正を保存",
+      "main": false,
+      "ports": "RR"
+    },
+    {
+      "id": "e147",
+      "from": "p23",
+      "to": "recording",
+      "kind": "link",
+      "label": "マイク録音を開始",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e148",
+      "from": "recording",
+      "to": "memos",
+      "kind": "write",
+      "label": "原音WAVを認識前に保存",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e149",
+      "from": "memos",
+      "to": "asr",
+      "kind": "read",
+      "label": "録音の原音を共有の認識処理へ",
+      "main": true,
+      "ports": "LT"
+    },
+    {
+      "id": "e150",
+      "from": "asrJobs",
+      "to": "p23",
+      "kind": "read",
+      "label": "録音メモの認識原文と状態",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e151",
+      "from": "memos",
+      "to": "p23",
+      "kind": "read",
+      "label": "履歴の原音・編集メモ・TXT",
+      "main": false,
+      "ports": "RR"
+    },
+    {
+      "id": "e152",
+      "from": "p23",
+      "to": "memos",
+      "kind": "write",
+      "label": "編集した本文とTXTを保存",
+      "main": false,
+      "ports": "RR"
+    },
+    {
+      "id": "e153",
+      "from": "p22",
+      "to": "ocrWorker",
+      "kind": "link",
+      "label": "認識範囲・PDFの方法・品質を指定",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e154",
+      "from": "ocrWorker",
+      "to": "ocrData",
+      "kind": "write",
+      "label": "完了ページの認識結果を順次保存",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e155",
+      "from": "ocrData",
+      "to": "p22",
+      "kind": "read",
+      "label": "原本と認識結果を照合し、出力する",
+      "main": false,
+      "ports": "BB"
+    },
+    {
+      "id": "e156",
+      "from": "p22",
+      "to": "ocrData",
+      "kind": "write",
+      "label": "照合したページの修正を保存",
+      "main": false,
+      "ports": "TT"
+    },
+    {
+      "id": "e157",
+      "from": "models",
+      "to": "asr",
+      "kind": "read",
+      "label": "初めて使う認識モデルを取得",
+      "main": false,
+      "ports": "LL"
+    },
+    {
+      "id": "e158",
+      "from": "models",
+      "to": "ocrWorker",
+      "kind": "read",
+      "label": "初回OCRの認識モデルを取得",
+      "main": false,
+      "ports": "LB"
+    },
+    {
+      "id": "e159",
+      "from": "ffmpeg",
+      "to": "audioCheck",
+      "kind": "link",
+      "label": "圧縮音声を検証する際に実行",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e160",
+      "from": "reading",
+      "to": "p25",
+      "kind": "read",
+      "label": "読む日・記事ID・URL・読む範囲",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e161",
+      "from": "p25",
+      "to": "articlePrefs",
+      "kind": "write",
+      "label": "読書計画と音声保存先を設定",
+      "main": false,
+      "ports": "BL"
+    },
+    {
+      "id": "e162",
+      "from": "articlePrefs",
+      "to": "p25",
+      "kind": "read",
+      "label": "選んだ計画パスと保存先を読む",
+      "main": false,
+      "ports": "TR"
+    },
+    {
+      "id": "e163",
+      "from": "p25",
+      "to": "articleWorker",
+      "kind": "link",
+      "label": "選択記事・音声形式を指定して用意／再開",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e164",
+      "from": "articleWorker",
+      "to": "notebooklm",
+      "kind": "manual",
+      "label": "選択記事のURLまたは抜粋・英語形式を送る",
+      "main": true,
+      "note": "ブラウザーで接続したNotebookLMへ、非公式の notebooklm-py で依頼します。",
+      "ports": "RL",
+      "overviewLabel": "生成依頼"
+    },
+    {
+      "id": "e165",
+      "from": "notebooklm",
+      "to": "articleWorker",
+      "kind": "read",
+      "label": "生成状態を照合し、作成済み音声を取得",
+      "main": true,
+      "ports": "LR",
+      "overviewLabel": "取得"
+    },
+    {
+      "id": "e166",
+      "from": "articleWorker",
+      "to": "articleLocal",
+      "kind": "write",
+      "label": "処理状態と取得した音声をPCに保存",
+      "main": true,
+      "ports": "BL"
+    },
+    {
+      "id": "e167",
+      "from": "articleLocal",
+      "to": "p25",
+      "kind": "read",
+      "label": "保存済み音声の再生・計画の控えを表示",
+      "main": true,
+      "ports": "TB"
+    },
+    {
+      "id": "e168",
+      "from": "p25",
+      "to": "articleLocal",
+      "kind": "write",
+      "label": "記事の抜粋を保存し、操作の状態を管理",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e169",
+      "from": "manualAudio",
+      "to": "audioCheck",
+      "kind": "manual",
+      "label": "選択中の記事・形式へ取り込む",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e170",
+      "from": "articleLocal",
+      "to": "audioCheck",
+      "kind": "read",
+      "label": "PC側音声と検証情報を読む",
+      "main": true,
+      "ports": "BT"
+    },
+    {
+      "id": "e171",
+      "from": "audioCheck",
+      "to": "articleLocal",
+      "kind": "write",
+      "label": "検証済みの手動音声と索引を保存",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e172",
+      "from": "audioCheck",
+      "to": "articleOutput",
+      "kind": "write",
+      "label": "検証済み音声と索引をコピー・修復",
+      "main": true,
+      "ports": "TB"
+    },
+    {
+      "id": "e173",
+      "from": "articleOutput",
+      "to": "p25",
+      "kind": "read",
+      "label": "保存先の検証情報や音声の状態を確認",
+      "main": false,
+      "ports": "TL"
+    },
+    {
+      "id": "e174",
+      "from": "articleOutput",
+      "to": "drive",
+      "kind": "link",
+      "label": "Drive同期フォルダー指定時に同期クライアントが反映",
+      "main": true,
+      "ports": "RL",
+      "overviewLabel": "任意で同期"
+    },
+    {
+      "id": "e175",
+      "from": "p97",
+      "to": "csvZip",
+      "kind": "write",
+      "label": "CSV／ZIPを生成してPCへ取得",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e176",
+      "from": "p97",
+      "to": "shareSnapshot",
+      "kind": "link",
+      "label": "対象期間・内容を選び、プレビューを作成",
+      "main": true,
+      "ports": "TT"
+    },
+    {
+      "id": "e177",
+      "from": "studyLogs",
+      "to": "csvZip",
+      "kind": "read",
+      "label": "通常ログの明細と分類・参照",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e178",
+      "from": "roughLogs",
+      "to": "csvZip",
+      "kind": "read",
+      "label": "ざっくり記録の入力単位と明細",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e179",
+      "from": "plans",
+      "to": "csvZip",
+      "kind": "read",
+      "label": "計画、タスク、採用した相談メモ",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e180",
+      "from": "roadmap",
+      "to": "csvZip",
+      "kind": "read",
+      "label": "工程・節目・割当・配分の設定",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e181",
+      "from": "notes",
+      "to": "csvZip",
+      "kind": "read",
+      "label": "保存済みノートと関連",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e182",
+      "from": "diary",
+      "to": "csvZip",
+      "kind": "read",
+      "label": "日記や成分記録の保存項目",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e183",
+      "from": "health",
+      "to": "csvZip",
+      "kind": "read",
+      "label": "睡眠・体調の明細",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e184",
+      "from": "exercise",
+      "to": "csvZip",
+      "kind": "read",
+      "label": "運動の明細",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e185",
+      "from": "attempts",
+      "to": "csvZip",
+      "kind": "read",
+      "label": "問題スナップショットと解答",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e186",
+      "from": "inbox",
+      "to": "csvZip",
+      "kind": "read",
+      "label": "提案、原文、採用履歴",
+      "main": false,
+      "ports": "TB"
+    },
+    {
+      "id": "e187",
+      "from": "studyLogs",
+      "to": "shareSnapshot",
+      "kind": "read",
+      "label": "確認する期間の学習実績を抽出",
+      "main": false,
+      "ports": "BT"
+    },
+    {
+      "id": "e188",
+      "from": "master",
+      "to": "shareSnapshot",
+      "kind": "read",
+      "label": "送信対象の分類や教材の表示名",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e189",
+      "from": "learningContext",
+      "to": "shareSnapshot",
+      "kind": "read",
+      "label": "選択した教材の資料リンク・再開メモ",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e190",
+      "from": "p96",
+      "to": "p97",
+      "kind": "link",
+      "label": "接続・共有と提案取り込みを案内",
+      "main": true,
+      "ports": "TB"
+    },
+    {
+      "id": "e191",
+      "from": "p97",
+      "to": "googleAuth",
+      "kind": "manual",
+      "label": "画面から接続する",
+      "main": false,
+      "ports": "RR"
+    },
+    {
+      "id": "e192",
+      "from": "googleAuth",
+      "to": "googleSend",
+      "kind": "link",
+      "label": "登録済みの送信接続を使う",
+      "main": false,
+      "ports": "BB"
+    },
+    {
+      "id": "e193",
+      "from": "shareSnapshot",
+      "to": "googleSend",
+      "kind": "manual",
+      "label": "本人が固定プレビューを確認して送信",
+      "main": true,
+      "ports": "BL"
+    },
+    {
+      "id": "e194",
+      "from": "googleSend",
+      "to": "shareState",
+      "kind": "write",
+      "label": "保留スナップショット・履歴を保存",
+      "main": true,
+      "ports": "LR"
+    },
+    {
+      "id": "e195",
+      "from": "shareState",
+      "to": "googleSend",
+      "kind": "read",
+      "label": "送信結果の照合・同内容の再試行",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e196",
+      "from": "googleSend",
+      "to": "sheets",
+      "kind": "manual",
+      "label": "専用スプレッドシートの管理タブを更新",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e197",
+      "from": "googleSend",
+      "to": "gdocs",
+      "kind": "manual",
+      "label": "日次・週次の専用Docsを更新",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e198",
+      "from": "ai",
+      "to": "inbox",
+      "kind": "manual",
+      "label": "本人が相談結果を貼り付け・ファイル選択",
+      "main": true,
+      "ports": "LT"
+    },
+    {
+      "id": "e199",
+      "from": "ai",
+      "to": "p19",
+      "kind": "manual",
+      "label": "学習計画JSONを確認して工程・節目を新規追加",
+      "main": false,
+      "ports": "LT"
+    },
+    {
+      "id": "e200",
+      "from": "p97",
+      "to": "inbox",
+      "kind": "write",
+      "label": "提案本文・JSONをプレビュー後に保存",
+      "main": true,
+      "ports": "BR"
+    },
+    {
+      "id": "e201",
+      "from": "p09",
+      "to": "inbox",
+      "kind": "link",
+      "label": "相談提案箱を開く",
+      "main": false,
+      "ports": "RL"
+    },
+    {
+      "id": "e202",
+      "from": "inbox",
+      "to": "adopt",
+      "kind": "read",
+      "label": "採用候補・原文・状態を読む",
+      "main": true,
+      "ports": "RL"
+    },
+    {
+      "id": "e203",
+      "from": "adopt",
+      "to": "inbox",
+      "kind": "write",
+      "label": "採否・反映履歴を同じ操作で更新",
+      "main": false,
+      "ports": "BB"
+    },
+    {
+      "id": "e204",
+      "from": "adopt",
+      "to": "learningContext",
+      "kind": "write",
+      "label": "承認した教材の「次はここから」へ反映",
+      "main": false,
+      "ports": "BL"
+    },
+    {
+      "id": "e205",
+      "from": "adopt",
+      "to": "plans",
+      "kind": "write",
+      "label": "指定日の相談計画メモへ追加",
+      "main": false,
+      "ports": "TL"
+    },
+    {
+      "id": "e206",
+      "from": "p97",
+      "to": "learningContext",
+      "kind": "write",
+      "label": "教材の資料リンク・再開メモを編集",
+      "main": false,
+      "ports": "LL"
+    },
+    {
+      "id": "e207",
+      "from": "adopt",
+      "to": "jsonIO",
+      "kind": "link",
+      "label": "提案箱と反映先を同じ操作で保存・取消",
+      "main": false,
+      "ports": "LR"
+    }
+  ],
+  "routes": [
+    {
+      "id": "planning",
+      "title": "計画と実績",
+      "summary": "工程を日別に配分し、計測した実績を元の工程に集計します。",
+      "fit": [
+        94,
+        354,
+        2480,
+        715
+      ],
+      "chain": [
+        "p19",
+        "plans",
+        "p01",
+        "studyLogs",
+        "p19"
+      ],
+      "ids": [
+        "p19",
+        "roadmap",
+        "plans",
+        "p09",
+        "p01",
+        "pip",
+        "studyLogs",
+        "p02",
+        "roughLogs",
+        "dailyRollup",
+        "p03",
+        "p11",
+        "p17",
+        "p05",
+        "attempts"
+      ]
+    },
+    {
+      "id": "wellbeing",
+      "title": "生活・健康",
+      "summary": "日付で生活データと学習をつなぎ、睡眠・前日の飲酒はタイマーの初期入力にも使います。",
+      "fit": [
+        615,
+        449,
+        1960,
+        1241
+      ],
+      "chain": [
+        "p09",
+        "health",
+        "p01",
+        "studyLogs",
+        "dailyRollup",
+        "p14"
+      ],
+      "ids": [
+        "p09",
+        "p01",
+        "studyLogs",
+        "dailyRollup",
+        "p17",
+        "p06",
+        "p12",
+        "p13",
+        "diary",
+        "health",
+        "exercise",
+        "p18",
+        "p14",
+        "p16",
+        "profiles"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "知識と復習",
+      "summary": "ノートを起点にカードを作り、関連IDと復習予定で記録をたどります。",
+      "fit": [
+        94,
+        1096,
+        1199,
+        594
+      ],
+      "chain": [
+        "p04",
+        "p07",
+        "p08",
+        "reminders"
+      ],
+      "ids": [
+        "p04",
+        "notes",
+        "p07",
+        "cards",
+        "p08",
+        "reminders",
+        "p15",
+        "reference",
+        "p01",
+        "plans",
+        "studyLogs",
+        "master"
+      ]
+    },
+    {
+      "id": "media",
+      "title": "メディア",
+      "summary": "変換、録音、認識をたどります。音声と録音メモは同じ文字起こしワーカーを使います。",
+      "fit": [
+        2602,
+        354,
+        1326,
+        749
+      ],
+      "chain": [
+        "p23",
+        "recording",
+        "memos",
+        "asr",
+        "asrJobs"
+      ],
+      "ids": [
+        "p20",
+        "p21",
+        "p22",
+        "p23",
+        "ffmpeg",
+        "asr",
+        "recording",
+        "converted",
+        "asrJobs",
+        "memos",
+        "ocrWorker",
+        "ocrData",
+        "models"
+      ]
+    },
+    {
+      "id": "article",
+      "title": "記事で英語",
+      "summary": "選んだ記事の英語音声を用意し、記事ID・版・形式で保存と再生を追います。",
+      "fit": [
+        2602,
+        1131,
+        2090,
+        559
+      ],
+      "chain": [
+        "reading",
+        "p25",
+        "articleWorker",
+        "notebooklm",
+        "articleWorker",
+        "articleLocal",
+        "audioCheck",
+        "articleOutput"
+      ],
+      "ids": [
+        "reading",
+        "p25",
+        "articleWorker",
+        "articlePrefs",
+        "articleLocal",
+        "articleOutput",
+        "manualAudio",
+        "audioCheck",
+        "notebooklm",
+        "drive"
+      ]
+    },
+    {
+      "id": "share",
+      "title": "共有と相談",
+      "summary": "ローカル出力、明示したGoogle共有、持ち込んだ提案の採用をたどります。",
+      "fit": [
+        2602,
+        1718,
+        2090,
+        591
+      ],
+      "chain": [
+        "p97",
+        "shareSnapshot",
+        "googleSend",
+        "sheets"
+      ],
+      "ids": [
+        "p97",
+        "csvZip",
+        "shareSnapshot",
+        "p96",
+        "inbox",
+        "adopt",
+        "googleAuth",
+        "shareState",
+        "googleSend",
+        "sheets",
+        "gdocs",
+        "ai",
+        "plans",
+        "learningContext",
+        "p19"
+      ]
+    },
+    {
+      "id": "recover",
+      "title": "保存と復旧",
+      "summary": "通常の記録を保護する保存機構と、未完了の操作を戻す手順をたどります。",
+      "fit": [
+        94,
+        1718,
+        2480,
+        591
+      ],
+      "chain": [
+        "jsonIO",
+        "backups",
+        "recover",
+        "jsonIO"
+      ],
+      "ids": [
+        "p10",
+        "master",
+        "p98",
+        "prefs",
+        "p95",
+        "p94",
+        "legacyCsv",
+        "importLedger",
+        "jsonIO",
+        "backups",
+        "recover",
+        "p99",
+        "profiles",
+        "learningContext",
+        "studyLogs",
+        "notes",
+        "plans"
+      ]
+    }
+  ],
+  "asOf": "2026-12-13",
+  "sourceDoc": "docs/current-specification.md"
+}

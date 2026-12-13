@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分類項目の選択可否と旧値 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>分類項目の選択可否と旧値</h1><p>マスタとカテゴリの有効化を、履歴や編集フォームで維持される旧値と区別する。</p><span class="count-line">5 状態 · 8 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>マスタ項目の is_active、カテゴリ項目の is_active・aliases と master_edit_service.py の保存時関係検証</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-01">秒給カウンター</a><a href="../screens.html#screen-02">勉強ログ</a><a href="../screens.html#screen-09">今日の記録・計画</a><a href="../screens.html#screen-10">マスタ管理</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="absent">未登録</option><option value="active">新規選択に表示</option><option value="inactive">新規選択から除外</option><option value="historical">現在の値として残す</option><option value="invalid">追加・組変更を拒否</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="分類項目の選択可否と旧値の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="absent" data-to="active" data-types="user"
+      aria-label="01 マスタまたはカテゴリを登録" class="graph-edge normal"><title>01 マスタまたはカテゴリを登録</title>
+      <path class="hit" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776"/><path class="curve" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876316" y="191.3890657890089" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876316" y="205.3890657890089">01</text></a><a href="#t-02" data-graph-edge data-from="absent" data-to="invalid" data-types="blocked"
+      aria-label="02 新規登録を検証" class="graph-edge blocked"><title>02 新規登録を検証</title>
+      <path class="hit" d="M 194.2332965122895 328 Q 294.9240586390732 399.8609342109911 388.608874960091 466.72186842198226"/><path class="curve" d="M 194.2332965122895 328 Q 294.9240586390732 399.8609342109911 388.608874960091 466.72186842198226" marker-end="url(#arrow-blocked)"/>
+      <rect x="268.1725721876318" y="388.6109342109911" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876318" y="402.6109342109911">02</text></a><a href="#t-03" data-graph-edge data-from="active" data-to="inactive" data-types="user"
+      aria-label="03 無効に設定" class="graph-edge normal"><title>03 無効に設定</title>
+      <path class="hit" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724"/><path class="curve" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724" marker-end="url(#arrow-normal)"/>
+      <rect x="629.5928622585088" y="154.08867116645206" width="50" height="20" rx="6"/><text class="edge-num" x="654.5928622585088" y="168.08867116645206">03</text></a><a href="#t-04" data-graph-edge data-from="inactive" data-to="active" data-types="user"
+      aria-label="04 再有効化" class="graph-edge normal"><title>04 再有効化</title>
+      <path class="hit" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411"/><path class="curve" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411" marker-end="url(#arrow-normal)"/>
+      <rect x="642.9071377414912" y="102.7545574301463" width="50" height="20" rx="6"/><text class="edge-num" x="667.9071377414912" y="116.7545574301463">04</text></a><a href="#t-05" data-graph-edge data-from="active" data-to="active" data-types="user"
+      aria-label="05 カテゴリを改名" class="graph-edge normal"><title>05 カテゴリを改名</title>
+      <path class="hit" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776"/><path class="curve" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="409.8481172781462" y="13.278131578017764" width="50" height="20" rx="6"/><text class="edge-num" x="434.8481172781462" y="27.278131578017764">05</text></a><a href="#t-06" data-graph-edge data-from="inactive" data-to="historical" data-types="system"
+      aria-label="06 過去の記録を開く" class="graph-edge normal"><title>06 過去の記録を開く</title>
+      <path class="hit" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193"/><path class="curve" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="862.6518827218538" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218538" y="302.74999999999994">06</text></a><a href="#t-07" data-graph-edge data-from="historical" data-to="invalid" data-types="blocked"
+      aria-label="07 異なる分類に変更" class="graph-edge blocked"><title>07 異なる分類に変更</title>
+      <path class="hit" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417"/><path class="curve" d="M 797.1518827218538 438.682060578719 Q 661.2500000000001 461.57838570170077 530.3481172781464 483.6323264270417" marker-end="url(#arrow-blocked)"/>
+      <rect x="637.5000000000001" y="451.36778960229054" width="50" height="20" rx="6"/><text class="edge-num" x="662.5000000000001" y="465.36778960229054">07</text></a><a href="#t-08" data-graph-edge data-from="historical" data-to="active" data-types="user"
+      aria-label="08 異なる分類に変更" class="graph-edge normal"><title>08 異なる分類に変更</title>
+      <path class="hit" d="M 848.4185862095643 395.4349029814193 Q 661.25 261.85651727971856 481.0873595962017 133.27813157801776"/><path class="curve" d="M 848.4185862095643 395.4349029814193 Q 661.25 261.85651727971856 481.0873595962017 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="638.0014864514415" y="253.10651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="663.0014864514415" y="267.10651727971856">08</text></a></g><g class="graph-nodes"><a href="#s-absent" data-graph-node data-state="absent" class="graph-node g-derived" aria-label="未登録 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">未登録</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-active" data-graph-node data-state="active" class="graph-node g-stored" aria-label="新規選択に表示 保存値">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">新規選択に表示</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">保存値</text></a><a href="#s-inactive" data-graph-node data-state="inactive" class="graph-node g-stored" aria-label="新規選択から除外 保存値">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">新規選択から除外</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">保存値</text></a><a href="#s-historical" data-graph-node data-state="historical" class="graph-node g-legacy" aria-label="現在の値として残す 読込互換">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">現在の値として残す</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">読込互換</text></a><a href="#s-invalid" data-graph-node data-state="invalid" class="graph-node g-derived" aria-label="追加・組変更を拒否 派生判定">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">追加・組変更を拒否</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="absent" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> マスタまたはカテゴリを登録<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-absent">未登録</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">新規選択に表示</a></td>
+      <td>必要項目を満たし既存の同名範囲と競合しない</td><td>新規IDと選択可能な値を登録</td><td class="refs"><code>app_core/study_category_service.py:113</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-master-and-category.html">分類マスタと勉強カテゴリを管理する</a></div></td></tr><tr id="t-02" data-transition data-from="absent" data-to="invalid" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 新規登録を検証<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-absent">未登録</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-invalid">追加・組変更を拒否</a></td>
+      <td>名・別名または親のスコープが重複</td><td>エラーを返し既存項目を維持</td><td class="refs"><code>app_core/study_category_service.py:113</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-master-and-category.html">分類マスタと勉強カテゴリを管理する</a></div></td></tr><tr id="t-03" data-transition data-from="active" data-to="inactive" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 無効に設定<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-active">新規選択に表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-inactive">新規選択から除外</a></td>
+      <td>有効チェックを外して保存</td><td>is_active=false、新規選択候補から除外</td><td class="refs"><code>pages/10_マスタ管理.py:140</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-master-and-category.html">分類マスタと勉強カテゴリを管理する</a></div></td></tr><tr id="t-04" data-transition data-from="inactive" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 再有効化<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-inactive">新規選択から除外</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">新規選択に表示</a></td>
+      <td>有効チェックを戻して保存</td><td>is_active=true、新規選択候補に戻す</td><td class="refs"><code>pages/10_マスタ管理.py:140</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-master-and-category.html">分類マスタと勉強カテゴリを管理する</a></div></td></tr><tr id="t-05" data-transition data-from="active" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> カテゴリを改名<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-active">新規選択に表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">新規選択に表示</a></td>
+      <td>期待 revision が一致し名前・別名に競合なし</td><td>IDを維持し旧カテゴリ名を aliases に加える</td><td class="refs"><code>app_core/study_category_service.py:113</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-master-and-category.html">分類マスタと勉強カテゴリを管理する</a></div></td></tr><tr id="t-06" data-transition data-from="inactive" data-to="historical" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 過去の記録を開く<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-inactive">新規選択から除外</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-historical">現在の値として残す</a></td>
+      <td>保存値が現在は無効または旧名</td><td>編集フォーム上の現在値として保持</td><td class="refs"><code>app_core/master_edit_service.py:18</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-master-and-category.html">分類マスタと勉強カテゴリを管理する</a></div></td></tr><tr id="t-07" data-transition data-from="historical" data-to="invalid" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 異なる分類に変更<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-historical">現在の値として残す</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-invalid">追加・組変更を拒否</a></td>
+      <td>変更後の有効な親子階層が一意に成立しない</td><td>旧値を書き換えずエラー</td><td class="refs"><code>app_core/master_edit_service.py:45</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-master-and-category.html">分類マスタと勉強カテゴリを管理する</a></div></td></tr><tr id="t-08" data-transition data-from="historical" data-to="active" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 異なる分類に変更<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-historical">現在の値として残す</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-active">新規選択に表示</a></td>
+      <td>変更後の有効な親子階層が一意</td><td>選択された有効値で記録を更新</td><td class="refs"><code>app_core/master_edit_service.py:45</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-master-and-category.html">分類マスタと勉強カテゴリを管理する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-absent" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>absent</code></span></div><h3>未登録</h3><p>その名前・親の組に一致するマスタ項目が無い</p></article><article id="s-active" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>active</code></span></div><h3>新規選択に表示</h3><p>is_active=true の登録値</p></article><article id="s-inactive" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>inactive</code></span></div><h3>新規選択から除外</h3><p>is_active=false の登録値</p></article><article id="s-historical" class="state-note">
+    <div><span class="state-kind legacy">読込互換</span> <span><code>historical</code></span></div><h3>現在の値として残す</h3><p>既存記録には選択不可・未登録・旧名の値も残り、編集用候補として保持できる</p></article><article id="s-invalid" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>invalid</code></span></div><h3>追加・組変更を拒否</h3><p>同名の重複、競合、既存値と無関係な親子関係を検出</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-master-file">分類マスタの保存ファイル</a> <span class="loc"><code>master_data/master.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-project">プロジェクト</a> <span class="loc"><code>master_data/master.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-project-3">is_active</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-subject">科目</a> <span class="loc"><code>master_data/master.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-subject-4">is_active</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-material">教材</a> <span class="loc"><code>master_data/master.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-material-6">is_active</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-unit">単元</a> <span class="loc"><code>master_data/master.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-unit-7">is_active</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-tag">タグマスタ項目</a> <span class="loc"><code>master_data/master.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-tag-3">is_active</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-category-catalog">勉強カテゴリ設定</a> <span class="loc"><code>settings/study_categories.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-category">勉強カテゴリ</a> <span class="loc"><code>settings/study_categories.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-category-2">is_active</a></div></li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-master-and-category.html">分類マスタと勉強カテゴリを管理する</a></li></ul></div></section>
+
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/10_マスタ管理.py:140</code></li><li><code>app_core/study_category_ui.py:56</code></li><li><code>app_core/master_edit_service.py:45</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

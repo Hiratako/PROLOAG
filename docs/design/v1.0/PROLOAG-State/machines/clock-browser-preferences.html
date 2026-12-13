@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時計のパネル・表示とブラウザー保存 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>時計のパネル・表示とブラウザー保存</h1><p>テーマや秒表示はブラウザーの保存対象で、設定パネルの開閉と全画面は実行時の状態に留まる。</p><span class="count-line">7 状態 · 10 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>ブラウザー localStorage `proloag-clock-preferences-v1` と clock.js の preferences / drawer.hidden</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-24">ただの時計ページ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="loaded">既定値または復元値</option><option value="closed">テーマパネル閉</option><option value="open">テーマパネル開</option><option value="simple">シンプル表示のアナログ／デジタル</option><option value="styled">ロンドン・部屋の時計</option><option value="stored">ブラウザーに見た目を保存</option><option value="volatile">画面内の値のみ保持</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="時計のパネル・表示とブラウザー保存の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="loaded" data-to="closed" data-types="system"
+      aria-label="01 初期化を終える" class="graph-edge normal"><title>01 初期化を終える</title>
+      <path class="hit" d="M 181.00502941560654 272 Q 231.2433151236064 217.9076943408569 276.8378455788194 168.81538868171376"/><path class="curve" d="M 181.00502941560654 272 Q 231.2433151236064 217.9076943408569 276.8378455788194 168.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="205.0823763104097" y="209.1576943408569" width="50" height="20" rx="6"/><text class="edge-num" x="230.0823763104097" y="223.1576943408569">01</text></a><a href="#t-02" data-graph-edge data-from="closed" data-to="open" data-types="user"
+      aria-label="02 テーマ設定を開く" class="graph-edge normal"><title>02 テーマ設定を開く</title>
+      <path class="hit" d="M 397.9866302472128 144.80525170456838 Q 483.26987808060045 153.2769060268481 555.2077126360554 128.26513844181704"/><path class="curve" d="M 397.9866302472128 144.80525170456838 Q 483.26987808060045 153.2769060268481 555.2077126360554 128.26513844181704" marker-end="url(#arrow-normal)"/>
+      <rect x="454.93352476111727" y="134.9060505500204" width="50" height="20" rx="6"/><text class="edge-num" x="479.93352476111727" y="148.9060505500204">02</text></a><a href="#t-03" data-graph-edge data-from="open" data-to="closed" data-types="user"
+      aria-label="03 閉じる／Escape／外側を押す" class="graph-edge normal"><title>03 閉じる／Escape／外側を押す</title>
+      <path class="hit" d="M 559.6209782523073 86.27527541896244 Q 474.33773041891965 77.8036210966827 402.39989586346474 102.81538868171376"/><path class="curve" d="M 559.6209782523073 86.27527541896244 Q 474.33773041891965 77.8036210966827 402.39989586346474 102.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="452.6740837384028" y="76.17447657351039" width="50" height="20" rx="6"/><text class="edge-num" x="477.6740837384028" y="90.17447657351039">03</text></a><a href="#t-04" data-graph-edge data-from="open" data-to="simple" data-types="user"
+      aria-label="04 simple を選択" class="graph-edge normal"><title>04 simple を選択</title>
+      <path class="hit" d="M 717.8348364860933 123.26513844181704 Q 787.5066848763936 152.0747766135649 845.0867728678033 175.88441478531274"/><path class="curve" d="M 717.8348364860933 123.26513844181704 Q 787.5066848763936 152.0747766135649 845.0867728678033 175.88441478531274" marker-end="url(#arrow-normal)"/>
+      <rect x="759.483744776671" y="140.8247766135649" width="50" height="20" rx="6"/><text class="edge-num" x="784.483744776671" y="154.8247766135649">04</text></a><a href="#t-05" data-graph-edge data-from="open" data-to="styled" data-types="user"
+      aria-label="05 london または room を選択" class="graph-edge normal"><title>05 london または room を選択</title>
+      <path class="hit" d="M 676.1260076679139 123.26513844181704 Q 787.5066848763936 243.1903618282521 894.2436068320864 358.11558521468714"/><path class="curve" d="M 676.1260076679139 123.26513844181704 Q 787.5066848763936 243.1903618282521 894.2436068320864 358.11558521468714" marker-end="url(#arrow-normal)"/>
+      <rect x="761.3457460631969" y="231.9403618282521" width="50" height="20" rx="6"/><text class="edge-num" x="786.3457460631969" y="245.9403618282521">05</text></a><a href="#t-06" data-graph-edge data-from="simple" data-to="stored" data-types="user"
+      aria-label="06 表示方式・秒を切り替える" class="graph-edge normal"><title>06 表示方式・秒を切り替える</title>
+      <path class="hit" d="M 898.8873620848733 236.88441478531274 Q 787.5066848763936 356.80963817174785 680.7697629207008 471.73486155818296"/><path class="curve" d="M 898.8873620848733 236.88441478531274 Q 787.5066848763936 356.80963817174785 680.7697629207008 471.73486155818296" marker-end="url(#arrow-normal)"/>
+      <rect x="763.6676236895903" y="345.55963817174785" width="50" height="20" rx="6"/><text class="edge-num" x="788.6676236895903" y="359.55963817174785">06</text></a><a href="#t-07" data-graph-edge data-from="styled" data-to="stored" data-types="user"
+      aria-label="07 テーマ・背景・色を選ぶ" class="graph-edge normal"><title>07 テーマ・背景・色を選ぶ</title>
+      <path class="hit" d="M 857.1785332666939 419.11558521468714 Q 787.5066848763936 447.92522338643505 729.9265968849837 471.73486155818296"/><path class="curve" d="M 857.1785332666939 419.11558521468714 Q 787.5066848763936 447.92522338643505 729.9265968849837 471.73486155818296" marker-end="url(#arrow-normal)"/>
+      <rect x="765.5296249761162" y="436.67522338643505" width="50" height="20" rx="6"/><text class="edge-num" x="790.5296249761162" y="450.67522338643505">07</text></a><a href="#t-08" data-graph-edge data-from="simple" data-to="volatile" data-types="blocked"
+      aria-label="08 保存失敗" class="graph-edge blocked"><title>08 保存失敗</title>
+      <path class="hit" d="M 857.1785332666939 236.88441478531274 Q 616.1895108738464 336.53451305179954 387.29224887988937 431.18461131828633"/><path class="curve" d="M 857.1785332666939 236.88441478531274 Q 616.1895108738464 336.53451305179954 387.29224887988937 431.18461131828633" marker-end="url(#arrow-blocked)"/>
+      <rect x="594.212450973569" y="325.28451305179954" width="50" height="20" rx="6"/><text class="edge-num" x="619.212450973569" y="339.28451305179954">08</text></a><a href="#t-09" data-graph-edge data-from="styled" data-to="volatile" data-types="blocked"
+      aria-label="09 保存失敗" class="graph-edge blocked"><title>09 保存失敗</title>
+      <path class="hit" d="M 834.3923915004798 401.8261215869953 Q 616.1895108738464 427.65009826648674 402.98663024721304 452.8823326049667"/><path class="curve" d="M 834.3923915004798 401.8261215869953 Q 616.1895108738464 427.65009826648674 402.98663024721304 452.8823326049667" marker-end="url(#arrow-blocked)"/>
+      <rect x="592.4395108738464" y="417.50216268123387" width="50" height="20" rx="6"/><text class="edge-num" x="617.4395108738464" y="431.50216268123387">09</text></a><a href="#t-10" data-graph-edge data-from="stored" data-to="loaded" data-types="user"
+      aria-label="10 時計のページを開き直す" class="graph-edge normal"><title>10 時計のページを開き直す</title>
+      <path class="hit" d="M 582.4071200185214 476.73486155818296 Q 402.5604891261537 402.3674307790915 234.80561863267639 333"/><path class="curve" d="M 582.4071200185214 476.73486155818296 Q 402.5604891261537 402.3674307790915 234.80561863267639 333" marker-end="url(#arrow-normal)"/>
+      <rect x="380.5834292258763" y="393.6174307790915" width="50" height="20" rx="6"/><text class="edge-num" x="405.5834292258763" y="407.6174307790915">10</text></a></g><g class="graph-nodes"><a href="#s-loaded" data-graph-node data-state="loaded" class="graph-node g-session" aria-label="既定値または復元値 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">既定値または復元値</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-closed" data-graph-node data-state="closed" class="graph-node g-session" aria-label="テーマパネル閉 画面・ブラウザー">
+      <rect class="node-box" x="216.98663024721282" y="107.81538868171376" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.4866302472128" y="133.81538868171376"><tspan x="307.4866302472128" dy="0">テーマパネル閉</tspan></text>
+      <text class="node-kind" x="307.4866302472128" y="154.81538868171376">画面・ブラウザー</text></a><a href="#s-open" data-graph-node data-state="open" class="graph-node g-session" aria-label="テーマパネル開 画面・ブラウザー">
+      <rect class="node-box" x="559.6209782523073" y="67.26513844181704" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523073" y="93.26513844181704"><tspan x="650.1209782523073" dy="0">テーマパネル開</tspan></text>
+      <text class="node-kind" x="650.1209782523073" y="114.26513844181704">画面・ブラウザー</text></a><a href="#s-simple" data-graph-node data-state="simple" class="graph-node g-derived" aria-label="シンプル表示のアナログ／デジタル 派生判定">
+      <rect class="node-box" x="834.3923915004798" y="180.88441478531274" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="200.88441478531274"><tspan x="924.8923915004798" dy="0">シンプル表示のアナログ／</tspan><tspan x="924.8923915004798" dy="16">デジタル</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="227.88441478531274">派生判定</text></a><a href="#s-styled" data-graph-node data-state="styled" class="graph-node g-derived" aria-label="ロンドン・部屋の時計 派生判定">
+      <rect class="node-box" x="834.3923915004798" y="363.11558521468714" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="389.11558521468714"><tspan x="924.8923915004798" dy="0">ロンドン・部屋の時計</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="410.11558521468714">派生判定</text></a><a href="#s-stored" data-graph-node data-state="stored" class="graph-node g-stored" aria-label="ブラウザーに見た目を保存 保存値">
+      <rect class="node-box" x="559.6209782523074" y="476.73486155818296" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523074" y="502.73486155818296"><tspan x="650.1209782523074" dy="0">ブラウザーに見た目を保存</tspan></text>
+      <text class="node-kind" x="650.1209782523074" y="523.734861558183">保存値</text></a><a href="#s-volatile" data-graph-node data-state="volatile" class="graph-node g-session" aria-label="画面内の値のみ保持 画面・ブラウザー">
+      <rect class="node-box" x="216.98663024721304" y="436.18461131828633" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.48663024721304" y="462.18461131828633"><tspan x="307.48663024721304" dy="0">画面内の値のみ保持</tspan></text>
+      <text class="node-kind" x="307.48663024721304" y="483.18461131828633">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="loaded" data-to="closed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 初期化を終える<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-loaded">既定値または復元値</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-closed">テーマパネル閉</a></td>
+      <td>保存値または既定値が読み込めた</td><td>パネルは初期状態で閉じ、値を描画へ反映</td><td class="refs"><code>prolog_ui/clock/clock.js:237</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a></div></td></tr><tr id="t-02" data-transition data-from="closed" data-to="open" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> テーマ設定を開く<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-closed">テーマパネル閉</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-open">テーマパネル開</a></td>
+      <td>クリック</td><td>現テーマのボタンへフォーカスする</td><td class="refs"><code>prolog_ui/clock/clock.js:195</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-03" data-transition data-from="open" data-to="closed" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 閉じる／Escape／外側を押す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-open">テーマパネル開</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-closed">テーマパネル閉</a></td>
+      <td>設定パネルが開いている</td><td>閉開状態はブラウザー保存値に入れない</td><td class="refs"><code>prolog_ui/clock/clock.js:187</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-04" data-transition data-from="open" data-to="simple" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> simple を選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-open">テーマパネル開</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-simple">シンプル表示のアナログ／デジタル</a></td>
+      <td>有効なテーマ選択</td><td>simple の現在の表示方式で描画する</td><td class="refs"><code>prolog_ui/clock/clock.js:106</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a></div></td></tr><tr id="t-05" data-transition data-from="open" data-to="styled" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> london または room を選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-open">テーマパネル開</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-styled">ロンドン・部屋の時計</a></td>
+      <td>有効なテーマ・背景・配色</td><td>テーマ固有の選択肢を有効にする</td><td class="refs"><code>prolog_ui/clock/clock.js:117</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a></div></td></tr><tr id="t-06" data-transition data-from="simple" data-to="stored" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 表示方式・秒を切り替える<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-simple">シンプル表示のアナログ／デジタル</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stored">ブラウザーに見た目を保存</a></td>
+      <td>ブラウザーの保存が書込可</td><td>設定値を保存して現在時刻で再描画</td><td class="refs"><code>prolog_ui/clock/clock.js:207</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a></div></td></tr><tr id="t-07" data-transition data-from="styled" data-to="stored" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> テーマ・背景・色を選ぶ<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-styled">ロンドン・部屋の時計</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stored">ブラウザーに見た目を保存</a></td>
+      <td>ブラウザーの保存が書込可</td><td>設定値を保存して現在時刻で再描画</td><td class="refs"><code>prolog_ui/clock/clock.js:211</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a></div></td></tr><tr id="t-08" data-transition data-from="simple" data-to="volatile" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 保存失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-simple">シンプル表示のアナログ／デジタル</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-volatile">画面内の値のみ保持</a></td>
+      <td>localStorageの利用ができない</td><td>画面内で設定を反映する</td><td class="refs"><code>prolog_ui/clock/clock.js:24</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a></div></td></tr><tr id="t-09" data-transition data-from="styled" data-to="volatile" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 保存失敗<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-styled">ロンドン・部屋の時計</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-volatile">画面内の値のみ保持</a></td>
+      <td>localStorageの利用ができない</td><td>画面内で設定を反映する</td><td class="refs"><code>prolog_ui/clock/clock.js:24</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a></div></td></tr><tr id="t-10" data-transition data-from="stored" data-to="loaded" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 時計のページを開き直す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-stored">ブラウザーに見た目を保存</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-loaded">既定値または復元値</a></td>
+      <td>保存値が読める</td><td>有効な値だけを復元する</td><td class="refs"><code>prolog_ui/clock/clock.js:8</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-loaded" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>loaded</code></span></div><h3>既定値または復元値</h3><p>読込に失敗・値が不正なら既定の外観。</p></article><article id="s-closed" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>closed</code></span></div><h3>テーマパネル閉</h3><p>現在の preferences を画面へ反映。</p></article><article id="s-open" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>open</code></span></div><h3>テーマパネル開</h3><p>テーマに応じ背景や色を選ぶ。</p></article><article id="s-simple" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>simple</code></span></div><h3>シンプル表示のアナログ／デジタル</h3><p>simple で display=digital のときだけデジタルの実効表示。</p></article><article id="s-styled" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>styled</code></span></div><h3>ロンドン・部屋の時計</h3><p>背景や色を切り替える。simpleのデジタル設定は保存されても効果なし。</p></article><article id="s-stored" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>stored</code></span></div><h3>ブラウザーに見た目を保存</h3><p>テーマ・背景・部屋色・表示方式・秒の選択のみ。</p></article><article id="s-volatile" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>volatile</code></span></div><h3>画面内の値のみ保持</h3><p>localStorage保存が使えない場合も今の外観は適用。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-clock-pref">時計の見た目の保存</a> <span class="loc"><code>ブラウザー localStorage</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-clock-reading">ブラウザーの時計表示</a> <span class="loc"><code>ブラウザー内の実行時データ</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/clock-preferences.html">時計の表示設定を保存</a></li><li><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/clock-runtime.html">時計の描画、バックグラウンドと全画面</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>prolog_ui/clock/clock.js:8</code></li><li><code>prolog_ui/clock/clock.js:24</code></li><li><code>prolog_ui/clock/clock.js:106</code></li><li><code>prolog_ui/clock/clock.js:145</code></li><li><code>prolog_ui/clock/clock.js:195</code></li><li><code>prolog_ui/clock/clock.js:220</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

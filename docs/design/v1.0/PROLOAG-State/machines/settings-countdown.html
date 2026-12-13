@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>目標日表示の有効・日付差 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>目標日表示の有効・日付差</h1><p>有効な目標日と日次画面で選んだ日付の差により、非表示・残り・当日・経過を表示する。</p><span class="count-line">5 状態 · 9 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>settings/user_settings.json.countdown と pages/09 の target_date、残日数は派生値</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-09">今日の記録・計画</a><a href="../screens.html#screen-98">ユーザー設定</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="disabled">カウントダウン非表示</option><option value="pending">目標日を設定済み</option><option value="ahead">目標日まであと何日</option><option value="equal">今日が目標日</option><option value="passed">目標日から何日</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="目標日表示の有効・日付差の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="disabled" data-to="disabled" data-types="blocked"
+      aria-label="01 有効化の保存を拒否" class="graph-edge blocked"><title>01 有効化の保存を拒否</title>
+      <path class="hit" d="M 123 328 C 96 392 214 392 187 328"/><path class="curve" d="M 123 328 C 96 392 214 392 187 328" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="367" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="381">01</text></a><a href="#t-02" data-graph-edge data-from="disabled" data-to="pending" data-types="user"
+      aria-label="02 有効・目標日を保存" class="graph-edge normal"><title>02 有効・目標日を保存</title>
+      <path class="hit" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776"/><path class="curve" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="289.9790318775798" y="206.8544346674659" width="50" height="20" rx="6"/><text class="edge-num" x="314.9790318775798" y="220.8544346674659">02</text></a><a href="#t-03" data-graph-edge data-from="pending" data-to="ahead" data-types="system"
+      aria-label="03 選択日の差を計算" class="graph-edge normal"><title>03 選択日の差を計算</title>
+      <path class="hit" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724"/><path class="curve" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724" marker-end="url(#arrow-normal)"/>
+      <rect x="629.5928622585088" y="154.08867116645206" width="50" height="20" rx="6"/><text class="edge-num" x="654.5928622585088" y="168.08867116645206">03</text></a><a href="#t-04" data-graph-edge data-from="pending" data-to="equal" data-types="system"
+      aria-label="04 選択日の差を計算" class="graph-edge normal"><title>04 選択日の差を計算</title>
+      <path class="hit" d="M 464.56703586355883 128.27813157801776 Q 639.1753661001362 292.7872550366326 824.8897497825606 390.4349029814193"/><path class="curve" d="M 464.56703586355883 128.27813157801776 Q 639.1753661001362 292.7872550366326 824.8897497825606 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="616.951879461598" y="266.0718861581756" width="50" height="20" rx="6"/><text class="edge-num" x="641.951879461598" y="280.0718861581756">04</text></a><a href="#t-05" data-graph-edge data-from="pending" data-to="passed" data-types="system"
+      aria-label="05 選択日の差を計算" class="graph-edge normal"><title>05 選択日の差を計算</title>
+      <path class="hit" d="M 429.520708675339 128.27813157801776 Q 396.84811727814633 300 428.5693857105522 466.72186842198226"/><path class="curve" d="M 429.520708675339 128.27813157801776 Q 396.84811727814633 300 428.5693857105522 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="387.946582235546" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="412.946582235546" y="302.75">05</text></a><a href="#t-06" data-graph-edge data-from="ahead" data-to="pending" data-types="user"
+      aria-label="06 日次画面の対象日を変更" class="graph-edge normal"><title>06 日次画面の対象日を変更</title>
+      <path class="hit" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411"/><path class="curve" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411" marker-end="url(#arrow-normal)"/>
+      <rect x="642.9071377414912" y="102.7545574301463" width="50" height="20" rx="6"/><text class="edge-num" x="667.9071377414912" y="116.7545574301463">06</text></a><a href="#t-07" data-graph-edge data-from="equal" data-to="pending" data-types="user"
+      aria-label="07 日次画面の対象日を変更" class="graph-edge normal"><title>07 日次画面の対象日を変更</title>
+      <path class="hit" d="M 857.9329641364411 395.4349029814193 Q 683.3246338998638 230.92577952280453 497.6102502174394 133.27813157801776"/><path class="curve" d="M 857.9329641364411 395.4349029814193 Q 683.3246338998638 230.92577952280453 497.6102502174394 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="655.548120538402" y="237.64114840126155" width="50" height="20" rx="6"/><text class="edge-num" x="680.548120538402" y="251.64114840126155">07</text></a><a href="#t-08" data-graph-edge data-from="passed" data-to="pending" data-types="user"
+      aria-label="08 日次画面の対象日を変更" class="graph-edge normal"><title>08 日次画面の対象日を変更</title>
+      <path class="hit" d="M 440.17552588095367 471.72186842198226 Q 472.84811727814633 300 441.1268488457405 133.27813157801776"/><path class="curve" d="M 440.17552588095367 471.72186842198226 Q 472.84811727814633 300 441.1268488457405 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="431.7496523207467" y="291.25" width="50" height="20" rx="6"/><text class="edge-num" x="456.7496523207467" y="305.25">08</text></a><a href="#t-09" data-graph-edge data-from="pending" data-to="disabled" data-types="user"
+      aria-label="09 表示を無効化" class="graph-edge normal"><title>09 表示を無効化</title>
+      <path class="hit" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267"/><path class="curve" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267" marker-end="url(#arrow-normal)"/>
+      <rect x="249.8690854005664" y="173.42369691055188" width="50" height="20" rx="6"/><text class="edge-num" x="274.8690854005664" y="187.42369691055188">09</text></a></g><g class="graph-nodes"><a href="#s-disabled" data-graph-node data-state="disabled" class="graph-node g-derived" aria-label="カウントダウン非表示 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">カウントダウン非表示</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-pending" data-graph-node data-state="pending" class="graph-node g-stored" aria-label="目標日を設定済み 保存値">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">目標日を設定済み</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">保存値</text></a><a href="#s-ahead" data-graph-node data-state="ahead" class="graph-node g-derived" aria-label="目標日まであと何日 派生判定">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">目標日まであと何日</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">派生判定</text></a><a href="#s-equal" data-graph-node data-state="equal" class="graph-node g-derived" aria-label="今日が目標日 派生判定">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">今日が目標日</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">派生判定</text></a><a href="#s-passed" data-graph-node data-state="passed" class="graph-node g-derived" aria-label="目標日から何日 派生判定">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">目標日から何日</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="disabled" data-to="disabled" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 有効化の保存を拒否<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-disabled">カウントダウン非表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-disabled">カウントダウン非表示</a></td>
+      <td>目標日を選択していない</td><td>有効へ書き換えず入力を促す</td><td class="refs"><code>app_core/personalization_ui.py:45</code><div class="chips"><a href="../../PROLOAG-DFD/flows/user-preferences.html">ユーザー設定の確認・保存</a></div></td></tr><tr id="t-02" data-transition data-from="disabled" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 有効・目標日を保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-disabled">カウントダウン非表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">目標日を設定済み</a></td>
+      <td>期待版に一致し日付入力あり</td><td>enabled=true とISO目標日を保存</td><td class="refs"><code>app_core/personalization_ui.py:50</code><div class="chips"><a href="../../PROLOAG-DFD/flows/user-preferences.html">ユーザー設定の確認・保存</a></div></td></tr><tr id="t-03" data-transition data-from="pending" data-to="ahead" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 選択日の差を計算<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-pending">目標日を設定済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-ahead">目標日まであと何日</a></td>
+      <td>目標日 &gt; 画面の選択日</td><td>残り日数値を表示</td><td class="refs"><code>app_core/countdown_service.py:30</code><div class="chips"><a href="../../PROLOAG-DFD/flows/daily-countdown.html">選んだ日から目標日までを表示する</a></div></td></tr><tr id="t-04" data-transition data-from="pending" data-to="equal" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 選択日の差を計算<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-pending">目標日を設定済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-equal">今日が目標日</a></td>
+      <td>目標日 = 画面の選択日</td><td>当日表示に切り替える</td><td class="refs"><code>app_core/countdown_service.py:33</code><div class="chips"><a href="../../PROLOAG-DFD/flows/daily-countdown.html">選んだ日から目標日までを表示する</a></div></td></tr><tr id="t-05" data-transition data-from="pending" data-to="passed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 選択日の差を計算<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-pending">目標日を設定済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-passed">目標日から何日</a></td>
+      <td>目標日 &lt; 画面の選択日</td><td>経過日数値を表示</td><td class="refs"><code>app_core/countdown_service.py:35</code><div class="chips"><a href="../../PROLOAG-DFD/flows/daily-countdown.html">選んだ日から目標日までを表示する</a></div></td></tr><tr id="t-06" data-transition data-from="ahead" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 日次画面の対象日を変更<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-ahead">目標日まであと何日</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">目標日を設定済み</a></td>
+      <td>利用者の対象日選択</td><td>同じ設定で差を再計算</td><td class="refs"><code>pages/09_今日の学習プラン.py:852</code><div class="chips"><a href="../../PROLOAG-DFD/flows/daily-countdown.html">選んだ日から目標日までを表示する</a></div></td></tr><tr id="t-07" data-transition data-from="equal" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 日次画面の対象日を変更<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-equal">今日が目標日</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">目標日を設定済み</a></td>
+      <td>利用者の対象日選択</td><td>同じ設定で差を再計算</td><td class="refs"><code>pages/09_今日の学習プラン.py:852</code><div class="chips"><a href="../../PROLOAG-DFD/flows/daily-countdown.html">選んだ日から目標日までを表示する</a></div></td></tr><tr id="t-08" data-transition data-from="passed" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 日次画面の対象日を変更<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-passed">目標日から何日</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">目標日を設定済み</a></td>
+      <td>利用者の対象日選択</td><td>同じ設定で差を再計算</td><td class="refs"><code>pages/09_今日の学習プラン.py:852</code><div class="chips"><a href="../../PROLOAG-DFD/flows/daily-countdown.html">選んだ日から目標日までを表示する</a></div></td></tr><tr id="t-09" data-transition data-from="pending" data-to="disabled" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 表示を無効化<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-pending">目標日を設定済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-disabled">カウントダウン非表示</a></td>
+      <td>設定で無効にし保存</td><td>値を表示せず、日次文書へは変更なし</td><td class="refs"><code>app_core/personalization_ui.py:50</code><div class="chips"><a href="../../PROLOAG-DFD/flows/user-preferences.html">ユーザー設定の確認・保存</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-disabled" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>disabled</code></span></div><h3>カウントダウン非表示</h3><p>無効、目標日なしまたは厳密なISO日付でない。</p></article><article id="s-pending" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>pending</code></span></div><h3>目標日を設定済み</h3><p>有効と目標日・表示名が正本にある。</p></article><article id="s-ahead" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>ahead</code></span></div><h3>目標日まであと何日</h3><p>target_date－画面の選択日が正。</p></article><article id="s-equal" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>equal</code></span></div><h3>今日が目標日</h3><p>画面の選択日が目標日と同日。</p></article><article id="s-passed" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>passed</code></span></div><h3>目標日から何日</h3><p>画面の選択日が目標日より後。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-user-settings">ユーザー設定</a> <span class="loc"><code>settings/user_settings.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-countdown-settings">目標日カウントダウン設定</a> <span class="loc"><code>settings/user_settings.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-countdown-display">目標日までの日数の表示</a> <span class="loc"><code>描画時の計算結果</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-day">暦日・日別照合の軸</a> <span class="loc"><code>計算値。日付マスタファイルなし</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/daily-countdown.html">選んだ日から目標日までを表示する</a></li><li><a href="../../PROLOAG-DFD/flows/user-preferences.html">ユーザー設定の確認・保存</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/settings-form-patch.html">一般設定と兄弟フォームの版</a><a href="../machines/home-navigability.html">ポータルとサイドバーのページ表示</a><a href="../machines/form-edit-baseline.html">共通フォームの編集基準</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/09_今日の学習プラン.py:247</code></li><li><code>pages/09_今日の学習プラン.py:852</code></li><li><code>app_core/personalization_ui.py:37</code></li><li><code>app_core/countdown_service.py:13</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

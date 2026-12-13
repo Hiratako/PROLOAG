@@ -1,0 +1,9 @@
+.atlas-ribbon { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 17px; padding: 6px 22px; background: #e6f2f1; border-bottom: 1px solid #c8dcdd; }
+.atlas-ribbon a { color: #195d58; font-size: 12px; font-weight: 720; text-decoration: none; }
+.atlas-ribbon a:hover { text-decoration: underline; }
+#atlas-related { margin: 11px 0 13px; }
+#atlas-related h3 { margin: 0 0 5px; color: #2b6163; font-size: 12px; }
+#atlas-related details { padding: 5px 7px; background: #f5faf9; border: 1px solid #c9dedd; border-radius: 6px; margin: 5px 0; }
+#atlas-related summary { cursor: pointer; color: #235b58; font-size: 12px; font-weight: 700; }
+#atlas-related a { display: inline-block; color: #185b5a; padding: 3px 5px; font-size: 11px; }
+@media (max-width: 730px) { .atlas-ribbon { padding: 5px 9px; gap: 5px 11px; } .atlas-ribbon a { font-size: 11px; } }

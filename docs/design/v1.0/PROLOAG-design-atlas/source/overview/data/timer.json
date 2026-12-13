@@ -1,0 +1,260 @@
+{
+  "id": "timer",
+  "tab": "保存シーケンス",
+  "title": "秒給カウンターの保存シーケンス",
+  "mapNode": "p01",
+  "related": [
+    "p01",
+    "studyLogs",
+    "plans",
+    "notes",
+    "jsonIO",
+    "backups",
+    "recover"
+  ],
+  "description": "停止してから保存が確定するまでを上から下へ追えます。下段には再試行と復旧の経路があります。",
+  "type": "sequence",
+  "W": 1390,
+  "H": 890,
+  "refs": [
+    "pages/01_時は金なり｜秒給カウンター.py:731",
+    "app_core/json_operations.py:184",
+    "docs/current-specification.md:156"
+  ],
+  "lanes": [
+    {
+      "id": "user",
+      "title": "利用者",
+      "x": 178
+    },
+    {
+      "id": "timer",
+      "title": "秒給カウンター",
+      "x": 513
+    },
+    {
+      "id": "operation",
+      "title": "保存処理",
+      "x": 850
+    },
+    {
+      "id": "files",
+      "title": "JSONと操作履歴",
+      "x": 1190
+    }
+  ],
+  "steps": [
+    {
+      "id": "stop",
+      "from": "user",
+      "to": "timer",
+      "title": "タイマーを停止",
+      "kind": "action",
+      "detail": "処理中の開始・終了時刻と経過秒数を保留中のセッションに固定します。選択済みのタスクには、そのタスクを持つ日別計画の日付も記録します。",
+      "path": "pending_session",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:309"
+      ]
+    },
+    {
+      "id": "save",
+      "from": "user",
+      "to": "timer",
+      "title": "内容を確認して保存する",
+      "kind": "action",
+      "detail": "停止済みで経過時間が正のときに保存できます。時給・時間外の条件を適用して金額を再計算し、メモや分類を反映します。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:731"
+      ]
+    },
+    {
+      "id": "operation",
+      "from": "timer",
+      "to": "operation",
+      "title": "操作IDで保存を開始",
+      "kind": "action",
+      "detail": "保留中のセッションに操作IDを保持して、study_append を開始します。同じ操作IDで確定済みなら保存処理を飛ばします。未復旧の操作があれば更新を保留します。",
+      "path": "_save_operation_id",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:757",
+        "app_core/json_operations.py:111",
+        "app_core/json_operations.py:297"
+      ]
+    },
+    {
+      "id": "note",
+      "from": "operation",
+      "to": "files",
+      "title": "ノートの変更を準備",
+      "kind": "stage",
+      "detail": "選んだノートが現在も存在するかを確認し、セッションIDを採番または再利用します。希望時は新規ノートを作り、関連ノートにセッションIDを追記する変更を用意します。",
+      "path": "notes_data/notebooks.json",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:765",
+        "data_utils.py:557",
+        "data_utils.py:595"
+      ],
+      "mapNode": "notes"
+    },
+    {
+      "id": "task",
+      "from": "operation",
+      "to": "files",
+      "title": "日別計画の変更を準備",
+      "kind": "stage",
+      "detail": "タスク指定があるときは、日付＋タスクIDで有効な行を確認し、その行に linked_session_ids を追記します。未着手なら進行中に更新します。",
+      "path": "daily_plans/YYYY/MM/YYYYMMDD.json",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:785",
+        "data_utils.py:845"
+      ],
+      "mapNode": "plans"
+    },
+    {
+      "id": "log",
+      "from": "operation",
+      "to": "files",
+      "title": "勉強ログの追記を準備",
+      "kind": "stage",
+      "detail": "セッションにタスクとノートの参照を収めます。ログの保存日はセッションを開始した日です。保存サービスはセッションを検証し、IDの重複を確認します。",
+      "path": "study_logs/YYYY/MM/YYYYMMDD.json",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:789",
+        "app_core/study_log_service.py:125",
+        "app_core/study_log_service.py:252"
+      ],
+      "mapNode": "studyLogs"
+    },
+    {
+      "id": "prepare",
+      "from": "operation",
+      "to": "files",
+      "title": "ロック・検証して操作履歴を記録",
+      "kind": "write",
+      "detail": "更新予定の文書を検証し、ロックのもとで読み込み時から変更がないことを確認します。変更前の内容と変更後のハッシュを操作履歴に prepared として記録します。",
+      "path": "backups/json_operations/<操作ID>/transaction.json",
+      "refs": [
+        "app_core/json_operations.py:184",
+        "app_core/json_operations.py:215"
+      ],
+      "mapNode": "backups"
+    },
+    {
+      "id": "commit",
+      "from": "operation",
+      "to": "files",
+      "title": "各JSONを書き込み、確定",
+      "kind": "write",
+      "detail": "検証済みのJSONをファイルごとに書き込みます。すべて成功すると操作履歴を committed にします。途中で失敗すると変更前への復元を試みます。",
+      "refs": [
+        "app_core/json_operations.py:225",
+        "docs/current-specification.md:172"
+      ],
+      "mapNode": "jsonIO"
+    },
+    {
+      "id": "return",
+      "from": "operation",
+      "to": "timer",
+      "title": "保存完了",
+      "kind": "return",
+      "detail": "確定したとき、または同じ操作IDがすでに committed のときに画面へ戻ります。エラー時は画面に入力を保持します。",
+      "refs": [
+        "app_core/json_operations.py:327",
+        "pages/01_時は金なり｜秒給カウンター.py:791"
+      ]
+    },
+    {
+      "id": "reset",
+      "from": "timer",
+      "to": "user",
+      "title": "保留を解除して完了を表示",
+      "kind": "return",
+      "detail": "タイマーと保留中セッションをリセットし、保存先を記録して画面を再描画します。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:793"
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "id": "preflight",
+      "title": "確定前のエラー",
+      "kind": "manual",
+      "lines": [
+        "入力を保持して、対象を確認",
+        "修正後に保存を再試行"
+      ],
+      "detail": "対象のノートやタスクが削除された場合、または読み込み後に対象ファイルが変更された場合などです。画面のエラーを確認し、必要な項目を選び直して保存できます。",
+      "refs": [
+        "pages/01_時は金なり｜秒給カウンター.py:765",
+        "pages/01_時は金なり｜秒給カウンター.py:791",
+        "app_core/json_operations.py:194"
+      ],
+      "stepIds": [
+        "note",
+        "task",
+        "prepare"
+      ]
+    },
+    {
+      "id": "rollback",
+      "title": "途中の書き込み失敗",
+      "kind": "manual",
+      "lines": [
+        "変更前の内容へ復元",
+        "復元後に保存を再試行"
+      ],
+      "detail": "書き込み開始後の例外では、操作履歴から変更前の内容へ戻そうとします。復元できれば rolled_back になり、保持された入力で再試行できます。",
+      "refs": [
+        "app_core/json_operations.py:232",
+        "app_core/json_operations.py:267",
+        "app_core/json_operations.py:301"
+      ],
+      "stepIds": [
+        "commit"
+      ]
+    },
+    {
+      "id": "recovery",
+      "title": "中断・復元未完了",
+      "kind": "manual",
+      "lines": [
+        "更新を保留し、対象を確認",
+        "「保存操作の復旧」で戻す"
+      ],
+      "detail": "操作履歴が prepared または needs_recovery の間は、共通のガードが更新を止めます。サイドバーで対象を確認して復旧を実行します。復旧処理は、各ファイルが履歴の記録と整合することを確認してから復元します。",
+      "refs": [
+        "app_core/json_operations.py:27",
+        "app_core/json_operations.py:111",
+        "app_core/json_operations.py:267",
+        "app_core/json_operations.py:337",
+        "app_core/save_recovery_ui.py:11"
+      ],
+      "mapNode": "recover",
+      "stepIds": [
+        "operation",
+        "prepare",
+        "commit"
+      ]
+    },
+    {
+      "id": "replay",
+      "title": "同じ操作IDで確定済み",
+      "kind": "return",
+      "lines": [
+        "各JSONへの追記を省略",
+        "通常の完了表示へ"
+      ],
+      "detail": "履歴が committed の操作IDを再送すると already_committed がセットされます。画面は書き込みの準備を省略し、同じ記録を二重に追記せずに完了します。",
+      "refs": [
+        "app_core/json_operations.py:327",
+        "pages/01_時は金なり｜秒給カウンター.py:763"
+      ],
+      "stepIds": [
+        "operation",
+        "return"
+      ]
+    }
+  ]
+}

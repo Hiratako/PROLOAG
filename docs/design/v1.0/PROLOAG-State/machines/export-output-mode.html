@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エクスポート画面の操作モード | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/administration.html">起動・外部連携・復旧</a></nav><header class="intro"><h1>エクスポート画面の操作モード</h1><p>選んだ出力・連携に応じて、対応する画面内の処理を描画する。</p><span class="count-line">5 状態 · 20 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>Streamlit ウィジェット export_output_mode</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-97">データエクスポート</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="csv">CSV・ZIP</option><option value="sheets">Google Sheets共有</option><option value="docs">Google Docs相談レポート</option><option value="links">資料リンク・引き継ぎ</option><option value="proposal">相談提案の取り込み</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="エクスポート画面の操作モードの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="csv" data-to="sheets" data-types="user"
+      aria-label="01 Sheetsを選択" class="graph-edge normal"><title>01 Sheetsを選択</title>
+      <path class="hit" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776"/><path class="curve" d="M 220.80517138250428 272 Q 316.9986925389369 231.0698035459229 405.11357104994113 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="289.9790318775798" y="206.8544346674659" width="50" height="20" rx="6"/><text class="edge-num" x="314.9790318775798" y="220.8544346674659">01</text></a><a href="#t-02" data-graph-edge data-from="csv" data-to="docs" data-types="user"
+      aria-label="02 Docsを選択" class="graph-edge normal"><title>02 Docsを選択</title>
+      <path class="hit" d="M 245.5 294.1116714707213 Q 527.6390920290961 275.75445970475766 792.1518827218537 202.87689588078828"/><path class="curve" d="M 245.5 294.1116714707213 Q 527.6390920290961 275.75445970475766 792.1518827218537 202.87689588078828" marker-end="url(#arrow-normal)"/>
+      <rect x="498.23251669501155" y="252.12437169025623" width="50" height="20" rx="6"/><text class="edge-num" x="523.2325166950116" y="266.1243716902562">02</text></a><a href="#t-03" data-graph-edge data-from="csv" data-to="links" data-types="user"
+      aria-label="03 資料リンクを選択" class="graph-edge normal"><title>03 資料リンクを選択</title>
+      <path class="hit" d="M 245.5 324.93421776994546 Q 515.0127906927577 399.18936268617705 792.1518827218538 417.22125243394845"/><path class="curve" d="M 245.5 324.93421776994546 Q 515.0127906927577 399.18936268617705 792.1518827218538 417.22125243394845" marker-end="url(#arrow-normal)"/>
+      <rect x="491.9193660268422" y="375.13354889406196" width="50" height="20" rx="6"/><text class="edge-num" x="516.9193660268422" y="389.13354889406196">03</text></a><a href="#t-04" data-graph-edge data-from="csv" data-to="proposal" data-types="user"
+      aria-label="04 相談提案を選択" class="graph-edge normal"><title>04 相談提案を選択</title>
+      <path class="hit" d="M 180.22931195120435 328 Q 272.8494247392095 430.79167196790513 357.2920224344807 466.72186842198226"/><path class="curve" d="M 180.22931195120435 328 Q 272.8494247392095 430.79167196790513 357.2920224344807 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="245.805045966026" y="404.0763030894481" width="50" height="20" rx="6"/><text class="edge-num" x="270.805045966026" y="418.0763030894481">04</text></a><a href="#t-05" data-graph-edge data-from="sheets" data-to="csv" data-types="user"
+      aria-label="05 CSV・ZIPを選択" class="graph-edge normal"><title>05 CSV・ZIPを選択</title>
+      <path class="hit" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267"/><path class="curve" d="M 369.042945895642 128.27813157801776 Q 272.8494247392093 169.2083280320949 184.73454622820506 267" marker-end="url(#arrow-normal)"/>
+      <rect x="249.8690854005664" y="173.42369691055188" width="50" height="20" rx="6"/><text class="edge-num" x="274.8690854005664" y="187.42369691055188">05</text></a><a href="#t-06" data-graph-edge data-from="sheets" data-to="docs" data-types="user"
+      aria-label="06 別の操作モードを選択" class="graph-edge normal"><title>06 別の操作モードを選択</title>
+      <path class="hit" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724"/><path class="curve" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724" marker-end="url(#arrow-normal)"/>
+      <rect x="629.5928622585088" y="154.08867116645206" width="50" height="20" rx="6"/><text class="edge-num" x="654.5928622585088" y="168.08867116645206">06</text></a><a href="#t-07" data-graph-edge data-from="sheets" data-to="links" data-types="user"
+      aria-label="07 別の操作モードを選択" class="graph-edge normal"><title>07 別の操作モードを選択</title>
+      <path class="hit" d="M 464.56703586355883 128.27813157801776 Q 639.1753661001362 292.7872550366326 824.8897497825606 390.4349029814193"/><path class="curve" d="M 464.56703586355883 128.27813157801776 Q 639.1753661001362 292.7872550366326 824.8897497825606 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="616.951879461598" y="266.0718861581756" width="50" height="20" rx="6"/><text class="edge-num" x="641.951879461598" y="280.0718861581756">07</text></a><a href="#t-08" data-graph-edge data-from="sheets" data-to="proposal" data-types="user"
+      aria-label="08 別の操作モードを選択" class="graph-edge normal"><title>08 別の操作モードを選択</title>
+      <path class="hit" d="M 429.520708675339 128.27813157801776 Q 396.84811727814633 300 428.5693857105522 466.72186842198226"/><path class="curve" d="M 429.520708675339 128.27813157801776 Q 396.84811727814633 300 428.5693857105522 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="387.946582235546" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="412.946582235546" y="302.75">08</text></a><a href="#t-09" data-graph-edge data-from="docs" data-to="csv" data-types="user"
+      aria-label="09 CSV・ZIPを選択" class="graph-edge normal"><title>09 CSV・ZIPを選択</title>
+      <path class="hit" d="M 797.1518827218537 182.45342554785927 Q 515.0127906927577 200.8106373138229 250.5 273.6882011377923"/><path class="curve" d="M 797.1518827218537 182.45342554785927 Q 515.0127906927577 200.8106373138229 250.5 273.6882011377923" marker-end="url(#arrow-normal)"/>
+      <rect x="494.4193660268422" y="204.44072532832433" width="50" height="20" rx="6"/><text class="edge-num" x="519.4193660268422" y="218.44072532832433">09</text></a><a href="#t-10" data-graph-edge data-from="docs" data-to="sheets" data-types="user"
+      aria-label="10 別の操作モードを選択" class="graph-edge normal"><title>10 別の操作モードを選択</title>
+      <path class="hit" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411"/><path class="curve" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411" marker-end="url(#arrow-normal)"/>
+      <rect x="642.9071377414912" y="102.7545574301463" width="50" height="20" rx="6"/><text class="edge-num" x="667.9071377414912" y="116.7545574301463">10</text></a><a href="#t-11" data-graph-edge data-from="docs" data-to="links" data-types="user"
+      aria-label="11 別の操作モードを選択" class="graph-edge normal"><title>11 別の操作モードを選択</title>
+      <path class="hit" d="M 879.031954530553 204.5650970185806 Q 849.6518827218538 299.99999999999994 877.4926816392494 390.4349029814193"/><path class="curve" d="M 879.031954530553 204.5650970185806 Q 849.6518827218538 299.99999999999994 877.4926816392494 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="838.9571004033775" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="863.9571004033775" y="302.74999999999994">11</text></a><a href="#t-12" data-graph-edge data-from="docs" data-to="proposal" data-types="user"
+      aria-label="12 別の操作モードを選択" class="graph-edge normal"><title>12 別の操作モードを選択</title>
+      <path class="hit" d="M 834.3991638642716 204.5650970185806 Q 639.1753661001362 307.2127449633674 469.87398561095415 466.72186842198226"/><path class="curve" d="M 834.3991638642716 204.5650970185806 Q 639.1753661001362 307.2127449633674 469.87398561095415 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="620.6559704188745" y="311.4281138418244" width="50" height="20" rx="6"/><text class="edge-num" x="645.6559704188745" y="325.4281138418244">12</text></a><a href="#t-13" data-graph-edge data-from="links" data-to="csv" data-types="user"
+      aria-label="13 CSV・ZIPを選択" class="graph-edge normal"><title>13 CSV・ZIPを選択</title>
+      <path class="hit" d="M 797.1518827218538 398.50068521147386 Q 527.6390920290961 324.2455402952423 250.5 306.2136505474709"/><path class="curve" d="M 797.1518827218538 398.50068521147386 Q 527.6390920290961 324.2455402952423 250.5 306.2136505474709" marker-end="url(#arrow-normal)"/>
+      <rect x="500.73251669501155" y="328.30135408735737" width="50" height="20" rx="6"/><text class="edge-num" x="525.7325166950116" y="342.30135408735737">13</text></a><a href="#t-14" data-graph-edge data-from="links" data-to="sheets" data-types="user"
+      aria-label="14 別の操作モードを選択" class="graph-edge normal"><title>14 別の操作モードを選択</title>
+      <path class="hit" d="M 857.9329641364411 395.4349029814193 Q 683.3246338998638 230.92577952280453 497.6102502174394 133.27813157801776"/><path class="curve" d="M 857.9329641364411 395.4349029814193 Q 683.3246338998638 230.92577952280453 497.6102502174394 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="655.548120538402" y="237.64114840126155" width="50" height="20" rx="6"/><text class="edge-num" x="680.548120538402" y="251.64114840126155">14</text></a><a href="#t-15" data-graph-edge data-from="links" data-to="docs" data-types="user"
+      aria-label="15 別の操作モードを選択" class="graph-edge normal"><title>15 別の操作モードを選択</title>
+      <path class="hit" d="M 896.2718109131545 395.4349029814193 Q 925.6518827218538 299.99999999999994 897.811083804458 209.5650970185806"/><path class="curve" d="M 896.2718109131545 395.4349029814193 Q 925.6518827218538 299.99999999999994 897.811083804458 209.5650970185806" marker-end="url(#arrow-normal)"/>
+      <rect x="886.34666504033" y="291.24999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="911.34666504033" y="305.24999999999994">15</text></a><a href="#t-16" data-graph-edge data-from="links" data-to="proposal" data-types="user"
+      aria-label="16 別の操作モードを選択" class="graph-edge normal"><title>16 別の操作モードを選択</title>
+      <path class="hit" d="M 797.1518827218538 423.69606884642735 Q 654.9368493318309 424.1064745062334 530.3481172781464 466.911146802701"/><path class="curve" d="M 797.1518827218538 423.69606884642735 Q 654.9368493318309 424.1064745062334 530.3481172781464 466.911146802701" marker-end="url(#arrow-normal)"/>
+      <rect x="634.3434246659156" y="424.7050411653988" width="50" height="20" rx="6"/><text class="edge-num" x="659.3434246659156" y="438.7050411653988">16</text></a><a href="#t-17" data-graph-edge data-from="proposal" data-to="csv" data-types="user"
+      aria-label="17 CSV・ZIPを選択" class="graph-edge normal"><title>17 CSV・ZIPを選択</title>
+      <path class="hit" d="M 409.61880532694215 471.72186842198226 Q 316.99869253893695 368.9301964540771 232.55609484366582 333"/><path class="curve" d="M 409.61880532694215 471.72186842198226 Q 316.99869253893695 368.9301964540771 232.55609484366582 333" marker-end="url(#arrow-normal)"/>
+      <rect x="294.04307131212045" y="375.6455653325341" width="50" height="20" rx="6"/><text class="edge-num" x="319.04307131212045" y="389.6455653325341">17</text></a><a href="#t-18" data-graph-edge data-from="proposal" data-to="sheets" data-types="user"
+      aria-label="18 別の操作モードを選択" class="graph-edge normal"><title>18 別の操作モードを選択</title>
+      <path class="hit" d="M 440.17552588095367 471.72186842198226 Q 472.84811727814633 300 441.1268488457405 133.27813157801776"/><path class="curve" d="M 440.17552588095367 471.72186842198226 Q 472.84811727814633 300 441.1268488457405 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="431.7496523207467" y="291.25" width="50" height="20" rx="6"/><text class="edge-num" x="456.7496523207467" y="305.25">18</text></a><a href="#t-19" data-graph-edge data-from="proposal" data-to="docs" data-types="user"
+      aria-label="19 別の操作モードを選択" class="graph-edge normal"><title>19 別の操作モードを選択</title>
+      <path class="hit" d="M 488.10083613572846 471.72186842198226 Q 683.3246338998638 369.07422047719547 852.626014389046 209.5650970185806"/><path class="curve" d="M 488.10083613572846 471.72186842198226 Q 683.3246338998638 369.07422047719547 852.626014389046 209.5650970185806" marker-end="url(#arrow-normal)"/>
+      <rect x="651.8440295811255" y="344.85885159873845" width="50" height="20" rx="6"/><text class="edge-num" x="676.8440295811255" y="358.85885159873845">19</text></a><a href="#t-20" data-graph-edge data-from="proposal" data-to="links" data-types="user"
+      aria-label="20 別の操作モードを選択" class="graph-edge normal"><title>20 別の操作モードを選択</title>
+      <path class="hit" d="M 525.3481172781464 499.46070255697424 Q 667.5631506681693 499.05029689716815 792.1518827218538 456.2456246007005"/><path class="curve" d="M 525.3481172781464 499.46070255697424 Q 667.5631506681693 499.05029689716815 792.1518827218538 456.2456246007005" marker-end="url(#arrow-normal)"/>
+      <rect x="638.1565753340847" y="478.45173023800277" width="50" height="20" rx="6"/><text class="edge-num" x="663.1565753340847" y="492.45173023800277">20</text></a></g><g class="graph-nodes"><a href="#s-csv" data-graph-node data-state="csv" class="graph-node g-session" aria-label="CSV・ZIP 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">CSV・ZIP</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-sheets" data-graph-node data-state="sheets" class="graph-node g-session" aria-label="Google Sheets共有 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="92.27813157801776"><tspan x="434.8481172781462" dy="0">Google Sheet</tspan><tspan x="434.8481172781462" dy="16">s共有</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-docs" data-graph-node data-state="docs" class="graph-node g-session" aria-label="Google Docs相談レポート 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="168.5650970185806"><tspan x="887.6518827218537" dy="0">Google Docs相</tspan><tspan x="887.6518827218537" dy="16">談レポート</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">画面・ブラウザー</text></a><a href="#s-links" data-graph-node data-state="links" class="graph-node g-session" aria-label="資料リンク・引き継ぎ 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">資料リンク・引き継ぎ</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">画面・ブラウザー</text></a><a href="#s-proposal" data-graph-node data-state="proposal" class="graph-node g-session" aria-label="相談提案の取り込み 画面・ブラウザー">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">相談提案の取り込み</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="csv" data-to="sheets" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> Sheetsを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-csv">CSV・ZIP</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-sheets">Google Sheets共有</a></td>
+      <td>出力方法の切り替え</td><td>Sheetsの入力・プレビューへ</td><td class="refs"><code>pages/97_データエクスポート.py:20</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-preview.html">Sheetsで共有する表をプレビュー</a></div></td></tr><tr id="t-02" data-transition data-from="csv" data-to="docs" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> Docsを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-csv">CSV・ZIP</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-docs">Google Docs相談レポート</a></td>
+      <td>出力方法の切り替え</td><td>Docsの入力・プレビューへ</td><td class="refs"><code>pages/97_データエクスポート.py:26</code><div class="chips"><a href="../../PROLOAG-DFD/flows/docs-report-preview.html">日次・週次のGoogle Docs相談レポートを作る</a></div></td></tr><tr id="t-03" data-transition data-from="csv" data-to="links" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 資料リンクを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-csv">CSV・ZIP</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-links">資料リンク・引き継ぎ</a></td>
+      <td>出力方法の切り替え</td><td>教材引き継ぎの入力へ</td><td class="refs"><code>pages/97_データエクスポート.py:32</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr><tr id="t-04" data-transition data-from="csv" data-to="proposal" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 相談提案を選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-csv">CSV・ZIP</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-proposal">相談提案の取り込み</a></td>
+      <td>出力方法の切り替え</td><td>提案箱と新規取込へ</td><td class="refs"><code>pages/97_データエクスポート.py:39</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></div></td></tr><tr id="t-05" data-transition data-from="sheets" data-to="csv" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> CSV・ZIPを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-sheets">Google Sheets共有</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-csv">CSV・ZIP</a></td>
+      <td>出力方法の切り替え</td><td>ダウンロード操作の表示へ</td><td class="refs"><code>pages/97_データエクスポート.py:45</code><div class="chips"><a href="../../PROLOAG-DFD/flows/csv-bundle-build.html">全件エクスポートのCSV・ZIPを作る</a></div></td></tr><tr id="t-06" data-transition data-from="sheets" data-to="docs" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-sheets">Google Sheets共有</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-docs">Google Docs相談レポート</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/docs-report-preview.html">日次・週次のGoogle Docs相談レポートを作る</a></div></td></tr><tr id="t-07" data-transition data-from="sheets" data-to="links" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-sheets">Google Sheets共有</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-links">資料リンク・引き継ぎ</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr><tr id="t-08" data-transition data-from="sheets" data-to="proposal" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-sheets">Google Sheets共有</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-proposal">相談提案の取り込み</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></div></td></tr><tr id="t-09" data-transition data-from="docs" data-to="csv" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> CSV・ZIPを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-docs">Google Docs相談レポート</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-csv">CSV・ZIP</a></td>
+      <td>出力方法の切り替え</td><td>ダウンロード操作の表示へ</td><td class="refs"><code>pages/97_データエクスポート.py:45</code><div class="chips"><a href="../../PROLOAG-DFD/flows/csv-bundle-build.html">全件エクスポートのCSV・ZIPを作る</a></div></td></tr><tr id="t-10" data-transition data-from="docs" data-to="sheets" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-docs">Google Docs相談レポート</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-sheets">Google Sheets共有</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-preview.html">Sheetsで共有する表をプレビュー</a></div></td></tr><tr id="t-11" data-transition data-from="docs" data-to="links" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-docs">Google Docs相談レポート</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-links">資料リンク・引き継ぎ</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr><tr id="t-12" data-transition data-from="docs" data-to="proposal" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-docs">Google Docs相談レポート</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-proposal">相談提案の取り込み</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></div></td></tr><tr id="t-13" data-transition data-from="links" data-to="csv" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-13">13</a> CSV・ZIPを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-links">資料リンク・引き継ぎ</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-csv">CSV・ZIP</a></td>
+      <td>出力方法の切り替え</td><td>ダウンロード操作の表示へ</td><td class="refs"><code>pages/97_データエクスポート.py:45</code><div class="chips"><a href="../../PROLOAG-DFD/flows/csv-bundle-build.html">全件エクスポートのCSV・ZIPを作る</a></div></td></tr><tr id="t-14" data-transition data-from="links" data-to="sheets" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-14">14</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-links">資料リンク・引き継ぎ</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-sheets">Google Sheets共有</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-preview.html">Sheetsで共有する表をプレビュー</a></div></td></tr><tr id="t-15" data-transition data-from="links" data-to="docs" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-15">15</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-links">資料リンク・引き継ぎ</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-docs">Google Docs相談レポート</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/docs-report-preview.html">日次・週次のGoogle Docs相談レポートを作る</a></div></td></tr><tr id="t-16" data-transition data-from="links" data-to="proposal" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-16">16</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-links">資料リンク・引き継ぎ</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-proposal">相談提案の取り込み</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></div></td></tr><tr id="t-17" data-transition data-from="proposal" data-to="csv" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-17">17</a> CSV・ZIPを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-proposal">相談提案の取り込み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-csv">CSV・ZIP</a></td>
+      <td>出力方法の切り替え</td><td>ダウンロード操作の表示へ</td><td class="refs"><code>pages/97_データエクスポート.py:45</code><div class="chips"><a href="../../PROLOAG-DFD/flows/csv-bundle-build.html">全件エクスポートのCSV・ZIPを作る</a></div></td></tr><tr id="t-18" data-transition data-from="proposal" data-to="sheets" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-18">18</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-proposal">相談提案の取り込み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-sheets">Google Sheets共有</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-preview.html">Sheetsで共有する表をプレビュー</a></div></td></tr><tr id="t-19" data-transition data-from="proposal" data-to="docs" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-19">19</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-proposal">相談提案の取り込み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-docs">Google Docs相談レポート</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/docs-report-preview.html">日次・週次のGoogle Docs相談レポートを作る</a></div></td></tr><tr id="t-20" data-transition data-from="proposal" data-to="links" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-20">20</a> 別の操作モードを選択<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-proposal">相談提案の取り込み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-links">資料リンク・引き継ぎ</a></td>
+      <td>出力方法の切り替え</td><td>選択したモードの画面へ</td><td class="refs"><code>pages/97_データエクスポート.py:17</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-csv" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>csv</code></span></div><h3>CSV・ZIP</h3><p>通常のダウンロード操作を表示する。</p></article><article id="s-sheets" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>sheets</code></span></div><h3>Google Sheets共有</h3><p>Sheets共有画面を表示する。</p></article><article id="s-docs" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>docs</code></span></div><h3>Google Docs相談レポート</h3><p>Docs相談レポート画面を表示する。</p></article><article id="s-links" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>links</code></span></div><h3>資料リンク・引き継ぎ</h3><p>教材の資料と引き継ぎの編集を表示する。</p></article><article id="s-proposal" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>proposal</code></span></div><h3>相談提案の取り込み</h3><p>提案取込・提案箱を表示する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><p>この図の画面内・処理中の状態は上の実装箇所からたどれます。</p></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/csv-bundle-build.html">全件エクスポートのCSV・ZIPを作る</a></li><li><a href="../../PROLOAG-DFD/flows/sheets-preview.html">Sheetsで共有する表をプレビュー</a></li><li><a href="../../PROLOAG-DFD/flows/docs-report-preview.html">日次・週次のGoogle Docs相談レポートを作る</a></li><li><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></li><li><a href="../../PROLOAG-DFD/flows/proposal-import.html">外部相談の返答を提案箱へ取り込む</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/csv-package.html">CSV一括出力の固定コピー</a><a href="../machines/google-destination.html">Google専用の送信先</a><a href="../machines/sheets-preview-state.html">Sheets共有の固定プレビュー</a><a href="../machines/docs-preview-state.html">Docs相談レポートの固定プレビュー</a><a href="../machines/learning-context-edit-state.html">教材の資料リンク・引き継ぎ</a><a href="../machines/proposal-import-state.html">提案取込のプレビュー</a><a href="../machines/proposal-status.html">提案箱の確認・採用・取消</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/97_データエクスポート.py:17</code></li><li><code>pages/97_データエクスポート.py:45</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

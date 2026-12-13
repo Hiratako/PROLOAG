@@ -265,10 +265,11 @@ function Copy-AppFiles {
         Copy-Item -LiteralPath $ocrGuide -Destination $docsDir -Force
     }
 
-    foreach ($roadmapImportDoc in @('roadmap-ai-import.md', 'ai-roadmap-import-prompt.md')) {
-        $roadmapImportDocPath = Join-Path (Join-Path $ProjectRoot 'docs') $roadmapImportDoc
-        if (Test-Path -LiteralPath $roadmapImportDocPath -PathType Leaf) {
-            Copy-Item -LiteralPath $roadmapImportDocPath -Destination $docsDir -Force
+    $featureGuides = @('roadmap-ai-import.md', 'ai-roadmap-import-prompt.md', 'article-english.md', 'rough-study-logs.md')
+    foreach ($guide in $featureGuides) {
+        $guidePath = Join-Path (Join-Path $ProjectRoot 'docs') $guide
+        if (Test-Path -LiteralPath $guidePath -PathType Leaf) {
+            Copy-Item -LiteralPath $guidePath -Destination $docsDir -Force
         }
     }
 

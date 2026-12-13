@@ -1,0 +1,1003 @@
+{
+  "id": "er",
+  "title": "論理ER図",
+  "tag": "データ・関係とキー",
+  "summary": "JSONとファイルにある記録の種類、識別子、任意・一対多の関係を示します。",
+  "scenes": [
+    {
+      "id": "learning",
+      "title": "工程・計画・セッション",
+      "summary": "ロードマップの割当から日別タスク、通常の勉強セッション、ノートまでをIDでたどります。",
+      "refs": [
+        "app_core/roadmap_service.py:46",
+        "app_core/roadmap_service.py:405",
+        "app_core/roadmap_service.py:432",
+        "app_core/roadmap_service.py:503",
+        "data_utils.py:718",
+        "data_utils.py:845",
+        "app_core/study_log_service.py:125",
+        "data_utils.py:557",
+        "app_core/rough_study_service.py:28",
+        "data_utils.py:232",
+        "pages/10_マスタ管理.py:103"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 785,
+      "nodes": [
+        {
+          "id": "item",
+          "title": "ロードマップの工程",
+          "kind": "entity",
+          "x": 44,
+          "y": 61,
+          "w": 286,
+          "h": 139,
+          "features": [
+            "plan"
+          ],
+          "lines": [
+            "id",
+            "predecessor_ids[] · planned_minutes"
+          ],
+          "path": "settings/study_roadmap.json"
+        },
+        {
+          "id": "allocation",
+          "title": "工程の割当",
+          "kind": "entity",
+          "x": 451,
+          "y": 61,
+          "w": 286,
+          "h": 139,
+          "features": [
+            "plan"
+          ],
+          "lines": [
+            "id · item_id · is_active",
+            "task_keys[] = {date, task_id}"
+          ],
+          "path": "settings/study_roadmap.json"
+        },
+        {
+          "id": "master",
+          "title": "分類マスタ",
+          "kind": "entity",
+          "x": 858,
+          "y": 61,
+          "w": 296,
+          "h": 139,
+          "features": [
+            "settings",
+            "plan",
+            "session"
+          ],
+          "lines": [
+            "project_id · subject_id",
+            "material_id · unit_id"
+          ],
+          "path": "master_data/master.json"
+        },
+        {
+          "id": "task",
+          "title": "日別タスク",
+          "kind": "entity",
+          "x": 44,
+          "y": 331,
+          "w": 286,
+          "h": 139,
+          "features": [
+            "plan",
+            "session"
+          ],
+          "lines": [
+            "plan.date ＋ task_id",
+            "roadmap_item_id · roadmap_allocation_id"
+          ],
+          "path": "daily_plans/YYYY/MM/YYYYMMDD.json"
+        },
+        {
+          "id": "session",
+          "title": "通常の勉強セッション",
+          "kind": "entity",
+          "x": 451,
+          "y": 331,
+          "w": 286,
+          "h": 139,
+          "features": [
+            "session",
+            "analytics"
+          ],
+          "lines": [
+            "session_id · start_at · duration_sec",
+            "linked_task_date ＋ linked_task_id"
+          ],
+          "path": "study_logs/YYYY/MM/YYYYMMDD.json"
+        },
+        {
+          "id": "note",
+          "title": "ノート",
+          "kind": "entity",
+          "x": 858,
+          "y": 331,
+          "w": 296,
+          "h": 139,
+          "features": [
+            "review",
+            "plan",
+            "session"
+          ],
+          "lines": [
+            "note_id",
+            "linked_study_session_ids[]"
+          ],
+          "path": "notes_data/notebooks.json"
+        },
+        {
+          "id": "rough",
+          "title": "ざっくり記録の行",
+          "kind": "entity",
+          "x": 451,
+          "y": 593,
+          "w": 286,
+          "h": 139,
+          "features": [
+            "session",
+            "analytics"
+          ],
+          "lines": [
+            "バッチの rows[] · study_date",
+            "duration_sec（任意）· 分類ID"
+          ],
+          "path": "rough_study_logs/batches.json"
+        }
+      ],
+      "edges": [
+        {
+          "id": "item-allocation",
+          "from": "item",
+          "to": "allocation",
+          "label": "item_id",
+          "kind": "rel",
+          "fromCard": "1",
+          "toCard": "0+",
+          "ports": "RL"
+        },
+        {
+          "id": "allocation-task",
+          "from": "allocation",
+          "to": "task",
+          "label": "所有日＋タスクID",
+          "kind": "rel",
+          "fromCard": "0..1",
+          "toCard": "0+",
+          "ports": "BL"
+        },
+        {
+          "id": "task-session",
+          "from": "task",
+          "to": "session",
+          "label": "日付＋タスクID",
+          "kind": "rel",
+          "fromCard": "0..1",
+          "toCard": "0+",
+          "ports": "RL"
+        },
+        {
+          "id": "session-note",
+          "from": "session",
+          "to": "note",
+          "label": "関連IDを保持",
+          "kind": "rel",
+          "fromCard": "0+",
+          "toCard": "0+",
+          "ports": "RL"
+        },
+        {
+          "id": "session-master",
+          "from": "session",
+          "to": "master",
+          "label": "分類IDの参照",
+          "kind": "rel",
+          "fromCard": "0+",
+          "toCard": "0..1",
+          "ports": "TT",
+          "via": [
+            [
+              670,
+              256
+            ],
+            [
+              1086,
+              256
+            ],
+            [
+              1086,
+              34
+            ],
+            [
+              1014,
+              34
+            ]
+          ]
+        },
+        {
+          "id": "rough-master",
+          "from": "rough",
+          "to": "master",
+          "label": "分類IDの参照",
+          "kind": "rel",
+          "fromCard": "0+",
+          "toCard": "0..1",
+          "ports": "RR",
+          "via": [
+            [
+              1173,
+              661
+            ],
+            [
+              1173,
+              129
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "タスクの所有日",
+          "text": "セッションの日別ファイルは開始日です。タスクは日別計画の日付とタスクIDの組で参照するので、繰越で両者が異なる例も表現できます。"
+        },
+        {
+          "title": "分類の多重度",
+          "text": "分類ごとに任意のIDを参照します。図ではプロジェクト・科目・教材・単元を一つの箱にまとめています。"
+        },
+        {
+          "title": "表示順と保存の関係",
+          "text": "科目と教材の並びは描画時の計算結果。保存される分類ID・所属と、学習ログの参照先を保持する。"
+        }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "title": "ノート・カード・復習",
+      "summary": "ノートの階層と、日別タスク・学習セッション・記憶カード・復習予定の関係です。",
+      "refs": [
+        "data_utils.py:356",
+        "data_utils.py:421",
+        "data_utils.py:497",
+        "data_utils.py:557",
+        "data_utils.py:574",
+        "data_utils.py:913",
+        "data_utils.py:996",
+        "app_core/note_editor.py:391",
+        "docs/current-specification.md:344"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 550,
+      "nodes": [
+        {
+          "id": "book",
+          "title": "ノートブック",
+          "kind": "entity",
+          "x": 42,
+          "y": 63,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "review"
+          ],
+          "lines": [
+            "ノートブックID",
+            "sections[]"
+          ],
+          "path": "notes_data/notebooks.json"
+        },
+        {
+          "id": "section",
+          "title": "セクション",
+          "kind": "entity",
+          "x": 458,
+          "y": 63,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "review"
+          ],
+          "lines": [
+            "セクションID",
+            "pages[]"
+          ],
+          "path": "notes_data/notebooks.json"
+        },
+        {
+          "id": "note",
+          "title": "ノート（ページ）",
+          "kind": "entity",
+          "x": 873,
+          "y": 63,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "review"
+          ],
+          "lines": [
+            "note_id",
+            "勉強・カード・復習への逆参照"
+          ],
+          "path": "notes_data/notebooks.json"
+        },
+        {
+          "id": "task",
+          "title": "タスク・計画",
+          "kind": "entity",
+          "x": 42,
+          "y": 358,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "plan",
+            "review"
+          ],
+          "lines": [
+            "日付＋タスクID",
+            "linked_note_ids[]／review_note_ids[]"
+          ],
+          "path": "daily_plans/"
+        },
+        {
+          "id": "card",
+          "title": "記憶カード",
+          "kind": "entity",
+          "x": 458,
+          "y": 358,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "review"
+          ],
+          "lines": [
+            "card_id · source_note_id",
+            "linked_note_ids[]"
+          ],
+          "path": "flashcards.json"
+        },
+        {
+          "id": "remind",
+          "title": "復習予定",
+          "kind": "entity",
+          "x": 873,
+          "y": 358,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "review"
+          ],
+          "lines": [
+            "reminder_id · source_card_id",
+            "linked_note_ids[] · scheduled_date"
+          ],
+          "path": "reminders.json"
+        }
+      ],
+      "edges": [
+        {
+          "id": "book-section",
+          "from": "book",
+          "to": "section",
+          "label": "内包",
+          "kind": "rel",
+          "fromCard": "1",
+          "toCard": "1+",
+          "ports": "RL"
+        },
+        {
+          "id": "section-note",
+          "from": "section",
+          "to": "note",
+          "label": "内包",
+          "kind": "rel",
+          "fromCard": "1",
+          "toCard": "1+",
+          "ports": "RL"
+        },
+        {
+          "id": "task-note",
+          "from": "task",
+          "to": "note",
+          "label": "ノートID",
+          "kind": "rel",
+          "fromCard": "0+",
+          "toCard": "0+",
+          "ports": "TR",
+          "via": [
+            [
+              176,
+              274
+            ],
+            [
+              1148,
+              274
+            ]
+          ]
+        },
+        {
+          "id": "note-card",
+          "from": "note",
+          "to": "card",
+          "label": "ノートID",
+          "kind": "rel",
+          "fromCard": "0+",
+          "toCard": "0+",
+          "ports": "BL"
+        },
+        {
+          "id": "card-remind",
+          "from": "card",
+          "to": "remind",
+          "label": "カードの参照",
+          "kind": "rel",
+          "fromCard": "0+",
+          "toCard": "0+",
+          "ports": "RL"
+        },
+        {
+          "id": "note-remind",
+          "from": "note",
+          "to": "remind",
+          "label": "ノートID",
+          "kind": "rel",
+          "fromCard": "0+",
+          "toCard": "0+",
+          "ports": "BT"
+        }
+      ],
+      "notes": [
+        {
+          "title": "双方向の参照",
+          "text": "カード・復習予定には関連ノートIDを持たせ、ノートにも逆参照を保存する経路があります。元になったノートやカードへの単独参照も保持します。"
+        }
+      ]
+    },
+    {
+      "id": "living",
+      "title": "生活記録と学習への参照",
+      "summary": "日付別の記録を集計で重ねます。学習セッションのコンディションには保存時点の値が入ります。",
+      "refs": [
+        "docs/current-specification.md:117",
+        "docs/current-specification.md:146",
+        "docs/current-specification.md:152",
+        "app_core/health_service.py:58",
+        "app_core/health_service.py:322",
+        "app_core/diary_service.py:49",
+        "app_core/substance_service.py:181",
+        "pages/01_時は金なり｜秒給カウンター.py:607"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 765,
+      "nodes": [
+        {
+          "id": "day",
+          "title": "暦日（照合キー）",
+          "kind": "entity",
+          "x": 457,
+          "y": 68,
+          "w": 286,
+          "h": 139,
+          "features": [
+            "health",
+            "analytics",
+            "session"
+          ],
+          "lines": [
+            "日付 D",
+            "運用上の参照キー"
+          ],
+          "path": "日付キー"
+        },
+        {
+          "id": "diary",
+          "title": "日記・成分記録",
+          "kind": "entity",
+          "x": 43,
+          "y": 342,
+          "w": 281,
+          "h": 139,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "日付 · 気分 · 天気",
+            "成分の記録行"
+          ],
+          "path": "diary_entries/"
+        },
+        {
+          "id": "health",
+          "title": "睡眠・体調ログ",
+          "kind": "entity",
+          "x": 458,
+          "y": 342,
+          "w": 286,
+          "h": 139,
+          "features": [
+            "health",
+            "session"
+          ],
+          "lines": [
+            "日付 · sleep",
+            "condition.alcohol_yesterday"
+          ],
+          "path": "health_logs/"
+        },
+        {
+          "id": "exercise",
+          "title": "運動ログ",
+          "kind": "entity",
+          "x": 873,
+          "y": 342,
+          "w": 281,
+          "h": 139,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "日付",
+            "同日の運動記録"
+          ],
+          "path": "exercise_logs/"
+        },
+        {
+          "id": "profile",
+          "title": "成分プロファイル",
+          "kind": "entity",
+          "x": 43,
+          "y": 570,
+          "w": 281,
+          "h": 139,
+          "features": [
+            "health",
+            "settings"
+          ],
+          "lines": [
+            "プロファイルID",
+            "名称・推定用の設定"
+          ],
+          "path": "settings/substance_profiles.json"
+        },
+        {
+          "id": "session",
+          "title": "学習セッション",
+          "kind": "entity",
+          "x": 458,
+          "y": 570,
+          "w": 286,
+          "h": 139,
+          "features": [
+            "session",
+            "analytics",
+            "health"
+          ],
+          "lines": [
+            "session_id · 開始日",
+            "保存時の睡眠等のコンディション"
+          ],
+          "path": "study_logs/"
+        }
+      ],
+      "edges": [
+        {
+          "id": "day-diary",
+          "from": "day",
+          "to": "diary",
+          "label": "日付",
+          "kind": "rel",
+          "fromCard": "1",
+          "toCard": "0..1",
+          "ports": "BL"
+        },
+        {
+          "id": "day-health",
+          "from": "day",
+          "to": "health",
+          "label": "日付",
+          "kind": "rel",
+          "fromCard": "1",
+          "toCard": "0..1",
+          "ports": "BT"
+        },
+        {
+          "id": "day-exercise",
+          "from": "day",
+          "to": "exercise",
+          "label": "日付",
+          "kind": "rel",
+          "fromCard": "1",
+          "toCard": "0..1",
+          "ports": "BR"
+        },
+        {
+          "id": "health-session",
+          "from": "health",
+          "to": "session",
+          "label": "対象日・手修正後の値",
+          "kind": "join",
+          "ports": "BT"
+        },
+        {
+          "id": "diary-profile",
+          "from": "diary",
+          "to": "profile",
+          "label": "設定を解決",
+          "kind": "join",
+          "ports": "BT"
+        }
+      ],
+      "notes": [
+        {
+          "title": "前日の飲酒",
+          "text": "対象日の健康ログに「その日の前日の飲酒」が保存されます。タイマーは対象日の値を初期表示し、利用者はセッション保存前に変更できます。"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "title": "記事音声とメディアの記録",
+      "summary": "記事音声は記事の版と形式で管理します。文字起こし、録音メモ、OCRは個別の履歴と成果物を持ちます。",
+      "refs": [
+        "app_core/article_english.py:64",
+        "app_core/article_english.py:190",
+        "app_core/article_english.py:277",
+        "app_core/article_english.py:293",
+        "docs/transcription.md:34",
+        "docs/audio-memos.md:48",
+        "docs/ocr.md:31",
+        "docs/ocr.md:35",
+        "app_core/article_english_templates.py:4",
+        "app_core/article_english_templates.py:20",
+        "app_core/article_english_ui.py:136"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 560,
+      "nodes": [
+        {
+          "id": "article",
+          "title": "記事の定義",
+          "kind": "entity",
+          "x": 42,
+          "y": 65,
+          "w": 285,
+          "h": 139,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "記事ID · URL · 読む範囲",
+            "抜粋で版を区別"
+          ],
+          "path": "読書計画のMarkdown"
+        },
+        {
+          "id": "revision",
+          "title": "記事の版",
+          "kind": "entity",
+          "x": 456,
+          "y": 65,
+          "w": 285,
+          "h": 139,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "revision",
+            "state.json"
+          ],
+          "path": "audio/article-<ID>/<版>/"
+        },
+        {
+          "id": "audio",
+          "title": "形式別の状態・音声",
+          "kind": "entity",
+          "x": 870,
+          "y": 65,
+          "w": 285,
+          "h": 139,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "brief・deep_dive・debate",
+            "task_id（任意）・検証済み音声"
+          ],
+          "path": "PC側ライブラリ／指定保存先"
+        },
+        {
+          "id": "memo",
+          "title": "録音メモ",
+          "kind": "entity",
+          "x": 42,
+          "y": 362,
+          "w": 285,
+          "h": 139,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "録音ID · 原音WAV",
+            "編集メモ・TXT"
+          ],
+          "path": "transcription_data/memos/<ID>/"
+        },
+        {
+          "id": "asr",
+          "title": "文字起こしジョブ",
+          "kind": "entity",
+          "x": 456,
+          "y": 362,
+          "w": 285,
+          "h": 139,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "ジョブID · 処理状態",
+            "時刻付き区間・原文・修正"
+          ],
+          "path": "transcription_data/jobs/<ID>/"
+        },
+        {
+          "id": "ocr",
+          "title": "OCRジョブ",
+          "kind": "entity",
+          "x": 870,
+          "y": 362,
+          "w": 285,
+          "h": 139,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "ジョブID · 原本コピー",
+            "ページ番号・位置・原文・修正"
+          ],
+          "path": "ocr_data/"
+        }
+      ],
+      "edges": [
+        {
+          "id": "article-revision",
+          "from": "article",
+          "to": "revision",
+          "label": "記事のキー→版",
+          "kind": "rel",
+          "fromCard": "1",
+          "toCard": "0+",
+          "ports": "RL"
+        },
+        {
+          "id": "revision-audio",
+          "from": "revision",
+          "to": "audio",
+          "label": "形式単位",
+          "kind": "rel",
+          "fromCard": "1",
+          "toCard": "0+",
+          "ports": "RL"
+        },
+        {
+          "id": "memo-asr",
+          "from": "memo",
+          "to": "asr",
+          "label": "録音から依頼したジョブ",
+          "kind": "join",
+          "ports": "RL"
+        }
+      ],
+      "notes": [
+        {
+          "title": "記事の版",
+          "text": "記事ID・URL・範囲からキーを決め、抜粋を含めて版を分けます。形式ごとの状態とファイルが対応します。"
+        },
+        {
+          "title": "配布Markdownと計画",
+          "text": "設定画面で取得するテンプレート・AI向け指示書はコード内の定数。利用者が作成した計画ファイルのパスは記事で英語の設定に保存する。"
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "設定・共有・保守の記録",
+      "summary": "正本の変更、共有結果、利用者が持ち込む相談提案の識別と記録を示します。",
+      "refs": [
+        "docs/current-specification.md:117",
+        "docs/current-specification.md:156",
+        "docs/current-specification.md:621",
+        "docs/current-specification.md:635",
+        "docs/current-specification.md:651",
+        "app_core/json_operations.py:64",
+        "app_core/google_share_service.py:126",
+        "app_core/consultation_proposal_service.py:171"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 754,
+      "nodes": [
+        {
+          "id": "operation",
+          "title": "JSON保存の操作",
+          "kind": "entity",
+          "x": 43,
+          "y": 59,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "recovery",
+            "session",
+            "plan",
+            "review",
+            "proposal"
+          ],
+          "lines": [
+            "operation_id · status",
+            "documents[]"
+          ],
+          "path": "backups/json_operations/<操作ID>/"
+        },
+        {
+          "id": "doc",
+          "title": "対象JSONの変更記録",
+          "kind": "entity",
+          "x": 458,
+          "y": 59,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "recovery"
+          ],
+          "lines": [
+            "path · before_raw",
+            "after_revision"
+          ],
+          "path": "transaction.json 内"
+        },
+        {
+          "id": "sharing",
+          "title": "共有保留・成功記録",
+          "kind": "entity",
+          "x": 873,
+          "y": 59,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "操作ID · payload hash",
+            "プレビュー・送信結果"
+          ],
+          "path": "backups/google_share/"
+        },
+        {
+          "id": "proposal",
+          "title": "相談提案",
+          "kind": "entity",
+          "x": 43,
+          "y": 337,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "proposal"
+          ],
+          "lines": [
+            "提案ID · 採否 · 反映履歴",
+            "選んだ教材または日付への反映"
+          ],
+          "path": "settings/consultation_inbox.json"
+        },
+        {
+          "id": "material",
+          "title": "教材の補足情報",
+          "kind": "entity",
+          "x": 458,
+          "y": 337,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "proposal",
+            "settings"
+          ],
+          "lines": [
+            "教材ID · links[]",
+            "next_step"
+          ],
+          "path": "settings/learning_context.json"
+        },
+        {
+          "id": "plan",
+          "title": "日別の計画メモ",
+          "kind": "entity",
+          "x": 873,
+          "y": 337,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "plan",
+            "proposal"
+          ],
+          "lines": [
+            "日付 · consultation_memos[]",
+            "proposal_id · 採用時の本文"
+          ],
+          "path": "daily_plans/"
+        },
+        {
+          "id": "prefs",
+          "title": "ユーザー設定",
+          "kind": "entity",
+          "x": 458,
+          "y": 572,
+          "w": 283,
+          "h": 139,
+          "features": [
+            "settings"
+          ],
+          "lines": [
+            "表示設定・初期値",
+            "サイドバー表示の設定"
+          ],
+          "path": "settings/user_settings.json"
+        }
+      ],
+      "edges": [
+        {
+          "id": "operation-doc",
+          "from": "operation",
+          "to": "doc",
+          "label": "対象ファイル別",
+          "kind": "rel",
+          "fromCard": "1",
+          "toCard": "0+",
+          "ports": "RL"
+        },
+        {
+          "id": "proposal-material",
+          "from": "proposal",
+          "to": "material",
+          "label": "採用先が教材",
+          "kind": "join",
+          "ports": "RL"
+        },
+        {
+          "id": "proposal-plan",
+          "from": "proposal",
+          "to": "plan",
+          "label": "採用先が日別計画",
+          "kind": "join",
+          "ports": "BR",
+          "via": [
+            [
+              184,
+              525
+            ],
+            [
+              1174,
+              525
+            ],
+            [
+              1174,
+              405
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "相談提案の反映先",
+          "text": "採用操作ごとに教材の再開メモか日付指定の計画メモを選びます。提案箱に保存しただけの段階では、反映先に変更を加えません。"
+        }
+      ]
+    }
+  ]
+}

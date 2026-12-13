@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小窓を開く・閉じる | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>小窓を開く・閉じる</h1><p>ブラウザーの小窓対応可否と開閉の処理を追う。</p><span class="count-line">6 状態 · 9 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>prolog_ui/timer_miniwindow.py の Streamlit v2 JS、supported、opening、pipWindow、disposed</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-01">秒給カウンター</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="unsupported">小窓非対応</option><option value="closed">小窓を開いていない</option><option value="opening">小窓を開く途中</option><option value="open">小窓を表示</option><option value="failed">開く処理に失敗</option><option value="disposed">ページ離脱・後処理</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="小窓を開く・閉じるの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="closed" data-to="opening" data-types="user"
+      aria-label="01 小窓の表示を要求" class="graph-edge normal"><title>01 小窓の表示を要求</title>
+      <path class="hit" d="M 447.99999999999983 118.13466520526788 Q 559.9999999999998 118.13466520526785 666.9999999999998 118.13466520526782"/><path class="curve" d="M 447.99999999999983 118.13466520526788 Q 559.9999999999998 118.13466520526785 666.9999999999998 118.13466520526782" marker-end="url(#arrow-normal)"/>
+      <rect x="533.7499999999998" y="108.13466520526785" width="50" height="20" rx="6"/><text class="edge-num" x="558.7499999999998" y="122.13466520526785">01</text></a><a href="#t-02" data-graph-edge data-from="opening" data-to="open" data-types="system"
+      aria-label="02 ウィンドウを取得" class="graph-edge normal"><title>02 ウィンドウを取得</title>
+      <path class="hit" d="M 793.6769145362396 146.1346652052678 Q 863.7499999999999 209.06733260263388 928.2557792965745 266.99999999999994"/><path class="curve" d="M 793.6769145362396 146.1346652052678 Q 863.7499999999999 209.06733260263388 928.2557792965745 266.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="837.3581734582035" y="197.81733260263388" width="50" height="20" rx="6"/><text class="edge-num" x="862.3581734582035" y="211.81733260263388">02</text></a><a href="#t-03" data-graph-edge data-from="opening" data-to="failed" data-types="system"
+      aria-label="03 ウィンドウ取得に失敗" class="graph-edge normal"><title>03 ウィンドウ取得に失敗</title>
+      <path class="hit" d="M 756.6495172722116 146.1346652052678 Q 724.5 300 755.6047882136784 448.86533479473206"/><path class="curve" d="M 756.6495172722116 146.1346652052678 Q 724.5 300 755.6047882136784 448.86533479473206" marker-end="url(#arrow-normal)"/>
+      <rect x="715.3135763714724" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="740.3135763714724" y="302.75">03</text></a><a href="#t-04" data-graph-edge data-from="failed" data-to="opening" data-types="user"
+      aria-label="04 もう一度小窓を表示" class="graph-edge normal"><title>04 もう一度小窓を表示</title>
+      <path class="hit" d="M 768.3504827277884 453.86533479473206 Q 800.5 299.9999999999999 769.3952117863216 151.1346652052678"/><path class="curve" d="M 768.3504827277884 453.86533479473206 Q 800.5 299.9999999999999 769.3952117863216 151.1346652052678" marker-end="url(#arrow-normal)"/>
+      <rect x="759.6864236285276" y="291.2499999999999" width="50" height="20" rx="6"/><text class="edge-num" x="784.6864236285276" y="305.2499999999999">04</text></a><a href="#t-05" data-graph-edge data-from="open" data-to="open" data-types="user"
+      aria-label="05 表示ボタンをもう一度押す" class="graph-edge normal"><title>05 表示ボタンをもう一度押す</title>
+      <path class="hit" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994"/><path class="curve" d="M 933 271.99999999999994 C 906 207.99999999999994 1024 207.99999999999994 997 271.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="940" y="212.99999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="965" y="226.99999999999994">05</text></a><a href="#t-06" data-graph-edge data-from="open" data-to="closed" data-types="user"
+      aria-label="06 小窓を閉じる" class="graph-edge normal"><title>06 小窓を閉じる</title>
+      <path class="hit" d="M 874.5 272.9073040346942 Q 661.2499999999999 209.06733260263394 452.99999999999983 146.72419520180603"/><path class="curve" d="M 874.5 272.9073040346942 Q 661.2499999999999 209.06733260263394 452.99999999999983 146.72419520180603" marker-end="url(#arrow-normal)"/>
+      <rect x="637.4999999999999" y="199.44154111044202" width="50" height="20" rx="6"/><text class="edge-num" x="662.4999999999999" y="213.44154111044202">06</text></a><a href="#t-07" data-graph-edge data-from="open" data-to="disposed" data-types="system"
+      aria-label="07 親ページを離れる" class="graph-edge normal"><title>07 親ページを離れる</title>
+      <path class="hit" d="M 874.5 327.0926959653057 Q 661.2499999999998 390.932667397366 452.99999999999966 453.2758047981939"/><path class="curve" d="M 874.5 327.0926959653057 Q 661.2499999999998 390.932667397366 452.99999999999966 453.2758047981939" marker-end="url(#arrow-normal)"/>
+      <rect x="637.4999999999998" y="380.5584588895579" width="50" height="20" rx="6"/><text class="edge-num" x="662.4999999999998" y="394.5584588895579">07</text></a><a href="#t-08" data-graph-edge data-from="opening" data-to="disposed" data-types="system"
+      aria-label="08 開く途中に親が離れる" class="graph-edge normal"><title>08 開く途中に親が離れる</title>
+      <path class="hit" d="M 731.32308546376 146.1346652052678 Q 559.9999999999998 299.9999999999999 394.2442207034251 448.865334794732"/><path class="curve" d="M 731.32308546376 146.1346652052678 Q 559.9999999999998 299.9999999999999 394.2442207034251 448.865334794732" marker-end="url(#arrow-normal)"/>
+      <rect x="536.3918265417961" y="288.7499999999999" width="50" height="20" rx="6"/><text class="edge-num" x="561.3918265417961" y="302.7499999999999">08</text></a><a href="#t-09" data-graph-edge data-from="unsupported" data-to="unsupported" data-types="blocked"
+      aria-label="09 表示する" class="graph-edge blocked"><title>09 表示する</title>
+      <path class="hit" d="M 123 328 C 96 392 214 392 187 328"/><path class="curve" d="M 123 328 C 96 392 214 392 187 328" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="367" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="381">09</text></a></g><g class="graph-nodes"><a href="#s-unsupported" data-graph-node data-state="unsupported" class="graph-node g-derived" aria-label="小窓非対応 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">小窓非対応</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-closed" data-graph-node data-state="closed" class="graph-node g-session" aria-label="小窓を開いていない 画面・ブラウザー">
+      <rect class="node-box" x="266.99999999999983" y="90.13466520526791" width="181" height="56" rx="11"/>
+      <text class="node-title" x="357.49999999999983" y="116.13466520526791"><tspan x="357.49999999999983" dy="0">小窓を開いていない</tspan></text>
+      <text class="node-kind" x="357.49999999999983" y="137.1346652052679">画面・ブラウザー</text></a><a href="#s-opening" data-graph-node data-state="opening" class="graph-node g-process" aria-label="小窓を開く途中 実行中">
+      <rect class="node-box" x="671.9999999999998" y="90.1346652052678" width="181" height="56" rx="11"/>
+      <text class="node-title" x="762.4999999999998" y="116.1346652052678"><tspan x="762.4999999999998" dy="0">小窓を開く途中</tspan></text>
+      <text class="node-kind" x="762.4999999999998" y="137.1346652052678">実行中</text></a><a href="#s-open" data-graph-node data-state="open" class="graph-node g-session" aria-label="小窓を表示 画面・ブラウザー">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">小窓を表示</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">画面・ブラウザー</text></a><a href="#s-failed" data-graph-node data-state="failed" class="graph-node g-session" aria-label="開く処理に失敗 画面・ブラウザー">
+      <rect class="node-box" x="672.0000000000002" y="453.86533479473206" width="181" height="56" rx="11"/>
+      <text class="node-title" x="762.5000000000002" y="479.86533479473206"><tspan x="762.5000000000002" dy="0">開く処理に失敗</tspan></text>
+      <text class="node-kind" x="762.5000000000002" y="500.86533479473206">画面・ブラウザー</text></a><a href="#s-disposed" data-graph-node data-state="disposed" class="graph-node g-session" aria-label="ページ離脱・後処理 画面・ブラウザー">
+      <rect class="node-box" x="266.99999999999966" y="453.865334794732" width="181" height="56" rx="11"/>
+      <text class="node-title" x="357.49999999999966" y="479.865334794732"><tspan x="357.49999999999966" dy="0">ページ離脱・後処理</tspan></text>
+      <text class="node-kind" x="357.49999999999966" y="500.865334794732">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="closed" data-to="opening" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 小窓の表示を要求<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-closed">小窓を開いていない</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-opening">小窓を開く途中</a></td>
+      <td>対応ブラウザー・選択できるボタン</td><td>クリックからrequestWindowを呼ぶ</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:179</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-02" data-transition data-from="opening" data-to="open" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> ウィンドウを取得<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-opening">小窓を開く途中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-open">小窓を表示</a></td>
+      <td>親が存続しrequestWindowが成功</td><td>描画を開始する</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:195</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-03" data-transition data-from="opening" data-to="failed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> ウィンドウ取得に失敗<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-opening">小窓を開く途中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">開く処理に失敗</a></td>
+      <td>ブラウザーの要求が例外</td><td>再操作の案内を表示</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:255</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-04" data-transition data-from="failed" data-to="opening" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> もう一度小窓を表示<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-failed">開く処理に失敗</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-opening">小窓を開く途中</a></td>
+      <td>対応ブラウザー・親が存続</td><td>新たな取得を要求</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:179</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-05" data-transition data-from="open" data-to="open" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 表示ボタンをもう一度押す<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-open">小窓を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-open">小窓を表示</a></td>
+      <td>以前の小窓がまだ開いている</td><td>開いている小窓へフォーカスを求める</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:181</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-06" data-transition data-from="open" data-to="closed" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 小窓を閉じる<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-open">小窓を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-closed">小窓を開いていない</a></td>
+      <td>子ウィンドウを閉じる操作</td><td>子側の描画を停止し本体は存続</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:238</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-07" data-transition data-from="open" data-to="disposed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 親ページを離れる<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-open">小窓を表示</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-disposed">ページ離脱・後処理</a></td>
+      <td>pagehideまたはコンポーネント解除</td><td>小窓を閉じ必要な描画も停止</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:164</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-08" data-transition data-from="opening" data-to="disposed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 開く途中に親が離れる<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-opening">小窓を開く途中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-disposed">ページ離脱・後処理</a></td>
+      <td>取得時点でdisposed</td><td>新しい小窓も閉じる</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:196</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr><tr id="t-09" data-transition data-from="unsupported" data-to="unsupported" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 表示する<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-unsupported">小窓非対応</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-unsupported">小窓非対応</a></td>
+      <td>環境が小窓に対応しない</td><td>小窓を無効化し対応環境を案内</td><td class="refs"><code>prolog_ui/timer_miniwindow.py:295</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-unsupported" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>unsupported</code></span></div><h3>小窓非対応</h3><p>v2 APIまたはDocument Picture-in-Pictureが使えず、案内を出す。</p></article><article id="s-closed" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>closed</code></span></div><h3>小窓を開いていない</h3><p>supportedで、使用できるpipWindowがない。</p></article><article id="s-opening" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>opening</code></span></div><h3>小窓を開く途中</h3><p>UIのクリックからrequestWindowを待つ。並行の起動を抑制する。</p></article><article id="s-open" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>open</code></span></div><h3>小窓を表示</h3><p>pipWindowが存続し、定期描画する。</p></article><article id="s-failed" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>failed</code></span></div><h3>開く処理に失敗</h3><p>開けなかった旨を表示して再操作できるようにする。</p></article><article id="s-disposed" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>disposed</code></span></div><h3>ページ離脱・後処理</h3><p>親側のコンポーネント状態を解放する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-timer-control">タイマー小窓との通信</a> <span class="loc"><code>ブラウザーDocument Picture-in-Picture／Streamlit状態</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-timer-run.html">計測の開始・一時停止・再開と小窓</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/timer-running.html">秒給カウンターの計測</a><a href="../machines/timer-candidate.html">未保存セッションと確定・破棄</a><a href="../machines/timer-mini-heartbeat.html">小窓の同期・鮮度</a><a href="../machines/timer-mini-command.html">小窓コマンドの反映と再操作</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>prolog_ui/timer_miniwindow.py:179</code></li><li><code>prolog_ui/timer_miniwindow.py:251</code></li><li><code>prolog_ui/timer_miniwindow.py:267</code></li><li><code>prolog_ui/timer_miniwindow.py:340</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

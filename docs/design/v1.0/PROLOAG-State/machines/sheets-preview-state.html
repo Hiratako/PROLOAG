@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheets共有の固定プレビュー | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/administration.html">起動・外部連携・復旧</a></nav><header class="intro"><h1>Sheets共有の固定プレビュー</h1><p>条件と送信対象を確認する画面上のプレビュー。</p><span class="count-line">2 状態 · 4 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>session_state.google_share_preview</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-97">データエクスポート</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="empty">プレビューなし</option><option value="preview">プレビューあり</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 365" width="940" height="365" aria-label="Sheets共有の固定プレビューの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="empty" data-to="preview" data-types="user"
+      aria-label="01 プレビューを作成" class="graph-edge normal"><title>01 プレビューを作成</title>
+      <path class="hit" d="M 245.5 193.41746031746032 Q 470 220.5 689.5 194.0206349206349"/><path class="curve" d="M 245.5 193.41746031746032 Q 470 220.5 689.5 194.0206349206349" marker-end="url(#arrow-normal)"/>
+      <rect x="443.75" y="197.1095238095238" width="50" height="20" rx="6"/><text class="edge-num" x="468.75" y="211.1095238095238">01</text></a><a href="#t-02" data-graph-edge data-from="preview" data-to="empty" data-types="system external"
+      aria-label="02 選択条件・送信先に差が出る／03 送信成功・照合完了" class="graph-edge normal"><title>02 選択条件・送信先に差が出る／03 送信成功・照合完了</title>
+      <path class="hit" d="M 694.5 171.58253968253968 Q 470 144.5 250.5 170.97936507936507"/><path class="curve" d="M 694.5 171.58253968253968 Q 470 144.5 250.5 170.97936507936507" marker-end="url(#arrow-normal)"/>
+      <rect x="446.25" y="147.8904761904762" width="50" height="20" rx="6"/><text class="edge-num" x="471.25" y="161.8904761904762">02·03</text></a><a href="#t-04" data-graph-edge data-from="empty" data-to="empty" data-types="blocked"
+      aria-label="04 生成エラー" class="graph-edge blocked"><title>04 生成エラー</title>
+      <path class="hit" d="M 123 210.5 C 96 274.5 214 274.5 187 210.5"/><path class="curve" d="M 123 210.5 C 96 274.5 214 274.5 187 210.5" marker-end="url(#arrow-blocked)"/>
+      <rect x="130" y="249.5" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="263.5">04</text></a></g><g class="graph-nodes"><a href="#s-empty" data-graph-node data-state="empty" class="graph-node g-session" aria-label="プレビューなし 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="154.5" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="180.5"><tspan x="155" dy="0">プレビューなし</tspan></text>
+      <text class="node-kind" x="155" y="201.5">画面・ブラウザー</text></a><a href="#s-preview" data-graph-node data-state="preview" class="graph-node g-session" aria-label="プレビューあり 画面・ブラウザー">
+      <rect class="node-box" x="694.5" y="154.49999999999997" width="181" height="56" rx="11"/>
+      <text class="node-title" x="785" y="180.49999999999997"><tspan x="785" dy="0">プレビューあり</tspan></text>
+      <text class="node-kind" x="785" y="201.49999999999997">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="empty" data-to="preview" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> プレビューを作成<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-empty">プレビューなし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preview">プレビューあり</a></td>
+      <td>入力条件と作成処理が有効</td><td>その時点の内容を画面に保持</td><td class="refs"><code>app_core/google_share_ui.py:223</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-preview.html">Sheetsで共有する表をプレビュー</a></div></td></tr><tr id="t-02" data-transition data-from="preview" data-to="empty" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 選択条件・送信先に差が出る<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-preview">プレビューあり</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-empty">プレビューなし</a></td>
+      <td>以前の条件で作った候補が現条件に合わない</td><td>前の候補を解除する</td><td class="refs"><code>app_core/google_share_ui.py:215</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-preview.html">Sheetsで共有する表をプレビュー</a></div></td></tr><tr id="t-03" data-transition data-from="preview" data-to="empty" data-trigger="external">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 送信成功・照合完了<br><span class="trigger external">外部サービス</span></th>
+      <td><a href="#s-preview">プレビューあり</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-empty">プレビューなし</a></td>
+      <td>公開履歴の記録が成功</td><td>固定候補を解除する</td><td class="refs"><code>app_core/google_share_ui.py:241</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-publish.html">Sheetsへ送信し結果を照合</a></div></td></tr><tr id="t-04" data-transition data-from="empty" data-to="empty" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 生成エラー<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-empty">プレビューなし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-empty">プレビューなし</a></td>
+      <td>データ読み込みまたは形式確認に失敗</td><td>エラーを画面へ表示する</td><td class="refs"><code>app_core/google_share_ui.py:223</code><div class="chips"><a href="../../PROLOAG-DFD/flows/sheets-preview.html">Sheetsで共有する表をプレビュー</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-empty" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>empty</code></span></div><h3>プレビューなし</h3><p>現条件に対して表示できる固定候補がない。</p></article><article id="s-preview" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>preview</code></span></div><h3>プレビューあり</h3><p>日付範囲、反映する内容、含めるデータ、送信先に対応するスナップショット。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-sheets-snapshot">学習共有のスナップショット</a> <span class="loc"><code>共有プレビュー。送信準備後はbackups/google_share/pending.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-sheets-preferences">Sheetsプレビューの初期値</a> <span class="loc"><code>backups/google_share/state.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/sheets-preview.html">Sheetsで共有する表をプレビュー</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/export-output-mode.html">エクスポート画面の操作モード</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/google_share_ui.py:223</code></li><li><code>app_core/google_share_ui.py:215</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

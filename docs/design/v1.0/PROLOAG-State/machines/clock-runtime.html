@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時計の描画、バックグラウンドと全画面 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>時計の描画、バックグラウンドと全画面</h1><p>時計はブラウザーの時刻を読み、表示裏に回ると更新を止め、全画面に失敗した場合は画面内拡大に切り替える。</p><span class="count-line">6 状態 · 10 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>prolog_ui/clock/clock.js の timer / doc.hidden / fullscreenPending / .is-expanded。ブラウザー実行時のみ</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-24">ただの時計ページ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="normal">通常表示・更新中</option><option value="hidden">非表示中・更新停止</option><option value="pending">全画面要求中</option><option value="full">ブラウザーの全画面</option><option value="expanded">画面内の拡大</option><option value="ended">コンポーネント終了</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="時計の描画、バックグラウンドと全画面の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="normal" data-to="normal" data-types="time"
+      aria-label="01 秒境界で再描画" class="graph-edge normal"><title>01 秒境界で再描画</title>
+      <path class="hit" d="M 123 328 C 96 392 214 392 187 328"/><path class="curve" d="M 123 328 C 96 392 214 392 187 328" marker-end="url(#arrow-normal)"/>
+      <rect x="130" y="367" width="50" height="20" rx="6"/><text class="edge-num" x="155" y="381">01</text></a><a href="#t-02" data-graph-edge data-from="normal" data-to="hidden" data-types="system"
+      aria-label="02 タブが非表示になる" class="graph-edge normal"><title>02 タブが非表示になる</title>
+      <path class="hit" d="M 211.58956173459902 272 Q 281.64097466685797 237.3391985733648 336.4995584457891 151.1346652052679"/><path class="curve" d="M 211.58956173459902 272 Q 281.64097466685797 237.3391985733648 336.4995584457891 151.1346652052679" marker-end="url(#arrow-normal)"/>
+      <rect x="252.842767378526" y="214.45326558799937" width="50" height="20" rx="6"/><text class="edge-num" x="277.842767378526" y="228.45326558799937">02</text></a><a href="#t-03" data-graph-edge data-from="hidden" data-to="normal" data-types="system"
+      aria-label="03 可視化・復帰" class="graph-edge normal"><title>03 可視化・復帰</title>
+      <path class="hit" d="M 300.9104382654007 146.1346652052679 Q 230.85902533314177 180.79546663190308 176.0004415542107 267"/><path class="curve" d="M 300.9104382654007 146.1346652052679 Q 230.85902533314177 180.79546663190308 176.0004415542107 267" marker-end="url(#arrow-normal)"/>
+      <rect x="209.65723262147372" y="183.6813996172685" width="50" height="20" rx="6"/><text class="edge-num" x="234.65723262147372" y="197.6813996172685">03</text></a><a href="#t-04" data-graph-edge data-from="normal" data-to="pending" data-types="user"
+      aria-label="04 全画面を選ぶ" class="graph-edge normal"><title>04 全画面を選ぶ</title>
+      <path class="hit" d="M 245.5 272.9073040346942 Q 458.7499999999999 209.06733260263388 666.9999999999998 146.72419520180594"/><path class="curve" d="M 245.5 272.9073040346942 Q 458.7499999999999 209.06733260263388 666.9999999999998 146.72419520180594" marker-end="url(#arrow-normal)"/>
+      <rect x="432.4999999999999" y="199.441541110442" width="50" height="20" rx="6"/><text class="edge-num" x="457.4999999999999" y="213.441541110442">04</text></a><a href="#t-05" data-graph-edge data-from="pending" data-to="full" data-types="system"
+      aria-label="05 全画面要求が成立" class="graph-edge normal"><title>05 全画面要求が成立</title>
+      <path class="hit" d="M 793.6769145362396 146.1346652052678 Q 863.7499999999999 209.06733260263388 928.2557792965745 266.99999999999994"/><path class="curve" d="M 793.6769145362396 146.1346652052678 Q 863.7499999999999 209.06733260263388 928.2557792965745 266.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="837.3581734582035" y="197.81733260263388" width="50" height="20" rx="6"/><text class="edge-num" x="862.3581734582035" y="211.81733260263388">05</text></a><a href="#t-06" data-graph-edge data-from="pending" data-to="expanded" data-types="system"
+      aria-label="06 全画面にできない" class="graph-edge normal"><title>06 全画面にできない</title>
+      <path class="hit" d="M 762.4999999999998 146.1346652052678 Q 762.5 299.99999999999994 762.5000000000002 448.86533479473206"/><path class="curve" d="M 762.4999999999998 146.1346652052678 Q 762.5 299.99999999999994 762.5000000000002 448.86533479473206" marker-end="url(#arrow-normal)"/>
+      <rect x="737.5" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="762.5" y="302.74999999999994">06</text></a><a href="#t-07" data-graph-edge data-from="pending" data-to="pending" data-types="blocked"
+      aria-label="07 続けてクリック" class="graph-edge blocked"><title>07 続けてクリック</title>
+      <path class="hit" d="M 730.4999999999998 90.1346652052678 C 703.4999999999998 26.134665205267794 821.4999999999998 26.134665205267794 794.4999999999998 90.1346652052678"/><path class="curve" d="M 730.4999999999998 90.1346652052678 C 703.4999999999998 26.134665205267794 821.4999999999998 26.134665205267794 794.4999999999998 90.1346652052678" marker-end="url(#arrow-blocked)"/>
+      <rect x="737.4999999999998" y="31.134665205267794" width="50" height="20" rx="6"/><text class="edge-num" x="762.4999999999998" y="45.134665205267794">07</text></a><a href="#t-08" data-graph-edge data-from="full" data-to="normal" data-types="user"
+      aria-label="08 全画面を終了" class="graph-edge normal"><title>08 全画面を終了</title>
+      <path class="hit" d="M 874.5 299.99999999999994 Q 560 300 250.5 300"/><path class="curve" d="M 874.5 299.99999999999994 Q 560 300 250.5 300" marker-end="url(#arrow-normal)"/>
+      <rect x="536.25" y="290" width="50" height="20" rx="6"/><text class="edge-num" x="561.25" y="304">08</text></a><a href="#t-09" data-graph-edge data-from="expanded" data-to="normal" data-types="user"
+      aria-label="09 拡大を解除" class="graph-edge normal"><title>09 拡大を解除</title>
+      <path class="hit" d="M 672.0000000000002 454.7726388294263 Q 458.7500000000001 390.932667397366 250.5 328.5895299965381"/><path class="curve" d="M 672.0000000000002 454.7726388294263 Q 458.7500000000001 390.932667397366 250.5 328.5895299965381" marker-end="url(#arrow-normal)"/>
+      <rect x="435.0000000000001" y="381.3068759051741" width="50" height="20" rx="6"/><text class="edge-num" x="460.0000000000001" y="395.3068759051741">09</text></a><a href="#t-10" data-graph-edge data-from="normal" data-to="ended" data-types="system"
+      aria-label="10 ページから離れる" class="graph-edge normal"><title>10 ページから離れる</title>
+      <path class="hit" d="M 186.17691453623976 328 Q 256.24999999999983 390.932667397366 320.75577929657425 448.865334794732"/><path class="curve" d="M 186.17691453623976 328 Q 256.24999999999983 390.932667397366 320.75577929657425 448.865334794732" marker-end="url(#arrow-normal)"/>
+      <rect x="229.85817345820342" y="379.682667397366" width="50" height="20" rx="6"/><text class="edge-num" x="254.85817345820342" y="393.682667397366">10</text></a></g><g class="graph-nodes"><a href="#s-normal" data-graph-node data-state="normal" class="graph-node g-session" aria-label="通常表示・更新中 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">通常表示・更新中</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-hidden" data-graph-node data-state="hidden" class="graph-node g-session" aria-label="非表示中・更新停止 画面・ブラウザー">
+      <rect class="node-box" x="266.99999999999983" y="90.13466520526791" width="181" height="56" rx="11"/>
+      <text class="node-title" x="357.49999999999983" y="116.13466520526791"><tspan x="357.49999999999983" dy="0">非表示中・更新停止</tspan></text>
+      <text class="node-kind" x="357.49999999999983" y="137.1346652052679">画面・ブラウザー</text></a><a href="#s-pending" data-graph-node data-state="pending" class="graph-node g-process" aria-label="全画面要求中 実行中">
+      <rect class="node-box" x="671.9999999999998" y="90.1346652052678" width="181" height="56" rx="11"/>
+      <text class="node-title" x="762.4999999999998" y="116.1346652052678"><tspan x="762.4999999999998" dy="0">全画面要求中</tspan></text>
+      <text class="node-kind" x="762.4999999999998" y="137.1346652052678">実行中</text></a><a href="#s-full" data-graph-node data-state="full" class="graph-node g-session" aria-label="ブラウザーの全画面 画面・ブラウザー">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">ブラウザーの全画面</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">画面・ブラウザー</text></a><a href="#s-expanded" data-graph-node data-state="expanded" class="graph-node g-session" aria-label="画面内の拡大 画面・ブラウザー">
+      <rect class="node-box" x="672.0000000000002" y="453.86533479473206" width="181" height="56" rx="11"/>
+      <text class="node-title" x="762.5000000000002" y="479.86533479473206"><tspan x="762.5000000000002" dy="0">画面内の拡大</tspan></text>
+      <text class="node-kind" x="762.5000000000002" y="500.86533479473206">画面・ブラウザー</text></a><a href="#s-ended" data-graph-node data-state="ended" class="graph-node g-session" aria-label="コンポーネント終了 画面・ブラウザー">
+      <rect class="node-box" x="266.99999999999966" y="453.865334794732" width="181" height="56" rx="11"/>
+      <text class="node-title" x="357.49999999999966" y="479.865334794732"><tspan x="357.49999999999966" dy="0">コンポーネント終了</tspan></text>
+      <text class="node-kind" x="357.49999999999966" y="500.865334794732">画面・ブラウザー</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="normal" data-to="normal" data-trigger="time">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 秒境界で再描画<br><span class="trigger time">時刻・経過</span></th>
+      <td><a href="#s-normal">通常表示・更新中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-normal">通常表示・更新中</a></td>
+      <td>ページ可視</td><td>現在のブラウザー時刻で針・数字を更新</td><td class="refs"><code>prolog_ui/clock/clock.js:130</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-02" data-transition data-from="normal" data-to="hidden" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> タブが非表示になる<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-normal">通常表示・更新中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-hidden">非表示中・更新停止</a></td>
+      <td>doc.hidden</td><td>タイマーを解除して描画を行わない</td><td class="refs"><code>prolog_ui/clock/clock.js:131</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-03" data-transition data-from="hidden" data-to="normal" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 可視化・復帰<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-hidden">非表示中・更新停止</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-normal">通常表示・更新中</a></td>
+      <td>visibilitychange / focus / pageshow で可視</td><td>古いタイマーを再開せず現在時刻から予約し直す</td><td class="refs"><code>prolog_ui/clock/clock.js:241</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-04" data-transition data-from="normal" data-to="pending" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 全画面を選ぶ<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-normal">通常表示・更新中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">全画面要求中</a></td>
+      <td>重複要求無し</td><td>要求中のフラグを設定、テーマパネルは閉じる</td><td class="refs"><code>prolog_ui/clock/clock.js:160</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-05" data-transition data-from="pending" data-to="full" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 全画面要求が成立<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-pending">全画面要求中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-full">ブラウザーの全画面</a></td>
+      <td>APIが使えコンポーネントが存続</td><td>ネイティブ全画面状態へ</td><td class="refs"><code>prolog_ui/clock/clock.js:173</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-06" data-transition data-from="pending" data-to="expanded" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 全画面にできない<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-pending">全画面要求中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-expanded">画面内の拡大</a></td>
+      <td>API無しまたは要求拒否</td><td>画面内の拡大クラスを付ける</td><td class="refs"><code>prolog_ui/clock/clock.js:176</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-07" data-transition data-from="pending" data-to="pending" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 続けてクリック<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-pending">全画面要求中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-pending">全画面要求中</a></td>
+      <td>fullscreenPending=true</td><td>現在の要求だけを処理</td><td class="refs"><code>prolog_ui/clock/clock.js:161</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-08" data-transition data-from="full" data-to="normal" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 全画面を終了<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-full">ブラウザーの全画面</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-normal">通常表示・更新中</a></td>
+      <td>ブラウザーで終了または同じボタン</td><td>表示とARIAを戻す</td><td class="refs"><code>prolog_ui/clock/clock.js:167</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-09" data-transition data-from="expanded" data-to="normal" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 拡大を解除<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-expanded">画面内の拡大</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-normal">通常表示・更新中</a></td>
+      <td>同じ操作またはパネルが閉じているときEscape</td><td>is-expandedを外して表示を戻す</td><td class="refs"><code>prolog_ui/clock/clock.js:225</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr><tr id="t-10" data-transition data-from="normal" data-to="ended" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> ページから離れる<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-normal">通常表示・更新中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-ended">コンポーネント終了</a></td>
+      <td>コンポーネントを除去</td><td>予約・購読を解除</td><td class="refs"><code>prolog_ui/clock/clock.js:248</code><div class="chips"><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-normal" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>normal</code></span></div><h3>通常表示・更新中</h3><p>ブラウザー時刻から秒境界の描画を予約する。</p></article><article id="s-hidden" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>hidden</code></span></div><h3>非表示中・更新停止</h3><p>doc.hidden により一時タイマーを解除、更新を保留。</p></article><article id="s-pending" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>pending</code></span></div><h3>全画面要求中</h3><p>fullscreenPending=true。追加の操作を受付けない。</p></article><article id="s-full" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>full</code></span></div><h3>ブラウザーの全画面</h3><p>fullscreenElement が時計枠。</p></article><article id="s-expanded" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>expanded</code></span></div><h3>画面内の拡大</h3><p>全画面 API を使えない場合の is-expanded。</p></article><article id="s-ended" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>ended</code></span></div><h3>コンポーネント終了</h3><p>タイマーとイベント購読を外す。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-clock-reading">ブラウザーの時計表示</a> <span class="loc"><code>ブラウザー内の実行時データ</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-clock-pref">時計の見た目の保存</a> <span class="loc"><code>ブラウザー localStorage</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/clock-view.html">ただの時計の表示</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/clock-browser-preferences.html">時計のパネル・表示とブラウザー保存</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>prolog_ui/clock/clock.js:130</code></li><li><code>prolog_ui/clock/clock.js:144</code></li><li><code>prolog_ui/clock/clock.js:160</code></li><li><code>prolog_ui/clock/clock.js:225</code></li><li><code>prolog_ui/clock/clock.js:244</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

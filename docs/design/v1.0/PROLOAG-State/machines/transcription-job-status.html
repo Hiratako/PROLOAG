@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字起こしジョブの進行状態 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/peripheral.html">録音・メディア</a></nav><header class="intro"><h1>文字起こしジョブの進行状態</h1><p>保存されたジョブ状態と、ロック・履歴照会で補われる中断表示を区別する。</p><span class="count-line">10 状態 · 21 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>transcription_data/jobs/&lt;job_id&gt;/state.json の status。app_core/transcription.py の _state/history は中断・読取不能の表示を補う。</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-21">音声・動画の文字起こし</a><a href="../screens.html#screen-23">録音・文字起こしメモ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="starting">起動前後</option><option value="preparing">音声準備</option><option value="loading">モデル準備</option><option value="transcribing">文字起こし中</option><option value="cancelling">旧値の中止処理中</option><option value="done">完了</option><option value="cancelled">中止済み</option><option value="failed">処理失敗</option><option value="interrupted">中断を検知</option><option value="unavailable">履歴を読めない</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" width="1400" height="760" aria-label="文字起こしジョブの進行状態の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="starting" data-to="preparing" data-types="worker"
+      aria-label="01 ワーカーが入力準備を始める" class="graph-edge normal"><title>01 ワーカーが入力準備を始める</title>
+      <path class="hit" d="M 172.09749849832465 352.00000000000006 Q 207.04286903282681 294.77113841759143 238.93511483548528 242.54227683518283"/><path class="curve" d="M 172.09749849832465 352.00000000000006 Q 207.04286903282681 294.77113841759143 238.93511483548528 242.54227683518283" marker-end="url(#arrow-normal)"/>
+      <rect x="181.2795878498659" y="286.02113841759143" width="50" height="20" rx="6"/><text class="edge-num" x="206.2795878498659" y="300.02113841759143">01</text></a><a href="#t-02" data-graph-edge data-from="preparing" data-to="loading" data-types="worker"
+      aria-label="02 音声準備が完了" class="graph-edge normal"><title>02 音声準備が完了</title>
+      <path class="hit" d="M 331.5119039497574 181.54227683518283 Q 395.3357380656536 156.86794355479418 446.2263282736741 137.1936102744055"/><path class="curve" d="M 331.5119039497574 181.54227683518283 Q 395.3357380656536 156.86794355479418 446.2263282736741 137.1936102744055" marker-end="url(#arrow-normal)"/>
+      <rect x="367.10242708868464" y="148.11794355479418" width="50" height="20" rx="6"/><text class="edge-num" x="392.10242708868464" y="162.11794355479418">02</text></a><a href="#t-03" data-graph-edge data-from="loading" data-to="transcribing" data-types="worker"
+      aria-label="03 モデルを読み込み終えた" class="graph-edge normal"><title>03 モデルを読み込み終えた</title>
+      <path class="hit" d="M 622.0857380656536 124.61349609939958 Q 699.9999999999999 142.19361027440547 772.9142619343462 125.74166658696828"/><path class="curve" d="M 622.0857380656536 124.61349609939958 Q 699.9999999999999 142.19361027440547 772.9142619343462 125.74166658696828" marker-end="url(#arrow-normal)"/>
+      <rect x="673.7499999999999" y="123.68559580879469" width="50" height="20" rx="6"/><text class="edge-num" x="698.7499999999999" y="137.6855958087947">03</text></a><a href="#t-04" data-graph-edge data-from="transcribing" data-to="loading" data-types="worker"
+      aria-label="04 GPUで処理を続行できない" class="graph-edge normal"><title>04 GPUで処理を続行できない</title>
+      <path class="hit" d="M 777.9142619343462 83.77372444941136 Q 699.9999999999999 66.19361027440547 627.0857380656536 82.64555396184267"/><path class="curve" d="M 777.9142619343462 83.77372444941136 Q 699.9999999999999 66.19361027440547 627.0857380656536 82.64555396184267" marker-end="url(#arrow-normal)"/>
+      <rect x="676.2499999999999" y="64.70162474001624" width="50" height="20" rx="6"/><text class="edge-num" x="701.2499999999999" y="78.70162474001624">04</text></a><a href="#t-05" data-graph-edge data-from="transcribing" data-to="done" data-types="worker"
+      aria-label="05 完了まで実行できた" class="graph-edge normal"><title>05 完了まで実行できた</title>
+      <path class="hit" d="M 906.6454308218007 132.19361027440544 Q 1056.707130967173 242.0968051372027 1199.9418366683572 346.99999999999994"/><path class="curve" d="M 906.6454308218007 132.19361027440544 Q 1056.707130967173 242.0968051372027 1199.9418366683572 346.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="1030.000382356126" y="230.8468051372027" width="50" height="20" rx="6"/><text class="edge-num" x="1055.000382356126" y="244.8468051372027">05</text></a><a href="#t-06" data-graph-edge data-from="starting" data-to="failed" data-types="worker"
+      aria-label="06 認識準備で例外" class="graph-edge normal"><title>06 認識準備で例外</title>
+      <path class="hit" d="M 227.42616588410388 408.00000000000006 Q 511.70713096717327 517.9031948627972 783.054852142367 622.8063897255945"/><path class="curve" d="M 227.42616588410388 408.00000000000006 Q 511.70713096717327 517.9031948627972 783.054852142367 622.8063897255945" marker-end="url(#arrow-normal)"/>
+      <rect x="483.47381999020433" y="506.65319486279725" width="50" height="20" rx="6"/><text class="edge-num" x="508.47381999020433" y="520.6531948627972">06</text></a><a href="#t-07" data-graph-edge data-from="preparing" data-to="failed" data-types="worker"
+      aria-label="07 音声入力の準備で例外" class="graph-edge normal"><title>07 音声入力の準備で例外</title>
+      <path class="hit" d="M 297.3169069531082 237.54227683518283 Q 563.7500000000001 432.6743332803887 823.3560986027037 622.8063897255945"/><path class="curve" d="M 297.3169069531082 237.54227683518283 Q 563.7500000000001 432.6743332803887 823.3560986027037 622.8063897255945" marker-end="url(#arrow-normal)"/>
+      <rect x="537.043251388953" y="421.4243332803887" width="50" height="20" rx="6"/><text class="edge-num" x="562.043251388953" y="435.4243332803887">07</text></a><a href="#t-08" data-graph-edge data-from="loading" data-to="failed" data-types="worker"
+      aria-label="08 モデル準備の例外" class="graph-edge normal"><title>08 モデル準備の例外</title>
+      <path class="hit" d="M 548.6832365639782 132.1936102744055 Q 700 380 848.2636387041782 622.8063897255945"/><path class="curve" d="M 548.6832365639782 132.1936102744055 Q 700 380 848.2636387041782 622.8063897255945" marker-end="url(#arrow-normal)"/>
+      <rect x="674.2367188170391" y="368.75" width="50" height="20" rx="6"/><text class="edge-num" x="699.2367188170391" y="382.75">08</text></a><a href="#t-09" data-graph-edge data-from="transcribing" data-to="failed" data-types="worker"
+      aria-label="09 文字起こしの例外" class="graph-edge normal"><title>09 文字起こしの例外</title>
+      <path class="hit" d="M 868.4142619343462 132.19361027440544 Q 868.4142619343463 380 868.4142619343465 622.8063897255945"/><path class="curve" d="M 868.4142619343462 132.19361027440544 Q 868.4142619343463 380 868.4142619343465 622.8063897255945" marker-end="url(#arrow-normal)"/>
+      <rect x="843.4142619343463" y="368.75" width="50" height="20" rx="6"/><text class="edge-num" x="868.4142619343463" y="382.75">09</text></a><a href="#t-10" data-graph-edge data-from="transcribing" data-to="cancelled" data-types="worker"
+      aria-label="10 中止マーカーを検知" class="graph-edge normal"><title>10 中止マーカーを検知</title>
+      <path class="hit" d="M 885.5117604326708 132.19361027440544 Q 1004.6642619343463 327.32566671961126 1120.7636387041782 517.4577231648171"/><path class="curve" d="M 885.5117604326708 132.19361027440544 Q 1004.6642619343463 327.32566671961126 1120.7636387041782 517.4577231648171" marker-end="url(#arrow-normal)"/>
+      <rect x="978.9009807513854" y="316.07566671961126" width="50" height="20" rx="6"/><text class="edge-num" x="1003.9009807513854" y="330.07566671961126">10</text></a><a href="#t-11" data-graph-edge data-from="preparing" data-to="cancelled" data-types="worker"
+      aria-label="11 準備中の中止" class="graph-edge normal"><title>11 準備中の中止</title>
+      <path class="hit" d="M 331.5119039497575 237.54227683518283 Q 700.0000000000001 380 1055.554852142367 517.4577231648171"/><path class="curve" d="M 331.5119039497575 237.54227683518283 Q 700.0000000000001 380 1055.554852142367 517.4577231648171" marker-end="url(#arrow-normal)"/>
+      <rect x="671.7666890230312" y="368.75" width="50" height="20" rx="6"/><text class="edge-num" x="696.7666890230312" y="382.75">11</text></a><a href="#t-12" data-graph-edge data-from="loading" data-to="cancelled" data-types="worker"
+      aria-label="12 モデル準備中の中止" class="graph-edge normal"><title>12 モデル準備中の中止</title>
+      <path class="hit" d="M 569.8169069531081 132.1936102744055 Q 836.25 327.3256667196113 1095.8560986027037 517.4577231648171"/><path class="curve" d="M 569.8169069531081 132.1936102744055 Q 836.25 327.3256667196113 1095.8560986027037 517.4577231648171" marker-end="url(#arrow-normal)"/>
+      <rect x="809.543251388953" y="316.0756667196113" width="50" height="20" rx="6"/><text class="edge-num" x="834.543251388953" y="330.0756667196113">12</text></a><a href="#t-13" data-graph-edge data-from="cancelling" data-to="cancelled" data-types="worker"
+      aria-label="13 旧表示の処理が停止" class="graph-edge normal"><title>13 旧表示の処理が停止</title>
+      <path class="hit" d="M 1140.9142619343463 237.54227683518272 Q 1140.9142619343465 379.99999999999994 1140.9142619343465 517.4577231648171"/><path class="curve" d="M 1140.9142619343463 237.54227683518272 Q 1140.9142619343465 379.99999999999994 1140.9142619343465 517.4577231648171" marker-end="url(#arrow-normal)"/>
+      <rect x="1115.9142619343465" y="368.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="1140.9142619343465" y="382.74999999999994">13</text></a><a href="#t-14" data-graph-edge data-from="starting" data-to="interrupted" data-types="system"
+      aria-label="14 ワーカー不在を検知" class="graph-edge normal"><title>14 ワーカー不在を検知</title>
+      <path class="hit" d="M 182.54809210134434 408.00000000000006 Q 320.8399260125318 548.5604183138436 466.7384369856711 622.8063897255945"/><path class="curve" d="M 182.54809210134434 408.00000000000006 Q 320.8399260125318 548.5604183138436 466.7384369856711 622.8063897255945" marker-end="url(#arrow-normal)"/>
+      <rect x="297.74159527801976" y="521.9818065883204" width="50" height="20" rx="6"/><text class="edge-num" x="322.74159527801976" y="535.9818065883204">14</text></a><a href="#t-15" data-graph-edge data-from="transcribing" data-to="interrupted" data-types="system"
+      aria-label="15 途中終了を検知" class="graph-edge normal"><title>15 途中終了を検知</title>
+      <path class="hit" d="M 851.3167634360216 132.19361027440544 Q 700 380 551.7363612958221 622.8063897255945"/><path class="curve" d="M 851.3167634360216 132.19361027440544 Q 700 380 551.7363612958221 622.8063897255945" marker-end="url(#arrow-normal)"/>
+      <rect x="675.7632811829609" y="368.75" width="50" height="20" rx="6"/><text class="edge-num" x="700.7632811829609" y="382.75">15</text></a><a href="#t-16" data-graph-edge data-from="interrupted" data-to="starting" data-types="user"
+      aria-label="16 入力を再指定して処理を開始" class="graph-edge normal"><title>16 入力を再指定して処理を開始</title>
+      <path class="hit" d="M 504.03764596430943 627.8063897255945 Q 365.745812053122 487.245971411751 219.84730107998269 413.00000000000006"/><path class="curve" d="M 504.03764596430943 627.8063897255945 Q 365.745812053122 487.245971411751 219.84730107998269 413.00000000000006" marker-end="url(#arrow-normal)"/>
+      <rect x="338.84414278763404" y="493.8245831372741" width="50" height="20" rx="6"/><text class="edge-num" x="363.84414278763404" y="507.8245831372741">16</text></a><a href="#t-17" data-graph-edge data-from="unavailable" data-to="unavailable" data-types="blocked"
+      aria-label="17 新しい認識を開始" class="graph-edge blocked"><title>17 新しい認識を開始</title>
+      <path class="hit" d="M 227.08573806565374 578.4577231648173 C 200.08573806565374 642.4577231648173 318.08573806565374 642.4577231648173 291.08573806565374 578.4577231648173"/><path class="curve" d="M 227.08573806565374 578.4577231648173 C 200.08573806565374 642.4577231648173 318.08573806565374 642.4577231648173 291.08573806565374 578.4577231648173" marker-end="url(#arrow-blocked)"/>
+      <rect x="234.08573806565374" y="617.4577231648173" width="50" height="20" rx="6"/><text class="edge-num" x="259.08573806565374" y="631.4577231648173">17</text></a><a href="#t-18" data-graph-edge data-from="preparing" data-to="interrupted" data-types="system"
+      aria-label="18 ワーカーが終了したことを検知" class="graph-edge normal"><title>18 ワーカーが終了したことを検知</title>
+      <path class="hit" d="M 276.1832365639783 237.54227683518283 Q 395.3357380656537 432.6743332803887 511.4351148354854 622.8063897255945"/><path class="curve" d="M 276.1832365639783 237.54227683518283 Q 395.3357380656537 432.6743332803887 511.4351148354854 622.8063897255945" marker-end="url(#arrow-normal)"/>
+      <rect x="369.5724568826928" y="421.4243332803887" width="50" height="20" rx="6"/><text class="edge-num" x="394.5724568826928" y="435.4243332803887">18</text></a><a href="#t-19" data-graph-edge data-from="loading" data-to="interrupted" data-types="system"
+      aria-label="19 ワーカーが終了したことを検知" class="graph-edge normal"><title>19 ワーカーが終了したことを検知</title>
+      <path class="hit" d="M 531.5857380656536 132.1936102744055 Q 531.5857380656537 380 531.5857380656538 622.8063897255945"/><path class="curve" d="M 531.5857380656536 132.1936102744055 Q 531.5857380656537 380 531.5857380656538 622.8063897255945" marker-end="url(#arrow-normal)"/>
+      <rect x="506.5857380656537" y="368.75" width="50" height="20" rx="6"/><text class="edge-num" x="531.5857380656537" y="382.75">19</text></a><a href="#t-20" data-graph-edge data-from="cancelling" data-to="interrupted" data-types="system"
+      aria-label="20 ワーカーが終了したことを検知" class="graph-edge normal"><title>20 ワーカーが終了したことを検知</title>
+      <path class="hit" d="M 1102.6830930468918 237.54227683518272 Q 836.25 432.6743332803886 576.6439013972965 622.8063897255945"/><path class="curve" d="M 1102.6830930468918 237.54227683518272 Q 836.25 432.6743332803886 576.6439013972965 622.8063897255945" marker-end="url(#arrow-normal)"/>
+      <rect x="812.956748611047" y="421.4243332803886" width="50" height="20" rx="6"/><text class="edge-num" x="837.956748611047" y="435.4243332803886">20</text></a><a href="#t-21" data-graph-edge data-from="starting" data-to="cancelled" data-types="worker"
+      aria-label="21 起動時に中止マーカーを発見" class="graph-edge normal"><title>21 起動時に中止マーカーを発見</title>
+      <path class="hit" d="M 245.5 395.6468209681333 Q 647.9571309671733 465.2288615824086 1045.4142619343465 533.9464369498257"/><path class="curve" d="M 245.5 395.6468209681333 Q 647.9571309671733 465.2288615824086 1045.4142619343465 533.9464369498257" marker-end="url(#arrow-normal)"/>
+      <rect x="621.7071309671733" y="455.01274527069404" width="50" height="20" rx="6"/><text class="edge-num" x="646.7071309671733" y="469.01274527069404">21</text></a></g><g class="graph-nodes"><a href="#s-starting" data-graph-node data-state="starting" class="graph-node g-stored" aria-label="起動前後 保存値">
+      <rect class="node-box" x="64.5" y="352.00000000000006" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="378.00000000000006"><tspan x="155" dy="0">起動前後</tspan></text>
+      <text class="node-kind" x="155" y="399.00000000000006">保存値</text></a><a href="#s-preparing" data-graph-node data-state="preparing" class="graph-node g-stored" aria-label="音声準備 保存値">
+      <rect class="node-box" x="168.58573806565363" y="181.54227683518283" width="181" height="56" rx="11"/>
+      <text class="node-title" x="259.08573806565363" y="207.54227683518283"><tspan x="259.08573806565363" dy="0">音声準備</tspan></text>
+      <text class="node-kind" x="259.08573806565363" y="228.54227683518283">保存値</text></a><a href="#s-loading" data-graph-node data-state="loading" class="graph-node g-stored" aria-label="モデル準備 保存値">
+      <rect class="node-box" x="441.0857380656536" y="76.1936102744055" width="181" height="56" rx="11"/>
+      <text class="node-title" x="531.5857380656536" y="102.1936102744055"><tspan x="531.5857380656536" dy="0">モデル準備</tspan></text>
+      <text class="node-kind" x="531.5857380656536" y="123.1936102744055">保存値</text></a><a href="#s-transcribing" data-graph-node data-state="transcribing" class="graph-node g-stored" aria-label="文字起こし中 保存値">
+      <rect class="node-box" x="777.9142619343462" y="76.19361027440544" width="181" height="56" rx="11"/>
+      <text class="node-title" x="868.4142619343462" y="102.19361027440544"><tspan x="868.4142619343462" dy="0">文字起こし中</tspan></text>
+      <text class="node-kind" x="868.4142619343462" y="123.19361027440544">保存値</text></a><a href="#s-cancelling" data-graph-node data-state="cancelling" class="graph-node g-legacy" aria-label="旧値の中止処理中 読込互換">
+      <rect class="node-box" x="1050.4142619343463" y="181.54227683518272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="1140.9142619343463" y="207.54227683518272"><tspan x="1140.9142619343463" dy="0">旧値の中止処理中</tspan></text>
+      <text class="node-kind" x="1140.9142619343463" y="228.54227683518272">読込互換</text></a><a href="#s-done" data-graph-node data-state="done" class="graph-node g-stored" aria-label="完了 保存値">
+      <rect class="node-box" x="1154.5" y="351.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="1245" y="377.99999999999994"><tspan x="1245" dy="0">完了</tspan></text>
+      <text class="node-kind" x="1245" y="398.99999999999994">保存値</text></a><a href="#s-cancelled" data-graph-node data-state="cancelled" class="graph-node g-stored" aria-label="中止済み 保存値">
+      <rect class="node-box" x="1050.4142619343465" y="522.4577231648171" width="181" height="56" rx="11"/>
+      <text class="node-title" x="1140.9142619343465" y="548.4577231648171"><tspan x="1140.9142619343465" dy="0">中止済み</tspan></text>
+      <text class="node-kind" x="1140.9142619343465" y="569.4577231648171">保存値</text></a><a href="#s-failed" data-graph-node data-state="failed" class="graph-node g-stored" aria-label="処理失敗 保存値">
+      <rect class="node-box" x="777.9142619343465" y="627.8063897255945" width="181" height="56" rx="11"/>
+      <text class="node-title" x="868.4142619343465" y="653.8063897255945"><tspan x="868.4142619343465" dy="0">処理失敗</tspan></text>
+      <text class="node-kind" x="868.4142619343465" y="674.8063897255945">保存値</text></a><a href="#s-interrupted" data-graph-node data-state="interrupted" class="graph-node g-derived" aria-label="中断を検知 派生判定">
+      <rect class="node-box" x="441.0857380656538" y="627.8063897255945" width="181" height="56" rx="11"/>
+      <text class="node-title" x="531.5857380656538" y="653.8063897255945"><tspan x="531.5857380656538" dy="0">中断を検知</tspan></text>
+      <text class="node-kind" x="531.5857380656538" y="674.8063897255945">派生判定</text></a><a href="#s-unavailable" data-graph-node data-state="unavailable" class="graph-node g-derived" aria-label="履歴を読めない 派生判定">
+      <rect class="node-box" x="168.58573806565374" y="522.4577231648173" width="181" height="56" rx="11"/>
+      <text class="node-title" x="259.08573806565374" y="548.4577231648173"><tspan x="259.08573806565374" dy="0">履歴を読めない</tspan></text>
+      <text class="node-kind" x="259.08573806565374" y="569.4577231648173">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="starting" data-to="preparing" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> ワーカーが入力準備を始める<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-starting">起動前後</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-preparing">音声準備</a></td>
+      <td>ファイルの起動と開始要求が有効</td><td>準備中の状態を保存する。</td><td class="refs"><code>app_core/transcription_worker.py:315</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-02" data-transition data-from="preparing" data-to="loading" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 音声準備が完了<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-preparing">音声準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-loading">モデル準備</a></td>
+      <td>入力と要求を照合でき、モデルが必要</td><td>モデルを準備する状態へ移る。</td><td class="refs"><code>app_core/transcription_worker.py:405</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-03" data-transition data-from="loading" data-to="transcribing" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> モデルを読み込み終えた<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-loading">モデル準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-transcribing">文字起こし中</a></td>
+      <td>モデル設定と実行環境が使える</td><td>認識処理を開始・再開する。</td><td class="refs"><code>app_core/transcription_worker.py:463</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-04" data-transition data-from="transcribing" data-to="loading" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> GPUで処理を続行できない<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-transcribing">文字起こし中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-loading">モデル準備</a></td>
+      <td>対象のGPUエラーでCPUへ切り替えられる</td><td>同じモデルでCPU準備に戻り、完了区間と確定位置を保持する。</td><td class="refs"><code>app_core/transcription_worker.py:552</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-05" data-transition data-from="transcribing" data-to="done" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 完了まで実行できた<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-transcribing">文字起こし中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-done">完了</a></td>
+      <td>中止マーカーを検査し、必要な区間が確定した</td><td>進捗1.0と認識区間数を記録する。</td><td class="refs"><code>app_core/transcription_worker.py:585</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-06" data-transition data-from="starting" data-to="failed" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 認識準備で例外<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-starting">起動前後</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">処理失敗</a></td>
+      <td>ワーカーの初期処理に失敗</td><td>エラーの内容を保存する。</td><td class="refs"><code>app_core/transcription_worker.py:596</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-07" data-transition data-from="preparing" data-to="failed" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 音声入力の準備で例外<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-preparing">音声準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">処理失敗</a></td>
+      <td>素材移行・準備等が成立しない</td><td>失敗状態を保存する。</td><td class="refs"><code>app_core/transcription_worker.py:596</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-08" data-transition data-from="loading" data-to="failed" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> モデル準備の例外<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-loading">モデル準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">処理失敗</a></td>
+      <td>認識を開始できない</td><td>失敗状態を保存する。</td><td class="refs"><code>app_core/transcription_worker.py:596</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-09" data-transition data-from="transcribing" data-to="failed" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 文字起こしの例外<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-transcribing">文字起こし中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-failed">処理失敗</a></td>
+      <td>認識を完了できない</td><td>エラーと既に書き出した有効区間を保持する。</td><td class="refs"><code>app_core/transcription_worker.py:596</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-10" data-transition data-from="transcribing" data-to="cancelled" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> 中止マーカーを検知<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-transcribing">文字起こし中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">中止済み</a></td>
+      <td>現行ジョブのcancel要求をワーカーが検知</td><td>途中までの確定区間を保持して終了する。</td><td class="refs"><code>app_core/transcription_worker.py:295</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-11" data-transition data-from="preparing" data-to="cancelled" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 準備中の中止<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-preparing">音声準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">中止済み</a></td>
+      <td>cancelマーカーを検知</td><td>準備作業を終了させる。</td><td class="refs"><code>app_core/transcription_worker.py:295</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-12" data-transition data-from="loading" data-to="cancelled" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-12">12</a> モデル準備中の中止<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-loading">モデル準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">中止済み</a></td>
+      <td>cancelマーカーを検知</td><td>ワーカーを中止する。</td><td class="refs"><code>app_core/transcription_worker.py:295</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-13" data-transition data-from="cancelling" data-to="cancelled" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-13">13</a> 旧表示の処理が停止<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-cancelling">旧値の中止処理中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">中止済み</a></td>
+      <td>取消要求をワーカーが発見</td><td>中止済みの状態を保存する。</td><td class="refs"><code>app_core/transcription_worker.py:595</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr><tr id="t-14" data-transition data-from="starting" data-to="interrupted" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-14">14</a> ワーカー不在を検知<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-starting">起動前後</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-interrupted">中断を検知</a></td>
+      <td>起動から猶予時間を過ぎ、ロックが解放されている</td><td>読取結果のみ中断にし、元の状態ファイルと確定済み部分を保持する。</td><td class="refs"><code>app_core/transcription.py:465</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a><a href="../../PROLOAG-DFD/flows/memo-transcription.html">録音メモの認識開始・再試行</a></div></td></tr><tr id="t-15" data-transition data-from="transcribing" data-to="interrupted" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-15">15</a> 途中終了を検知<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-transcribing">文字起こし中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-interrupted">中断を検知</a></td>
+      <td>処理中の状態のままワーカーロックがない</td><td>ジョブを中断表示にして、途中結果を読めるようにする。</td><td class="refs"><code>app_core/transcription.py:470</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a><a href="../../PROLOAG-DFD/flows/memo-transcription.html">録音メモの認識開始・再試行</a></div></td></tr><tr id="t-16" data-transition data-from="interrupted" data-to="starting" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-16">16</a> 入力を再指定して処理を開始<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-interrupted">中断を検知</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-starting">起動前後</a></td>
+      <td>元ファイルを確認した上で新しい開始操作を行う</td><td>既存の履歴を保持し、次のジョブを作る。</td><td class="refs"><code>app_core/transcription.py:509</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a><a href="../../PROLOAG-DFD/flows/memo-transcription.html">録音メモの認識開始・再試行</a></div></td></tr><tr id="t-17" data-transition data-from="unavailable" data-to="unavailable" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-17">17</a> 新しい認識を開始<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-unavailable">履歴を読めない</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-unavailable">履歴を読めない</a></td>
+      <td>既存履歴の処理状況を確定できない</td><td>開始しない。履歴を再読込するよう案内する。</td><td class="refs"><code>app_core/transcription.py:494</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a><a href="../../PROLOAG-DFD/flows/memo-transcription.html">録音メモの認識開始・再試行</a></div></td></tr><tr id="t-18" data-transition data-from="preparing" data-to="interrupted" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-18">18</a> ワーカーが終了したことを検知<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-preparing">音声準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-interrupted">中断を検知</a></td>
+      <td>状態がACTIVEで、ロックを取得でき起動猶予も過ぎた</td><td>画面の中断表示へ反映し、状態ファイルと確定済み結果を保持する。</td><td class="refs"><code>app_core/transcription.py:465</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a><a href="../../PROLOAG-DFD/flows/memo-transcription.html">録音メモの認識開始・再試行</a></div></td></tr><tr id="t-19" data-transition data-from="loading" data-to="interrupted" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-19">19</a> ワーカーが終了したことを検知<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-loading">モデル準備</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-interrupted">中断を検知</a></td>
+      <td>状態がACTIVEで、ロックを取得でき起動猶予も過ぎた</td><td>画面の中断表示へ反映し、状態ファイルと確定済み結果を保持する。</td><td class="refs"><code>app_core/transcription.py:465</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a><a href="../../PROLOAG-DFD/flows/memo-transcription.html">録音メモの認識開始・再試行</a></div></td></tr><tr id="t-20" data-transition data-from="cancelling" data-to="interrupted" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-20">20</a> ワーカーが終了したことを検知<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-cancelling">旧値の中止処理中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-interrupted">中断を検知</a></td>
+      <td>状態がACTIVEで、ロックを取得でき起動猶予も過ぎた</td><td>画面の中断表示へ反映し、状態ファイルと確定済み結果を保持する。</td><td class="refs"><code>app_core/transcription.py:465</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a><a href="../../PROLOAG-DFD/flows/memo-transcription.html">録音メモの認識開始・再試行</a></div></td></tr><tr id="t-21" data-transition data-from="starting" data-to="cancelled" data-trigger="worker">
+      <th scope="row"><a class="edge-id" href="#t-21">21</a> 起動時に中止マーカーを発見<br><span class="trigger worker">ワーカー</span></th>
+      <td><a href="#s-starting">起動前後</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-cancelled">中止済み</a></td>
+      <td>有効な中止要求がある</td><td>中止済みを記録し終了する。</td><td class="refs"><code>app_core/transcription_worker.py:309</code><div class="chips"><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-starting" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>starting</code></span></div><h3>起動前後</h3><p>status = starting。ジョブの要求と状態を保存してワーカーを起動する。</p></article><article id="s-preparing" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>preparing</code></span></div><h3>音声準備</h3><p>status = preparing。FFmpeg等で読み取りや聞き直し用の音声を準備する。</p></article><article id="s-loading" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>loading</code></span></div><h3>モデル準備</h3><p>status = loading。音声認識モデルを用意する。</p></article><article id="s-transcribing" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>transcribing</code></span></div><h3>文字起こし中</h3><p>status = transcribing。確定区間をsegments.jsonlへ追加する。</p></article><article id="s-cancelling" class="state-note">
+    <div><span class="state-kind legacy">読込互換</span> <span><code>cancelling</code></span></div><h3>旧値の中止処理中</h3><p>cancellingはACTIVEの受理値。現行中止ボタンはcancelマーカーを書き、ワーカーがcancelledを確定する。</p></article><article id="s-done" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>done</code></span></div><h3>完了</h3><p>status = done。進捗1.0と認識区間数を保存。</p></article><article id="s-cancelled" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>cancelled</code></span></div><h3>中止済み</h3><p>status = cancelled。既に書き出した区間を利用できる。</p></article><article id="s-failed" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>failed</code></span></div><h3>処理失敗</h3><p>status = failed。エラー情報と、書き出し済みの結果が残る。</p></article><article id="s-interrupted" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>interrupted</code></span></div><h3>中断を検知</h3><p>起動から猶予時間を過ぎ、ワーカーロックがない作業の読取結果。履歴照会はstate.jsonを変更しない。</p></article><article id="s-unavailable" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>unavailable</code></span></div><h3>履歴を読めない</h3><p>履歴の読み込みに失敗して補う状態。新しい文字起こしの開始を止める。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-transcription-job">文字起こしジョブ</a> <span class="loc"><code>transcription_data/jobs/&lt;job_id&gt;/{request,state}.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-transcription-job-6">status</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-transcription-segment">文字起こしの原文区間</a> <span class="loc"><code>transcription_data/jobs/&lt;job_id&gt;/segments.jsonl</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-transcription-checkpoint">文字起こしの再開情報</a> <span class="loc"><code>transcription_data/jobs/&lt;job_id&gt;/checkpoint.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-transcription-checkpoint-0">job_id</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-audio-memo">録音メモ</a> <span class="loc"><code>transcription_data/memos/&lt;memo_id&gt;/memo.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-audio-memo-10">job_id</a></div></li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/transcription-run.html">音声・動画を文字起こし</a></li><li><a href="../../PROLOAG-DFD/flows/memo-transcription.html">録音メモの認識開始・再試行</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/recognition-cancel-request.html">文字起こし・OCRの中止要求</a><a href="../machines/transcription-checkpoint-status.html">文字起こしの確定区間とチェックポイント</a><a href="../machines/memo-status.html">録音メモの認識ジョブと再試行</a><a href="../machines/memo-original-and-text.html">録音メモの認識原文を採用する条件</a><a href="../machines/memo-text-origin.html">録音メモ本文の由来と編集済みフラグ</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/transcription.py:35</code></li><li><code>app_core/transcription.py:465</code></li><li><code>app_core/transcription.py:485</code></li><li><code>app_core/transcription.py:625</code></li><li><code>app_core/transcription_worker.py:295</code></li><li><code>app_core/transcription_worker.py:315</code></li><li><code>app_core/transcription_worker.py:405</code></li><li><code>app_core/transcription_worker.py:463</code></li><li><code>app_core/transcription_worker.py:562</code></li><li><code>app_core/transcription_worker.py:585</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

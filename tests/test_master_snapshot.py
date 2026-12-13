@@ -63,6 +63,35 @@ class MasterSnapshotTests(unittest.TestCase):
             reader.assert_called_once()
         self.assertEqual(master, before)
 
+    def test_materials_group_by_parent_then_sort_names_without_changing_records(self) -> None:
+        master = master_fixture()
+        master["projects"].append({"project_id": "p2", "name": "別プロジェクト"})
+        master["subjects"].extend([
+            {"subject_id": "b", "project_id": "p", "name": "ｂ"},
+            {"subject_id": "a", "project_id": "p", "name": "A"},
+        ])
+        master["materials"] = [
+            {"material_id": "lost", "project_id": "p", "subject_id": "deleted", "name": "教材1"},
+            {"material_id": "a10", "project_id": "p", "subject_id": "a", "name": "教材10"},
+            {"material_id": "b1", "project_id": "p", "subject_id": "b", "name": "教材1"},
+            {"material_id": "a2", "project_id": "p", "subject_id": "a", "name": "教材２"},
+            {"material_id": "a1", "project_id": "p", "subject_id": "a", "name": "教材1", "is_active": False},
+            {"material_id": "p2a1", "project_id": "p2", "subject_id": "a", "name": "教材1"},
+        ]
+        original = deepcopy(master)
+        snapshot = MasterSnapshot(master)
+        self.assertEqual([x["subject_id"] for x in snapshot.active("subjects", project_id="p")], ["a", "b", "s"])
+        self.assertEqual(
+            [x["material_id"] for x in snapshot.display_items("materials")],
+            ["a1", "a2", "a10", "b1", "lost", "p2a1"],
+        )
+        self.assertEqual(
+            [x["material_id"] for x in snapshot.active("materials", project_id="p", subject_id="a")],
+            ["a2", "a10"],
+        )
+        self.assertEqual(snapshot.data, original)
+        self.assertEqual(master, original)
+
     def test_new_snapshot_reads_changes_without_mutating_old_snapshot(self) -> None:
         first = master_fixture()
         second = deepcopy(first)

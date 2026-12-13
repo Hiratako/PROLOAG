@@ -101,9 +101,8 @@ def save_classified_item(collection: str, id_key: str, item: dict[str, Any], cur
 
 
 def render_table(collection: str) -> None:
-    data = MASTER_SNAPSHOT.data
     rows = []
-    for item in data.get(collection, []):
+    for item in MASTER_SNAPSHOT.display_items(collection):
         row = dict(item)
         if row.get("project_id"):
             row["project_name"] = MASTER_SNAPSHOT.name("project_id", row.get("project_id"))
@@ -114,15 +113,16 @@ def render_table(collection: str) -> None:
         rows.append(row)
     if rows:
         master_table = pd.DataFrame(rows)
-        for date_column in ("updated_at", "created_at"):
-            source = master_table[date_column] if date_column in master_table else pd.Series(pd.NaT, index=master_table.index)
-            master_table[f"_sort_{date_column}"] = pd.to_datetime(source, errors="coerce")
-        master_table = master_table.sort_values(
-            "_sort_created_at", ascending=False, kind="stable", na_position="last"
-        ).sort_values(
-            "_sort_updated_at", ascending=False, kind="stable", na_position="last"
-        )
-        master_table = master_table.drop(columns=["_sort_updated_at", "_sort_created_at"])
+        if collection not in ("subjects", "materials"):
+            for date_column in ("updated_at", "created_at"):
+                source = master_table[date_column] if date_column in master_table else pd.Series(pd.NaT, index=master_table.index)
+                master_table[f"_sort_{date_column}"] = pd.to_datetime(source, errors="coerce")
+            master_table = master_table.sort_values(
+                "_sort_created_at", ascending=False, kind="stable", na_position="last"
+            ).sort_values(
+                "_sort_updated_at", ascending=False, kind="stable", na_position="last"
+            )
+            master_table = master_table.drop(columns=["_sort_updated_at", "_sort_created_at"])
         st.dataframe(master_table, width="stretch", hide_index=True)
     else:
         st.info("登録データはまだありません。")
@@ -150,8 +150,7 @@ def render_project_tab() -> None:
 
 
 def render_subject_tab() -> None:
-    data = MASTER_SNAPSHOT.data
-    subjects = data.get("subjects", [])
+    subjects = MASTER_SNAPSHOT.display_items("subjects")
     options = option_map(subjects, "subject_id")
     selected = st.selectbox("編集対象", list(options.keys()), key="subject_select")
     current = next((item for item in subjects if item.get("subject_id") == options[selected]), {})
@@ -168,8 +167,7 @@ def render_subject_tab() -> None:
 
 
 def render_material_tab() -> None:
-    data = MASTER_SNAPSHOT.data
-    materials = data.get("materials", [])
+    materials = MASTER_SNAPSHOT.display_items("materials")
     options = option_map(materials, "material_id")
     selected = st.selectbox("編集対象", list(options.keys()), key="material_select")
     current = next((item for item in materials if item.get("material_id") == options[selected]), {})

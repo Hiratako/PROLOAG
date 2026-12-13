@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学習条件比較の証拠表示とキャッシュ | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>学習条件比較の証拠表示とキャッシュ</h1><p>比較の演算と表示の最低日数は独立し、対象やデータが変わるとキャッシュを破棄する。</p><span class="count-line">7 状態 · 11 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>pages/17 Evidence 表の eligible と classify_evidence_level、session_state 所有キャッシュ</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-17">学習パフォーマンス・条件分析</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="query">指定条件の分析</option><option value="derive">分析結果の取得・計算</option><option value="none">結論表示なし</option><option value="explore">探索的</option><option value="provisional">暫定的</option><option value="comparable">比較可能</option><option value="table">表示と出力を構成</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="学習条件比較の証拠表示とキャッシュの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="query" data-to="derive" data-types="system"
+      aria-label="01 分析を確定" class="graph-edge normal"><title>01 分析を確定</title>
+      <path class="hit" d="M 181.00502941560654 272 Q 231.2433151236064 217.9076943408569 276.8378455788194 168.81538868171376"/><path class="curve" d="M 181.00502941560654 272 Q 231.2433151236064 217.9076943408569 276.8378455788194 168.81538868171376" marker-end="url(#arrow-normal)"/>
+      <rect x="205.0823763104097" y="209.1576943408569" width="50" height="20" rx="6"/><text class="edge-num" x="230.0823763104097" y="223.1576943408569">01</text></a><a href="#t-02" data-graph-edge data-from="derive" data-to="none" data-types="system"
+      aria-label="02 有効件数で分類" class="graph-edge normal"><title>02 有効件数で分類</title>
+      <path class="hit" d="M 397.9866302472128 125.1048523094056 Q 478.80380424976005 115.5402635617654 554.6209782523073 106.5674171551367"/><path class="curve" d="M 397.9866302472128 125.1048523094056 Q 478.80380424976005 115.5402635617654 554.6209782523073 106.5674171551367" marker-end="url(#arrow-normal)"/>
+      <rect x="452.55380424976005" y="105.68819914701828" width="50" height="20" rx="6"/><text class="edge-num" x="477.55380424976005" y="119.68819914701828">02</text></a><a href="#t-03" data-graph-edge data-from="derive" data-to="explore" data-types="system"
+      aria-label="03 有効件数で分類" class="graph-edge normal"><title>03 有効件数で分類</title>
+      <path class="hit" d="M 397.9866302472128 146.52592505402188 Q 616.1895108738463 172.34990173351326 829.3923915004798 197.58213607199312"/><path class="curve" d="M 397.9866302472128 146.52592505402188 Q 616.1895108738463 172.34990173351326 829.3923915004798 197.58213607199312" marker-end="url(#arrow-normal)"/>
+      <rect x="589.9395108738463" y="162.2019661482604" width="50" height="20" rx="6"/><text class="edge-num" x="614.9395108738463" y="176.2019661482604">03</text></a><a href="#t-04" data-graph-edge data-from="derive" data-to="provisional" data-types="system"
+      aria-label="04 有効件数で分類" class="graph-edge normal"><title>04 有効件数で分類</title>
+      <path class="hit" d="M 375.20048848099884 163.81538868171376 Q 616.1895108738463 263.46548694820046 845.0867728678033 358.11558521468714"/><path class="curve" d="M 375.20048848099884 163.81538868171376 Q 616.1895108738463 263.46548694820046 845.0867728678033 358.11558521468714" marker-end="url(#arrow-normal)"/>
+      <rect x="588.1665707741237" y="252.21548694820046" width="50" height="20" rx="6"/><text class="edge-num" x="613.1665707741237" y="266.21548694820046">04</text></a><a href="#t-05" data-graph-edge data-from="derive" data-to="comparable" data-types="system"
+      aria-label="05 有効件数で分類" class="graph-edge normal"><title>05 有効件数で分類</title>
+      <path class="hit" d="M 333.49165966281936 163.81538868171376 Q 478.8038042497601 320.27512511994837 619.472193583914 471.73486155818296"/><path class="curve" d="M 333.49165966281936 163.81538868171376 Q 478.8038042497601 320.27512511994837 619.472193583914 471.73486155818296" marker-end="url(#arrow-normal)"/>
+      <rect x="452.6428654365634" y="309.02512511994837" width="50" height="20" rx="6"/><text class="edge-num" x="477.6428654365634" y="323.02512511994837">05</text></a><a href="#t-06" data-graph-edge data-from="none" data-to="table" data-types="system"
+      aria-label="06 適格性を判定して表示" class="graph-edge normal"><title>06 適格性を判定して表示</title>
+      <path class="hit" d="M 624.1159488367008 123.26513844181704 Q 478.80380424976016 279.7248748800517 338.1354149156065 431.18461131828633"/><path class="curve" d="M 624.1159488367008 123.26513844181704 Q 478.80380424976016 279.7248748800517 338.1354149156065 431.18461131828633" marker-end="url(#arrow-normal)"/>
+      <rect x="454.9647430629569" y="268.4748748800517" width="50" height="20" rx="6"/><text class="edge-num" x="479.9647430629569" y="282.4748748800517">06</text></a><a href="#t-07" data-graph-edge data-from="explore" data-to="table" data-types="system"
+      aria-label="07 適格性を判定して表示" class="graph-edge normal"><title>07 適格性を判定して表示</title>
+      <path class="hit" d="M 857.1785332666939 236.88441478531274 Q 616.1895108738464 336.53451305179954 387.29224887988937 431.18461131828633"/><path class="curve" d="M 857.1785332666939 236.88441478531274 Q 616.1895108738464 336.53451305179954 387.29224887988937 431.18461131828633" marker-end="url(#arrow-normal)"/>
+      <rect x="594.212450973569" y="325.28451305179954" width="50" height="20" rx="6"/><text class="edge-num" x="619.212450973569" y="339.28451305179954">07</text></a><a href="#t-08" data-graph-edge data-from="provisional" data-to="table" data-types="system"
+      aria-label="08 適格性を判定して表示" class="graph-edge normal"><title>08 適格性を判定して表示</title>
+      <path class="hit" d="M 834.3923915004798 401.8261215869953 Q 616.1895108738464 427.65009826648674 402.98663024721304 452.8823326049667"/><path class="curve" d="M 834.3923915004798 401.8261215869953 Q 616.1895108738464 427.65009826648674 402.98663024721304 452.8823326049667" marker-end="url(#arrow-normal)"/>
+      <rect x="592.4395108738464" y="417.50216268123387" width="50" height="20" rx="6"/><text class="edge-num" x="617.4395108738464" y="431.50216268123387">08</text></a><a href="#t-09" data-graph-edge data-from="comparable" data-to="table" data-types="system"
+      aria-label="09 適格性を判定して表示" class="graph-edge normal"><title>09 適格性を判定して表示</title>
+      <path class="hit" d="M 559.6209782523074 494.02432518587483 Q 478.8038042497602 484.45973643823464 402.98663024721304 475.486890031606"/><path class="curve" d="M 559.6209782523074 494.02432518587483 Q 478.8038042497602 484.45973643823464 402.98663024721304 475.486890031606" marker-end="url(#arrow-normal)"/>
+      <rect x="455.0538042497602" y="474.60767202348757" width="50" height="20" rx="6"/><text class="edge-num" x="480.0538042497602" y="488.60767202348757">09</text></a><a href="#t-10" data-graph-edge data-from="table" data-to="table" data-types="user"
+      aria-label="10 CSVを取得" class="graph-edge normal"><title>10 CSVを取得</title>
+      <path class="hit" d="M 275.48663024721304 492.18461131828633 C 248.48663024721304 556.1846113182863 366.48663024721304 556.1846113182863 339.48663024721304 492.18461131828633"/><path class="curve" d="M 275.48663024721304 492.18461131828633 C 248.48663024721304 556.1846113182863 366.48663024721304 556.1846113182863 339.48663024721304 492.18461131828633" marker-end="url(#arrow-normal)"/>
+      <rect x="282.48663024721304" y="531.1846113182863" width="50" height="20" rx="6"/><text class="edge-num" x="307.48663024721304" y="545.1846113182863">10</text></a><a href="#t-11" data-graph-edge data-from="table" data-to="query" data-types="user"
+      aria-label="11 範囲・指標・最低日数を変更" class="graph-edge normal"><title>11 範囲・指標・最低日数を変更</title>
+      <path class="hit" d="M 281.4816008316065 436.18461131828633 Q 231.24331512360652 382.09230565914316 185.64878466839343 333"/><path class="curve" d="M 281.4816008316065 436.18461131828633 Q 231.24331512360652 382.09230565914316 185.64878466839343 333" marker-end="url(#arrow-normal)"/>
+      <rect x="207.40425393680323" y="373.34230565914316" width="50" height="20" rx="6"/><text class="edge-num" x="232.40425393680323" y="387.34230565914316">11</text></a></g><g class="graph-nodes"><a href="#s-query" data-graph-node data-state="query" class="graph-node g-session" aria-label="指定条件の分析 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">指定条件の分析</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-derive" data-graph-node data-state="derive" class="graph-node g-process" aria-label="分析結果の取得・計算 実行中">
+      <rect class="node-box" x="216.98663024721282" y="107.81538868171376" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.4866302472128" y="133.81538868171376"><tspan x="307.4866302472128" dy="0">分析結果の取得・計算</tspan></text>
+      <text class="node-kind" x="307.4866302472128" y="154.81538868171376">実行中</text></a><a href="#s-none" data-graph-node data-state="none" class="graph-node g-derived" aria-label="結論表示なし 派生判定">
+      <rect class="node-box" x="559.6209782523073" y="67.26513844181704" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523073" y="93.26513844181704"><tspan x="650.1209782523073" dy="0">結論表示なし</tspan></text>
+      <text class="node-kind" x="650.1209782523073" y="114.26513844181704">派生判定</text></a><a href="#s-explore" data-graph-node data-state="explore" class="graph-node g-derived" aria-label="探索的 派生判定">
+      <rect class="node-box" x="834.3923915004798" y="180.88441478531274" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="206.88441478531274"><tspan x="924.8923915004798" dy="0">探索的</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="227.88441478531274">派生判定</text></a><a href="#s-provisional" data-graph-node data-state="provisional" class="graph-node g-derived" aria-label="暫定的 派生判定">
+      <rect class="node-box" x="834.3923915004798" y="363.11558521468714" width="181" height="56" rx="11"/>
+      <text class="node-title" x="924.8923915004798" y="389.11558521468714"><tspan x="924.8923915004798" dy="0">暫定的</tspan></text>
+      <text class="node-kind" x="924.8923915004798" y="410.11558521468714">派生判定</text></a><a href="#s-comparable" data-graph-node data-state="comparable" class="graph-node g-derived" aria-label="比較可能 派生判定">
+      <rect class="node-box" x="559.6209782523074" y="476.73486155818296" width="181" height="56" rx="11"/>
+      <text class="node-title" x="650.1209782523074" y="502.73486155818296"><tspan x="650.1209782523074" dy="0">比較可能</tspan></text>
+      <text class="node-kind" x="650.1209782523074" y="523.734861558183">派生判定</text></a><a href="#s-table" data-graph-node data-state="table" class="graph-node g-derived" aria-label="表示と出力を構成 派生判定">
+      <rect class="node-box" x="216.98663024721304" y="436.18461131828633" width="181" height="56" rx="11"/>
+      <text class="node-title" x="307.48663024721304" y="462.18461131828633"><tspan x="307.48663024721304" dy="0">表示と出力を構成</tspan></text>
+      <text class="node-kind" x="307.48663024721304" y="483.18461131828633">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="query" data-to="derive" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 分析を確定<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-query">指定条件の分析</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-derive">分析結果の取得・計算</a></td>
+      <td>対象期間のフレームあり</td><td>署名が変わると古い結果の集合を外す</td><td class="refs"><code>app_core/performance_result_cache.py:73</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-02" data-transition data-from="derive" data-to="none" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 有効件数で分類<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-derive">分析結果の取得・計算</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-none">結論表示なし</a></td>
+      <td>有効件数 &lt; 8</td><td>表示上の分類を結論表示なしとする</td><td class="refs"><code>app_core/analysis_statistics.py:94</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-03" data-transition data-from="derive" data-to="explore" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 有効件数で分類<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-derive">分析結果の取得・計算</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-explore">探索的</a></td>
+      <td>8 ≤ 有効件数 &lt; 15</td><td>探索的の表示</td><td class="refs"><code>app_core/analysis_statistics.py:100</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-04" data-transition data-from="derive" data-to="provisional" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 有効件数で分類<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-derive">分析結果の取得・計算</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-provisional">暫定的</a></td>
+      <td>15 ≤ 有効件数 &lt; 30</td><td>暫定的の表示</td><td class="refs"><code>app_core/analysis_statistics.py:102</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-05" data-transition data-from="derive" data-to="comparable" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 有効件数で分類<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-derive">分析結果の取得・計算</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-comparable">比較可能</a></td>
+      <td>30 ≤ 有効件数</td><td>比較可能の表示</td><td class="refs"><code>app_core/analysis_statistics.py:104</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-06" data-transition data-from="none" data-to="table" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 適格性を判定して表示<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-none">結論表示なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-table">表示と出力を構成</a></td>
+      <td>現在の最低日数と比較結果を確認</td><td>有効な明細を表示、最低日数で推定値を変えない</td><td class="refs"><code>pages/17_学習パフォーマンス・条件分析.py:555</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-07" data-transition data-from="explore" data-to="table" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 適格性を判定して表示<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-explore">探索的</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-table">表示と出力を構成</a></td>
+      <td>現在の最低日数で選別</td><td>見せる比較項目を絞り込む</td><td class="refs"><code>pages/17_学習パフォーマンス・条件分析.py:555</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-08" data-transition data-from="provisional" data-to="table" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 適格性を判定して表示<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-provisional">暫定的</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-table">表示と出力を構成</a></td>
+      <td>現在の最低日数で選別</td><td>見せる比較項目を絞り込む</td><td class="refs"><code>pages/17_学習パフォーマンス・条件分析.py:555</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-09" data-transition data-from="comparable" data-to="table" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 適格性を判定して表示<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-comparable">比較可能</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-table">表示と出力を構成</a></td>
+      <td>現在の最低日数で選別</td><td>見せる比較項目を絞り込む</td><td class="refs"><code>pages/17_学習パフォーマンス・条件分析.py:555</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-10" data-transition data-from="table" data-to="table" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> CSVを取得<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-table">表示と出力を構成</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-table">表示と出力を構成</a></td>
+      <td>対象の表の出力を選ぶ</td><td>日別明細または根拠表。日記・勉強等は更新しない</td><td class="refs"><code>pages/17_学習パフォーマンス・条件分析.py:702</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr><tr id="t-11" data-transition data-from="table" data-to="query" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 範囲・指標・最低日数を変更<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-table">表示と出力を構成</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-query">指定条件の分析</a></td>
+      <td>画面操作で条件を更新</td><td>対象を選び直し必要な計算のみ更新</td><td class="refs"><code>pages/17_学習パフォーマンス・条件分析.py:532</code><div class="chips"><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-query" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>query</code></span></div><h3>指定条件の分析</h3><p>期間・指標・対象・翌日指標などを選ぶ。</p></article><article id="s-derive" class="state-note">
+    <div><span class="state-kind process">実行中</span> <span><code>derive</code></span></div><h3>分析結果の取得・計算</h3><p>フレームなどの署名を確認し既存結果を再利用か再計算する。</p></article><article id="s-none" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>none</code></span></div><h3>結論表示なし</h3><p>比較の有効件数が8未満。別途の表示日数制限も適用する。</p></article><article id="s-explore" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>explore</code></span></div><h3>探索的</h3><p>有効件数8以上15未満。</p></article><article id="s-provisional" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>provisional</code></span></div><h3>暫定的</h3><p>有効件数15以上30未満。</p></article><article id="s-comparable" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>comparable</code></span></div><h3>比較可能</h3><p>有効件数30以上。</p></article><article id="s-table" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>table</code></span></div><h3>表示と出力を構成</h3><p>比較と翌日指標、日別明細の表示用データ。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-condition-day-features">学習パフォーマンス・条件分析の日次行</a> <span class="loc"><code>計算時の DataFrame</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-condition-frame">学習パフォーマンスの比較用特徴量</a> <span class="loc"><code>画面で生成</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-user-settings">ユーザー設定</a> <span class="loc"><code>settings/user_settings.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/performance-condition-analysis.html">学習パフォーマンスを日別・条件別に比較する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/substance-analysis-observation.html">成分リズム比較の観測・未観測・欠測</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/17_学習パフォーマンス・条件分析.py:434</code></li><li><code>pages/17_学習パフォーマンス・条件分析.py:532</code></li><li><code>pages/17_学習パフォーマンス・条件分析.py:555</code></li><li><code>app_core/analysis_statistics.py:94</code></li><li><code>app_core/performance_result_cache.py:73</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

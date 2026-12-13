@@ -1,0 +1,641 @@
+{
+  "id": "state",
+  "title": "UML 状態マシン図",
+  "tag": "UML・状態とイベント",
+  "summary": "タイマー、記事音声、共有、保存操作が、条件ごとに次の状態へ進む経路を示します。",
+  "scenes": [
+    {
+      "id": "timer",
+      "title": "秒給カウンターの計測状態",
+      "summary": "本体が計測と保留中のセッションを管理します。再開やリセットで現在表示と未保存の記録の扱いが変わります。",
+      "refs": [
+        "docs/current-specification.md:208",
+        "docs/current-specification.md:221",
+        "pages/01_時は金なり｜秒給カウンター.py:309",
+        "pages/01_時は金なり｜秒給カウンター.py:632",
+        "pages/01_時は金なり｜秒給カウンター.py:731"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 621,
+      "nodes": [
+        {
+          "id": "initial",
+          "title": "開始",
+          "kind": "initial",
+          "x": 44,
+          "y": 176,
+          "w": 30,
+          "h": 30,
+          "features": [
+            "session"
+          ],
+          "lines": []
+        },
+        {
+          "id": "idle",
+          "title": "未計測",
+          "kind": "state",
+          "x": 129,
+          "y": 139,
+          "w": 219,
+          "h": 104,
+          "features": [
+            "session"
+          ],
+          "lines": [
+            "新しい計測を開始できる"
+          ]
+        },
+        {
+          "id": "running",
+          "title": "計測中",
+          "kind": "state",
+          "x": 482,
+          "y": 139,
+          "w": 219,
+          "h": 104,
+          "features": [
+            "session"
+          ],
+          "lines": [
+            "現在の秒数が増える"
+          ]
+        },
+        {
+          "id": "paused",
+          "title": "一時停止・未保存",
+          "kind": "state",
+          "x": 868,
+          "y": 139,
+          "w": 264,
+          "h": 104,
+          "features": [
+            "session"
+          ],
+          "lines": [
+            "保存予定の秒数を保持",
+            "時間補正・入力編集"
+          ]
+        },
+        {
+          "id": "reset",
+          "title": "リセット後・未保存",
+          "kind": "state",
+          "x": 482,
+          "y": 421,
+          "w": 252,
+          "h": 104,
+          "features": [
+            "session"
+          ],
+          "lines": [
+            "現在表示はゼロ",
+            "保存予定の秒数は保持"
+          ]
+        },
+        {
+          "id": "saved",
+          "title": "保留を解除",
+          "kind": "state",
+          "x": 867,
+          "y": 421,
+          "w": 264,
+          "h": 104,
+          "features": [
+            "session"
+          ],
+          "lines": [
+            "保存が確定、または破棄",
+            "次の計測が可能"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "initial-idle",
+          "from": "initial",
+          "to": "idle",
+          "label": "",
+          "kind": "flow"
+        },
+        {
+          "id": "idle-running",
+          "from": "idle",
+          "to": "running",
+          "label": "開始",
+          "kind": "transition",
+          "ports": "RL"
+        },
+        {
+          "id": "running-paused",
+          "from": "running",
+          "to": "paused",
+          "label": "一時停止",
+          "kind": "transition",
+          "ports": "RL"
+        },
+        {
+          "id": "paused-running",
+          "from": "paused",
+          "to": "running",
+          "label": "再開",
+          "kind": "transition",
+          "ports": "TT",
+          "via": [
+            [
+              1031,
+              62
+            ],
+            [
+              572,
+              62
+            ]
+          ]
+        },
+        {
+          "id": "running-reset",
+          "from": "running",
+          "to": "reset",
+          "label": "リセット",
+          "kind": "transition",
+          "ports": "BT"
+        },
+        {
+          "id": "paused-reset",
+          "from": "paused",
+          "to": "reset",
+          "label": "リセット",
+          "kind": "transition",
+          "ports": "BL"
+        },
+        {
+          "id": "paused-saved",
+          "from": "paused",
+          "to": "saved",
+          "label": "保存［秒数 > 0］／破棄",
+          "kind": "transition",
+          "ports": "BT"
+        },
+        {
+          "id": "reset-saved",
+          "from": "reset",
+          "to": "saved",
+          "label": "保存［秒数 > 0］／破棄",
+          "kind": "transition",
+          "ports": "RL"
+        },
+        {
+          "id": "saved-idle",
+          "from": "saved",
+          "to": "idle",
+          "label": "待機状態へ",
+          "kind": "transition",
+          "ports": "BB",
+          "via": [
+            [
+              1000,
+              587
+            ],
+            [
+              240,
+              587
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "計測中の入力",
+          "text": "再開中は入力欄を保持します。保存と破棄は停止中に行い、時間が0秒のときは保存を無効にします。"
+        }
+      ]
+    },
+    {
+      "id": "article",
+      "title": "記事で英語の音声状態",
+      "summary": "記事の版と形式ごとに、音声の確認、生成依頼、受付照合、再開、保存、手動復旧を追います。",
+      "kind": "article-state",
+      "refs": [
+        "app_core/article_english.py:64",
+        "app_core/article_english_ui.py:257",
+        "app_core/article_english_ui.py:306",
+        "app_core/article_english_worker.py:281",
+        "app_core/article_english_worker.py:321",
+        "app_core/article_english_worker.py:416",
+        "app_core/article_english_ui.py:126",
+        "app_core/article_english_ui.py:131"
+      ],
+      "notes": [
+        {
+          "title": "状態の入口",
+          "text": "画面はPCや指定保存先の音声を検証し、有効なファイルを優先して再生します。ファイルがない場合に依頼情報を使います。"
+        },
+        {
+          "title": "読書計画の作成用ファイル",
+          "text": "設定タブの取得ボタンは2種のMarkdownを渡し、音声の版や生成状態はそのまま保つ。"
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "title": "Google共有の保留と再送",
+      "summary": "Sheetsの代表経路です。確認済みの送信内容は操作IDで保持し、不明な結果は遠隔側の情報で照合します。",
+      "refs": [
+        "docs/current-specification.md:621",
+        "docs/current-specification.md:635",
+        "app_core/google_share_service.py:126",
+        "app_core/google_share_service.py:177",
+        "app_core/google_share_service.py:244",
+        "app_core/consultation_report_service.py:288"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 624,
+      "nodes": [
+        {
+          "id": "start",
+          "title": "開始",
+          "kind": "initial",
+          "x": 43,
+          "y": 171,
+          "w": 30,
+          "h": 30,
+          "features": [
+            "share"
+          ],
+          "lines": []
+        },
+        {
+          "id": "preview",
+          "title": "プレビュー済み",
+          "kind": "state",
+          "x": 126,
+          "y": 134,
+          "w": 216,
+          "h": 104,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "期間・項目・件数を確認"
+          ]
+        },
+        {
+          "id": "pending",
+          "title": "操作を保留として記録",
+          "kind": "state",
+          "x": 465,
+          "y": 134,
+          "w": 266,
+          "h": 104,
+          "features": [
+            "share",
+            "recovery"
+          ],
+          "lines": [
+            "操作ID・送信内容のハッシュ"
+          ]
+        },
+        {
+          "id": "sent",
+          "title": "成功を確定",
+          "kind": "state",
+          "x": 893,
+          "y": 134,
+          "w": 246,
+          "h": 104,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "成功履歴・確認した共有先"
+          ]
+        },
+        {
+          "id": "unknown",
+          "title": "結果が未確定",
+          "kind": "state",
+          "x": 465,
+          "y": 414,
+          "w": 266,
+          "h": 104,
+          "features": [
+            "share",
+            "recovery"
+          ],
+          "lines": [
+            "応答欠落・処理中断",
+            "照合か同じ内容の再送"
+          ]
+        },
+        {
+          "id": "failed",
+          "title": "失敗が確定",
+          "kind": "state",
+          "x": 893,
+          "y": 414,
+          "w": 246,
+          "h": 104,
+          "features": [
+            "share",
+            "recovery"
+          ],
+          "lines": [
+            "取消または内容を確認"
+          ]
+        },
+        {
+          "id": "new",
+          "title": "保留を解除",
+          "kind": "state",
+          "x": 126,
+          "y": 414,
+          "w": 216,
+          "h": 104,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "次の操作へ進める"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "start-preview",
+          "from": "start",
+          "to": "preview",
+          "label": "",
+          "kind": "flow"
+        },
+        {
+          "id": "preview-pending",
+          "from": "preview",
+          "to": "pending",
+          "label": "送信を承認",
+          "kind": "manual"
+        },
+        {
+          "id": "pending-sent",
+          "from": "pending",
+          "to": "sent",
+          "label": "成功・確認",
+          "kind": "transition"
+        },
+        {
+          "id": "pending-unknown",
+          "from": "pending",
+          "to": "unknown",
+          "label": "結果を確認できない",
+          "kind": "transition",
+          "ports": "BT"
+        },
+        {
+          "id": "unknown-pending",
+          "from": "unknown",
+          "to": "pending",
+          "label": "同じ内容を再送",
+          "kind": "manual",
+          "ports": "LL",
+          "via": [
+            [
+              411,
+              466
+            ],
+            [
+              411,
+              186
+            ]
+          ]
+        },
+        {
+          "id": "unknown-sent",
+          "from": "unknown",
+          "to": "sent",
+          "label": "遠隔側の記録で照合",
+          "kind": "transition",
+          "ports": "BR"
+        },
+        {
+          "id": "unknown-failed",
+          "from": "unknown",
+          "to": "failed",
+          "label": "失敗を確認",
+          "kind": "transition",
+          "ports": "RL"
+        },
+        {
+          "id": "failed-new",
+          "from": "failed",
+          "to": "new",
+          "label": "取消を確定",
+          "kind": "manual",
+          "ports": "BB",
+          "via": [
+            [
+              1024,
+              577
+            ],
+            [
+              236,
+              577
+            ]
+          ]
+        },
+        {
+          "id": "new-preview",
+          "from": "new",
+          "to": "preview",
+          "label": "次のプレビュー",
+          "kind": "transition",
+          "ports": "TB"
+        }
+      ],
+      "notes": [
+        {
+          "title": "同じ内容を扱う",
+          "text": "保留の間は操作IDにひもづく共有内容を状態確認・再送します。遠隔記録の照合で結果を確定させます。"
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "title": "JSONの操作履歴と復旧",
+      "summary": "複数ファイルの更新を準備し、確定または変更前への復元結果を操作記録に残します。",
+      "refs": [
+        "docs/current-specification.md:156",
+        "app_core/json_operations.py:27",
+        "app_core/json_operations.py:184",
+        "app_core/json_operations.py:215",
+        "app_core/json_operations.py:232",
+        "app_core/json_operations.py:267",
+        "app_core/json_operations.py:337",
+        "app_core/save_recovery_ui.py:11"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 611,
+      "nodes": [
+        {
+          "id": "start",
+          "title": "開始",
+          "kind": "initial",
+          "x": 43,
+          "y": 147,
+          "w": 30,
+          "h": 30,
+          "features": [
+            "recovery"
+          ],
+          "lines": []
+        },
+        {
+          "id": "prepare",
+          "title": "prepared",
+          "kind": "state",
+          "x": 126,
+          "y": 112,
+          "w": 255,
+          "h": 104,
+          "features": [
+            "recovery",
+            "session",
+            "plan"
+          ],
+          "lines": [
+            "変更前と変更予定を記録"
+          ]
+        },
+        {
+          "id": "commit",
+          "title": "committed",
+          "kind": "state",
+          "x": 507,
+          "y": 112,
+          "w": 237,
+          "h": 104,
+          "features": [
+            "recovery",
+            "session",
+            "plan"
+          ],
+          "lines": [
+            "書き込み確定",
+            "同じ操作IDの再送を認識"
+          ]
+        },
+        {
+          "id": "active",
+          "title": "未復旧の状態",
+          "kind": "state",
+          "x": 851,
+          "y": 312,
+          "w": 288,
+          "h": 104,
+          "features": [
+            "recovery"
+          ],
+          "lines": [
+            "prepared／needs_recovery",
+            "更新を保留"
+          ]
+        },
+        {
+          "id": "rolled",
+          "title": "rolled_back",
+          "kind": "state",
+          "x": 507,
+          "y": 451,
+          "w": 237,
+          "h": 104,
+          "features": [
+            "recovery"
+          ],
+          "lines": [
+            "変更前へ復元済み",
+            "必要なら入力から再試行"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "start-prepare",
+          "from": "start",
+          "to": "prepare",
+          "label": "記録を準備",
+          "kind": "transition"
+        },
+        {
+          "id": "prepare-commit",
+          "from": "prepare",
+          "to": "commit",
+          "label": "全ファイルの更新成功",
+          "kind": "transition"
+        },
+        {
+          "id": "prepare-rolled",
+          "from": "prepare",
+          "to": "rolled",
+          "label": "失敗・復元成功",
+          "kind": "transition",
+          "ports": "BL"
+        },
+        {
+          "id": "prepare-active",
+          "from": "prepare",
+          "to": "active",
+          "label": "中断・復元未完了",
+          "kind": "return",
+          "ports": "BR",
+          "via": [
+            [
+              254,
+              260
+            ],
+            [
+              1171,
+              260
+            ],
+            [
+              1171,
+              364
+            ]
+          ]
+        },
+        {
+          "id": "active-rolled",
+          "from": "active",
+          "to": "rolled",
+          "label": "確認後に復旧",
+          "kind": "manual",
+          "ports": "LB"
+        },
+        {
+          "id": "rolled-prepare",
+          "from": "rolled",
+          "to": "prepare",
+          "label": "再試行",
+          "kind": "manual",
+          "ports": "LL",
+          "via": [
+            [
+              72,
+              505
+            ],
+            [
+              72,
+              199
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "中断後の復旧",
+          "text": "変更前と変更後の記録を現在のファイルと照合し、整合する対象に復元を適用します。"
+        }
+      ]
+    }
+  ]
+}

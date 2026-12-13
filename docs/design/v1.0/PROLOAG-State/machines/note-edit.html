@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ノート本文の編集・外部変更 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/knowledge-life.html">知識・生活</a></nav><header class="intro"><h1>ノート本文の編集・外部変更</h1><p>本文の入力にはノート文書の版が付き、外部削除が起きても未保存の入力を別のノートへ誤保存しない。</p><span class="count-line">5 状態 · 11 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>Streamlit session_state.note_editor_snapshots / note_editor_drafts、notes_data/notebooks.json</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-04">ノート・知識ベース</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="open">閲覧中</option><option value="editing">編集基準と入力を保持</option><option value="stale">保存版が変化</option><option value="missing">編集中のノートが無い</option><option value="saved">内容を保存済み</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="ノート本文の編集・外部変更の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="open" data-to="editing" data-types="user"
+      aria-label="01 編集対象を表示" class="graph-edge normal"><title>01 編集対象を表示</title>
+      <path class="hit" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776"/><path class="curve" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876316" y="191.3890657890089" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876316" y="205.3890657890089">01</text></a><a href="#t-02" data-graph-edge data-from="editing" data-to="editing" data-types="user"
+      aria-label="02 別ノートへ切り替える／10 Markdownを出力" class="graph-edge normal"><title>02 別ノートへ切り替える／10 Markdownを出力</title>
+      <path class="hit" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776"/><path class="curve" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="409.8481172781462" y="13.278131578017764" width="50" height="20" rx="6"/><text class="edge-num" x="434.8481172781462" y="27.278131578017764">02·10</text></a><a href="#t-03" data-graph-edge data-from="editing" data-to="stale" data-types="system"
+      aria-label="03 保存版変化を検知" class="graph-edge normal"><title>03 保存版変化を検知</title>
+      <path class="hit" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724"/><path class="curve" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724" marker-end="url(#arrow-normal)"/>
+      <rect x="629.5928622585088" y="154.08867116645206" width="50" height="20" rx="6"/><text class="edge-num" x="654.5928622585088" y="168.08867116645206">03</text></a><a href="#t-04" data-graph-edge data-from="editing" data-to="missing" data-types="system"
+      aria-label="04 ノート消失を検知" class="graph-edge normal"><title>04 ノート消失を検知</title>
+      <path class="hit" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193"/><path class="curve" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="634.4985135485585" y="250.60651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="659.4985135485585" y="264.60651727971856">04</text></a><a href="#t-05" data-graph-edge data-from="stale" data-to="missing" data-types="system"
+      aria-label="05 消失を検知" class="graph-edge normal"><title>05 消失を検知</title>
+      <path class="hit" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193"/><path class="curve" d="M 887.6518827218537 204.5650970185806 Q 887.6518827218538 299.99999999999994 887.6518827218538 390.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="862.6518827218538" y="288.74999999999994" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218538" y="302.74999999999994">05</text></a><a href="#t-06" data-graph-edge data-from="stale" data-to="editing" data-types="user"
+      aria-label="06 変更を破棄して再読込" class="graph-edge normal"><title>06 変更を破棄して再読込</title>
+      <path class="hit" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411"/><path class="curve" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411" marker-end="url(#arrow-normal)"/>
+      <rect x="642.9071377414912" y="102.7545574301463" width="50" height="20" rx="6"/><text class="edge-num" x="667.9071377414912" y="116.7545574301463">06</text></a><a href="#t-07" data-graph-edge data-from="missing" data-to="missing" data-types="user"
+      aria-label="07 退避JSONを保存" class="graph-edge normal"><title>07 退避JSONを保存</title>
+      <path class="hit" d="M 855.6518827218538 451.4349029814193 C 828.6518827218538 515.4349029814193 946.6518827218538 515.4349029814193 919.6518827218538 451.4349029814193"/><path class="curve" d="M 855.6518827218538 451.4349029814193 C 828.6518827218538 515.4349029814193 946.6518827218538 515.4349029814193 919.6518827218538 451.4349029814193" marker-end="url(#arrow-normal)"/>
+      <rect x="862.6518827218538" y="490.4349029814193" width="50" height="20" rx="6"/><text class="edge-num" x="887.6518827218538" y="504.4349029814193">07</text></a><a href="#t-08" data-graph-edge data-from="missing" data-to="open" data-types="user"
+      aria-label="08 入力を破棄して移動" class="graph-edge normal"><title>08 入力を破棄して移動</title>
+      <path class="hit" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406"/><path class="curve" d="M 797.1518827218538 408.18774538411964 Q 521.3259413609269 361.71745149070966 250.5 316.0895419949406" marker-end="url(#arrow-normal)"/>
+      <rect x="497.5759413609269" y="351.9280475901199" width="50" height="20" rx="6"/><text class="edge-num" x="522.5759413609269" y="365.9280475901199">08</text></a><a href="#t-09" data-graph-edge data-from="editing" data-to="saved" data-types="user"
+      aria-label="09 保存" class="graph-edge normal"><title>09 保存</title>
+      <path class="hit" d="M 429.520708675339 128.27813157801776 Q 396.84811727814633 300 428.5693857105522 466.72186842198226"/><path class="curve" d="M 429.520708675339 128.27813157801776 Q 396.84811727814633 300 428.5693857105522 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="387.946582235546" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="412.946582235546" y="302.75">09</text></a><a href="#t-11" data-graph-edge data-from="saved" data-to="editing" data-types="system"
+      aria-label="11 保存内容から続行" class="graph-edge normal"><title>11 保存内容から続行</title>
+      <path class="hit" d="M 440.17552588095367 471.72186842198226 Q 472.84811727814633 300 441.1268488457405 133.27813157801776"/><path class="curve" d="M 440.17552588095367 471.72186842198226 Q 472.84811727814633 300 441.1268488457405 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="431.7496523207467" y="291.25" width="50" height="20" rx="6"/><text class="edge-num" x="456.7496523207467" y="305.25">11</text></a></g><g class="graph-nodes"><a href="#s-open" data-graph-node data-state="open" class="graph-node g-session" aria-label="閲覧中 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">閲覧中</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-editing" data-graph-node data-state="editing" class="graph-node g-session" aria-label="編集基準と入力を保持 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">編集基準と入力を保持</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-stale" data-graph-node data-state="stale" class="graph-node g-session" aria-label="保存版が変化 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">保存版が変化</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">画面・ブラウザー</text></a><a href="#s-missing" data-graph-node data-state="missing" class="graph-node g-session" aria-label="編集中のノートが無い 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">編集中のノートが無い</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">画面・ブラウザー</text></a><a href="#s-saved" data-graph-node data-state="saved" class="graph-node g-stored" aria-label="内容を保存済み 保存値">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">内容を保存済み</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="open" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 編集対象を表示<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-open">閲覧中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">編集基準と入力を保持</a></td>
+      <td>対象 note_id が一意かつ存在</td><td>版・位置・元内容を捕捉</td><td class="refs"><code>app_core/note_editor.py:75</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></div></td></tr><tr id="t-02" data-transition data-from="editing" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 別ノートへ切り替える<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">編集基準と入力を保持</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">編集基準と入力を保持</a></td>
+      <td>対象ノートがまだ存在</td><td>前の入力を当該IDの draft に退避し対象を開く</td><td class="refs"><code>pages/04_ノート・知識ベース.py:302</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></div></td></tr><tr id="t-03" data-transition data-from="editing" data-to="stale" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 保存版変化を検知<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-editing">編集基準と入力を保持</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-stale">保存版が変化</a></td>
+      <td>snapshot.revision と最新の版が異なる</td><td>最新を参照できる。旧版に基づく保存を通さない</td><td class="refs"><code>pages/04_ノート・知識ベース.py:526</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></div></td></tr><tr id="t-04" data-transition data-from="editing" data-to="missing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> ノート消失を検知<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-editing">編集基準と入力を保持</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-missing">編集中のノートが無い</a></td>
+      <td>既存 snapshot があるが同じ note_id が現存しない</td><td>保持した入力の表示に切替</td><td class="refs"><code>pages/04_ノート・知識ベース.py:317</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></div></td></tr><tr id="t-05" data-transition data-from="stale" data-to="missing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 消失を検知<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-stale">保存版が変化</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-missing">編集中のノートが無い</a></td>
+      <td>外部操作で対象が削除された</td><td>未保存の入力を保持</td><td class="refs"><code>pages/04_ノート・知識ベース.py:317</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></div></td></tr><tr id="t-06" data-transition data-from="stale" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 変更を破棄して再読込<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-stale">保存版が変化</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">編集基準と入力を保持</a></td>
+      <td>明示的な再読込ボタン</td><td>対象の新しい版で編集基準を作り直す</td><td class="refs"><code>pages/04_ノート・知識ベース.py:531</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></div></td></tr><tr id="t-07" data-transition data-from="missing" data-to="missing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 退避JSONを保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-missing">編集中のノートが無い</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-missing">編集中のノートが無い</a></td>
+      <td>退避ボタンを選ぶ</td><td>旧ノートと draft の JSON を出力。正本には書き込まない</td><td class="refs"><code>pages/04_ノート・知識ベース.py:332</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></div></td></tr><tr id="t-08" data-transition data-from="missing" data-to="open" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-08">08</a> 入力を破棄して移動<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-missing">編集中のノートが無い</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-open">閲覧中</a></td>
+      <td>明示的な破棄ボタン</td><td>入力と古い snapshot を外す</td><td class="refs"><code>pages/04_ノート・知識ベース.py:334</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></div></td></tr><tr id="t-09" data-transition data-from="editing" data-to="saved" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-09">09</a> 保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">編集基準と入力を保持</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-saved">内容を保存済み</a></td>
+      <td>期待版が現在と一致し編集可能項目だけ</td><td>note_edit 操作で本文・タグ・分類を差し替え</td><td class="refs"><code>app_core/note_editor.py:114</code><div class="chips"><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></div></td></tr><tr id="t-10" data-transition data-from="editing" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-10">10</a> Markdownを出力<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">編集基準と入力を保持</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">編集基準と入力を保持</a></td>
+      <td>Markdown出力をクリック</td><td>本文からファイル内容を生成。ノートは同じ状態</td><td class="refs"><code>pages/04_ノート・知識ベース.py:569</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></div></td></tr><tr id="t-11" data-transition data-from="saved" data-to="editing" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-11">11</a> 保存内容から続行<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-saved">内容を保存済み</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">編集基準と入力を保持</a></td>
+      <td>保存した snapshot が返った</td><td>新しい版と保存内容から編集を継続</td><td class="refs"><code>pages/04_ノート・知識ベース.py:555</code><div class="chips"><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-open" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>open</code></span></div><h3>閲覧中</h3><p>対象のノートIDと表示中の内容が決まっている。</p></article><article id="s-editing" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>editing</code></span></div><h3>編集基準と入力を保持</h3><p>文書版・ページ位置を snapshot に保持し、ノート別に入力を保全。</p></article><article id="s-stale" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>stale</code></span></div><h3>保存版が変化</h3><p>同じページはあるが編集開始後に文書版が変わり、現在の入力の保存が拒否される。</p></article><article id="s-missing" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>missing</code></span></div><h3>編集中のノートが無い</h3><p>外部削除を検知。保存済みコピーと未保存入力を残した退避画面。</p></article><article id="s-saved" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>saved</code></span></div><h3>内容を保存済み</h3><p>ノート本文と更新時刻が保存され、フォーム基準が新しい snapshot へ進む。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-note-file">ノート保存文書</a> <span class="loc"><code>notes_data/notebooks.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-note">ノートページ</a> <span class="loc"><code>notes_data/notebooks.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-form-baseline">未保存フォームの基準版</a> <span class="loc"><code>Streamlit session_state</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-form-baseline-2">path → revision</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-operation">共通JSON保存の操作</a> <span class="loc"><code>backups/json_operations/&lt;operation_id&gt;/transaction.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/note-edit-export.html">ノートを編集・保存し、本文を出力する</a></li><li><a href="../../PROLOAG-DFD/flows/json-commit.html">共通JSON保存と操作履歴</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/note-trash.html">ノートのごみ箱・復元</a><a href="../machines/note-create.html">ノート系の新規作成・再実行</a><a href="../machines/flashcard-registration.html">記憶カードの直接登録</a><a href="../machines/reminder-schedule.html">復習予定・反復系列の状態</a><a href="../machines/life-dated-forms.html">日記と今日の主要記録の編集基準</a><a href="../machines/form-edit-baseline.html">共通フォームの編集基準</a><a href="../machines/json-transaction.html">共通JSON保存台帳</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>pages/04_ノート・知識ベース.py:296</code></li><li><code>pages/04_ノート・知識ベース.py:317</code></li><li><code>pages/04_ノート・知識ベース.py:522</code></li><li><code>app_core/note_editor.py:75</code></li><li><code>app_core/note_editor.py:114</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

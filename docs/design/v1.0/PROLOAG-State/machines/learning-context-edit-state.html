@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教材の資料リンク・引き継ぎ | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/administration.html">起動・外部連携・復旧</a></nav><header class="intro"><h1>教材の資料リンク・引き継ぎ</h1><p>教材ごとの資料URLと「次はここから」を編集し、版競合に対処する。</p><span class="count-line">5 状態 · 7 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>settings/learning_context.json の materials[material_id]、link_id、next_step／画面の編集基準</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-97">データエクスポート</a><a href="../screens.html#screen-10">マスタ管理</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="selection">教材選択</option><option value="editing">現在の版で編集中</option><option value="compare">最新の保存内容と比較中</option><option value="missing">参照する教材が削除済み</option><option value="saved">引き継ぎを保存</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="教材の資料リンク・引き継ぎの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="selection" data-to="editing" data-types="user"
+      aria-label="01 教材を開く" class="graph-edge normal"><title>01 教材を開く</title>
+      <path class="hit" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776"/><path class="curve" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876316" y="191.3890657890089" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876316" y="205.3890657890089">01</text></a><a href="#t-02" data-graph-edge data-from="editing" data-to="saved" data-types="user"
+      aria-label="02 引き継ぎを保存" class="graph-edge normal"><title>02 引き継ぎを保存</title>
+      <path class="hit" d="M 434.8481172781462 128.27813157801776 Q 434.84811727814633 300 434.84811727814645 466.72186842198226"/><path class="curve" d="M 434.8481172781462 128.27813157801776 Q 434.84811727814633 300 434.84811727814645 466.72186842198226" marker-end="url(#arrow-normal)"/>
+      <rect x="409.84811727814633" y="288.75" width="50" height="20" rx="6"/><text class="edge-num" x="434.84811727814633" y="302.75">02</text></a><a href="#t-03" data-graph-edge data-from="editing" data-to="editing" data-types="blocked"
+      aria-label="03 保存が不成立" class="graph-edge blocked"><title>03 保存が不成立</title>
+      <path class="hit" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776"/><path class="curve" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776" marker-end="url(#arrow-blocked)"/>
+      <rect x="409.8481172781462" y="13.278131578017764" width="50" height="20" rx="6"/><text class="edge-num" x="434.8481172781462" y="27.278131578017764">03</text></a><a href="#t-04" data-graph-edge data-from="editing" data-to="compare" data-types="user"
+      aria-label="04 最新の保存内容との差を確認" class="graph-edge normal"><title>04 最新の保存内容との差を確認</title>
+      <path class="hit" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724"/><path class="curve" d="M 516.3458676485199 128.27813157801776 Q 654.9368493318308 175.8935254937666 792.1518827218537 176.28950210025724" marker-end="url(#arrow-normal)"/>
+      <rect x="629.5928622585088" y="154.08867116645206" width="50" height="20" rx="6"/><text class="edge-num" x="654.5928622585088" y="168.08867116645206">04</text></a><a href="#t-05" data-graph-edge data-from="compare" data-to="editing" data-types="recovery"
+      aria-label="05 入力を保持して最新を再読込" class="graph-edge recovery"><title>05 入力を保持して最新を再読込</title>
+      <path class="hit" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411"/><path class="curve" d="M 806.15413235148 148.5650970185806 Q 667.5631506681692 100.94970310283176 530.3481172781462 100.5537264963411" marker-end="url(#arrow-recovery)"/>
+      <rect x="642.9071377414912" y="102.7545574301463" width="50" height="20" rx="6"/><text class="edge-num" x="667.9071377414912" y="116.7545574301463">05</text></a><a href="#t-06" data-graph-edge data-from="editing" data-to="missing" data-types="blocked"
+      aria-label="06 編集中に教材が削除される" class="graph-edge blocked"><title>06 編集中に教材が削除される</title>
+      <path class="hit" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193"/><path class="curve" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193" marker-end="url(#arrow-blocked)"/>
+      <rect x="634.4985135485585" y="250.60651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="659.4985135485585" y="264.60651727971856">06</text></a><a href="#t-07" data-graph-edge data-from="saved" data-to="selection" data-types="system"
+      aria-label="07 保存を通知・再表示" class="graph-edge normal"><title>07 保存を通知・再表示</title>
+      <path class="hit" d="M 395.61482076585696 471.72186842198226 Q 294.9240586390732 399.8609342109911 201.23924231805552 333"/><path class="curve" d="M 395.61482076585696 471.72186842198226 Q 294.9240586390732 399.8609342109911 201.23924231805552 333" marker-end="url(#arrow-normal)"/>
+      <rect x="271.67554509051473" y="391.1109342109911" width="50" height="20" rx="6"/><text class="edge-num" x="296.67554509051473" y="405.1109342109911">07</text></a></g><g class="graph-nodes"><a href="#s-selection" data-graph-node data-state="selection" class="graph-node g-session" aria-label="教材選択 画面・ブラウザー">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">教材選択</tspan></text>
+      <text class="node-kind" x="155" y="319">画面・ブラウザー</text></a><a href="#s-editing" data-graph-node data-state="editing" class="graph-node g-session" aria-label="現在の版で編集中 画面・ブラウザー">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="98.27813157801776"><tspan x="434.8481172781462" dy="0">現在の版で編集中</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">画面・ブラウザー</text></a><a href="#s-compare" data-graph-node data-state="compare" class="graph-node g-session" aria-label="最新の保存内容と比較中 画面・ブラウザー">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">最新の保存内容と比較中</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">画面・ブラウザー</text></a><a href="#s-missing" data-graph-node data-state="missing" class="graph-node g-derived" aria-label="参照する教材が削除済み 派生判定">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">参照する教材が削除済み</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">派生判定</text></a><a href="#s-saved" data-graph-node data-state="saved" class="graph-node g-stored" aria-label="引き継ぎを保存 保存値">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="497.72186842198226"><tspan x="434.84811727814645" dy="0">引き継ぎを保存</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">保存値</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="selection" data-to="editing" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 教材を開く<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-selection">教材選択</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">現在の版で編集中</a></td>
+      <td>選んだ教材IDを現在のマスタから解決できる</td><td>対象と版を画面で保持する</td><td class="refs"><code>app_core/learning_context_ui.py:140</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr><tr id="t-02" data-transition data-from="editing" data-to="saved" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 引き継ぎを保存<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">現在の版で編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-saved">引き継ぎを保存</a></td>
+      <td>URL形式、削除の確認、対象の版が有効</td><td>対象の教材IDにメモとリンクを保存</td><td class="refs"><code>app_core/learning_context_ui.py:231</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr><tr id="t-03" data-transition data-from="editing" data-to="editing" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 保存が不成立<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-editing">現在の版で編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">現在の版で編集中</a></td>
+      <td>不正URL、削除確認不足、保存エラーまたは版の競合</td><td>入力を残してエラーを示す</td><td class="refs"><code>app_core/learning_context_ui.py:231</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr><tr id="t-04" data-transition data-from="editing" data-to="compare" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 最新の保存内容との差を確認<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-editing">現在の版で編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-compare">最新の保存内容と比較中</a></td>
+      <td>最新の内容を読み取れる</td><td>編集時点と現在の差を提示</td><td class="refs"><code>app_core/learning_context_ui.py:74</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr><tr id="t-05" data-transition data-from="compare" data-to="editing" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 入力を保持して最新を再読込<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-compare">最新の保存内容と比較中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-editing">現在の版で編集中</a></td>
+      <td>明示確認後に最新の版を読み込める</td><td>編集フォームの版を更新して再確認へ</td><td class="refs"><code>app_core/learning_context_ui.py:92</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr><tr id="t-06" data-transition data-from="editing" data-to="missing" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 編集中に教材が削除される<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-editing">現在の版で編集中</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-missing">参照する教材が削除済み</a></td>
+      <td>現在のマスタで対象教材IDを解決できない</td><td>保存操作を抑止し、入力の確認・コピーを可能にする</td><td class="refs"><code>app_core/learning_context_ui.py:165</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr><tr id="t-07" data-transition data-from="saved" data-to="selection" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 保存を通知・再表示<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-saved">引き継ぎを保存</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-selection">教材選択</a></td>
+      <td>保存処理が成功</td><td>教材の選択を再度使える</td><td class="refs"><code>app_core/learning_context_ui.py:231</code><div class="chips"><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-selection" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>selection</code></span></div><h3>教材選択</h3><p>登録された教材を選び、既存の引き継ぎ情報を表示する。</p></article><article id="s-editing" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>editing</code></span></div><h3>現在の版で編集中</h3><p>選択教材の資料リンク、削除チェック、引き継ぎメモを保持する。</p></article><article id="s-compare" class="state-note">
+    <div><span class="state-kind session">画面・ブラウザー</span> <span><code>compare</code></span></div><h3>最新の保存内容と比較中</h3><p>教材・資料リンクの最新状態と編集時の版の差を確認する。</p></article><article id="s-missing" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>missing</code></span></div><h3>参照する教材が削除済み</h3><p>編集中の教材IDをマスタから解決できず、その教材への保存を停止する。</p></article><article id="s-saved" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>saved</code></span></div><h3>引き継ぎを保存</h3><p>教材IDにひもづく資料リンクと引き継ぎメモを記録する。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-learning-context">教材の引き継ぎ情報</a> <span class="loc"><code>settings/learning_context.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-form-baseline">未保存フォームの基準版</a> <span class="loc"><code>Streamlit session_state</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/learning-context-edit.html">教材の資料リンク・再開メモを更新</a></li><li><a href="../../PROLOAG-DFD/flows/study-material-context.html">教材の資料リンクと「次はここから」を更新する</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-material-editor.html">教材・ノート文脈の編集と再読込</a><a href="../machines/export-output-mode.html">エクスポート画面の操作モード</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/learning_context_ui.py:117</code></li><li><code>app_core/learning_context_service.py:181</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

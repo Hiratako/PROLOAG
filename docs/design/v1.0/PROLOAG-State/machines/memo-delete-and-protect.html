@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>録音メモの削除を保護するサービス | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/peripheral.html">録音・メディア</a></nav><header class="intro"><h1>録音メモの削除を保護するサービス</h1><p>編集版と認識の終了を確認してから削除印を残し、同じ原音IDの再作成を抑止する。</p><span class="count-line">4 状態 · 5 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>app_core/audio_memo_service.py の AudioMemoStore.delete。transcription_data/memos/.deleted/&lt;memo_id&gt;.json と専用メモフォルダー。</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-23">録音・文字起こしメモ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="present">メモと原音がある</option><option value="protected">実行中または同時編集の保護</option><option value="tombstone">削除済み印を書いた</option><option value="removed">専用フォルダーを除いた</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="録音メモの削除を保護するサービスの状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="present" data-to="protected" data-types="blocked"
+      aria-label="01 削除サービスへの要求" class="graph-edge blocked"><title>01 削除サービスへの要求</title>
+      <path class="hit" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123"/><path class="curve" d="M 241.43442263873334 272 Q 374.99205224928994 228.73467219505932 515.9932482689726 123" marker-end="url(#arrow-blocked)"/>
+      <rect x="351.85294385157147" y="203.11733609752966" width="50" height="20" rx="6"/><text class="edge-num" x="376.85294385157147" y="217.11733609752966">01</text></a><a href="#t-02" data-graph-edge data-from="protected" data-to="present" data-types="system"
+      aria-label="02 現在のメモと処理結果を確認" class="graph-edge normal"><title>02 現在のメモと処理結果を確認</title>
+      <path class="hit" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267"/><path class="curve" d="M 473.56557736126655 118 Q 340.00794775070995 161.26532780494068 199.0067517310273 267" marker-end="url(#arrow-normal)"/>
+      <rect x="313.1470561484284" y="166.88266390247034" width="50" height="20" rx="6"/><text class="edge-num" x="338.1470561484284" y="180.88266390247034">02</text></a><a href="#t-03" data-graph-edge data-from="present" data-to="tombstone" data-types="user"
+      aria-label="03 対象メモの削除を確定" class="graph-edge normal"><title>03 対象メモの削除を確定</title>
+      <path class="hit" d="M 245.5 300 Q 560 300 869.5 299.99999999999994"/><path class="curve" d="M 245.5 300 Q 560 300 869.5 299.99999999999994" marker-end="url(#arrow-normal)"/>
+      <rect x="533.75" y="290" width="50" height="20" rx="6"/><text class="edge-num" x="558.75" y="304">03</text></a><a href="#t-04" data-graph-edge data-from="tombstone" data-to="removed" data-types="system"
+      aria-label="04 対象メモの専用フォルダーを除く" class="graph-edge normal"><title>04 対象メモの専用フォルダーを除く</title>
+      <path class="hit" d="M 911 327.99999999999994 Q 762.5 405 623.6428571428572 477"/><path class="curve" d="M 911 327.99999999999994 Q 762.5 405 623.6428571428572 477" marker-end="url(#arrow-normal)"/>
+      <rect x="739.9107142857143" y="393.75" width="50" height="20" rx="6"/><text class="edge-num" x="764.9107142857143" y="407.75">04</text></a><a href="#t-05" data-graph-edge data-from="removed" data-to="removed" data-types="blocked"
+      aria-label="05 同じ録音素材の取込" class="graph-edge blocked"><title>05 同じ録音素材の取込</title>
+      <path class="hit" d="M 528.0000000000001 538 C 501.0000000000001 602 619.0000000000001 602 592.0000000000001 538"/><path class="curve" d="M 528.0000000000001 538 C 501.0000000000001 602 619.0000000000001 602 592.0000000000001 538" marker-end="url(#arrow-blocked)"/>
+      <rect x="535.0000000000001" y="577" width="50" height="20" rx="6"/><text class="edge-num" x="560.0000000000001" y="591">05</text></a></g><g class="graph-nodes"><a href="#s-present" data-graph-node data-state="present" class="graph-node g-stored" aria-label="メモと原音がある 保存値">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">メモと原音がある</tspan></text>
+      <text class="node-kind" x="155" y="319">保存値</text></a><a href="#s-protected" data-graph-node data-state="protected" class="graph-node g-derived" aria-label="実行中または同時編集の保護 派生判定">
+      <rect class="node-box" x="469.4999999999999" y="62" width="181" height="56" rx="11"/>
+      <text class="node-title" x="559.9999999999999" y="82"><tspan x="559.9999999999999" dy="0">実行中または同時編集の保</tspan><tspan x="559.9999999999999" dy="16">護</tspan></text>
+      <text class="node-kind" x="559.9999999999999" y="109">派生判定</text></a><a href="#s-tombstone" data-graph-node data-state="tombstone" class="graph-node g-stored" aria-label="削除済み印を書いた 保存値">
+      <rect class="node-box" x="874.5" y="271.99999999999994" width="181" height="56" rx="11"/>
+      <text class="node-title" x="965" y="297.99999999999994"><tspan x="965" dy="0">削除済み印を書いた</tspan></text>
+      <text class="node-kind" x="965" y="318.99999999999994">保存値</text></a><a href="#s-removed" data-graph-node data-state="removed" class="graph-node g-derived" aria-label="専用フォルダーを除いた 派生判定">
+      <rect class="node-box" x="469.5000000000001" y="482" width="181" height="56" rx="11"/>
+      <text class="node-title" x="560.0000000000001" y="508"><tspan x="560.0000000000001" dy="0">専用フォルダーを除いた</tspan></text>
+      <text class="node-kind" x="560.0000000000001" y="529">派生判定</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="present" data-to="protected" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 削除サービスへの要求<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-present">メモと原音がある</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-protected">実行中または同時編集の保護</a></td>
+      <td>期待したrevisionが一致しないか、認識が進行・確認中</td><td>メモと原音を残す。</td><td class="refs"><code>app_core/audio_memo_service.py:800</code></td></tr><tr id="t-02" data-transition data-from="protected" data-to="present" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 現在のメモと処理結果を確認<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-protected">実行中または同時編集の保護</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-present">メモと原音がある</a></td>
+      <td>最新の版で処理が終端になっている</td><td>今あるメモを再選択できる。</td><td class="refs"><code>app_core/audio_memo_service.py:804</code></td></tr><tr id="t-03" data-transition data-from="present" data-to="tombstone" data-trigger="user">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 対象メモの削除を確定<br><span class="trigger user">利用者操作</span></th>
+      <td><a href="#s-present">メモと原音がある</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-tombstone">削除済み印を書いた</a></td>
+      <td>編集版、認識終端、専用フォルダー内の対象を確認した</td><td>IDと削除時刻を記録する。</td><td class="refs"><code>app_core/audio_memo_service.py:809</code></td></tr><tr id="t-04" data-transition data-from="tombstone" data-to="removed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> 対象メモの専用フォルダーを除く<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-tombstone">削除済み印を書いた</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-removed">専用フォルダーを除いた</a></td>
+      <td>削除印を保存できた</td><td>当該フォルダーを除く。</td><td class="refs"><code>app_core/audio_memo_service.py:819</code></td></tr><tr id="t-05" data-transition data-from="removed" data-to="removed" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 同じ録音素材の取込<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-removed">専用フォルダーを除いた</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-removed">専用フォルダーを除いた</a></td>
+      <td>同じIDの削除印がある</td><td>削除済みのメモを再作成しない。</td><td class="refs"><code>app_core/audio_memo_service.py:316</code></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-present" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>present</code></span></div><h3>メモと原音がある</h3><p>対象メモの原音・本文と関連ジョブが確認対象。</p></article><article id="s-protected" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>protected</code></span></div><h3>実行中または同時編集の保護</h3><p>revisionがずれる、認識が進行中、認識開始結果の確認中等で削除を拒否する。</p></article><article id="s-tombstone" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>tombstone</code></span></div><h3>削除済み印を書いた</h3><p>同じ録音IDの再取込を防ぐため.deletedにIDと日時を保存した。</p></article><article id="s-removed" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>removed</code></span></div><h3>専用フォルダーを除いた</h3><p>対象メモのディレクトリを取り除いた。ジョブ履歴の削除は別操作。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-audio-memo">録音メモ</a> <span class="loc"><code>transcription_data/memos/&lt;memo_id&gt;/memo.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-audio-memo-6">revision</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-audio-memo-deleted">削除済み録音メモの印</a> <span class="loc"><code>transcription_data/memos/.deleted/&lt;memo_id&gt;.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-transcription-job">文字起こしジョブ</a> <span class="loc"><code>transcription_data/jobs/&lt;job_id&gt;/{request,state}.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"></ul></div></section>
+
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/audio_memo_service.py:305</code></li><li><code>app_core/audio_memo_service.py:415</code></li><li><code>app_core/audio_memo_service.py:796</code></li><li><code>app_core/transcription.py:795</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

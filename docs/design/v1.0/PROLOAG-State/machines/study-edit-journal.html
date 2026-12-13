@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勉強ログ編集の履歴と復旧 | PROLOAG 状態遷移図集</title>
+<meta name="description" content="PROLOAG 現行ローカル版の状態、処理分岐、保存、競合、復旧を追う設計図集">
+<link rel="stylesheet" href="../assets/state.css"><script defer src="../assets/state.js"></script></head>
+<body><a href="#main" class="skip">本文へ</a>
+<header class="top"><div class="frame top-inner">
+<a href="../index.html" class="brand">PROLOAG / 状態遷移図集</a>
+<nav aria-label="状態遷移図集"><!-- proloag-portal:begin --><a href="../../PROLOAG-Portal/index.html" class="companion">設計図ポータル</a><!-- proloag-portal:end --><a href="../index.html">全体図</a><a href="../index.html#domains" aria-current="page">領域別</a><a href="../screens.html">画面対応</a><a href="../operations.html">操作対応</a><a href="../state-index.html">状態・イベント索引</a></nav></div></header>
+<main id="main" class="frame"><nav class="crumb" aria-label="現在地"><a href="../index.html">全体図</a> <span>／</span> <a href="../domains/study.html">学習・計画</a></nav><header class="intro"><h1>勉強ログ編集の履歴と復旧</h1><p>通常ログの編集・移動・削除・復元の中断を、専用ジャーナルの保存値で追う。</p><span class="count-line">5 状態 · 7 遷移</span></header><dl class="machine-meta"><div><dt>状態の場所・実装値</dt><dd>backups/study_log_edits/&lt;operation_id&gt;/transaction.json の status。共通 JSON 操作とは保存先が別</dd></div>
+      <div><dt>対応する画面</dt><dd><div class="chips"><a href="../screens.html#screen-02">勉強ログ</a></div></dd></div></dl>
+    <section data-machine>
+      <h2>遷移図</h2>
+      <div class="graph-toolbar" aria-label="状態遷移図の表示設定">
+        <label>状態 <select data-state-filter><option value="">すべて</option><option value="none">まだ編集履歴なし</option><option value="prepared">準備済み／中断時は復旧待ち</option><option value="committed">確定</option><option value="rolled-back">巻き戻し済み</option><option value="imported-recovery">needs_recovery の読込許容</option></select></label>
+        <label>きっかけ <select data-trigger-filter><option value="">すべて</option><option value="user">利用者操作</option><option value="time">時刻・経過</option><option value="worker">ワーカー</option><option value="system">アプリ・ブラウザー</option><option value="external">外部サービス</option><option value="recovery">中断・復旧</option><option value="blocked">拒否・競合・失敗</option></select></label>
+        <div class="zoom-buttons" aria-label="拡大と縮小">
+          <button data-scale="out" type="button" aria-label="縮小">−</button><button data-scale="in" type="button" aria-label="拡大">＋</button>
+          <button data-scale="fit" type="button">全体表示</button><output data-zoom></output></div>
+        <a href="#transition-table">遷移表へ</a>
+      </div>
+      <div class="graph-scroll" data-graph-viewport tabindex="0" aria-label="状態図のスクロール領域">
+    <svg class="state-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" aria-label="勉強ログ編集の履歴と復旧の状態遷移。矢印の番号から遷移の詳細へ移動します。">
+    <defs><marker id="arrow-normal" class="normal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-blocked" class="blocked" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker><marker id="arrow-recovery" class="recovery" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M 0,0 L 9,4.5 L 0,9 Z"/></marker></defs>
+    <g class="graph-edges"><a href="#t-01" data-graph-edge data-from="none" data-to="prepared" data-types="system"
+      aria-label="01 版と対象を確認して書込準備" class="graph-edge normal"><title>01 版と対象を確認して書込準備</title>
+      <path class="hit" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776"/><path class="curve" d="M 194.23329651228948 272 Q 294.9240586390731 200.1390657890089 388.60887496009076 133.27813157801776" marker-end="url(#arrow-normal)"/>
+      <rect x="268.1725721876316" y="191.3890657890089" width="50" height="20" rx="6"/><text class="edge-num" x="293.1725721876316" y="205.3890657890089">01</text></a><a href="#t-02" data-graph-edge data-from="prepared" data-to="committed" data-types="system"
+      aria-label="02 対象ファイルの書込が完了" class="graph-edge normal"><title>02 対象ファイルの書込が完了</title>
+      <path class="hit" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003"/><path class="curve" d="M 525.3481172781462 115.52528917531745 Q 661.25 138.42161429829918 792.1518827218537 160.47555502364003" marker-end="url(#arrow-normal)"/>
+      <rect x="635" y="128.21101819888895" width="50" height="20" rx="6"/><text class="edge-num" x="660" y="142.21101819888895">02</text></a><a href="#t-03" data-graph-edge data-from="prepared" data-to="rolled-back" data-types="system recovery"
+      aria-label="03 例外後に自動巻き戻し／06 未完了の編集を手動復旧" class="graph-edge recovery"><title>03 例外後に自動巻き戻し／06 未完了の編集を手動復旧</title>
+      <path class="hit" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193"/><path class="curve" d="M 474.0814137904357 128.27813157801776 Q 661.25 261.85651727971856 841.4126404037983 390.4349029814193" marker-end="url(#arrow-recovery)"/>
+      <rect x="634.4985135485585" y="250.60651727971856" width="50" height="20" rx="6"/><text class="edge-num" x="659.4985135485585" y="264.60651727971856">03·06</text></a><a href="#t-04" data-graph-edge data-from="prepared" data-to="prepared" data-types="system blocked"
+      aria-label="04 プロセス中断・巻き戻し途中の失敗／05 復旧時に他の変更を検出" class="graph-edge blocked"><title>04 プロセス中断・巻き戻し途中の失敗／05 復旧時に他の変更を検出</title>
+      <path class="hit" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776"/><path class="curve" d="M 402.8481172781462 72.27813157801776 C 375.8481172781462 8.278131578017764 493.8481172781462 8.278131578017764 466.8481172781462 72.27813157801776" marker-end="url(#arrow-blocked)"/>
+      <rect x="409.8481172781462" y="13.278131578017764" width="50" height="20" rx="6"/><text class="edge-num" x="434.8481172781462" y="27.278131578017764">04·05</text></a><a href="#t-07" data-graph-edge data-from="imported-recovery" data-to="rolled-back" data-types="recovery"
+      aria-label="07 互換の未完了操作を復旧" class="graph-edge recovery"><title>07 互換の未完了操作を復旧</title>
+      <path class="hit" d="M 525.3481172781464 484.4747108246825 Q 661.2500000000001 461.57838570170077 792.1518827218538 439.5244449763599"/><path class="curve" d="M 525.3481172781464 484.4747108246825 Q 661.2500000000001 461.57838570170077 792.1518827218538 439.5244449763599" marker-end="url(#arrow-recovery)"/>
+      <rect x="635.0000000000001" y="451.788981801111" width="50" height="20" rx="6"/><text class="edge-num" x="660.0000000000001" y="465.788981801111">07</text></a></g><g class="graph-nodes"><a href="#s-none" data-graph-node data-state="none" class="graph-node g-derived" aria-label="まだ編集履歴なし 派生判定">
+      <rect class="node-box" x="64.5" y="272" width="181" height="56" rx="11"/>
+      <text class="node-title" x="155" y="298"><tspan x="155" dy="0">まだ編集履歴なし</tspan></text>
+      <text class="node-kind" x="155" y="319">派生判定</text></a><a href="#s-prepared" data-graph-node data-state="prepared" class="graph-node g-stored" aria-label="準備済み／中断時は復旧待ち 保存値">
+      <rect class="node-box" x="344.3481172781462" y="72.27813157801776" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.8481172781462" y="92.27813157801776"><tspan x="434.8481172781462" dy="0">準備済み／中断時は復旧待</tspan><tspan x="434.8481172781462" dy="16">ち</tspan></text>
+      <text class="node-kind" x="434.8481172781462" y="119.27813157801776">保存値</text></a><a href="#s-committed" data-graph-node data-state="committed" class="graph-node g-stored" aria-label="確定 保存値">
+      <rect class="node-box" x="797.1518827218537" y="148.5650970185806" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218537" y="174.5650970185806"><tspan x="887.6518827218537" dy="0">確定</tspan></text>
+      <text class="node-kind" x="887.6518827218537" y="195.5650970185806">保存値</text></a><a href="#s-rolled-back" data-graph-node data-state="rolled-back" class="graph-node g-stored" aria-label="巻き戻し済み 保存値">
+      <rect class="node-box" x="797.1518827218538" y="395.4349029814193" width="181" height="56" rx="11"/>
+      <text class="node-title" x="887.6518827218538" y="421.4349029814193"><tspan x="887.6518827218538" dy="0">巻き戻し済み</tspan></text>
+      <text class="node-kind" x="887.6518827218538" y="442.4349029814193">保存値</text></a><a href="#s-imported-recovery" data-graph-node data-state="imported-recovery" class="graph-node g-legacy" aria-label="needs_recovery の読込許容 読込互換">
+      <rect class="node-box" x="344.34811727814645" y="471.72186842198226" width="181" height="56" rx="11"/>
+      <text class="node-title" x="434.84811727814645" y="491.72186842198226"><tspan x="434.84811727814645" dy="0">needs_recove</tspan><tspan x="434.84811727814645" dy="16">ry の読込許容</tspan></text>
+      <text class="node-kind" x="434.84811727814645" y="518.7218684219822">読込互換</text></a></g></svg></div>
+      <p class="graph-note">矢印の番号を選ぶと遷移表へ移動します。複数のイベントが同じ状態間を移動する場合、矢印を共有します。点線には拒否・競合・失敗の経路を含みます。</p>
+      <h2 id="transition-table">遷移表 <output data-transition-count aria-live="polite"></output></h2>
+      <div class="table-scroll"><table class="transition-table"><thead><tr><th scope="col">イベント</th><th scope="col">状態の移動</th><th scope="col">成立条件</th><th scope="col">結果・書き込み・保持</th><th scope="col">実装・DFD</th></tr></thead><tbody><tr id="t-01" data-transition data-from="none" data-to="prepared" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-01">01</a> 版と対象を確認して書込準備<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-none">まだ編集履歴なし</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-prepared">準備済み／中断時は復旧待ち</a></td>
+      <td>対象の状態が差分確認と一致</td><td>session_idの予約後に操作履歴と変更前後を記録</td><td class="refs"><code>app_core/study_log_editor.py:680</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr><tr id="t-02" data-transition data-from="prepared" data-to="committed" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-02">02</a> 対象ファイルの書込が完了<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-prepared">準備済み／中断時は復旧待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-committed">確定</a></td>
+      <td>内容と関連の最終確認が成功</td><td>履歴をcommittedに更新</td><td class="refs"><code>app_core/study_log_editor.py:689</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr><tr id="t-03" data-transition data-from="prepared" data-to="rolled-back" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-03">03</a> 例外後に自動巻き戻し<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-prepared">準備済み／中断時は復旧待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rolled-back">巻き戻し済み</a></td>
+      <td>現在文書を安全に元へ戻せる</td><td>変更前へ戻してrolled_backを保存</td><td class="refs"><code>app_core/study_log_editor.py:695</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></div></td></tr><tr id="t-04" data-transition data-from="prepared" data-to="prepared" data-trigger="system">
+      <th scope="row"><a class="edge-id" href="#t-04">04</a> プロセス中断・巻き戻し途中の失敗<br><span class="trigger system">アプリ・ブラウザー</span></th>
+      <td><a href="#s-prepared">準備済み／中断時は復旧待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-prepared">準備済み／中断時は復旧待ち</a></td>
+      <td>処理が完了していない</td><td>preparedの履歴を残し確認待ちとなる</td><td class="refs"><code>app_core/study_log_editor.py:701</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-trash.html">勉強セッションのごみ箱・復元・中断時の復旧</a></div></td></tr><tr id="t-05" data-transition data-from="prepared" data-to="prepared" data-trigger="blocked">
+      <th scope="row"><a class="edge-id" href="#t-05">05</a> 復旧時に他の変更を検出<br><span class="trigger blocked">拒否・競合・失敗</span></th>
+      <td><a href="#s-prepared">準備済み／中断時は復旧待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-prepared">準備済み／中断時は復旧待ち</a></td>
+      <td>変更前後のいずれにも一致しない</td><td>新しい変更を保護して巻き戻しを中止</td><td class="refs"><code>app_core/study_log_editor.py:641</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-trash.html">勉強セッションのごみ箱・復元・中断時の復旧</a></div></td></tr><tr id="t-06" data-transition data-from="prepared" data-to="rolled-back" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-06">06</a> 未完了の編集を手動復旧<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-prepared">準備済み／中断時は復旧待ち</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rolled-back">巻き戻し済み</a></td>
+      <td>復旧操作を確認し対象を照合</td><td>該当する文書を変更前の状態へ戻す</td><td class="refs"><code>app_core/study_log_editor.py:709</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-trash.html">勉強セッションのごみ箱・復元・中断時の復旧</a></div></td></tr><tr id="t-07" data-transition data-from="imported-recovery" data-to="rolled-back" data-trigger="recovery">
+      <th scope="row"><a class="edge-id" href="#t-07">07</a> 互換の未完了操作を復旧<br><span class="trigger recovery">中断・復旧</span></th>
+      <td><a href="#s-imported-recovery">needs_recovery の読込許容</a><span class="mini-arrow" aria-label="から"> → </span><a href="#s-rolled-back">巻き戻し済み</a></td>
+      <td>同じ復旧条件を満たす</td><td>履歴をrolled_backに記録</td><td class="refs"><code>app_core/study_log_editor.py:719</code><div class="chips"><a href="../../PROLOAG-DFD/flows/study-session-trash.html">勉強セッションのごみ箱・復元・中断時の復旧</a></div></td></tr></tbody></table></div>
+    </section>
+    <section><h2>状態の意味</h2><div class="state-grid"><article id="s-none" class="state-note">
+    <div><span class="state-kind derived">派生判定</span> <span><code>none</code></span></div><h3>まだ編集履歴なし</h3><p>対象の操作開始前。</p></article><article id="s-prepared" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>prepared</code></span></div><h3>準備済み／中断時は復旧待ち</h3><p>status=prepared。変更前後・操作ID・対象IDを記録してから文書を更新。</p></article><article id="s-committed" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>committed</code></span></div><h3>確定</h3><p>status=committed。文書の更新と検査が完了。</p></article><article id="s-rolled-back" class="state-note">
+    <div><span class="state-kind stored">保存値</span> <span><code>rolled-back</code></span></div><h3>巻き戻し済み</h3><p>status=rolled_back。変更前へ戻した。</p></article><article id="s-imported-recovery" class="state-note">
+    <div><span class="state-kind legacy">読込互換</span> <span><code>imported-recovery</code></span></div><h3>needs_recovery の読込許容</h3><p>未完了として扱う互換値。現在の保存経路は失敗でpreparedを残す。</p></article></div></section>
+    <section class="related"><div><h2>ER図の保存先・項目</h2><ul class="linked-list"><li><a href="../../PROLOAG-ER/dictionary.html#e-study-edit">勉強ログ編集の操作履歴</a> <span class="loc"><code>backups/study_log_edits/&lt;operation_id&gt;/transaction.json</code></span>
+      <div class="chips"><a href="../../PROLOAG-ER/dictionary.html#f-study-edit-0">operation_id</a><a href="../../PROLOAG-ER/dictionary.html#f-study-edit-3">status</a></div></li><li><a href="../../PROLOAG-ER/dictionary.html#e-study-edit-document">勉強ログ編集の変更対象</a> <span class="loc"><code>backups/study_log_edits/&lt;operation_id&gt;/transaction.json</code></span>
+      </li><li><a href="../../PROLOAG-ER/dictionary.html#e-session-id-reservation">セッションIDの予約</a> <span class="loc"><code>backups/study_session_ids.json</code></span>
+      </li></ul></div>
+      <div><h2>関連するデータフロー</h2><ul class="linked-list"><li><a href="../../PROLOAG-DFD/flows/study-session-edit.html">保存済みセッションを修正し、必要なら日付を移す</a></li><li><a href="../../PROLOAG-DFD/flows/study-session-trash.html">勉強セッションのごみ箱・復元・中断時の復旧</a></li></ul></div></section>
+    <section><h2>同じ操作に関わる状態図</h2><div class="chips"><a href="../machines/study-session-record.html">保存済みセッションの修正・削除・復元</a><a href="../machines/study-session-editor.html">保存済みログの編集候補と確定</a></div></section>
+    <details><summary>実装参照</summary><ul class="linked-list"><li><code>app_core/study_log_editor.py:39</code></li><li><code>app_core/study_log_editor.py:544</code></li><li><code>app_core/study_log_editor.py:658</code></li><li><code>app_core/study_log_editor.py:709</code></li></ul></details></main>
+<footer class="frame foot"><span>現行ローカル版 · 2026年12月13日</span>
+<div class="chips"><a href="../../PROLOAG-ER/index.html">ER図集 ↗</a><a href="../../PROLOAG-DFD/index.html">データフロー図集 ↗</a><a href="../source/README.md">実装照合・再生成</a></div></footer>
+</body></html>

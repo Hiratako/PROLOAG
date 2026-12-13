@@ -1,0 +1,488 @@
+{
+  "id": "use-cases",
+  "title": "UML ユースケース図",
+  "tag": "UML・利用者の目的",
+  "summary": "利用者がPROLOAGで何を達成できるかを、システム境界の内側に示します。",
+  "scenes": [
+    {
+      "id": "study-life",
+      "title": "学習・生活・知識のユースケース",
+      "summary": "日々の利用で行う目的を並べます。一本の線はその役割がユースケースに参加することを表します。",
+      "refs": [
+        "app_core/navigation.py:13",
+        "docs/current-specification.md:19",
+        "docs/current-specification.md:202",
+        "docs/current-specification.md:300",
+        "docs/current-specification.md:352",
+        "docs/current-specification.md:473"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 655,
+      "nodes": [
+        {
+          "id": "person",
+          "title": "利用者",
+          "kind": "actor",
+          "x": 56,
+          "y": 260,
+          "w": 149,
+          "h": 118,
+          "features": [
+            "start",
+            "plan",
+            "session",
+            "review",
+            "health",
+            "analytics",
+            "settings"
+          ],
+          "lines": []
+        },
+        {
+          "id": "open",
+          "title": "ポータルを開く",
+          "kind": "usecase",
+          "x": 323,
+          "y": 87,
+          "w": 267,
+          "h": 84,
+          "features": [
+            "start"
+          ],
+          "lines": [
+            "当日の記録と画面一覧"
+          ]
+        },
+        {
+          "id": "plan",
+          "title": "計画を立てる",
+          "kind": "usecase",
+          "x": 323,
+          "y": 218,
+          "w": 267,
+          "h": 84,
+          "features": [
+            "plan"
+          ],
+          "lines": [
+            "ロードマップと日別タスク"
+          ]
+        },
+        {
+          "id": "study",
+          "title": "勉強時間を記録する",
+          "kind": "usecase",
+          "x": 323,
+          "y": 349,
+          "w": 267,
+          "h": 84,
+          "features": [
+            "session"
+          ],
+          "lines": [
+            "計測・簡易追加・後から編集"
+          ]
+        },
+        {
+          "id": "review",
+          "title": "知識を整理して復習する",
+          "kind": "usecase",
+          "x": 323,
+          "y": 480,
+          "w": 267,
+          "h": 84,
+          "features": [
+            "review"
+          ],
+          "lines": [
+            "ノート・記憶カード・復習予定"
+          ]
+        },
+        {
+          "id": "health",
+          "title": "生活と健康を記録する",
+          "kind": "usecase",
+          "x": 784,
+          "y": 151,
+          "w": 290,
+          "h": 84,
+          "features": [
+            "health"
+          ],
+          "lines": [
+            "日記・睡眠・運動・服薬"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "学習実績を振り返る",
+          "kind": "usecase",
+          "x": 784,
+          "y": 314,
+          "w": 290,
+          "h": 84,
+          "features": [
+            "analytics",
+            "plan",
+            "health",
+            "session"
+          ],
+          "lines": [
+            "分析・可視化・統計演習"
+          ]
+        },
+        {
+          "id": "prefs",
+          "title": "分類と表示を整える",
+          "kind": "usecase",
+          "x": 784,
+          "y": 481,
+          "w": 290,
+          "h": 84,
+          "features": [
+            "settings"
+          ],
+          "lines": [
+            "マスタ・ユーザー設定"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "person-open",
+          "from": "person",
+          "to": "open",
+          "label": "",
+          "kind": "association",
+          "ports": "RL"
+        },
+        {
+          "id": "person-plan",
+          "from": "person",
+          "to": "plan",
+          "label": "",
+          "kind": "association",
+          "ports": "RL"
+        },
+        {
+          "id": "person-study",
+          "from": "person",
+          "to": "study",
+          "label": "",
+          "kind": "association",
+          "ports": "RL"
+        },
+        {
+          "id": "person-review",
+          "from": "person",
+          "to": "review",
+          "label": "",
+          "kind": "association",
+          "ports": "RL"
+        },
+        {
+          "id": "person-health",
+          "from": "person",
+          "to": "health",
+          "label": "",
+          "kind": "association",
+          "ports": "TR",
+          "via": [
+            [
+              649,
+              52
+            ],
+            [
+              1113,
+              52
+            ],
+            [
+              1113,
+              193
+            ]
+          ]
+        },
+        {
+          "id": "person-visual",
+          "from": "person",
+          "to": "visual",
+          "label": "",
+          "kind": "association",
+          "ports": "RL",
+          "via": [
+            [
+              259,
+              324
+            ],
+            [
+              662,
+              324
+            ]
+          ]
+        },
+        {
+          "id": "person-prefs",
+          "from": "person",
+          "to": "prefs",
+          "label": "",
+          "kind": "association",
+          "ports": "BR",
+          "via": [
+            [
+              660,
+              604
+            ],
+            [
+              1122,
+              604
+            ],
+            [
+              1122,
+              523
+            ]
+          ]
+        }
+      ],
+      "regions": [
+        {
+          "title": "PROLOAG",
+          "x": 260,
+          "y": 29,
+          "w": 877,
+          "h": 608,
+          "kind": "boundary"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "ツール・共有・保守のユースケース",
+      "summary": "音声生成や外部共有に参加するシステムと、利用者が手動で行う操作を示します。",
+      "refs": [
+        "docs/current-specification.md:69",
+        "docs/current-specification.md:99",
+        "docs/article-english.md:6",
+        "docs/current-specification.md:621",
+        "docs/current-specification.md:651",
+        "docs/current-specification.md:667"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 686,
+      "nodes": [
+        {
+          "id": "person",
+          "title": "利用者",
+          "kind": "actor",
+          "x": 38,
+          "y": 255,
+          "w": 153,
+          "h": 111,
+          "features": [
+            "media",
+            "article",
+            "share",
+            "proposal",
+            "recovery"
+          ],
+          "lines": []
+        },
+        {
+          "id": "media",
+          "title": "メディアを加工する",
+          "kind": "usecase",
+          "x": 296,
+          "y": 91,
+          "w": 290,
+          "h": 86,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "変換・録音・認識"
+          ]
+        },
+        {
+          "id": "article",
+          "title": "記事の英語音声を用意する",
+          "kind": "usecase",
+          "x": 296,
+          "y": 237,
+          "w": 290,
+          "h": 86,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "生成・再生・取込"
+          ]
+        },
+        {
+          "id": "share",
+          "title": "学習実績を出力・共有する",
+          "kind": "usecase",
+          "x": 296,
+          "y": 383,
+          "w": 290,
+          "h": 86,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "CSV／ZIP、Sheets／Docs"
+          ]
+        },
+        {
+          "id": "proposal",
+          "title": "相談提案を確認・採用する",
+          "kind": "usecase",
+          "x": 296,
+          "y": 529,
+          "w": 290,
+          "h": 86,
+          "features": [
+            "proposal",
+            "share"
+          ],
+          "lines": [
+            "教材の再開メモ、日付の計画メモ"
+          ]
+        },
+        {
+          "id": "recover",
+          "title": "整合性を確認・復旧する",
+          "kind": "usecase",
+          "x": 647,
+          "y": 513,
+          "w": 281,
+          "h": 86,
+          "features": [
+            "recovery"
+          ],
+          "lines": [
+            "旧記録の移行、保存の復旧"
+          ]
+        },
+        {
+          "id": "nb",
+          "title": "NotebookLM",
+          "kind": "actor",
+          "x": 1027,
+          "y": 201,
+          "w": 142,
+          "h": 104,
+          "features": [
+            "article"
+          ],
+          "lines": [
+            "外部システム"
+          ]
+        },
+        {
+          "id": "google",
+          "title": "Google Sheets／Docs",
+          "kind": "actor",
+          "x": 1016,
+          "y": 399,
+          "w": 164,
+          "h": 111,
+          "features": [
+            "share"
+          ],
+          "lines": [
+            "共有の相手"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "person-media",
+          "from": "person",
+          "to": "media",
+          "label": "",
+          "kind": "association",
+          "ports": "RL"
+        },
+        {
+          "id": "person-article",
+          "from": "person",
+          "to": "article",
+          "label": "",
+          "kind": "association",
+          "ports": "RL"
+        },
+        {
+          "id": "person-share",
+          "from": "person",
+          "to": "share",
+          "label": "",
+          "kind": "association",
+          "ports": "RL"
+        },
+        {
+          "id": "person-proposal",
+          "from": "person",
+          "to": "proposal",
+          "label": "",
+          "kind": "association",
+          "ports": "RL"
+        },
+        {
+          "id": "person-recover",
+          "from": "person",
+          "to": "recover",
+          "label": "",
+          "kind": "association",
+          "ports": "BL",
+          "via": [
+            [
+              247,
+              656
+            ],
+            [
+              608,
+              656
+            ],
+            [
+              608,
+              556
+            ]
+          ]
+        },
+        {
+          "id": "article-nb",
+          "from": "article",
+          "to": "nb",
+          "label": "",
+          "kind": "association",
+          "ports": "RL"
+        },
+        {
+          "id": "share-google",
+          "from": "share",
+          "to": "google",
+          "label": "",
+          "kind": "association",
+          "ports": "RL"
+        }
+      ],
+      "regions": [
+        {
+          "title": "PROLOAG",
+          "x": 241,
+          "y": 40,
+          "w": 725,
+          "h": 612,
+          "kind": "boundary"
+        }
+      ],
+      "notes": [
+        {
+          "title": "手動の受け渡し",
+          "text": "相談提案は利用者がテキストやJSONを取り込んで差分を確認します。採用した場合に指定した反映先を更新します。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,743 @@
+{
+  "id": "activity",
+  "title": "UML アクティビティ図",
+  "tag": "UML・手順と分岐",
+  "summary": "入り口から処理の順序、判断で変わる経路、作業の終わりまでを示します。",
+  "scenes": [
+    {
+      "id": "roadmap",
+      "title": "ロードマップから日別配分を確定",
+      "summary": "配分候補を確認してから日別計画に反映します。確定時には対象の日付と計画の状態を確認します。",
+      "refs": [
+        "docs/study-roadmap.md",
+        "docs/current-specification.md:300",
+        "app_core/roadmap_planning.py:584",
+        "app_core/roadmap_planning.py:653",
+        "app_core/json_operations.py:184"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 675,
+      "nodes": [
+        {
+          "id": "start",
+          "title": "開始",
+          "kind": "initial",
+          "x": 55,
+          "y": 144,
+          "w": 30,
+          "h": 30,
+          "features": [
+            "plan"
+          ],
+          "lines": []
+        },
+        {
+          "id": "choose",
+          "title": "工程・空き時間を指定",
+          "kind": "action",
+          "x": 143,
+          "y": 112,
+          "w": 225,
+          "h": 95,
+          "features": [
+            "plan"
+          ],
+          "lines": [
+            "制約と対象日を選ぶ"
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "日別配分をプレビュー",
+          "kind": "action",
+          "x": 440,
+          "y": 112,
+          "w": 229,
+          "h": 95,
+          "features": [
+            "plan"
+          ],
+          "lines": [
+            "日別の割当候補を確認"
+          ]
+        },
+        {
+          "id": "confirm",
+          "title": "内容を適用する？",
+          "kind": "decision",
+          "x": 770,
+          "y": 99,
+          "w": 222,
+          "h": 120,
+          "features": [
+            "plan"
+          ],
+          "lines": []
+        },
+        {
+          "id": "change",
+          "title": "条件を見直す",
+          "kind": "action",
+          "x": 784,
+          "y": 335,
+          "w": 228,
+          "h": 95,
+          "features": [
+            "plan"
+          ],
+          "lines": [
+            "再プレビューは利用者操作"
+          ]
+        },
+        {
+          "id": "apply",
+          "title": "日別計画に反映",
+          "kind": "action",
+          "x": 466,
+          "y": 335,
+          "w": 218,
+          "h": 95,
+          "features": [
+            "plan",
+            "recovery"
+          ],
+          "lines": [
+            "対象ファイルが現行か検査"
+          ]
+        },
+        {
+          "id": "result",
+          "title": "割当とタスクを更新",
+          "kind": "action",
+          "x": 143,
+          "y": 335,
+          "w": 225,
+          "h": 95,
+          "features": [
+            "plan",
+            "session"
+          ],
+          "lines": [
+            "同じ割当を重ねて作らない"
+          ]
+        },
+        {
+          "id": "end",
+          "title": "終了",
+          "kind": "final",
+          "x": 55,
+          "y": 368,
+          "w": 30,
+          "h": 30,
+          "features": [
+            "plan"
+          ],
+          "lines": []
+        },
+        {
+          "id": "conflict",
+          "title": "確認をやり直す",
+          "kind": "action",
+          "x": 470,
+          "y": 531,
+          "w": 229,
+          "h": 95,
+          "features": [
+            "plan",
+            "recovery"
+          ],
+          "lines": [
+            "対象の変更・確定エラー"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "start-choose",
+          "from": "start",
+          "to": "choose",
+          "label": "",
+          "kind": "flow",
+          "ports": "RL"
+        },
+        {
+          "id": "choose-preview",
+          "from": "choose",
+          "to": "preview",
+          "label": "",
+          "kind": "flow",
+          "ports": "RL"
+        },
+        {
+          "id": "preview-confirm",
+          "from": "preview",
+          "to": "confirm",
+          "label": "",
+          "kind": "flow",
+          "ports": "RL"
+        },
+        {
+          "id": "confirm-change",
+          "from": "confirm",
+          "to": "change",
+          "label": "［見直す］",
+          "kind": "flow",
+          "ports": "BT"
+        },
+        {
+          "id": "change-preview",
+          "from": "change",
+          "to": "preview",
+          "label": "",
+          "kind": "flow",
+          "ports": "TL"
+        },
+        {
+          "id": "confirm-apply",
+          "from": "confirm",
+          "to": "apply",
+          "label": "［適用する］",
+          "kind": "flow",
+          "ports": "LB"
+        },
+        {
+          "id": "apply-result",
+          "from": "apply",
+          "to": "result",
+          "label": "［検証・保存成功］",
+          "kind": "flow",
+          "ports": "LR"
+        },
+        {
+          "id": "apply-conflict",
+          "from": "apply",
+          "to": "conflict",
+          "label": "［対象変更・失敗］",
+          "kind": "return",
+          "ports": "BT"
+        },
+        {
+          "id": "conflict-preview",
+          "from": "conflict",
+          "to": "preview",
+          "label": "［最新値で再確認］",
+          "kind": "return",
+          "ports": "RR",
+          "via": [
+            [
+              742,
+              580
+            ],
+            [
+              742,
+              160
+            ]
+          ]
+        },
+        {
+          "id": "result-end",
+          "from": "result",
+          "to": "end",
+          "label": "",
+          "kind": "flow",
+          "ports": "LR"
+        }
+      ],
+      "notes": [
+        {
+          "title": "反映先",
+          "text": "工程、割当、日別計画のタスクをIDで結びます。既存タスクや競合の扱いは適用サービスを参照できます。"
+        }
+      ]
+    },
+    {
+      "id": "proposal",
+      "title": "相談提案の取り込みから採用まで",
+      "summary": "提案箱に保存する操作、反映先を選んで採用する操作、後から取消する操作を追います。",
+      "refs": [
+        "docs/current-specification.md:651",
+        "app_core/consultation_proposal_service.py:89",
+        "app_core/consultation_proposal_service.py:171",
+        "app_core/consultation_proposal_service.py:243",
+        "app_core/consultation_proposal_service.py:286",
+        "app_core/consultation_proposal_service.py:329"
+      ],
+      "kind": "graph",
+      "W": 1250,
+      "H": 720,
+      "nodes": [
+        {
+          "id": "start",
+          "title": "開始",
+          "kind": "initial",
+          "x": 47,
+          "y": 139,
+          "w": 30,
+          "h": 30,
+          "features": [
+            "proposal"
+          ],
+          "lines": []
+        },
+        {
+          "id": "input",
+          "title": "提案を取り込む",
+          "kind": "action",
+          "x": 115,
+          "y": 107,
+          "w": 208,
+          "h": 95,
+          "features": [
+            "proposal"
+          ],
+          "lines": [
+            "テキスト／JSONを確認"
+          ]
+        },
+        {
+          "id": "inbox",
+          "title": "相談提案箱へ保存",
+          "kind": "action",
+          "x": 397,
+          "y": 107,
+          "w": 221,
+          "h": 95,
+          "features": [
+            "proposal"
+          ],
+          "lines": [
+            "原文・採否を保持"
+          ]
+        },
+        {
+          "id": "choose",
+          "title": "採用先を選ぶ",
+          "kind": "decision",
+          "x": 741,
+          "y": 94,
+          "w": 207,
+          "h": 120,
+          "features": [
+            "proposal",
+            "plan"
+          ],
+          "lines": []
+        },
+        {
+          "id": "material",
+          "title": "教材の差分を作る",
+          "kind": "action",
+          "x": 982,
+          "y": 70,
+          "w": 217,
+          "h": 95,
+          "features": [
+            "proposal",
+            "settings"
+          ],
+          "lines": [
+            "再開メモ"
+          ]
+        },
+        {
+          "id": "plan",
+          "title": "指定日の差分を作る",
+          "kind": "action",
+          "x": 982,
+          "y": 249,
+          "w": 217,
+          "h": 95,
+          "features": [
+            "proposal",
+            "plan"
+          ],
+          "lines": [
+            "計画の相談メモ"
+          ]
+        },
+        {
+          "id": "confirm",
+          "title": "反映前後を確認",
+          "kind": "action",
+          "x": 715,
+          "y": 428,
+          "w": 225,
+          "h": 95,
+          "features": [
+            "proposal"
+          ],
+          "lines": [
+            "承認時にリビジョン照合"
+          ]
+        },
+        {
+          "id": "commit",
+          "title": "採否と反映先を保存",
+          "kind": "action",
+          "x": 397,
+          "y": 428,
+          "w": 223,
+          "h": 95,
+          "features": [
+            "proposal",
+            "recovery"
+          ],
+          "lines": [
+            "同じJSON保存操作で処理"
+          ]
+        },
+        {
+          "id": "hold",
+          "title": "入力を保持して再確認",
+          "kind": "action",
+          "x": 730,
+          "y": 587,
+          "w": 220,
+          "h": 95,
+          "features": [
+            "proposal",
+            "recovery"
+          ],
+          "lines": [
+            "競合・書き込み失敗"
+          ]
+        },
+        {
+          "id": "cancel",
+          "title": "後から反映を取消",
+          "kind": "action",
+          "x": 115,
+          "y": 428,
+          "w": 207,
+          "h": 95,
+          "features": [
+            "proposal",
+            "recovery"
+          ],
+          "lines": [
+            "差分と適用後の版を照合"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "start-input",
+          "from": "start",
+          "to": "input",
+          "label": "",
+          "kind": "flow"
+        },
+        {
+          "id": "input-inbox",
+          "from": "input",
+          "to": "inbox",
+          "label": "確認して保存",
+          "kind": "flow"
+        },
+        {
+          "id": "inbox-choose",
+          "from": "inbox",
+          "to": "choose",
+          "label": "採用へ進む",
+          "kind": "flow"
+        },
+        {
+          "id": "choose-material",
+          "from": "choose",
+          "to": "material",
+          "label": "［教材］",
+          "kind": "flow",
+          "ports": "RL"
+        },
+        {
+          "id": "choose-plan",
+          "from": "choose",
+          "to": "plan",
+          "label": "［日別計画］",
+          "kind": "flow",
+          "ports": "BR"
+        },
+        {
+          "id": "material-confirm",
+          "from": "material",
+          "to": "confirm",
+          "label": "",
+          "kind": "flow",
+          "ports": "BR"
+        },
+        {
+          "id": "plan-confirm",
+          "from": "plan",
+          "to": "confirm",
+          "label": "",
+          "kind": "flow",
+          "ports": "BL"
+        },
+        {
+          "id": "confirm-commit",
+          "from": "confirm",
+          "to": "commit",
+          "label": "［承認・照合成功］",
+          "kind": "flow",
+          "ports": "LR"
+        },
+        {
+          "id": "confirm-hold",
+          "from": "confirm",
+          "to": "hold",
+          "label": "［競合など］",
+          "kind": "return",
+          "ports": "BT"
+        },
+        {
+          "id": "commit-cancel",
+          "from": "commit",
+          "to": "cancel",
+          "label": "［利用者が取消］",
+          "kind": "manual",
+          "ports": "LR"
+        }
+      ],
+      "notes": [
+        {
+          "title": "採用と取消",
+          "text": "変更後の反映先に後編集がある場合は、その内容を守るため取消を停止します。"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "title": "録音から文章を保存",
+      "summary": "原音を確保してから文字起こしを実行します。結果は利用者が見直して文章を保存できます。",
+      "refs": [
+        "docs/audio-memos.md:3",
+        "docs/audio-memos.md:48",
+        "docs/audio-memos.md:54",
+        "docs/transcription.md:34"
+      ],
+      "kind": "graph",
+      "W": 1200,
+      "H": 665,
+      "nodes": [
+        {
+          "id": "start",
+          "title": "開始",
+          "kind": "initial",
+          "x": 44,
+          "y": 147,
+          "w": 30,
+          "h": 30,
+          "features": [
+            "media"
+          ],
+          "lines": []
+        },
+        {
+          "id": "record",
+          "title": "録音する",
+          "kind": "action",
+          "x": 118,
+          "y": 114,
+          "w": 211,
+          "h": 95,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "マイクから録音"
+          ]
+        },
+        {
+          "id": "wav",
+          "title": "停止して原音を保存",
+          "kind": "action",
+          "x": 414,
+          "y": 114,
+          "w": 226,
+          "h": 95,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "原音WAV・録音情報"
+          ]
+        },
+        {
+          "id": "run",
+          "title": "文字起こしを実行",
+          "kind": "action",
+          "x": 764,
+          "y": 114,
+          "w": 257,
+          "h": 95,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "共用ジョブを起動"
+          ]
+        },
+        {
+          "id": "check",
+          "title": "結果がある？",
+          "kind": "decision",
+          "x": 797,
+          "y": 296,
+          "w": 200,
+          "h": 120,
+          "features": [
+            "media"
+          ],
+          "lines": []
+        },
+        {
+          "id": "edit",
+          "title": "聞き直して文章を編集",
+          "kind": "action",
+          "x": 480,
+          "y": 312,
+          "w": 235,
+          "h": 95,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "認識原文を保持"
+          ]
+        },
+        {
+          "id": "export",
+          "title": "保存済み文章を出力",
+          "kind": "action",
+          "x": 139,
+          "y": 312,
+          "w": 228,
+          "h": 95,
+          "features": [
+            "media"
+          ],
+          "lines": [
+            "TXT"
+          ]
+        },
+        {
+          "id": "done",
+          "title": "終了",
+          "kind": "final",
+          "x": 44,
+          "y": 345,
+          "w": 30,
+          "h": 30,
+          "features": [
+            "media"
+          ],
+          "lines": []
+        },
+        {
+          "id": "retry",
+          "title": "保存済み原音から再試行",
+          "kind": "action",
+          "x": 758,
+          "y": 517,
+          "w": 282,
+          "h": 95,
+          "features": [
+            "media",
+            "recovery"
+          ],
+          "lines": [
+            "エンジン確認・認識の再実行"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "start-record",
+          "from": "start",
+          "to": "record",
+          "label": "",
+          "kind": "flow"
+        },
+        {
+          "id": "record-wav",
+          "from": "record",
+          "to": "wav",
+          "label": "",
+          "kind": "flow"
+        },
+        {
+          "id": "wav-run",
+          "from": "wav",
+          "to": "run",
+          "label": "",
+          "kind": "flow"
+        },
+        {
+          "id": "run-check",
+          "from": "run",
+          "to": "check",
+          "label": "",
+          "kind": "flow",
+          "ports": "BT"
+        },
+        {
+          "id": "check-edit",
+          "from": "check",
+          "to": "edit",
+          "label": "［利用可能］",
+          "kind": "flow",
+          "ports": "LR"
+        },
+        {
+          "id": "edit-export",
+          "from": "edit",
+          "to": "export",
+          "label": "保存した版",
+          "kind": "flow",
+          "ports": "LR"
+        },
+        {
+          "id": "export-done",
+          "from": "export",
+          "to": "done",
+          "label": "",
+          "kind": "flow",
+          "ports": "LR"
+        },
+        {
+          "id": "check-retry",
+          "from": "check",
+          "to": "retry",
+          "label": "［エラーなど］",
+          "kind": "return",
+          "ports": "BT"
+        },
+        {
+          "id": "retry-run",
+          "from": "retry",
+          "to": "run",
+          "label": "",
+          "kind": "return",
+          "ports": "RR",
+          "via": [
+            [
+              1080,
+              564
+            ],
+            [
+              1080,
+              163
+            ]
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "長時間録音",
+          "text": "検証済み区間からメモ用WAVを組み立てます。取り込みで失敗しても、保存済みの原音区間で復旧できます。"
+        }
+      ]
+    }
+  ]
+}
