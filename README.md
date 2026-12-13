@@ -6,7 +6,7 @@
 
 PROLOAGは、学習計画・計測・ノート・復習と、睡眠・体調・運動などの生活記録をまとめる個人開発アプリです。中期の計画を日々のタスクと学習実績につなぎ、記録を振り返ることを目的にしています。Python / Streamlitを用い、生成AIの支援も活用して開発しています。
 
-**[Web体験版を開く](https://proloag-demo.streamlit.app/)** · [ソースコード（GitHub）](https://github.com/Hiratako/PROLOAG) · [Windows版ダウンロード](https://github.com/Hiratako/PROLOAG/releases)
+[**Web体験版**](https://proloag-demo.streamlit.app/) · [**Windows通常版 v1.0**](https://github.com/Hiratako/PROLOAG/releases/download/v1.0/proloag-v1.0.0-windows-x64.zip) · [**Windows Demo版 v1.0**](https://github.com/Hiratako/PROLOAG/releases/download/v1.0/proloag-demo-consultant-v1.0.0-windows-x64.zip) · [**設計図ポータル**](https://hiratako.github.io/PROLOAG/v1.0/PROLOAG-Portal/index.html)
 
 Web体験版はインストール不要です。架空180日分のデータを使い、計画・記録・ノート・復習・分析などの主要機能をブラウザで試せます。追加・編集・保存は閲覧者専用の一時データへ反映され、共通サンプルや他の閲覧者には影響しません。操作内容は永続保存されないため、実際の記録の保管用ではありません。
 
@@ -64,10 +64,12 @@ Windows配布ZIPの機能は、各リリースの更新内容で確認できま�
 |---|---|---|
 | [Web体験版](https://proloag-demo.streamlit.app/) | 架空データで主要機能をブラウザから試す | 公開中。インストール不要。閲覧者専用の一時データを使用 |
 | [ソースコード（main）](https://github.com/Hiratako/PROLOAG) | コードを読む・自分のPCでローカル版を動かす | 公開中。実行にはPython 3.11と依存ライブラリの導入が必要 |
-| [Windows通常版ZIP](https://github.com/Hiratako/PROLOAG/releases) | 自分の記録を空の状態から始める | Python本体同梱。初回ライブラリ導入時はネット接続が必要 |
-| [Windows Demo版ZIP](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.6) | 架空データでローカル版の画面・入力・分析を試す | `0.1.0-preview.6`。180日分の架空データと少量のロードマップを収録 |
+| [Windows通常版ZIP v1.0](https://github.com/Hiratako/PROLOAG/releases/download/v1.0/proloag-v1.0.0-windows-x64.zip) | 自分の記録を空の状態から始める | Windows x64。Python 3.11同梱 |
+| [Windows Demo版ZIP v1.0](https://github.com/Hiratako/PROLOAG/releases/download/v1.0/proloag-demo-consultant-v1.0.0-windows-x64.zip) | 架空データでローカル版の画面・入力・分析を試す | Windows x64。180日分の架空データとサンプルのロードマップ付き。表示基準日は2026年11月5日 |
 
-Windows通常版は[Releases](https://github.com/Hiratako/PROLOAG/releases)から入手できます。過去の配布ファイルは[preview.6](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.6)、[preview.5](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.5)、[preview.4](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.4)、[preview.3](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.3)、[preview.2](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.2)から取得できます。[既知の制限](docs/known-limitations.md)と同梱の更新内容をご確認ください。インストールせずに試す場合は[Web体験版](https://proloag-demo.streamlit.app/)をご利用ください。Web体験版には録音を含めません。このmainブランチから得るソースには、Pythonランタイム・導入済みライブラリ・個人記録を含めません。
+Windows x64で、ZIPを新しい書き込み可能なフォルダーにすべて展開し、フォルダー内の `PROLOAG.exe` を起動してください。初回の基本ライブラリ導入にはインターネット接続が必要です。 詳細は[v1.0リリース](https://github.com/Hiratako/PROLOAG/releases/tag/v1.0)を参照してください。
+
+過去の配布ファイルは[preview.6](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.6)、[preview.5](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.5)、[preview.4](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.4)、[preview.3](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.3)、[preview.2](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.2)から取得できます。[既知の制限](docs/known-limitations.md)と同梱の更新内容をご確認ください。インストールせずに試す場合は[Web体験版](https://proloag-demo.streamlit.app/)をご利用ください。Web体験版には録音を含めません。このmainブランチから得るソースには、Pythonランタイム・導入済みライブラリ・個人記録を含めません。
 
 公開用の成分初期例は、Web体験版と同じ「カフェイン」「アセトアミノフェン」です。Windows配布版もこの初期例を使用し、ZIPには独自の利用条件を同梱しています。Demo版の成分記録は独立して生成した架空サンプルです。成分・量・モデルは表示機能の例で、実際の服用や推奨を示しません。既存利用者が保存した独自成分や過去の記録を削除する変更ではありません。
 
