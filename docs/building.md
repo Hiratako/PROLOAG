@@ -25,7 +25,7 @@ py -3.11 scripts/build_public_release.py --check --version 0.1.0-preview.3
 
 ## 通常版とDemo版を作る
 
-以下は録音機能を含む`0.1.0-preview.3`の作成例です。公開済みの[preview.2](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.2)は保持し、新しい識別版で配布します。
+以下は録音機能を含む`0.1.0-preview.3`の作成例です。既存の配布物は上書きせず、新しい識別版で配布します。
 
 ```powershell
 py -3.11 scripts/build_public_release.py --version 0.1.0-preview.3 --reference-date 2026-11-05 --days 180 --seed 20261105

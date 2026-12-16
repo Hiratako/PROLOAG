@@ -37,7 +37,7 @@ PROLOAGは、学習計画、学習時間の計測、ノートと復習、睡眠�
 | 記事で英語 | 読書計画のMarkdownを取り込み、日ごとの記事を読む。任意のNotebookLM連携で英語音声を生成・保存 |
 | 記録の活用 | 学習・生活記録をCSV・ZIPへ出力。記録の整合性確認、旧版勉強ログの移行、統計演習にも対応 |
 
-[v1.0の更新内容](docs/releases/v1.0.md) · [過去のリリース](https://github.com/Hiratako/PROLOAG/releases)
+[v1.0の更新内容](docs/releases/v1.0.md) · [リリース一覧](https://github.com/Hiratako/PROLOAG/releases)
 
 ## 試す方法を選ぶ
 
