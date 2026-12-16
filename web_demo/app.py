@@ -149,8 +149,8 @@ def about() -> None:
     st.subheader("ローカル版との違い")
     st.write("Google連携は説明のみで、認証・外部送信は実行しません。Hobby & Toolsのメディア変換・文字起こし・OCRはこのWeb版には含みません。インポート・エクスポートも体験用のサンプルでお試しください。")
     st.link_button(
-        "Windows版をダウンロード（preview.5）",
-        "https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.5",
+        "Windows版をダウンロード（v1.0）",
+        "https://github.com/Hiratako/PROLOAG/releases/tag/v1.0",
         icon=":material/download:",
     )
     st.subheader("利用条件と検証")

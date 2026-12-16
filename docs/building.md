@@ -25,7 +25,7 @@ py -3.11 scripts/build_public_release.py --check --version 0.1.0-preview.2
 
 ## 通常版とDemo版を作る
 
-以下は、2026年11月7日に、公開前の`0.1.0-preview.2`下書きを利用条件入りの内容へ更新した際の作成例です。当時は未公開で添付の取得がないことを確認し、版番号を増やさずZIPとチェックサム等を差し替えました。現在は[同版のRelease](https://github.com/Hiratako/PROLOAG/releases/tag/v0.1.0-preview.2)を公開済みです。公開済み版を変更する場合は、新しい識別版を使用してください。
+以下は、2026年11月7日に、公開前の`0.1.0-preview.2`下書きを利用条件入りの内容へ更新した際の作成例です。当時は未公開で添付の取得がないことを確認し、版番号を増やさずZIPとチェックサム等を差し替えました。同版のリリースは旧リポジトリに保管しています。公開済み版を変更する場合は、新しい識別版を使用してください。
 
 ```powershell
 py -3.11 scripts/build_public_release.py --version 0.1.0-preview.2 --reference-date 2026-11-05 --days 180 --seed 20261105
