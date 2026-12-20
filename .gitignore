@@ -42,6 +42,8 @@ tools/ffmpeg/
 tools/asr-models/
 tools/asr-cuda/
 tools/ocr-models/
+/PDF_InkSaver_v1.0/
+/PDF_InkSaver_v1.0.zip
 
 # Only the public Streamlit configuration is tracked
 .streamlit/*

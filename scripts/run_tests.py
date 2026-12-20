@@ -18,6 +18,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / "tests"
 INTEGRATION_MODULES = {
+    "test_audio_manager.py": "FFmpeg/FFprobe with audio encoders",
     "test_media_conversion.py": "FFmpeg/FFprobe with required encoders",
     "test_media_conversion_ui.py": "FFmpeg/FFprobe media fixtures",
     "test_video_conversion.py": "FFmpeg/FFprobe with MKV and MP4 codecs",
@@ -28,7 +29,7 @@ INTEGRATION_MODULES = {
 RECORD_DIRECTORIES = (
     "study_logs", "rough_study_logs", "daily_plans", "diary_entries", "health_logs", "exercise_logs",
     "statistics_practice", "notes_data", "master_data", "settings",
-    "transcription_data", "ocr_data",
+    "transcription_data", "ocr_data", "data",
 )
 EMPTY_SCAFFOLD = {
     "notes_data/notebooks.json": {"notebooks": []},
@@ -59,7 +60,7 @@ def existing_record_paths(root: Path) -> list[str]:
                     found.append(relative + " (link)")
                 elif path.is_dir():
                     pending.append(path)
-                elif path.suffix.lower() == ".json":
+                elif path.suffix.lower() == ".json" or (name == "data" and path.suffix.lower() in {".sqlite", ".sqlite3", ".db"}):
                     if relative in EMPTY_SCAFFOLD:
                         candidates.add(relative)
                     else:

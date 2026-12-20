@@ -9,7 +9,7 @@ import unittest
 
 
 RUNNER = Path(__file__).resolve().parents[1] / "scripts/run_tests.py"
-OPTIONAL = ("test_media_conversion.py", "test_media_conversion_ui.py", "test_transcription_process.py", "test_audio_memo_process.py", "test_ocr_process.py", "test_video_conversion.py")
+OPTIONAL = ("test_audio_manager.py", "test_media_conversion.py", "test_media_conversion_ui.py", "test_transcription_process.py", "test_audio_memo_process.py", "test_ocr_process.py", "test_video_conversion.py")
 
 
 class EntryPointTests(unittest.TestCase):
@@ -56,10 +56,13 @@ class EntryPointTests(unittest.TestCase):
         self.assertIn("failures=1", result.stdout)
 
     def test_unknown_json_is_rejected_before_any_test_import(self):
-        record_paths = ("settings/unknown.json", "rough_study_logs/batches.json", "rough_study_logs/drafts.json")
+        record_paths = (
+            "settings/unknown.json", "rough_study_logs/batches.json", "rough_study_logs/drafts.json",
+            "data/medical_transfer_calendar/calendar.json", "data/audio_manager/history.sqlite3",
+        )
         for relative in record_paths:
             path = self.root / relative
-            path.parent.mkdir(exist_ok=True)
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("not JSON - must not be parsed", encoding="utf-8")
         (self.root / "tests/test_basic.py").write_text("raise RuntimeError('must not import tests')\n", encoding="utf-8")
         result = self.run_it()

@@ -216,12 +216,13 @@ class TimerOwnedDateTests(unittest.TestCase):
         config.get_config_options(options_from_flags={"global.developmentMode": False, "browser.gatherUsageStats": False})
         page = next((Path(__file__).resolve().parents[1] / "pages").glob("01_*.py"))
         tree = ast.parse(page.read_text(encoding="utf-8-sig"))
-        selection = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "render_plan_task_selection")
+        functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
         source = ("from pathlib import Path\nfrom datetime import date\nfrom typing import Any\nimport streamlit as st\n"
                   "from data_utils import load_daily_plan\n"
                   f"ROOT=Path({str(self.root)!r})\n"
                   "app_today=lambda: date.fromisoformat(st.session_state.get('fixture_today','2026-01-01'))\n"
-                  + ast.unparse(selection) + "\nrender_plan_task_selection()\n")
+                  + ast.unparse(functions["timer_clock"]) + "\n"
+                  + ast.unparse(functions["render_plan_task_selection"]) + "\nrender_plan_task_selection()\n")
         app = AppTest.from_string(source, default_timeout=15).run()
         selected_label = next(option for option in app.selectbox[0].options if "[task_synthetic]" in option)
         app.selectbox[0].select(selected_label).run()

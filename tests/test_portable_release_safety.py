@@ -111,6 +111,7 @@ $RuntimeDir = Join-Path $ReleaseDir 'runtime\\python311'
             "pages/95_使い方ガイド.py", "pages/96_Google連携ガイド.py",
             "app_core/user_guide_ui.py", "app_core/google_guide_ui.py",
             "app_core/export_ui.py", "app_core/reference_snapshot.py",
+            "prolog_ui/medical_transfer_calendar.css",
         )
         clock_assets = (
             "prolog_ui/clock/clock.css",

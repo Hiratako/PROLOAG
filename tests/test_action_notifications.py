@@ -10,6 +10,7 @@ from prolog_ui import components
 class FakeST:
     def __init__(self):
         self.session_state = {}
+        self.query_params = {}
         self.inline = []
         self.toasts = []
         self.toast_failures = []

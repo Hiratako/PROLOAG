@@ -146,7 +146,9 @@ class MediaUITests(unittest.TestCase):
             [{"title": "メディア変換", "path": "pages/20_メディア変換.py"},
              {"title": "音声・動画の文字起こし", "path": "pages/21_音声・動画の文字起こし.py"},
              {"title": "録音・文字起こしメモ", "path": "pages/23_録音・文字起こしメモ.py"},
-             {"title": "画像・PDFの文字読み取り", "path": "pages/22_画像・PDFの文字読み取り.py"}],
+             {"title": "画像・PDFの文字読み取り", "path": "pages/22_画像・PDFの文字読み取り.py"},
+             {"title": "PDF節インク変換", "path": "pages/26_PDF節インク変換.py"},
+             {"title": "Audio Manager", "path": "pages/28_Audio_Manager.py"}],
         )
         tree = ast.parse(
             (Path(__file__).resolve().parents[1] / "main.py").read_text(
@@ -170,6 +172,8 @@ class MediaUITests(unittest.TestCase):
         settings["display"]["hidden_sidebar_pages"].append("pages/21_音声・動画の文字起こし.py")
         settings["display"]["hidden_sidebar_pages"].append("pages/23_録音・文字起こしメモ.py")
         settings["display"]["hidden_sidebar_pages"].append("pages/22_画像・PDFの文字読み取り.py")
+        settings["display"]["hidden_sidebar_pages"].append("pages/26_PDF節インク変換.py")
+        settings["display"]["hidden_sidebar_pages"].append("pages/28_Audio_Manager.py")
         self.assertNotIn(
             "Hobby & Tools", [group["title"] for group in visible_nav_groups(settings)]
         )

@@ -11,6 +11,8 @@ import time
 
 import streamlit as st
 
+from app_core.timer_workspace import PANE_KEY, SCOPE_KEY
+
 
 MINIWINDOW_KEY = "_proloag_timer_miniwindow"
 
@@ -49,12 +51,14 @@ _CSS = """
   font-size: .82rem;
   color: var(--ab-muted, #667085);
 }
-.miniwindow-message:empty { display: none; }
+.miniwindow-message:empty, .miniwindow-control[hidden] { display: none; }
 .miniwindow-message[data-error="true"] { color: var(--ab-red, #b54747); }
 """
 
 _JS = r"""
-const instances = new Map();
+// Streamlit can assign a new component key (and rerun this module) on return
+// to the counter. The Document PiP window belongs to the browser tab instead.
+const WINDOW_STATE = Symbol.for("proloag.timerMiniwindow");
 const STALE_AFTER_MS = 15000;
 const CONTROL_RETRY_AFTER_MS = 10000;
 
@@ -66,11 +70,11 @@ export function formatElapsed(value) {
   return [hours, minutes, remainder].map(part => String(part).padStart(2, "0")).join(":");
 }
 
-export function elapsedAt(snapshot, receivedAt, now) {
+export function elapsedAt(snapshot, receivedAt, now, detached = false) {
   const age = Math.max(now - receivedAt, 0);
-  const stale = age > STALE_AFTER_MS;
+  const stale = !detached && age > STALE_AFTER_MS;
   return {
-    seconds: snapshot.elapsedSeconds + (snapshot.running ? Math.min(age, STALE_AFTER_MS) / 1000 : 0),
+    seconds: snapshot.elapsedSeconds + (snapshot.running ? (stale ? STALE_AFTER_MS : age) / 1000 : 0),
     stale,
   };
 }
@@ -78,15 +82,26 @@ export function elapsedAt(snapshot, receivedAt, now) {
 function setMessage(state, message, error = false) {
   state.message = message;
   state.messageError = error;
-  const node = state.parentElement.querySelector(".miniwindow-message");
+  const node = state.mount?.parentElement.querySelector(".miniwindow-message");
   if (node) {
     node.textContent = message;
     node.dataset.error = String(error);
   }
 }
 
+function reportOpen(state, isOpen) {
+  const mount = state.mount;
+  if (!mount?.reportVisibility || mount.reportedOpen === isOpen) return;
+  try {
+    mount.sendVisibility(isOpen);
+    mount.reportedOpen = isOpen;
+  } catch {
+    // The PiP window can remain visible during a Streamlit page change.
+  }
+}
+
 function updateButton(state) {
-  const button = state.parentElement.querySelector(".miniwindow-button");
+  const button = state.mount?.button;
   if (!button) return;
   button.disabled = !state.supported || state.opening;
   button.textContent = state.opening ? "小窓を開いています…" :
@@ -95,7 +110,7 @@ function updateButton(state) {
 
 function updateTheme(state) {
   if (!state.pipWindow || state.pipWindow.closed) return;
-  const button = state.parentElement.querySelector(".miniwindow-button");
+  const button = state.mount?.button;
   if (!button) return;
   // Read only our component's inherited colors; never inspect app DOM internals.
   const colors = state.ownerWindow.getComputedStyle(button);
@@ -111,7 +126,8 @@ function draw(state) {
   const pip = state.pipWindow;
   if (!pip || pip.closed) return;
   const now = state.ownerWindow.performance.now();
-  const result = elapsedAt(state.snapshot, state.receivedAt, now);
+  const detached = !state.mount;
+  const result = elapsedAt(state.snapshot, state.receivedAt, now, detached);
   // A lost round trip may be retried, but only while fresh Python heartbeats
   // confirm the same revision. The page also rejects stale/duplicate requests.
   if (state.pending && !result.stale && now - state.pending.sentAt >= CONTROL_RETRY_AFTER_MS) {
@@ -128,15 +144,15 @@ function draw(state) {
     status.dataset.stale = String(result.stale);
   }
   if (control) {
-    control.textContent = state.snapshot.running ? "一時停止" : "再開";
-    control.disabled = result.stale || Boolean(state.pending) ||
+    control.textContent = detached ? "カウンター画面で操作" : state.snapshot.running ? "一時停止" : "再開";
+    control.disabled = detached || result.stale || Boolean(state.pending) ||
       (!state.snapshot.running && !state.snapshot.canResume);
     control.setAttribute("aria-busy", String(Boolean(state.pending)));
   }
 }
 
 function requestControl(state) {
-  if (state.disposed || !state.pipWindow || state.pipWindow.closed) return;
+  if (!state.mount || !state.pipWindow || state.pipWindow.closed) return;
   // Re-evaluate freshness here too: a click can arrive between drawing ticks.
   draw(state);
   const button = state.pipWindow.document.querySelector(".miniwindow-toggle");
@@ -148,7 +164,7 @@ function requestControl(state) {
   state.pending = { sentAt: state.ownerWindow.performance.now() };
   draw(state);
   try {
-    state.setTriggerValue("control", request);
+    state.mount.sendControl(request);
   } catch (_error) {
     state.pending = null;
     setMessage(state, "小窓の操作を送信できませんでした。接続を確認して、もう一度操作してください。", true);
@@ -166,6 +182,8 @@ function stopDrawing(state, pip) {
 function dispose(state) {
   if (state.disposed) return;
   state.disposed = true;
+  if (state.mount) state.mount.button.onclick = null;
+  state.mount = null;
   state.ownerWindow.removeEventListener("pagehide", state.onPageHide);
   const pip = state.pipWindow;
   state.pipWindow = null;
@@ -173,7 +191,7 @@ function dispose(state) {
     stopDrawing(state, pip);
     if (!pip.closed) pip.close();
   }
-  if (instances.get(state.key) === state) instances.delete(state.key);
+  if (state.ownerWindow[WINDOW_STATE] === state) delete state.ownerWindow[WINDOW_STATE];
 }
 
 async function openMiniwindow(state) {
@@ -243,14 +261,19 @@ async function openMiniwindow(state) {
       if (state.pipWindow !== pip) return;
       stopDrawing(state, pip);
       state.pipWindow = null;
-      if (!state.disposed) {
+      state.pending = null;
+      reportOpen(state, false);
+      if (state.mount) {
         setMessage(state, "小窓を閉じても、本体の計測は続きます。");
         updateButton(state);
+      } else {
+        dispose(state);
       }
     }, { once: true });
     updateTheme(state);
     draw(state);
     state.interval = pip.setInterval(() => draw(state), 200);
+    reportOpen(state, true);
     setMessage(state, "小窓から一時停止・再開できます。時間の補正と保存は本体で行ってください。");
   } catch (_error) {
     if (pip && !pip.closed) pip.close();
@@ -260,27 +283,43 @@ async function openMiniwindow(state) {
     }
   } finally {
     state.opening = false;
-    if (!state.disposed) updateButton(state);
+    if (!state.mount && !state.pipWindow) {
+      dispose(state);
+    } else {
+      updateButton(state);
+    }
   }
 }
 
 export default function(component) {
-  const { key, parentElement, data } = component;
+  const { parentElement, data } = component;
+  if (!parentElement.isConnected) return;
   const ownerWindow = parentElement.ownerDocument.defaultView;
-  let state = instances.get(key);
+  let state = ownerWindow[WINDOW_STATE];
   if (!state || state.disposed) {
     state = {
-      key, parentElement, ownerWindow, pipWindow: null, interval: null,
+      mount: null, ownerWindow, pipWindow: null, interval: null,
       disposed: false, opening: false, message: "", messageError: false,
       pending: null,
-      supported: typeof ownerWindow.documentPictureInPicture?.requestWindow === "function",
+      embedded: Boolean(ownerWindow.frameElement),
+      supported: !ownerWindow.frameElement && typeof ownerWindow.documentPictureInPicture?.requestWindow === "function",
     };
     state.onPageHide = () => dispose(state);
     ownerWindow.addEventListener("pagehide", state.onPageHide);
-    instances.set(key, state);
+    ownerWindow[WINDOW_STATE] = state;
   }
-  state.parentElement = parentElement;
-  state.setTriggerValue = (name, value) => component.setTriggerValue(name, value);
+  const button = parentElement.querySelector(".miniwindow-button");
+  const launcher = parentElement.querySelector(".miniwindow-control");
+  if (launcher) launcher.hidden = data?.bridge === true;
+  if (state.mount && state.mount.button !== button) state.mount.button.onclick = null;
+  const mount = {
+    parentElement, button,
+    sendControl: request => component.setTriggerValue("control", request),
+    reportVisibility: data?.report_visibility === true,
+    reportedOpen: data?.known_window_open === true,
+    sendVisibility: isOpen => component.setStateValue("window_open", isOpen),
+  };
+  state.mount = mount;
   const revision = Number.isSafeInteger(data?.control_revision) && data.control_revision >= 0 ? data.control_revision : 0;
   if (state.snapshot && state.snapshot.controlRevision !== revision) state.pending = null;
   state.snapshot = {
@@ -290,9 +329,10 @@ export default function(component) {
     canResume: data?.can_resume === true,
   };
   state.receivedAt = ownerWindow.performance.now();
-  const button = parentElement.querySelector(".miniwindow-button");
   button.onclick = () => openMiniwindow(state);
-  if (!state.supported) {
+  if (state.embedded) {
+    setMessage(state, "小窓を使うには、秒給カウンターを別タブで開いてください。");
+  } else if (!state.supported) {
     setMessage(state, "このブラウザでは小窓表示を利用できません。対応するChromeまたはEdgeで開いてください。");
   } else {
     setMessage(state, state.message, state.messageError);
@@ -300,9 +340,19 @@ export default function(component) {
   updateButton(state);
   updateTheme(state);
   draw(state);
-  // Streamlit v2 calls the renderer on data updates and this cleanup on unmount.
-  // A stable Python key keeps the same owner and PiP window across reruns.
-  return () => dispose(state);
+  reportOpen(state, Boolean(state.pipWindow && !state.pipWindow.closed));
+  return () => {
+    if (state.mount !== mount) return;
+    button.onclick = null;
+    state.mount = null;
+    state.pending = null;
+    // Navigation within the app removes the control, not the owning document.
+    if (state.opening || (state.pipWindow && !state.pipWindow.closed)) {
+      draw(state);
+    } else {
+      dispose(state);
+    }
+  };
 }
 """
 
@@ -329,6 +379,7 @@ def render_timer_miniwindow(
     *,
     control_revision: int = 0,
     can_resume: bool = False,
+    bridge: bool = False,
 ) -> dict | None:
     """Update the snapshot and return an explicit mini-window control request."""
     try:
@@ -341,16 +392,20 @@ def render_timer_miniwindow(
         st.caption("現在のアプリ環境では小窓表示を利用できません。")
         return
     revision = control_revision if type(control_revision) is int and 0 <= control_revision <= 2**53 - 1 else 0
-    result = _get_component()(
-        key=MINIWINDOW_KEY,
-        # Paused snapshots otherwise repeat unchanged and Streamlit can skip
-        # their frontend render. Keep liveness separate from control revisions;
-        # this opaque token is never a timer value or a browser control event.
-        data={"elapsed_seconds": max(elapsed, 0.0), "running": bool(running),
-              "control_revision": revision, "can_resume": bool(can_resume),
-              "heartbeat": str(time.monotonic_ns())},
-        on_control_change=_control_changed,
-        width="content",
-    )
+    # Paused snapshots also need to refresh the open window's liveness.
+    data = {"elapsed_seconds": max(elapsed, 0.0), "running": bool(running),
+            "control_revision": revision, "can_resume": bool(can_resume),
+            "heartbeat": str(time.perf_counter_ns())}
+    if bridge:
+        data["bridge"] = True
+    scope = st.session_state.get(SCOPE_KEY)
+    reporting = scope is not None and not st.session_state.get(PANE_KEY)
+    callbacks = {"on_control_change": _control_changed}
+    if reporting:
+        data.update(report_visibility=True, known_window_open=scope.miniwindow_open)
+        callbacks["on_window_open_change"] = _control_changed
+    result = _get_component()(key=MINIWINDOW_KEY, data=data, width="content", **callbacks)
+    if reporting and type(result.get("window_open")) is bool:
+        scope.miniwindow_open = result["window_open"]
     request = result.get("control")
     return request if isinstance(request, dict) else None

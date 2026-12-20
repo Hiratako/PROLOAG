@@ -16,6 +16,7 @@ from prolog_ui.theme import THEME_DARK, get_theme_palette, normalize_theme_mode
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = PACKAGE_DIR.parent
+WORKSPACE_PAGE_PATH = "pages/00_左右表示.py"
 FLASH_MESSAGE_KEY = "_proloag_flash_message"
 TOAST_MESSAGE_KEY = "_proloag_toast_messages"
 THEME_MODE_STATE_KEY = "_proloag_theme_mode"
@@ -127,7 +128,6 @@ def _theme_css() -> str:
     .stApp [data-testid="stMarkdownContainer"] {{
       color: var(--ab-ink);
     }}
-    .ab-topbar, .ab-topbar * {{ color: #FFFFFF !important; }}
     .stApp div[data-baseweb="input"] > div,
     .stApp div[data-baseweb="select"] > div,
     .stApp textarea,
@@ -203,6 +203,16 @@ def inject_css(*, settings: dict[str, Any] | None = None) -> None:
     if css_path.exists():
         st.markdown(f"<style>{css_path.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
     st.markdown(_theme_css(), unsafe_allow_html=True)
+    if in_workspace_pane():
+        st.set_page_config(initial_sidebar_state="collapsed")
+        st.markdown(
+            """<style>
+            .stMainBlockContainer { padding-inline: clamp(.55rem, 1.6vw, 1rem); }
+            .stApp .ab-topbar { padding: 14px 16px; margin-bottom: 12px; }
+            .stApp .ab-topbar h1 { font-size: clamp(1.35rem, 4vw, 1.8rem); }
+            .stApp .ab-topbar .ab-eyebrow { font-size: .68rem; }
+            </style>""", unsafe_allow_html=True,
+        )
     configure_plot_theme(is_dark_theme())
     show_queued_message()
     show_queued_toasts()
@@ -344,7 +354,18 @@ def topbar(title: str, subtitle: str = "", *, eyebrow: str | None = None) -> Non
     )
 
 
-def sidemenu(help_text: str = "", *, settings: dict[str, Any] | None = None) -> dict[str, Any]:
+def in_workspace_pane() -> bool:
+    return st.query_params.get("workspace_pane") == "1"
+
+
+def workspace_link() -> None:
+    if not in_workspace_pane() and (PROJECT_ROOT / WORKSPACE_PAGE_PATH).is_file():
+        st.page_link(WORKSPACE_PAGE_PATH, label="左右表示")
+
+
+def sidemenu(
+    help_text: str = "", *, settings: dict[str, Any] | None = None, timer_page: bool = False,
+) -> dict[str, Any]:
     settings = load_user_settings() if settings is None else settings
     if THEME_MODE_STATE_KEY not in st.session_state:
         display = settings.get("display", {}) if isinstance(settings, dict) else {}
@@ -366,6 +387,7 @@ def sidemenu(help_text: str = "", *, settings: dict[str, Any] | None = None) -> 
         )
         st.divider()
         st.page_link("main.py", label=f"{BRAND_NAME} ポータル")
+        workspace_link()
         st.divider()
         for group in visible_nav_groups(settings):
             st.markdown(f'<div class="ab-sidebar-group">{escape(str(group["title"]))}</div>', unsafe_allow_html=True)
@@ -376,6 +398,9 @@ def sidemenu(help_text: str = "", *, settings: dict[str, Any] | None = None) -> 
                 else:
                     st.caption(f"{item['title']}（準備中）")
             st.divider()
+        if not timer_page:
+            from app_core.timer_workspace import render_background_miniwindow
+            render_background_miniwindow()
     return settings
 
 

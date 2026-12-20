@@ -4,9 +4,9 @@
 
 今日の記録を、次の物語へ。
 
-PROLOAGは、学習計画、学習時間の計測、ノートと復習、睡眠・体調などの生活記録をまとめる個人開発アプリです。長期の計画を日々のタスクや実績につなげ、学習と生活の記録を振り返れます。Windows版 v1.0には、ホームと全31画面が含まれます。
+PROLOAGは、学習計画、学習時間の計測、ノートと復習、睡眠・体調などの生活記録をまとめる個人開発アプリです。長期の計画を日々のタスクや実績につなげ、学習と生活の記録を振り返れます。Windows版 v1.1には、ホームと全35画面が含まれます。
 
-[**Web体験版**](https://proloag-demo.streamlit.app/) · [**Windows通常版 v1.0**](https://github.com/Hiratako/PROLOAG/releases/download/v1.0/proloag-v1.0.0-windows-x64.zip) · [**Windows Demo版 v1.0**](https://github.com/Hiratako/PROLOAG/releases/download/v1.0/proloag-demo-consultant-v1.0.0-windows-x64.zip) · [**設計図ポータル**](https://hiratako.github.io/PROLOAG/v1.0/PROLOAG-Portal/index.html)
+[**Web体験版**](https://proloag-demo.streamlit.app/) · [**Windows通常版 v1.1**](https://github.com/Hiratako/PROLOAG/releases/download/v1.1/proloag-v1.1.0-windows-x64.zip) · [**Windows Demo版 v1.1**](https://github.com/Hiratako/PROLOAG/releases/download/v1.1/proloag-demo-consultant-v1.1.0-windows-x64.zip) · [**設計図ポータル**](https://hiratako.github.io/PROLOAG/v1.0/PROLOAG-Portal/index.html)
 
 ## 画面例
 
@@ -34,30 +34,32 @@ PROLOAGは、学習計画、学習時間の計測、ノートと復習、睡眠�
 | 学習時間 | 秒給カウンターで計測し、プロジェクト別・科目別に集計。時間が分からない日のざっくり記録も管理 |
 | 知識と復習 | ノート、カード、復習リマインダーを使い、知識都市や学習蓄積ビジュアライザーで振り返る |
 | 生活記録と分析 | 日記、睡眠・体調・運動などを記録し、日々の学習と合わせて傾向を見る |
+| カレンダー・左右表示 | 月・週・日ごとの予定を管理し、カレンダーなどを別ページと左右に並べて使う |
 | 記事で英語 | 読書計画のMarkdownを取り込み、日ごとの記事を読む。任意のNotebookLM連携で英語音声を生成・保存 |
 | 記録の活用 | 学習・生活記録をCSV・ZIPへ出力。記録の整合性確認、旧版勉強ログの移行、統計演習にも対応 |
 
-[v1.0の更新内容](docs/releases/v1.0.md) · [リリース一覧](https://github.com/Hiratako/PROLOAG/releases)
+[v1.1の更新内容](docs/releases/v1.1.md) · [リリース一覧](https://github.com/Hiratako/PROLOAG/releases)
 
 ## 試す方法を選ぶ
 
 | 方法 | 内容と記録の保存先 |
 |---|---|
 | [Web体験版](https://proloag-demo.streamlit.app/) | ブラウザーで主要機能を試せます。インストール不要で、編集は閲覧者専用の一時データに反映されます。 |
-| [Windows通常版 v1.0](https://github.com/Hiratako/PROLOAG/releases/download/v1.0/proloag-v1.0.0-windows-x64.zip) | 個人記録が空の状態で、自分の学習・生活記録を始められます。記録は展開先のPC内に保存します。 |
-| [Windows Demo版 v1.0](https://github.com/Hiratako/PROLOAG/releases/download/v1.0/proloag-demo-consultant-v1.0.0-windows-x64.zip) | 通常版と同じアプリを180日分の架空データとサンプルのロードマップで試せます。表示基準日は2026年11月5日です。編集内容はDemo版の展開先に保存します。 |
+| [Windows通常版 v1.1](https://github.com/Hiratako/PROLOAG/releases/download/v1.1/proloag-v1.1.0-windows-x64.zip) | 個人記録が空の状態で、自分の学習・生活記録を始められます。記録は展開先のPC内に保存します。 |
+| [Windows Demo版 v1.1](https://github.com/Hiratako/PROLOAG/releases/download/v1.1/proloag-demo-consultant-v1.1.0-windows-x64.zip) | 通常版と同じアプリを180日分の架空データとサンプルのロードマップで試せます。表示基準日は2026年11月5日です。編集内容はDemo版の展開先に保存します。 |
 
 Web体験版の変更はそのセッション内で保持されます。録音・メディア変換などのHobby & Toolsと、Googleへの接続・送信はWindows版で利用できます。Web体験版の構成は `codex/web-demo` ブランチで管理しています。
 
 Windowsの両版はWindows x64向けで、Python 3.11を同梱しています。ZIPを新しい書き込み可能なフォルダーへすべて展開して、`PROLOAG.exe` を開いてください。初回の基本ライブラリ導入にはインターネット接続が必要です。起動手順は同梱の `README_FIRST.md` を参照してください。
 
-[v1.0リリース](https://github.com/Hiratako/PROLOAG/releases/tag/v1.0) · [配布ZIP全3件のSHA-256](https://github.com/Hiratako/PROLOAG/releases/download/v1.0/SHA256SUMS-proloag-v1.0.0-all.txt)
+[v1.1リリース](https://github.com/Hiratako/PROLOAG/releases/tag/v1.1) · [配布ZIPのSHA-256](https://github.com/Hiratako/PROLOAG/releases/download/v1.1/SHA256SUMS-proloag-v1.1.0.txt)
 
 ## 追加準備が必要な機能
 
 基本の学習・生活記録は、Windows版の初回セットアップで使えます。次の機能は、使うものだけ準備してください。
 
 - 録音・メディア処理は、Windowsの録音ライブラリ、FFmpeg、認識エンジンなどを機能に応じて導入します。[録音メモ](docs/audio-memos.md) · [メディア変換](docs/media-conversion.md) · [文字起こし](docs/transcription.md) · [OCR](docs/ocr.md)
+- Audio ManagerはFFmpegとFFprobe、PDF節インク変換は既存のPDF Ink Saver本体と専用Python環境が必要です。各ページの案内に沿って準備してください。
 - Googleへの共有は、自分のGoogle設定と認証を使って手動で行います。[Google Sheets共有](docs/google-sheets-setup.md) · [Google Docs相談レポート](docs/google-docs-reports.md)
 - 「記事で英語」の音声生成は、任意で非公式のNotebookLMクライアントを使います。[記事で英語の利用ガイド](docs/article-english.md)
 

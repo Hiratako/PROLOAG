@@ -414,6 +414,10 @@ def csv_bytes(frame: pd.DataFrame) -> bytes:
 
 inject_page_css()
 page_settings = ab.sidemenu("学習成果が高く、翌日も崩れにくかった条件を横断的に確認します。", settings=PAGE_SETTINGS)
+ab.topbar(
+    "学習パフォーマンス・条件分析",
+    "どのような条件の日に学習成果が高く、その翌日も崩れにくかったかを、睡眠・計画・よい席・カフェイン・運動・学習構成から横断的に確認します。個人記録上の比較として表示します。",
+)
 
 today = app_today()
 show_task_metrics = should_show_task_metrics(page_settings)
@@ -511,11 +515,6 @@ next_label, next_column, next_unit, next_direction = next(item for item in condi
 frame["_analysis_outcome"] = calculate_performance_delta(frame, primary_column, comparison_mode)
 analysis = frame.loc[filter_mask].copy()
 analysis_label = primary_label if comparison_mode == "生データ" else f"{primary_label}（{comparison_mode}）"
-
-ab.topbar(
-    "学習パフォーマンス・条件分析",
-    "どのような条件の日に学習成果が高く、その翌日も崩れにくかったかを、睡眠・計画・よい席・カフェイン・運動・学習構成から横断的に確認します。個人記録上の比較として表示します。",
-)
 
 st.markdown(
     "".join(

@@ -500,6 +500,7 @@ STUDY_DIR.mkdir(parents=True, exist_ok=True)
 DIARY_DIR.mkdir(parents=True, exist_ok=True)
 ab.inject_css(settings=USER_SETTINGS)
 ab.sidemenu("ログの絞り込みとCSV出力を行います。", settings=USER_SETTINGS)
+ab.topbar("勉強ログ履歴＆明細", "記録の検索・修正、手動追加、日記データとの統合出力を行います。")
 
 master_data = load_master_data(ROOT)
 master_name_lookup = build_master_name_lookup(master_data)
@@ -530,8 +531,6 @@ with st.sidebar:
     else:
         merged_df = study_df.merge(diary_df, on="date", how="left") if not diary_df.empty else study_df.copy()
         st.download_button("全データ統合CSV", to_csv_bytes(merged_df), "all_study_and_diary_log.csv", "text/csv", on_click="ignore")
-
-ab.topbar("勉強ログ履歴＆明細", "記録の検索・修正、手動追加、日記データとの統合出力を行います。")
 
 editing_from_detail = rough_study_editor_requested()
 if not editing_from_detail:

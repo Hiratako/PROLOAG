@@ -101,7 +101,7 @@ class NavigationVisibilityTests(unittest.TestCase):
 class SidebarRenderingTests(unittest.TestCase):
     def setUp(self):
         self.ui = SimpleNamespace(
-            sidebar=nullcontext(), session_state={}, markdown=Mock(), caption=Mock(),
+            sidebar=nullcontext(), session_state={}, query_params={}, markdown=Mock(), caption=Mock(),
             toggle=Mock(), divider=Mock(), page_link=Mock(),
         )
 
@@ -117,7 +117,7 @@ class SidebarRenderingTests(unittest.TestCase):
     def test_actual_sidebar_keeps_portal_and_settings_when_all_hidden(self):
         self.render({"display": {"hidden_sidebar_pages": all_paths(), "theme_mode": "dark"}})
         self.assertEqual([call.args[0] for call in self.ui.page_link.call_args_list],
-                         ["main.py", SETTINGS_PAGE_PATH])
+                         ["main.py", components.WORKSPACE_PAGE_PATH, SETTINGS_PAGE_PATH])
         self.assertTrue(self.ui.session_state[components.THEME_TOGGLE_KEY])
         self.assertEqual(self.ui.session_state[components.THEME_MODE_STATE_KEY], "dark")
         headings = [call.args[0] for call in self.ui.markdown.call_args_list]
@@ -129,11 +129,11 @@ class SidebarRenderingTests(unittest.TestCase):
         self.assertNotIn(chosen, [call.args[0] for call in self.ui.page_link.call_args_list])
         self.ui.page_link.reset_mock()
         self.render({"display": {"hidden_sidebar_pages": []}})
-        self.assertEqual([call.args[0] for call in self.ui.page_link.call_args_list], ["main.py", *all_paths()])
+        self.assertEqual([call.args[0] for call in self.ui.page_link.call_args_list], ["main.py", components.WORKSPACE_PAGE_PATH, *all_paths()])
 
     def test_actual_sidebar_tolerates_invalid_display_without_writing(self):
         self.render({"display": None})
-        self.assertEqual(self.ui.page_link.call_count, len(all_paths()) + 1)
+        self.assertEqual(self.ui.page_link.call_count, len(all_paths()) + 2)
         self.assertFalse(self.ui.session_state[components.THEME_TOGGLE_KEY])
 
     def test_read_failure_is_not_silently_replaced_or_saved(self):

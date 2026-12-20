@@ -296,7 +296,7 @@ function Copy-AppFiles {
         # Ship code and explicitly listed UI assets.
         foreach ($entry in $entries | Where-Object { -not $_.PSIsContainer }) {
             $relative = $entry.FullName.Substring($source.Length).TrimStart('\', '/')
-            $isUiAsset = $dir -eq 'prolog_ui' -and ($relative -eq 'styles.css' -or $clockAssets -contains $relative.Replace('\', '/'))
+            $isUiAsset = $dir -eq 'prolog_ui' -and ($relative -in @('styles.css', 'medical_transfer_calendar.css') -or $clockAssets -contains $relative.Replace('\', '/'))
             if ($entry.Extension -ne '.py' -and -not $isUiAsset) { continue }
             $destination = Join-Path (Join-Path $AppDir $dir) $relative
             Assert-PathWithin -Path $destination -AllowedRoot $AppDir

@@ -16,6 +16,7 @@ NAV_GROUPS = [
         "items": [
             {"title": "今日の記録・計画", "path": "pages/09_今日の学習プラン.py"},
             {"title": "学習ロードマップ", "path": "pages/19_学習ロードマップ.py"},
+            {"title": "カレンダー", "path": "pages/27_学士編入カレンダー.py"},
             {"title": "記事で英語", "path": "pages/25_記事で英語.py"},
             {"title": "秒給カウンター", "path": "pages/01_時は金なり｜秒給カウンター.py"},
             {"title": "ただの時計ページ", "path": "pages/24_時計.py"},
@@ -54,6 +55,8 @@ NAV_GROUPS = [
             {"title": "音声・動画の文字起こし", "path": "pages/21_音声・動画の文字起こし.py"},
             {"title": "録音・文字起こしメモ", "path": "pages/23_録音・文字起こしメモ.py"},
             {"title": "画像・PDFの文字読み取り", "path": "pages/22_画像・PDFの文字読み取り.py"},
+            {"title": "PDF節インク変換", "path": "pages/26_PDF節インク変換.py"},
+            {"title": "Audio Manager", "path": "pages/28_Audio_Manager.py"},
         ],
     },
     {

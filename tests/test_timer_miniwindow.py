@@ -19,6 +19,7 @@ const { default: render, formatElapsed, elapsedAt } = await import(
 class Element {
   constructor(doc) {
     this.ownerDocument = doc;
+    this.isConnected = true;
     this.children = [];
     this.className = "";
     this.dataset = {};
@@ -145,15 +146,65 @@ render(view.component);
 assert.equal(pip.document.querySelector(".miniwindow-status").textContent, "計測中");
 assert.equal(pip.document.querySelector(".miniwindow-time").textContent, "09:25:00");
 view.component.data = {elapsed_seconds: 0, running: false};
-render(view.component);
+const latestCleanup = render(view.component);
 assert.equal(pip.document.querySelector(".miniwindow-time").textContent, "00:00:00");
 assert.deepEqual(data, {elapsed_seconds: 33037.25, running: true});
 assert.deepEqual(view.events, [], "updates, local ticks and reset snapshots never trigger Python");
 pausedCleanup();
-assert.equal(pip.closed, true, "page unmount closes its display-only window");
+assert.equal(pip.closed, false, "old render cleanup must not detach a newer mount");
+assert.equal(view.button.textContent, "開いている小窓を表示");
+latestCleanup();
+assert.equal(pip.closed, false, "in-app navigation leaves the PiP open");
+owner.now += 60000;
+pip.tick();
+assert.equal(pip.document.querySelector(".miniwindow-time").textContent, "00:00:00");
+assert.equal(pip.document.querySelector(".miniwindow-status").textContent, "停止中");
+pip.close();
 assert.equal(pip.intervals.size, 0);
 assert.equal(owner.listeners.get("pagehide").size, 0);
 assert.deepEqual(view.events, []);
+
+const navOwner = new Window();
+const navPip = new Window();
+let navRequests = 0;
+navOwner.documentPictureInPicture = {requestWindow: async () => {
+  navRequests++;
+  return navPip;
+}};
+const timerPage = mounted(navOwner, "timer-before-navigation", {elapsed_seconds: 120, running: true});
+await timerPage.button.onclick();
+timerPage.component.parentElement.isConnected = false;
+timerPage.cleanup();
+render(timerPage.component); // A renderer import can finish after its page is gone.
+navOwner.now = 120000;
+navPip.tick();
+const navToggle = navPip.document.querySelector(".miniwindow-toggle");
+assert.equal(navPip.closed, false);
+assert.equal(navPip.intervals.size, 1);
+assert.equal(navPip.document.querySelector(".miniwindow-time").textContent, "00:04:00");
+assert.equal(navPip.document.querySelector(".miniwindow-status").textContent, "計測中");
+assert.equal(navToggle.disabled, true);
+navToggle.onclick();
+assert.deepEqual(timerPage.events, [], "an unmounted widget cannot send commands");
+const background = mounted(navOwner, "background-control", {
+  elapsed_seconds: 240, running: true, control_revision: 7, bridge: true,
+});
+assert.equal(navToggle.disabled, false, "another page mounts the existing window's control channel");
+navToggle.onclick();
+assert.deepEqual(background.events, [{event: "control", value: {action: "pause", revision: 7}}]);
+background.cleanup();
+const returned = mounted(navOwner, "timer-after-navigation", {
+  elapsed_seconds: 240, running: true, control_revision: 7,
+});
+assert.equal(returned.button.textContent, "開いている小窓を表示");
+await returned.button.onclick();
+assert.equal(navRequests, 1);
+assert.equal(navPip.intervals.size, 1);
+assert.equal(navToggle.disabled, false);
+navToggle.onclick();
+assert.deepEqual(returned.events, [{event: "control", value: {action: "pause", revision: 7}}]);
+navOwner.dispatch("pagehide");
+assert.equal(navPip.closed, true);
 
 // Explicit control requests wait for authoritative snapshots, never toggling locally.
 const controlOwner = new Window();
@@ -288,6 +339,7 @@ const mainClosePip = new Window();
 mainCloseOwner.documentPictureInPicture = {requestWindow: async () => mainClosePip};
 const mainClose = mounted(mainCloseOwner, "pagehide", {elapsed_seconds: 1, running: true});
 await mainClose.button.onclick();
+mainClose.cleanup();
 mainCloseOwner.dispatch("pagehide");
 assert.equal(mainClosePip.closed, true);
 assert.equal(mainClosePip.intervals.size, 0);
@@ -319,7 +371,7 @@ assert.match(denied.message.textContent, /小窓を開けませんでした/);
 assert.equal(denied.message.dataset.error, "true");
 denied.cleanup();
 
-// Opening is asynchronous: duplicate clicks or leaving the page must not orphan a window.
+// Opening is asynchronous: a duplicate click or tab unload must not orphan a window.
 const openingOwner = new Window();
 const latePip = new Window();
 let resolveOpening;
@@ -334,6 +386,7 @@ await opening.button.onclick();
 assert.equal(openingRequests, 1);
 assert.equal(opening.button.disabled, true);
 opening.cleanup();
+openingOwner.dispatch("pagehide");
 resolveOpening(latePip);
 await firstOpen;
 assert.equal(latePip.closed, true);
@@ -353,7 +406,7 @@ class TimerMiniwindowTests(unittest.TestCase):
     def test_snapshot_uses_stable_key_and_registers_only_control_callback(self):
         renderer = Mock(return_value={})
         with patch.object(mini, "_get_component", return_value=renderer), \
-             patch.object(mini.time, "monotonic_ns", side_effect=[100, 200]):
+             patch.object(mini.time, "perf_counter_ns", side_effect=[100, 200]):
             self.assertIsNone(mini.render_timer_miniwindow(33037.25, True, control_revision=3))
             self.assertIsNone(mini.render_timer_miniwindow(32977.25, False, control_revision=4, can_resume=True))
         first, second = [call.kwargs for call in renderer.call_args_list]
@@ -368,7 +421,7 @@ class TimerMiniwindowTests(unittest.TestCase):
     def test_paused_snapshots_change_only_heartbeat_and_keep_the_control_revision(self):
         renderer = Mock(return_value={})
         with patch.object(mini, "_get_component", return_value=renderer), \
-             patch.object(mini.time, "monotonic_ns", side_effect=[300, 400]):
+             patch.object(mini.time, "perf_counter_ns", side_effect=[300, 400]):
             for _ in range(2):
                 self.assertIsNone(mini.render_timer_miniwindow(130, False, control_revision=13, can_resume=True))
         first, second = [call.kwargs for call in renderer.call_args_list]
@@ -444,28 +497,20 @@ render_timer_miniwindow(elapsed, True)
     def test_real_streamlit_paused_reruns_emit_fresh_data_with_the_same_component_identity(self):
         from streamlit.testing.v1 import AppTest
 
-        # Windows Python 3.11's monotonic clock uses GetTickCount64 (15.625 ms
-        # granularity), so two fast AppTest runs can legitimately share a tick.
-        # Advance only the component's clock deterministically; leave the real
-        # Streamlit registration and the process-wide time module unchanged.
-        heartbeat_clock = Mock(side_effect=[1_000_000_000, 2_000_000_000])
-        with patch.object(mini, "time", SimpleNamespace(monotonic_ns=heartbeat_clock)):
-            app = AppTest.from_string("""
+        app = AppTest.from_string("""
 from prolog_ui.timer_miniwindow import render_timer_miniwindow
 render_timer_miniwindow(130, False, control_revision=13, can_resume=True)
 """, default_timeout=60).run()
-            self.assertFalse(app.exception)
-            first = app.get("bidi_component")[0].proto
-            first_id, first_json = first.id, first.json
-            app.run()
-            self.assertFalse(app.exception)
-            second = app.get("bidi_component")[0].proto
-        self.assertEqual(heartbeat_clock.call_count, 2)
+        self.assertFalse(app.exception)
+        first = app.get("bidi_component")[0].proto
+        first_id, first_json = first.id, first.json
+        app.run()
+        self.assertFalse(app.exception)
+        second = app.get("bidi_component")[0].proto
         self.assertEqual(first_id, second.id)
         self.assertNotEqual(first_json, second.json)
         first_data, second_data = json.loads(first_json), json.loads(second.json)
-        self.assertEqual(first_data.pop("heartbeat"), "1000000000")
-        self.assertEqual(second_data.pop("heartbeat"), "2000000000")
+        self.assertNotEqual(first_data.pop("heartbeat"), second_data.pop("heartbeat"))
         self.assertEqual(first_data, second_data)
         self.assertEqual(first_data, {"elapsed_seconds": 130.0, "running": False,
                                      "control_revision": 13, "can_resume": True})

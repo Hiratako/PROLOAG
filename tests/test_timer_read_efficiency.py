@@ -22,7 +22,7 @@ class TimerReadEfficiencyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         page = next((Path(__file__).resolve().parents[1] / "pages").glob("01_*.py"))
-        selected = {"calc_money", "study_log_path", "daily_path", "load_sessions",
+        selected = {"timer_clock", "calc_money", "study_log_path", "daily_path", "load_sessions",
                     "load_day_totals", "load_all_totals", "render_realtime", "sec_to_hms", "yen",
                     "summary_project_labels", "remember_summary_option", "render_daily_study_total", "render_subject_breakdown"}
         tree = ast.parse(page.read_text(encoding="utf-8-sig"))

@@ -393,6 +393,7 @@ def render_word_cloud(word_stats: pd.DataFrame) -> None:
 st.set_page_config(page_title="可視化ダッシュボード", layout="wide")
 ab.inject_css(settings=PAGE_SETTINGS)
 ab.sidemenu("表示期間とグラフ設定を調整できます。", settings=PAGE_SETTINGS)
+ab.topbar("可視化ダッシュボード", "蓄積された学習記録を、習慣と成果の両面から可視化します。")
 
 df = load_df()
 try:
@@ -417,8 +418,6 @@ with st.sidebar:
     ma_days = st.slider("移動平均日数", min_value=2, max_value=30, value=7)
     show_grid = st.toggle("グリッド線", value=True)
     palette = st.selectbox("カラーパレット", SEABORN_PALETTES if sns is not None else MATPLOTLIB_PALETTES)
-
-ab.topbar("可視化ダッシュボード", "蓄積された学習記録を、習慣と成果の両面から可視化します。")
 
 if df.attrs.get("invalid_datetime_count", 0):
     st.warning(f"開始日時を解釈できない記録 {df.attrs['invalid_datetime_count']} 件を日時別の集計から除外しています。元の記録は変更していません。勉強ログ・データ整合性チェックで確認できます。")

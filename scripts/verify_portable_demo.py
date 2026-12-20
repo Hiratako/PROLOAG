@@ -183,7 +183,7 @@ def verify_forbidden_files(package_files: dict[str, Path]) -> None:
             or name.endswith((".pem", ".p12", ".pfx", ".key", ".dpapi", ".pyc", ".log"))
             or any(
                 part in {".git", ".codex", ".agents", "__pycache__", "backups", "backup",
-                         "transcription_data", "rough_study_logs"} or part.startswith(".deps")
+                         "transcription_data", "rough_study_logs", "audio_manager", "medical_transfer_calendar"} or part.startswith(".deps")
                 for part in lowered
             )
         ):

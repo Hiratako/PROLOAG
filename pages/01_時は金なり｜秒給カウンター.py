@@ -15,6 +15,7 @@ from app_core.master_snapshot import MasterSnapshot
 from app_core.rough_study_service import rough_study_path
 from app_core.json_store import record_json_files
 from app_core.settings_service import load_user_settings
+from app_core.timer_workspace import attach_timer_workspace, remember_timer_inputs, restore_timer_inputs, timer_operation
 from app_core.study_log_service import append_study_session, calculate_session_money_with_daily_total, reserved_study_session_ids
 from app_core.timer_study_summary import (
     StudyGroups, add_study_seconds, load_rough_study_groups, planned_study_groups,
@@ -224,6 +225,11 @@ def master_selects(prefix: str, record: dict[str, Any], snapshot: MasterSnapshot
     return {"project_id": project_id, "subject_id": subject_id, "material_id": material_id, "unit_id": unit_options[unit_label]}
 
 
+def timer_clock():
+    clock = st.session_state.get("_proloag_timer_clock")
+    return clock if clock is not None else st.session_state
+
+
 def init_state() -> None:
     defaults = {
         "running": False,
@@ -242,7 +248,7 @@ def init_state() -> None:
         "condition_alcohol_session_day": None,
     }
     for key, value in defaults.items():
-        st.session_state.setdefault(key, value)
+        timer_clock().setdefault(key, st.session_state.get(key, value))
 
 
 def init_timer_settings(settings: dict[str, Any]) -> None:
@@ -265,9 +271,9 @@ def init_daily_condition_defaults() -> tuple[float | None, date, bool]:
     today_key = today.isoformat()
     health = get_daily_health(today)
     source_value = get_daily_sleep_hours(health)
-    previous_source_value = st.session_state.get("condition_sleep_hours_source_value")
+    previous_source_value = timer_clock().get("condition_sleep_hours_source_value")
     should_apply = (
-        st.session_state.get("condition_sleep_hours_source_date") != today_key
+        timer_clock().get("condition_sleep_hours_source_date") != today_key
         or "condition_sleep_hours" not in st.session_state
         or st.session_state.get("condition_sleep_hours") == previous_source_value
     )
@@ -275,16 +281,16 @@ def init_daily_condition_defaults() -> tuple[float | None, date, bool]:
         st.session_state.condition_sleep_hours = source_value
     elif source_value is None:
         st.session_state.setdefault("condition_sleep_hours", 7.0)
-    st.session_state.condition_sleep_hours_source_date = today_key
-    st.session_state.condition_sleep_hours_source_value = source_value
+    timer_clock().condition_sleep_hours_source_date = today_key
+    timer_clock().condition_sleep_hours_source_value = source_value
 
     # Use the date of an ongoing or unsaved session even when midnight passes.
-    if st.session_state.start_at is not None or st.session_state.pending_session:
-        alcohol_day = st.session_state.condition_alcohol_session_day or today
-        st.session_state.condition_alcohol_session_day = alcohol_day
+    if timer_clock().start_at is not None or timer_clock().pending_session:
+        alcohol_day = timer_clock().condition_alcohol_session_day or today
+        timer_clock().condition_alcohol_session_day = alcohol_day
     else:
         alcohol_day = today
-        st.session_state.condition_alcohol_session_day = None
+        timer_clock().condition_alcohol_session_day = None
     alcohol_health = health if alcohol_day == today else get_daily_health(alcohol_day)
     default_alcohol = alcohol_health.get("condition", {}).get("alcohol_yesterday", "")
     override_day, override = st.session_state.get("condition_alcohol_override", (None, ""))
@@ -300,44 +306,42 @@ def remember_alcohol_override(target: date) -> None:
 
 
 def current_elapsed() -> float:
-    elapsed = float(st.session_state.accumulated_sec)
-    if st.session_state.running and st.session_state.start_perf is not None:
-        elapsed += time.perf_counter() - float(st.session_state.start_perf)
-    return max(elapsed + int(st.session_state.display_adjust_sec), 0)
+    elapsed = float(timer_clock().accumulated_sec)
+    if timer_clock().running and timer_clock().start_perf is not None:
+        elapsed += time.perf_counter() - float(timer_clock().start_perf)
+    return max(elapsed + int(timer_clock().display_adjust_sec), 0)
 
 
 def freeze_pending() -> None:
     duration = int(current_elapsed())
-    if duration <= 0 and not st.session_state.pending_session:
+    if duration <= 0 and not timer_clock().pending_session:
         return
     now = datetime.now()
-    start_at = st.session_state.start_at or now
+    start_at = timer_clock().start_at or now
+    shared = st.session_state.get("_proloag_timer_workspace")
+    pricing = shared.inputs if shared is not None else st.session_state
     total_money, normal_money, overtime_money = calc_money(
-        duration,
-        st.session_state.hourly_rate,
-        st.session_state.overtime_enabled,
-        st.session_state.overtime_threshold,
-        st.session_state.overtime_multiplier,
-        start_at,
+        duration, pricing["hourly_rate"], pricing["overtime_enabled"],
+        pricing["overtime_threshold"], pricing["overtime_multiplier"], start_at,
     )
-    previous = st.session_state.pending_session or {}
-    st.session_state.pending_session = {
+    previous = timer_clock().pending_session or {}
+    timer_clock().pending_session = {
         "start_at": start_at.isoformat(timespec="seconds"),
         "end_at": now.isoformat(timespec="seconds"),
         "duration_sec": int(duration),
         "money": round(total_money),
         "normal_money": round(normal_money),
         "overtime_money": round(overtime_money),
-        "hourly_rate": st.session_state.hourly_rate,
-        "linked_task_id": st.session_state.get("selected_plan_task_id") or "",
-        "linked_task_date": (st.session_state.get("selected_plan_task_date") or previous.get("linked_task_date") or start_at.date().isoformat()) if st.session_state.get("selected_plan_task_id") else "",
+        "hourly_rate": pricing["hourly_rate"],
+        "linked_task_id": timer_clock().get("selected_plan_task_id") or "",
+        "linked_task_date": (timer_clock().get("selected_plan_task_date") or previous.get("linked_task_date") or start_at.date().isoformat()) if timer_clock().get("selected_plan_task_id") else "",
         **{key: previous[key] for key in ("session_id", "_save_operation_id") if key in previous},
     }
 
 
 def update_pending_duration(duration: float) -> None:
     """Update the unsaved duration and price without changing its timestamps."""
-    session = dict(st.session_state.pending_session)
+    session = dict(timer_clock().pending_session)
     duration = max(int(duration), 0)
     total_money, normal_money, overtime_money = calc_money(
         duration,
@@ -353,25 +357,26 @@ def update_pending_duration(duration: float) -> None:
         "normal_money": round(normal_money),
         "overtime_money": round(overtime_money),
     })
-    st.session_state.pending_session = session
+    timer_clock().pending_session = session
 
 
+@timer_operation
 def adjust_elapsed(delta: int) -> None:
-    if not st.session_state.running and st.session_state.pending_session:
-        paused = st.session_state.start_at is not None
-        elapsed = current_elapsed() if paused else float(st.session_state.pending_session["duration_sec"])
+    if not timer_clock().running and timer_clock().pending_session:
+        paused = timer_clock().start_at is not None
+        elapsed = current_elapsed() if paused else float(timer_clock().pending_session["duration_sec"])
         duration = max(elapsed + delta, 0.0)
         update_pending_duration(duration)
-        st.session_state.accumulated_sec = duration if paused else 0.0
-        st.session_state.display_adjust_sec = 0
+        timer_clock().accumulated_sec = duration if paused else 0.0
+        timer_clock().display_adjust_sec = 0
         return
 
     # Fold any adjustment into the elapsed time once, without negative debt.
-    st.session_state.accumulated_sec = max(current_elapsed() + delta, 0.0)
-    st.session_state.display_adjust_sec = 0
-    if st.session_state.running:
-        st.session_state.start_perf = time.perf_counter()
-    elif st.session_state.start_at is not None:
+    timer_clock().accumulated_sec = max(current_elapsed() + delta, 0.0)
+    timer_clock().display_adjust_sec = 0
+    if timer_clock().running:
+        timer_clock().start_perf = time.perf_counter()
+    elif timer_clock().start_at is not None:
         freeze_pending()
 
 
@@ -451,7 +456,7 @@ def render_subject_breakdown(
 
 def render_realtime() -> None:
     elapsed = int(current_elapsed())
-    start_at = st.session_state.start_at or datetime.combine(app_today(), datetime.now().time())
+    start_at = timer_clock().start_at or datetime.combine(app_today(), datetime.now().time())
     # Share only within this tick; the next tick and saving still read afresh.
     saved_sessions = load_sessions(daily_path(start_at))
     current_money, normal_money, overtime_money = calc_money(
@@ -476,15 +481,15 @@ def render_realtime() -> None:
     goal_sec = max(int(st.session_state.goal_minutes) * 60, 1)
     progress = min(today_total_sec / goal_sec, 1.0)
 
-    if progress >= 1 and not st.session_state.goal_toasted:
+    if progress >= 1 and not timer_clock().goal_toasted:
         st.toast("今日の目標時間に到達しました。")
-        st.session_state.goal_toasted = True
+        timer_clock().goal_toasted = True
 
     if st.session_state.interleaving_enabled:
         interval = max(int(st.session_state.interleaving_minutes) * 60, 1)
         current_index = int(elapsed // interval)
-        if elapsed > 0 and current_index > st.session_state.last_interleaving_index:
-            st.session_state.last_interleaving_index = current_index
+        if elapsed > 0 and current_index > timer_clock().last_interleaving_index:
+            timer_clock().last_interleaving_index = current_index
             st.toast("トピック切り替えのタイミングです。")
 
     cols = st.columns(4)
@@ -501,17 +506,41 @@ def render_realtime() -> None:
 
 
 @st.fragment(run_every="1s")
+@timer_operation
 def ticking_realtime() -> None:
+    revision = timer_clock().miniwindow_control_revision
+    if st.session_state.get("_timer_controls_revision", revision) != revision:
+        st.rerun()
     render_realtime()
     # Keep one component identity across start/pause and refresh paused prices too.
     command = render_timer_miniwindow(
-        current_elapsed(), bool(st.session_state.running),
-        control_revision=st.session_state.miniwindow_control_revision,
-        can_resume=not st.session_state.running and st.session_state.start_at is not None,
+        current_elapsed(), bool(timer_clock().running),
+        control_revision=timer_clock().miniwindow_control_revision,
+        can_resume=not timer_clock().running and timer_clock().start_at is not None,
     )
     if apply_miniwindow_control(command):
         # The controls and unsaved form live outside this one-second fragment.
         st.rerun()
+
+
+def render_timer_bridge() -> None:
+    scope = attach_timer_workspace()
+    was_open = scope.miniwindow_open
+
+    @st.fragment(run_every="2s" if was_open else None)
+    @timer_operation
+    def relay():
+        clock = scope.clock
+        command = render_timer_miniwindow(
+            current_elapsed(), clock.running, control_revision=clock.miniwindow_control_revision,
+            can_resume=not clock.running and clock.start_at is not None, bridge=True,
+        )
+        apply_miniwindow_control(command)
+        if scope.miniwindow_open != was_open:
+            # Reconfigure the periodic fragment only when the window opens/closes.
+            st.rerun()
+
+    relay()
 
 
 def apply_estimated_rate(rate: int) -> None:
@@ -548,9 +577,9 @@ def render_plan_task_selection(
 ) -> dict[str, Any]:
     """Retain the selected task's owning day through midnight and reruns."""
     today = today or app_today()
-    current_id = st.session_state.get("selected_plan_task_id", "")
-    pending = st.session_state.get("pending_session") or {}
-    owner = st.session_state.get("selected_plan_task_date") or pending.get("linked_task_date") or today.isoformat()
+    current_id = timer_clock().get("selected_plan_task_id", "")
+    pending = timer_clock().get("pending_session") or {}
+    owner = timer_clock().get("selected_plan_task_date") or pending.get("linked_task_date") or today.isoformat()
     task_options = {"選択しない": ("", "")}
     task_records = {}
     for owner_day in dict.fromkeys([today.isoformat()] + ([owner] if current_id else [])):
@@ -573,8 +602,8 @@ def render_plan_task_selection(
         task_options[f"選択中（削除・無効の可能性） / {owner} [{current_id}]"] = current
     selected_label = st.selectbox("今日の記録・計画からタスクを選択", list(task_options), index=list(task_options.values()).index(current))
     selected_id, selected_day = task_options[selected_label]
-    st.session_state.selected_plan_task_id = selected_id
-    st.session_state.selected_plan_task_date = selected_day
+    timer_clock().selected_plan_task_id = selected_id
+    timer_clock().selected_plan_task_date = selected_day
     if selected_day and selected_day != today.isoformat():
         st.caption(f"選択中タスクの所属日: {selected_day}（保存もこの日の計画へ連携します）")
     return task_records.get((selected_id, selected_day), {})
@@ -593,11 +622,12 @@ def render_session_context(
         st.markdown("##### 分類")
         st.caption("必要な分類がない場合は、この画面から簡易追加できます。")
         render_master_quick_add(ROOT, "timer_master_quick_add", snapshot=snapshot)
-        master_values = master_selects(f"timer_master_{st.session_state.selected_plan_task_id or 'none'}", selected_task or {}, snapshot)
+        master_values = master_selects(f"timer_master_{timer_clock().selected_plan_task_id or 'none'}", selected_task or {}, snapshot)
 
         st.markdown("##### コンディション")
         c1, c2, c3, c4 = st.columns(4)
-        effort = c1.slider("頑張り度", 1, 10, 7, key="condition_effort")
+        st.session_state.setdefault("condition_effort", 7)
+        effort = c1.slider("頑張り度", 1, 10, key="condition_effort")
         environment = c2.selectbox("勉強環境", ["", "自宅", "カフェ", "図書館", "ワーキングスペース", "職場", "移動中"], key="condition_environment")
         sleep_hours = c3.number_input("睡眠時間", min_value=0.0, max_value=24.0, step=0.25, key="condition_sleep_hours")
         if daily_sleep is not None:
@@ -630,67 +660,71 @@ def render_session_context(
 
 
 def advance_timer_control_revision() -> None:
-    st.session_state.miniwindow_control_revision += 1
+    timer_clock().miniwindow_control_revision += 1
 
 
+@timer_operation
 def apply_miniwindow_control(command: Any) -> bool:
     """Apply an explicit command only to the timer state the small window saw."""
     if not isinstance(command, dict):
         return False
     revision = command.get("revision")
-    if type(revision) is not int or revision != st.session_state.miniwindow_control_revision:
+    if type(revision) is not int or revision != timer_clock().miniwindow_control_revision:
         return False
-    if command.get("action") == "pause" and st.session_state.running:
+    if command.get("action") == "pause" and timer_clock().running:
         pause_timer()
         return True
-    if command.get("action") == "resume" and not st.session_state.running and st.session_state.start_at is not None:
+    if command.get("action") == "resume" and not timer_clock().running and timer_clock().start_at is not None:
         start_timer()
-        return bool(st.session_state.running)
+        return bool(timer_clock().running)
     return False
 
 
+@timer_operation
 def start_timer() -> None:
-    if st.session_state.running or (st.session_state.pending_session and st.session_state.start_at is None):
+    if timer_clock().running or (timer_clock().pending_session and timer_clock().start_at is None):
         return
-    st.session_state.running = True
-    st.session_state.start_perf = time.perf_counter()
-    if st.session_state.start_at is None:
-        st.session_state.start_at = datetime.now()
-        st.session_state.condition_alcohol_session_day = app_today()
+    timer_clock().running = True
+    timer_clock().start_perf = time.perf_counter()
+    if timer_clock().start_at is None:
+        timer_clock().start_at = datetime.now()
+        timer_clock().condition_alcohol_session_day = app_today()
     advance_timer_control_revision()
 
 
+@timer_operation
 def pause_timer() -> None:
-    if not st.session_state.running:
+    if not timer_clock().running:
         return
-    st.session_state.accumulated_sec = current_elapsed()
-    st.session_state.display_adjust_sec = 0
-    st.session_state.running = False
-    st.session_state.start_perf = None
+    timer_clock().accumulated_sec = current_elapsed()
+    timer_clock().display_adjust_sec = 0
+    timer_clock().running = False
+    timer_clock().start_perf = None
     freeze_pending()
     advance_timer_control_revision()
 
 
+@timer_operation
 def reset_timer() -> None:
-    if current_elapsed() > 0 or (st.session_state.start_at is not None and st.session_state.pending_session):
+    if current_elapsed() > 0 or (timer_clock().start_at is not None and timer_clock().pending_session):
         freeze_pending()
-    st.session_state.running = False
-    st.session_state.start_perf = None
-    st.session_state.start_at = None
-    st.session_state.accumulated_sec = 0.0
-    st.session_state.display_adjust_sec = 0
+    timer_clock().running = False
+    timer_clock().start_perf = None
+    timer_clock().start_at = None
+    timer_clock().accumulated_sec = 0.0
+    timer_clock().display_adjust_sec = 0
     advance_timer_control_revision()
 
 
 def render_controls() -> None:
     st.subheader("コントロール")
-    reset_pending = bool(st.session_state.pending_session) and st.session_state.start_at is None
+    reset_pending = bool(timer_clock().pending_session) and timer_clock().start_at is None
     if reset_pending:
         st.caption("未保存セッションを保存または破棄してから、新しい計測を開始してください。±60秒は未保存セッションを補正します。")
     # Callbacks run before the page redraw, preserving later input widgets.
     c1, c2, c3, c4 = st.columns(4)
-    c1.button("開始", type="primary", disabled=st.session_state.running or reset_pending, on_click=start_timer, width="stretch")
-    c2.button("一時停止", disabled=not st.session_state.running, on_click=pause_timer, width="stretch")
+    c1.button("開始", type="primary", disabled=timer_clock().running or reset_pending, on_click=start_timer, width="stretch")
+    c2.button("一時停止", disabled=not timer_clock().running, on_click=pause_timer, width="stretch")
     c3.button("リセット", on_click=reset_timer, width="stretch")
     with c4:
         left, right = st.columns(2)
@@ -698,18 +732,19 @@ def render_controls() -> None:
         right.button("+60秒", on_click=adjust_elapsed, args=(60,), width="stretch")
 
 
+@timer_operation
 def render_pending_save(master_values: dict[str, str], condition: dict[str, Any]) -> None:
-    if not st.session_state.pending_session:
+    if not timer_clock().pending_session:
         return
-    running = st.session_state.running
+    running = timer_clock().running
     if running:
         st.info("計測を再開しています。一時停止すると、最新の時間を保存・破棄できます。")
     else:
-        duration = current_elapsed() if st.session_state.start_at is not None else st.session_state.pending_session["duration_sec"]
+        duration = current_elapsed() if timer_clock().start_at is not None else timer_clock().pending_session["duration_sec"]
         update_pending_duration(duration)
 
     with st.expander("未保存セッション", expanded=True):
-        session = dict(st.session_state.pending_session)
+        session = dict(timer_clock().pending_session)
         ab.metric_block("保存予定時間", sec_to_hms(session.get("duration_sec", 0)), f"換算金額 {yen(session.get('money', 0))}")
         if running:
             st.caption("この欄は前回の一時停止時点です。入力内容は保持したまま、保存・破棄を一時的に無効にしています。")
@@ -754,7 +789,7 @@ def render_pending_save(master_values: dict[str, str], condition: dict[str, Any]
             }
             session.update(clean_dict({"memo": memo, "condition": condition}))
             session.update(master_values)
-            operation_id = st.session_state.pending_session.setdefault("_save_operation_id", uuid4().hex)
+            operation_id = timer_clock().pending_session.setdefault("_save_operation_id", uuid4().hex)
             session.pop("_save_operation_id", None)
             saved_path = daily_path(session_start)
             try:
@@ -770,7 +805,7 @@ def render_pending_save(master_values: dict[str, str], condition: dict[str, Any]
                             if set(linked_note_ids) - live_note_ids:
                                 raise ValueError("選択した関連ノートが別の操作で削除されています。関連ノートを選び直してから保存してください。")
                         ensure_session_id(session)
-                        st.session_state.pending_session["session_id"] = session["session_id"]
+                        timer_clock().pending_session["session_id"] = session["session_id"]
                         if create_note:
                             note_tags = [tag for tag in [condition.get("category"), "勉強ログ由来"] if tag]
                             created_note_id = create_note_from_session(
@@ -782,20 +817,20 @@ def render_pending_save(master_values: dict[str, str], condition: dict[str, Any]
                             )
                             linked_note_ids.append(created_note_id)
                         session["linked_note_ids"] = sorted(set(linked_note_ids))
-                        session["linked_task_id"] = st.session_state.get("selected_plan_task_id", session.get("linked_task_id", ""))
-                        session["linked_task_date"] = (st.session_state.get("selected_plan_task_date") or session.get("linked_task_date") or session_start.date().isoformat()) if session["linked_task_id"] else ""
+                        session["linked_task_id"] = timer_clock().get("selected_plan_task_id", session.get("linked_task_id", ""))
+                        session["linked_task_date"] = (timer_clock().get("selected_plan_task_date") or session.get("linked_task_date") or session_start.date().isoformat()) if session["linked_task_id"] else ""
                         link_notes_to_session(ROOT, session["linked_note_ids"], session["session_id"])
                         link_session_to_plan_task(ROOT, session.get("linked_task_id"), session["session_id"], target_date=session.get("linked_task_date") or None, require_existing=True)
                         saved_path = append_session(session)
             except (OSError, ValueError) as exc:
                 ab.show_action_error(f"セッションを保存できませんでした。入力は保持しています。{exc}")
                 return
-            st.session_state.pending_session = None
-            st.session_state.running = False
-            st.session_state.start_perf = None
-            st.session_state.accumulated_sec = 0.0
-            st.session_state.display_adjust_sec = 0
-            st.session_state.start_at = None
+            timer_clock().pending_session = None
+            timer_clock().running = False
+            timer_clock().start_perf = None
+            timer_clock().accumulated_sec = 0.0
+            timer_clock().display_adjust_sec = 0
+            timer_clock().start_at = None
             st.session_state.pop("condition_alcohol_override", None)
             st.session_state.last_saved_path = str(saved_path)
             advance_timer_control_revision()
@@ -804,18 +839,19 @@ def render_pending_save(master_values: dict[str, str], condition: dict[str, Any]
         if discard_col.button("破棄する", disabled=running, width="stretch"):
             if running:
                 return
-            st.session_state.pending_session = None
-            st.session_state.running = False
-            st.session_state.start_perf = None
-            st.session_state.accumulated_sec = 0.0
-            st.session_state.display_adjust_sec = 0
-            st.session_state.start_at = None
+            timer_clock().pending_session = None
+            timer_clock().running = False
+            timer_clock().start_perf = None
+            timer_clock().accumulated_sec = 0.0
+            timer_clock().display_adjust_sec = 0
+            timer_clock().start_at = None
             st.session_state.pop("condition_alcohol_override", None)
             advance_timer_control_revision()
             st.rerun()
 
 
 @st.fragment
+@timer_operation
 def render_session_entry() -> None:
     # Load once per fragment run, including selection changes; never cache JSON.
     # Saving lives in this fragment so it uses the current selection values,
@@ -835,17 +871,25 @@ def render_session_entry() -> None:
         "planned": planned_study_groups(plan, subjects),
         "live_group": study_group(master_values),
     }
-    render_pending_save(master_values, condition)
+    try:
+        render_pending_save(master_values, condition)
+    finally:
+        remember_timer_inputs(attach_timer_workspace(create=True))
 
 
 st.set_page_config(page_title="秒給カウンター", layout="wide")
 STUDY_LOGS_DIR.mkdir(parents=True, exist_ok=True)
+scope = attach_timer_workspace(create=True)
+scope.bridge = render_timer_bridge
+restore_timer_inputs(scope)
 init_state()
 USER_SETTINGS = load_user_settings()
 init_timer_settings(USER_SETTINGS)
+remember_timer_inputs(scope)
+st.session_state["_timer_controls_revision"] = timer_clock().miniwindow_control_revision
 
 ab.inject_css(settings=USER_SETTINGS)
-sidebar_settings = ab.sidemenu("勉強セッション中の計測と記録を行います。", settings=USER_SETTINGS)
+sidebar_settings = ab.sidemenu("勉強セッション中の計測と記録を行います。", settings=USER_SETTINGS, timer_page=True)
 
 with st.sidebar:
     st.subheader("学習サマリー")

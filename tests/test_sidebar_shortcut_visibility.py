@@ -46,7 +46,7 @@ class SidebarShortcutVisibilityTests(unittest.TestCase):
         paths = [item["path"] for group in NAV_GROUPS for item in group["items"]]
         settings = {"display": {"hidden_sidebar_pages": paths}}
         ui = SimpleNamespace(
-            sidebar=nullcontext(), session_state={}, markdown=Mock(), caption=Mock(),
+            sidebar=nullcontext(), session_state={}, query_params={}, markdown=Mock(), caption=Mock(),
             toggle=Mock(), divider=Mock(), page_link=Mock(),
         )
         with patch.object(components, "st", ui), \
@@ -60,7 +60,7 @@ class SidebarShortcutVisibilityTests(unittest.TestCase):
             read.assert_called_once_with()
             write.assert_not_called()
         self.assertEqual([call.args[0] for call in ui.page_link.call_args_list],
-                         ["main.py", SETTINGS_PAGE_PATH, SETTINGS_PAGE_PATH])
+                         ["main.py", components.WORKSPACE_PAGE_PATH, SETTINGS_PAGE_PATH, SETTINGS_PAGE_PATH])
 
     def test_target_pages_filter_only_sidebar_shortcuts(self):
         expected = {

@@ -41,7 +41,7 @@
 }
 
 .ab-topbar {
-  background: linear-gradient(135deg, var(--ab-primary) 0%, #0d4f87 62%, var(--ab-accent) 100%);
+  background: linear-gradient(135deg, #003b71 0%, #0d4f87 62%, #066f87 100%);
   color: #ffffff;
   border-radius: 8px;
   padding: 24px 28px;
@@ -49,23 +49,24 @@
   box-shadow: 0 16px 40px var(--ab-shadow);
 }
 
-.ab-topbar h1 {
+.stApp .ab-topbar h1 {
+  color: #ffffff !important;
   margin: 0;
   font-size: clamp(1.7rem, 2.4vw, 2.6rem);
   letter-spacing: 0;
 }
 
-.ab-topbar p {
+.stApp .ab-topbar p {
+  color: #edf6ff !important;
   margin: 8px 0 0;
-  opacity: 0.9;
 }
 
-.ab-eyebrow {
+.stApp .ab-topbar .ab-eyebrow {
+  color: #dcecff !important;
   margin: 0 0 8px !important;
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.78 !important;
 }
 
 .ab-sidebar-title {

@@ -17,6 +17,5 @@ st.markdown("""<style>
 .st-key-roadmap_toolbar button[kind="secondary"]:hover {background:var(--ab-panel-2)!important;}
 @media(max-width:640px){[data-testid="stMainBlockContainer"]{padding:4.5rem .8rem 1rem;}}
 </style>""", unsafe_allow_html=True)
-st.header("学習ロードマップ")
-st.caption("学習工程・期限・日別の配分を、同じ画面で確認します。")
+ab.topbar("学習ロードマップ", "学習工程・期限・日別の配分を、同じ画面で確認します。")
 render_roadmap(PROJECT_ROOT)

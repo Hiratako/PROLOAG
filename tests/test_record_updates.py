@@ -132,7 +132,7 @@ class RecordUpdateTests(unittest.TestCase):
                   and isinstance(node.items[0].context_expr.func, ast.Name)
                   and node.items[0].context_expr.func.id == "atomic_json_operation"]
         self.assertEqual(len(blocks), 1)
-        code = compile(ast.Module(body=[functions["ensure_session_id"], blocks[0]], type_ignores=[]), str(page), "exec")
+        code = compile(ast.Module(body=[functions["timer_clock"], functions["ensure_session_id"], blocks[0]], type_ignores=[]), str(page), "exec")
         saved: list[dict[str, Any]] = []
         pending = self.session()
 

@@ -103,6 +103,11 @@ FEATURE_GROUPS = [
                 "description": "学習工程をガントで見渡し、日程・進捗・日別タスク・実績をつなぎます。",
             },
             {
+                "path": "pages/27_学士編入カレンダー.py",
+                "title": "カレンダー",
+                "description": "医学部学士編入に向けた勉強や出願の予定を、月間カレンダーに書き込めます。",
+            },
+            {
                 "path": "pages/25_記事で英語.py",
                 "title": "記事で英語",
                 "description": "今日の英文記事を読み、英語の概要・詳細・議論を聴きます。",
@@ -215,6 +220,8 @@ FEATURE_GROUPS = [
             {"path": "pages/21_音声・動画の文字起こし.py", "title": "音声・動画の文字起こし", "description": "日本語・英語のMKV／MP4／MP3を文字起こしし、聞き直し・修正・字幕出力します。"},
             {"path": "pages/23_録音・文字起こしメモ.py", "title": "録音・文字起こしメモ", "description": "最大3時間のマイク録音を順次保存し、文字起こし・全文編集・TXT保存を行います。"},
             {"path": "pages/22_画像・PDFの文字読み取り.py", "title": "画像・PDFの文字読み取り", "description": "日英の教材画像やPDFを読み取り、原本を見ながら修正・保存・出力します。"},
+            {"path": "pages/26_PDF節インク変換.py", "title": "PDF節インク変換", "description": "教材PDFの影や裏写りを抑え、印刷用の白黒PDFを作成します。"},
+            {"path": "pages/28_Audio_Manager.py", "title": "Audio Manager", "description": "音楽ファイルの一覧・変換・一括整理・データディスク用の分割を行います。"},
         ],
     },
     {
@@ -280,6 +287,7 @@ with cols[3]:
     ab.metric_block("今日の自己投資額", yen(summary["investment"]), "本日の費用ログ合計")
 
 st.markdown("### 今日の入口")
+ab.workspace_link()
 ab.card(
     "まずは今日の記録・計画から",
     "学習計画、気分、カフェイン、自己投資、睡眠・体調、運動の簡易記録をまとめて扱えます。勉強セッション中の詳細は秒給カウンターで記録します。",
