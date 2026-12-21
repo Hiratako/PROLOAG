@@ -24,12 +24,15 @@ def license_metadata():
     if path.is_symlink():
         raise ValueError("The package license must not be a linked file.")
     raw = path.read_bytes()
-    identifier = "LicenseRef-PROLOAG-No-Sale-1.0"
+    identifier = (
+        re.search(r"LicenseRef-PROLOAG-No-Sale-[0-9]+\.[0-9]+\b", raw.decode("utf-8-sig"))
+        if path == selected else None
+    )
     return {
         "license_status": "selected" if path == selected else "unselected_prepublication_preparation",
         "license_file": path.name,
         "license_sha256": hashlib.sha256(raw).hexdigest(),
-        "license_identifier": identifier if path == selected and identifier in raw.decode("utf-8-sig") else None,
+        "license_identifier": identifier.group(0) if identifier else None,
     }
 
 

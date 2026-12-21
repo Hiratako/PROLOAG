@@ -211,8 +211,11 @@ class ExhibitionViewTests(unittest.TestCase):
         self.assertIn("Hobby & Tools", text)
         self.assertIn("利用・改変・無料再配布可／販売・有料提供禁止", text)
         self.assertIn("個人・企業の内部業務", text)
-        self.assertIn("https://github.com/Hiratako/PROLOAG/blob/codex/web-demo/LICENSE", text)
-        self.assertIn("LicenseRef-PROLOAG-No-Sale-1.0", text)
+        self.assertIn("違反する利用者自身の行為のみに起因", text)
+        self.assertEqual(
+            app.get("code")[0].proto.code_text,
+            (Path(__file__).resolve().parents[1] / "LICENSE").read_text(encoding="utf-8-sig").rstrip("\n"),
+        )
         self.assertNotIn("ライセンスは未確定", text)
 
 

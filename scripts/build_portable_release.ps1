@@ -224,6 +224,13 @@ function Copy-AppFiles {
         Copy-Item -LiteralPath (Join-Path $ProjectRoot $file) -Destination $AppDir -Force
     }
 
+    # The in-app guide reads the terms from the installed application's root.
+    $usageTerms = Join-Path $ProjectRoot "LICENSE"
+    if (Test-Path -LiteralPath $usageTerms -PathType Leaf) {
+        Assert-PathWithin -Path $usageTerms -AllowedRoot $ProjectRoot
+        Copy-Item -LiteralPath $usageTerms -Destination $AppDir -Force
+    }
+
     $asrRequirements = Join-Path $ProjectRoot "requirements-transcription.txt"
     if (Test-Path -LiteralPath $asrRequirements -PathType Leaf) {
         Copy-Item -LiteralPath $asrRequirements -Destination $AppDir -Force

@@ -40,7 +40,7 @@ class WebDemoLicensePackagingTests(unittest.TestCase):
             encoding="utf-8")
         if mode in {"selected", "both"}:
             (root / "LICENSE").write_text(
-                "LicenseRef-PROLOAG-No-Sale-1.0\nSynthetic selected terms fixture.\n", encoding="utf-8")
+                "LicenseRef-PROLOAG-No-Sale-2.0\nSynthetic selected terms fixture.\n", encoding="utf-8")
         if mode in {"pending", "both"}:
             (root / "LICENSE_STATUS.md").write_text("Synthetic pending status fixture.\n", encoding="utf-8")
         return root, workspace / "source.zip"
@@ -63,7 +63,7 @@ class WebDemoLicensePackagingTests(unittest.TestCase):
             manifest = json.loads(archive.read("proloag_web_demo/WEB_DEMO_PACKAGE_MANIFEST.json"))
         self.assertEqual(manifest["license_status"], "selected")
         self.assertEqual(manifest["license_file"], "LICENSE")
-        self.assertEqual(manifest["license_identifier"], "LicenseRef-PROLOAG-No-Sale-1.0")
+        self.assertEqual(manifest["license_identifier"], "LicenseRef-PROLOAG-No-Sale-2.0")
         self.assertEqual(manifest["license_sha256"], hashlib.sha256(expected).hexdigest())
         self.assertEqual(manifest["file_sha256"]["LICENSE"], manifest["license_sha256"])
         self.assertEqual(result["sha256"], hashlib.sha256(output.read_bytes()).hexdigest())

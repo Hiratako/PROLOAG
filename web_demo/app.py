@@ -4,6 +4,7 @@ import logging
 
 import streamlit as st
 
+from app_core.user_guide_ui import render_usage_terms
 from prolog_ui import components as ui
 from web_demo.catalog import PRODUCT_VIEWS, VIEW_RENDER_LOCK, render_product_view
 from web_demo.data import PERIOD_START, REFERENCE_DATE
@@ -154,7 +155,8 @@ def about() -> None:
         icon=":material/download:",
     )
     st.subheader("利用条件と検証")
-    st.markdown("**利用・改変・無料再配布可／販売・有料提供禁止**。個人・企業の内部業務での利用は可能です。詳細は[LICENSE](https://github.com/Hiratako/PROLOAG/blob/codex/web-demo/LICENSE)（LicenseRef-PROLOAG-No-Sale-1.0、独自条件）を確認してください。")
+    st.markdown("**利用・改変・無料再配布可／販売・有料提供禁止**。個人・企業の内部業務での利用は可能です。")
+    render_usage_terms()
     st.caption("第三者ソフトには、それぞれの利用条件が適用されます。THIRD_PARTY_NOTICES.mdとlicensesを確認してください。")
     st.caption("Community Cloudでは起動待ちや、ブラウザの読み込み情報による表示の遅れが発生する場合があります。")
 
