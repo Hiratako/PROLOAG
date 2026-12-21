@@ -85,6 +85,16 @@ class UserGuideUITests(unittest.TestCase):
                 self.assertEqual(app.radio(key="user_guide_topic").value, topic)
         self.assertEqual(len(rendered_topics), len(EXPECTED_TOPICS))
 
+    def test_overview_explains_appropriate_use_and_shows_bundled_terms(self):
+        app = self.app()
+        self.assertFalse(app.exception)
+        text = self.rendered_text(app)
+        self.assertIn("違反する利用者自身の行為のみに起因", text)
+        self.assertIn("故意・重大な過失", text)
+        self.assertIn("YouTube等からの取得機能を備える版・構成", text)
+        terms = (PROJECT_ROOT / "LICENSE").read_text(encoding="utf-8-sig")
+        self.assertEqual(app.get("code")[0].proto.code_text, terms.rstrip("\n"))
+
     def test_repeated_navigation_renders_one_topic_selector_with_unique_keys(self):
         app = self.app()
         for _ in range(2):

@@ -104,6 +104,8 @@ $RuntimeDir = Join-Path $ReleaseDir 'runtime\\python311'
         for name in required:
             self.write(name)
         self.write("app_core/nested/service.py")
+        licensing = "Synthetic license to display in the guide.\n"
+        self.write("LICENSE", licensing)
         self.write("app_core/google_share_service.py")
         self.write("app_core/google_sheets_client.py")
         self.write("app_core/google_share_auth.py")
@@ -150,6 +152,7 @@ $RuntimeDir = Join-Path $ReleaseDir 'runtime\\python311'
         self.assertTrue(set(new_features).issubset(files))
         self.assertEqual({name for name in files if name.startswith("prolog_ui/clock/")}, set(clock_assets))
         self.assertIn("app_core/nested/service.py", files)
+        self.assertEqual((app / "LICENSE").read_text(encoding="utf-8"), licensing)
         self.assertTrue({"requirements-google.txt", "docs/google-sheets-setup.md",
                          "docs/google-docs-reports.md",
                          "docs/consultation-proposals.md", "requirements-recording.txt", "docs/audio-memos.md",

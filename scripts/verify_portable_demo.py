@@ -129,6 +129,9 @@ def verify_sources(source: Path, app: Path) -> dict[str, str]:
             if path.is_file() and path.suffix in {".py", ".css"}:
                 expected[path.relative_to(source).as_posix()] = path
     expected.update({name: source / name for name in PUBLIC_SUPPORT_FILES})
+    license_path = source / "LICENSE"
+    if license_path.is_file():
+        expected["LICENSE"] = license_path
     if (source / "prolog_ui/clock_page.py").is_file():
         expected.update({name: source / name for name in CLOCK_ASSETS})
     actual_python = {path.relative_to(app).as_posix() for path in app.rglob("*.py") if path.is_file()}

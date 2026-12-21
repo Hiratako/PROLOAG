@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from html import escape
+from pathlib import Path
 
 import streamlit as st
 
@@ -96,9 +97,31 @@ def _step(number: int, title: str, body: str) -> None:
         st.markdown(body)
 
 
+def render_usage_terms() -> None:
+    """Show the guidance and the terms shipped with this copy of PROLOAG."""
+    with st.expander("適正利用と免責"):
+        st.markdown("""
+- **録音・文字起こし・OCR・メディア変換**では、必要な権限を確認し、法令や許諾が認める範囲で素材を扱ってください。認識結果や変換後のファイルは、利用前に原本と照合してください。
+- **健康・服薬の記録と分析**は振り返りに使い、診断・治療や服薬の開始・中止・変更に関する専門家の判断の代わりに使わないでください。
+- **Google連携・ファイルの共有**では、送信内容と相手先、公開範囲を確認してください。日記・健康記録・機密情報を含む出力や使用済みフォルダーの取り扱いに注意してください。
+- **YouTube等からの取得機能を備える版・構成**では、コンテンツを取得・利用する権限と、取得方法に対するサービス側の許可を確認してください。規約や許諾条件が求める事前許可を取得し、アクセス制限やコピー保護を権限なく回避する取得、許諾範囲を超える転載・再配布は行わないでください。
+
+法令・本利用条件・外部サービスの規約に違反する利用者自身の行為のみに起因する当該利用者の損害について、提供者は責任を負いません。提供者側の故意・重大な過失による責任や法令上免除・制限できない責任には、この免責を適用しません。
+""")
+        st.markdown("#### 利用条件の全文")
+        path = Path(__file__).resolve().parents[1] / "LICENSE"
+        try:
+            terms = path.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeError):
+            st.caption("利用中の版に同梱されている LICENSE をご確認ください。")
+        else:
+            st.code(terms, language=None, wrap_lines=True)
+
+
 def _overview() -> None:
     st.subheader("まずは、記録ひとつから")
     st.markdown("PROLOAGは、学習時間・知識・日々のコンディションを記録し、振り返りにつなげるアプリです。資格、語学、仕事の学び、趣味など、目的に合わせて使えます。")
+    render_usage_terms()
     st.info("すべての機能を使う必要はありません。学習時間だけ、生活記録だけでも利用できます。タスクを設定しない運用にも対応しています。")
     st.image(DAILY_FLOW_SVG, width="stretch")
     st.caption("操作の流れを説明する図解です。実画面のスクリーンショットではありません。")
