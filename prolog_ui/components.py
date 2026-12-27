@@ -382,7 +382,8 @@ def _sidebar_links(items: list[dict[str, str]], *, current_script: str | None = 
         path = item.get("path", "")
         if path and (PROJECT_ROOT / path).exists():
             if current_script == str(PROJECT_ROOT / path):
-                st.container(key="study_current_link", gap=None).page_link(path, label=item["title"])
+                with st.container(key="study_current_link", gap=None):
+                    st.page_link(path, label=item["title"])
             else:
                 st.page_link(path, label=item["title"])
         else:

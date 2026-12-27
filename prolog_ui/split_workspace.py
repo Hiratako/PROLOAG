@@ -320,7 +320,7 @@ def render_workspace() -> None:
     groups = [{"title": "ホーム", "items": [{"id": "main.py", "title": "ポータル", "route": ""}]}]
     for group in NAV_GROUPS:
         items = [
-            {"id": item["path"], "title": item["title"], "route": st.Page(item["path"]).url_path}
+            {"id": item["path"], "title": item["title"], "route": st.Page(PROJECT_ROOT / item["path"]).url_path}
             for item in group["items"]
             if (PROJECT_ROOT / item["path"]).is_file()
         ]
