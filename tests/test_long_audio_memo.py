@@ -258,8 +258,8 @@ def fake_inference(model, source):
     faster.WhisperModel = lambda *args, **kwargs: model
     snapshot = source.parent / "synthetic-model"
     snapshot.mkdir(exist_ok=True)
-    (snapshot / "model.bin").write_bytes(b"synthetic model")
-    (snapshot / "config.json").write_bytes(b"{}")
+    (snapshot / "config.json").write_text("{}", encoding="utf-8")
+    (snapshot / "model.bin").write_bytes(b"synthetic weights")
     utils = ModuleType("faster_whisper.utils")
     utils.download_model = lambda *args, **kwargs: str(snapshot)
     numpy = ModuleType("numpy"); numpy.int16 = "int16"; numpy.float32 = "float32"

@@ -8,7 +8,8 @@ from pathlib import Path
 import subprocess
 import wave
 
-from app_core.media_conversion import MediaError, _finite_duration, _probe, _process_options, discover_tools
+from app_core.media_conversion import MediaError, _finite_duration, _probe, discover_tools
+from app_core.worker_runtime import process_options
 
 
 AUDIO_MIME = {".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav"}
@@ -93,7 +94,7 @@ def _decoded_duration(root: Path, path: Path) -> float:
                "-i", str(path), "-map", "0:a:0", "-f", "null", "-"]
     try:
         checked = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                 timeout=120, check=False, **_process_options())
+                                 timeout=120, check=False, **process_options())
     except subprocess.TimeoutExpired as exc:
         raise AudioToolsUnavailable("音声の確認が時間内に完了しませんでした。") from exc
     if checked.returncode:

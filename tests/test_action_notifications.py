@@ -11,6 +11,7 @@ class FakeST:
     def __init__(self):
         self.session_state = {}
         self.query_params = {}
+        self.page_config_calls = []
         self.inline = []
         self.toasts = []
         self.toast_failures = []
@@ -34,6 +35,9 @@ class FakeST:
             failure = self.toast_failures.pop(0)
             if failure is not None:
                 raise failure
+
+    def set_page_config(self, **kwargs):
+        self.page_config_calls.append(kwargs)
 
     def markdown(self, message, **kwargs):
         self.markdown_calls.append((message, kwargs))
@@ -139,6 +143,11 @@ class ActionNotificationTests(unittest.TestCase):
              patch.object(components, "save_user_settings") as write:
             components.inject_css()
             components.inject_css()
+
+        self.assertEqual(
+            self.ui.page_config_calls,
+            [{"initial_sidebar_state": components.DEFAULT_SIDEBAR_WIDTH}] * 2,
+        )
         read.assert_not_called()
         write.assert_not_called()
         self.assertEqual(len(self.ui.inline), 1)

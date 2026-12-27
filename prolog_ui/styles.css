@@ -179,6 +179,59 @@
   text-decoration: underline !important;
 }
 
+[class*="st-key-study_link_list_"] {
+  position: relative;
+}
+
+[class*="st-key-study_link_list_"]::before {
+  content: "";
+  position: absolute;
+  inset-block: .55rem;
+  inset-inline-start: .75rem;
+  inline-size: 1px;
+  background-color: color-mix(in srgb, var(--ab-primary) 34%, transparent);
+  pointer-events: none;
+}
+
+[class*="st-key-study_link_list_"] [data-testid="stPageLink"] a {
+  position: relative;
+  min-block-size: 2.75rem;
+  padding-inline-start: 2rem;
+  font-weight: 550 !important;
+}
+
+[class*="st-key-study_link_list_"] [data-testid="stPageLink"] a p {
+  color: var(--ab-ink);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+[class*="st-key-study_link_list_"] [data-testid="stPageLink"] a:hover,
+.st-key-study_current_link [data-testid="stPageLink"] a {
+  background-color: var(--ab-primary-soft);
+}
+
+.st-key-study_current_link [data-testid="stPageLink"] a p {
+  font-weight: 700;
+}
+
+.st-key-study_current_link [data-testid="stPageLink"] a::before {
+  content: "";
+  position: absolute;
+  inset-block: .65rem;
+  inset-inline-start: .75rem;
+  inline-size: 2px;
+  background: var(--ab-primary);
+  pointer-events: none;
+}
+
+[class*="st-key-study_link_list_"] [data-testid="stPageLink"] a:focus-visible {
+  outline: 2px solid var(--ab-primary);
+  outline-offset: -2px;
+}
+
 .stProgress > div > div > div > div {
   background-color: var(--ab-accent);
 }
@@ -264,6 +317,24 @@ div[data-testid="stExpander"] div[data-testid="stExpander"] > details {
 div[data-testid="stExpander"] div[data-testid="stExpander"] > details[open] {
   background: var(--ab-panel-2);
   box-shadow: none;
+}
+
+.stApp [data-testid="stSidebar"] [class*="st-key-study_foldout_"] details {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.stApp [data-testid="stSidebar"] [class*="st-key-study_foldout_"] details > summary {
+  min-block-size: 1.9rem;
+  padding: .2rem .25rem;
+  background: transparent;
+  border: 0;
+}
+
+.stApp [data-testid="stSidebar"] [class*="st-key-study_foldout_"] [data-testid="stExpanderDetails"] {
+  padding: .1rem .25rem .3rem 0;
+  border-block-start: 0;
 }
 
 .stButton > button:hover:not(:disabled),

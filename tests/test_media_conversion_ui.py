@@ -1,11 +1,10 @@
-import ast
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from app_core import media_conversion_ui as ui
-from app_core.navigation import NAV_GROUPS, hidden_sidebar_pages, visible_nav_groups
+from app_core.navigation import NAV_GROUPS, hidden_sidebar_pages, portal_feature_groups, visible_nav_groups
 import test_media_conversion as fixtures
 
 
@@ -150,21 +149,7 @@ class MediaUITests(unittest.TestCase):
              {"title": "PDF節インク変換", "path": "pages/26_PDF節インク変換.py"},
              {"title": "Audio Manager", "path": "pages/28_Audio_Manager.py"}],
         )
-        tree = ast.parse(
-            (Path(__file__).resolve().parents[1] / "main.py").read_text(
-                encoding="utf-8-sig"
-            )
-        )
-        groups = next(
-            ast.literal_eval(node.value)
-            for node in tree.body
-            if isinstance(node, ast.Assign)
-            and any(
-                isinstance(target, ast.Name) and target.id == "FEATURE_GROUPS"
-                for target in node.targets
-            )
-        )
-        portal = next(group for group in groups if group["title"] == "Hobby & Tools")
+        portal = next(group for group in portal_feature_groups() if group["title"] == "Hobby & Tools")
         self.assertEqual([item["path"] for item in portal["items"]], [item["path"] for item in group["items"]])
         settings = {"display": {"hidden_sidebar_pages": ["pages/20_メディア変換.py"]}}
         self.assertEqual(hidden_sidebar_pages(settings), {"pages/20_メディア変換.py"})

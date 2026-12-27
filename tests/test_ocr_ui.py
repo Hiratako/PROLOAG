@@ -131,6 +131,31 @@ class OCRUITests(unittest.TestCase):
         self.assertIsNone(self.manager._base)
         self.assertFalse(self.store.base.exists())
 
+    def test_best_quality_and_gpu_are_forwarded_to_the_job(self):
+        source = self.root / "sample.png"
+        source.write_bytes(PNG)
+        self.seed()
+        with (
+            patch.object(ui, "source_manager", return_value=self.manager),
+            patch.object(self.manager, "_tool", return_value={"kind": "image", "pages": 1}),
+            patch.object(ui, "engine_available", return_value=True),
+            patch.object(OCRStore, "start", return_value=self.job) as start,
+        ):
+            app = self.app()
+            app.radio[0].set_value("PC内のファイルを直接指定").run()
+            app.text_input(key="ocr_local_path").set_value(str(source)).run()
+            self.manager.prepare(app.session_state["ocr_owner"], path=source)
+            app.session_state["ocr_confirmed_token"] = ("PC内のファイルを直接指定", str(source))
+            app.run()
+            self.assertFalse(app.exception)
+            self.assertEqual(app.selectbox(key="ocr_device").value, "cpu")
+            app.selectbox(key="ocr_profile").set_value("best")
+            app.selectbox(key="ocr_device").set_value("cuda").run()
+            self.button(app, "読み取りを開始").click().run()
+
+        self.assertFalse(app.exception)
+        self.assertEqual(start.call_args.kwargs, {"profile": "best", "device": "cuda"})
+
     def test_result_has_editor_preview_and_three_exports(self):
         self.seed()
         app = self.app()

@@ -35,13 +35,12 @@ class AudioMemoProcessTests(unittest.TestCase):
         (package / "__init__.py").write_text("", encoding="utf-8")
         source = Path(tr.__file__).parent
         for name in ("transcription.py", "transcription_worker.py",
-                     "media_conversion.py", "audio_memo_service.py"):
+                     "media_conversion.py", "audio_memo_service.py", "worker_runtime.py"):
             shutil.copy2(source / name, package / name)
         dependencies = tr.dependency_dir(self.root)
         (dependencies / "faster_whisper").mkdir(parents=True)
         (dependencies / "faster_whisper/__init__.py").write_text(FAKE, encoding="utf-8")
-        (dependencies / "faster_whisper/utils.py").write_text(
-            FAKE_DOWNLOAD, encoding="utf-8")
+        (dependencies / "faster_whisper/utils.py").write_text(FAKE_DOWNLOAD, encoding="utf-8")
         (dependencies / "ctranslate2.py").write_text(
             "def get_cuda_device_count(): return 0\n", encoding="utf-8")
         stream = BytesIO()

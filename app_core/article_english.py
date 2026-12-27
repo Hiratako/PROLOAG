@@ -20,8 +20,7 @@ from uuid import uuid4
 from app_core.article_english_audio import (
     AUDIO_MIME, AudioInfo, AudioToolsUnavailable, AudioValidationError, detected_suffix, inspect_audio,
 )
-from app_core.media_conversion import _process_options
-from app_core.transcription import atomic_json, file_lock, read_json
+from app_core.worker_runtime import atomic_json, file_lock, process_options, read_json
 
 
 FORMATS = {"brief": "概要", "deep_dive": "詳細", "debate": "議論"}
@@ -463,7 +462,7 @@ class ArticleLibrary:
                             [sys.executable, "-B", "-m", "app_core.article_english_worker",
                              str(self.base), job["id"]],
                             cwd=self.root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, **_process_options(),
+                            stderr=subprocess.DEVNULL, **process_options(),
                         )
                     except OSError as exc:
                         self.update_job(job, "error", "バックグラウンド処理を起動できませんでした。")

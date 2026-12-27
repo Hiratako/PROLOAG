@@ -13,7 +13,8 @@ import re
 from stat import S_ISDIR, S_ISLNK, S_ISREG
 import subprocess
 
-from app_core.media_conversion import MediaError, Tools, _finite_duration, _process_options
+from app_core.media_conversion import MediaError, Tools, _finite_duration
+from app_core.worker_runtime import process_options
 
 
 EXTENSIONS = {".mp3", ".wav", ".aac", ".m4a", ".flac", ".ogg", ".opus", ".wma", ".aiff", ".aif", ".ape", ".mka", ".wv"}
@@ -104,7 +105,7 @@ def run_tool(executable: Path, args: list[str], *, timeout: int = 120) -> bytes:
     try:
         result = subprocess.run(
             [str(executable), *args], capture_output=True, stdin=subprocess.DEVNULL,
-            timeout=timeout, check=False, **_process_options(),
+            timeout=timeout, check=False, **process_options(),
         )
     except subprocess.TimeoutExpired as exc:
         raise MediaError(f"{executable.stem}の処理が制限時間を超えました。") from exc

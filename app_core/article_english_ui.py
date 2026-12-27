@@ -13,7 +13,7 @@ from app_core.article_english import (
     AUDIO_MIME, ArticleEnglishError, ArticleLibrary, FORMATS, MAX_EXCERPT,
 )
 from app_core.article_english_templates import READING_PLAN_AI_PROMPT, READING_PLAN_TEMPLATE
-from app_core.transcription import read_json
+from app_core.worker_runtime import read_json
 
 
 BROWSERS = {"msedge": "Microsoft Edge", "chrome": "Google Chrome", "chromium": "Chromium"}

@@ -15,6 +15,7 @@ class OCRPackagingTests(unittest.TestCase):
             "app_core/ocr_worker.py",
             "app_core/ocr_ui.py",
             "app_core/setup_ocr.py",
+            "app_core/worker_runtime.py",
             "prolog_ui/ocr_viewer.py",
             "pages/22_画像・PDFの文字読み取り.py",
         ]

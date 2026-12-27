@@ -23,9 +23,10 @@ from uuid import uuid4
 from app_core.matroska import inspect_matroska
 from app_core.media_conversion import (
     ACTIVE, UPLOAD_LIMIT, MediaError, Tools, _finite_duration, _identity,
-    _probe, _process_options, _tail, acquire_conversion, discover_tools,
+    _probe, _tail, acquire_conversion, discover_tools,
     release_conversion,
 )
+from app_core.worker_runtime import process_options
 
 
 MODES = ("copy", "compatible")
@@ -72,7 +73,7 @@ def _packet_start(tools, path, index):
             str(tools.ffprobe), "-v", "error", "-protocol_whitelist", "file,pipe",
             "-select_streams", str(index), "-show_packets", "-show_entries",
             "packet=pts_time,dts_time", "-read_intervals", "%+#8", "-of", "json", "-i", str(path),
-        ], capture_output=True, timeout=10, check=False, **_process_options())
+        ], capture_output=True, timeout=10, check=False, **process_options())
         if result.returncode:
             return None
         rows = json.loads(result.stdout.decode("utf-8")).get("packets", [])
@@ -603,7 +604,7 @@ class VideoManager:
         if self._encoders is None:
             try:
                 result = subprocess.run([str(self._tools().ffmpeg), "-hide_banner", "-encoders"],
-                    capture_output=True, timeout=10, check=False, **_process_options())
+                    capture_output=True, timeout=10, check=False, **process_options())
             except (OSError, subprocess.TimeoutExpired) as exc:
                 raise MediaError("FFmpegの機能を確認できません。FFmpeg/FFprobeの配置を確認してください。") from exc
             if result.returncode:
@@ -745,7 +746,7 @@ class VideoManager:
             partial = folder / "partial.mp4"
             with progress_file.open("wb") as progress, errors_file.open("wb") as errors:
                 process = subprocess.Popen(conversion_command(self._tools(), job.source, job.plan, partial),
-                    stdin=subprocess.DEVNULL, stdout=progress, stderr=errors, **_process_options())
+                    stdin=subprocess.DEVNULL, stdout=progress, stderr=errors, **process_options())
                 with self._lock:
                     job.process = process
                     job.status = "cancelling" if job.cancel.is_set() else "running"

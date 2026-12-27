@@ -7,7 +7,7 @@ from prolog_ui.split_workspace import render_workspace
 
 settings = load_user_settings()
 st.set_page_config(page_title="左右表示", layout="wide", initial_sidebar_state="collapsed")
-ui.inject_css(settings=settings)
+ui.inject_css(settings=settings, sidebar_width=None)
 ui.sidemenu(settings=settings)
 st.html("""
 <style>

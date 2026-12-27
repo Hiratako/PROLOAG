@@ -508,15 +508,17 @@ def render_realtime() -> None:
 @st.fragment(run_every="1s")
 @timer_operation
 def ticking_realtime() -> None:
-    revision = timer_clock().miniwindow_control_revision
+    clock = timer_clock()
+    revision = clock.miniwindow_control_revision
     if st.session_state.get("_timer_controls_revision", revision) != revision:
         st.rerun()
     render_realtime()
     # Keep one component identity across start/pause and refresh paused prices too.
     command = render_timer_miniwindow(
-        current_elapsed(), bool(timer_clock().running),
-        control_revision=timer_clock().miniwindow_control_revision,
-        can_resume=not timer_clock().running and timer_clock().start_at is not None,
+        current_elapsed(), bool(clock.running),
+        control_revision=revision,
+        can_resume=not clock.running and clock.start_at is not None,
+        session_started_at=clock.start_at.isoformat() if clock.start_at is not None else None,
     )
     if apply_miniwindow_control(command):
         # The controls and unsaved form live outside this one-second fragment.
@@ -534,6 +536,7 @@ def render_timer_bridge() -> None:
         command = render_timer_miniwindow(
             current_elapsed(), clock.running, control_revision=clock.miniwindow_control_revision,
             can_resume=not clock.running and clock.start_at is not None, bridge=True,
+            session_started_at=clock.start_at.isoformat() if clock.start_at is not None else None,
         )
         apply_miniwindow_control(command)
         if scope.miniwindow_open != was_open:

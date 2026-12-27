@@ -122,10 +122,74 @@ function updateTheme(state) {
   }
 }
 
-function draw(state) {
+function newLap() {
+  return { active: false, runningSince: null, elapsed: 0, previous: null };
+}
+
+function lapElapsed(lap, now) {
+  return lap.elapsed + (lap.runningSince === null ? 0 : Math.max(now - lap.runningSince, 0) / 1000);
+}
+
+function drawLap(state, result, now) {
+  const lap = state.lap;
+  if (!lap) return;
+  const doc = state.pipWindow.document;
+  const toggle = doc.querySelector(".miniwindow-lap-switch");
+  if (!toggle) return;
+  const running = state.snapshot.running && !result.stale;
+  if (lap.active && running) {
+    lap.runningSince ??= now;
+  } else if (lap.runningSince !== null) {
+    // Use the same freshness cutoff as the session clock when its feed is lost.
+    lap.elapsed = lapElapsed(lap, result.stale ? state.receivedAt + STALE_AFTER_MS : now);
+    lap.runningSince = null;
+  }
+  const current = doc.querySelector(".miniwindow-lap-current");
+  const previous = doc.querySelector(".miniwindow-lap-previous");
+  const value = lap.active ? formatElapsed(lapElapsed(lap, now)) : "—";
+  const previousValue = lap.previous === null ? "—" : formatElapsed(lap.previous);
+  if (current.textContent !== value) current.textContent = value;
+  if (previous.textContent !== previousValue) previous.textContent = previousValue;
+  const canStartOrRecord = running && !state.pending;
+  const record = doc.querySelector(".miniwindow-lap");
+  record.hidden = !lap.active;
+  record.disabled = !lap.active || !canStartOrRecord;
+  toggle.disabled = !lap.active && !canStartOrRecord;
+  const action = lap.active ? "ラップ停止" : "ラップ開始";
+  if (toggle.textContent !== action) toggle.textContent = action;
+}
+
+function toggleLap(state) {
+  if (!state.pipWindow || state.pipWindow.closed) return;
+  const now = state.ownerWindow.performance.now();
+  draw(state, now);
+  const toggle = state.pipWindow.document.querySelector(".miniwindow-lap-switch");
+  if (!toggle || toggle.disabled) return;
+  const lap = state.lap;
+  state.lap = newLap();
+  if (lap.active) {
+    state.lap.previous = lap.previous;
+  } else {
+    state.lap.active = true;
+  }
+  draw(state, now);
+}
+
+function recordLap(state) {
+  if (!state.pipWindow || state.pipWindow.closed) return;
+  const now = state.ownerWindow.performance.now();
+  draw(state, now);
+  const lap = state.lap;
+  if (!lap.active || lap.runningSince === null || state.pending) return;
+  lap.previous = lapElapsed(lap, now);
+  lap.elapsed = 0;
+  lap.runningSince = now;
+  draw(state, now);
+}
+
+function draw(state, now = state.ownerWindow.performance.now()) {
   const pip = state.pipWindow;
   if (!pip || pip.closed) return;
-  const now = state.ownerWindow.performance.now();
   const detached = !state.mount;
   const result = elapsedAt(state.snapshot, state.receivedAt, now, detached);
   // A lost round trip may be retried, but only while fresh Python heartbeats
@@ -149,6 +213,7 @@ function draw(state) {
       (!state.snapshot.running && !state.snapshot.canResume);
     control.setAttribute("aria-busy", String(Boolean(state.pending)));
   }
+  drawLap(state, result, now);
 }
 
 function requestControl(state) {
@@ -187,6 +252,7 @@ function dispose(state) {
   state.ownerWindow.removeEventListener("pagehide", state.onPageHide);
   const pip = state.pipWindow;
   state.pipWindow = null;
+  state.lap = null;
   if (pip) {
     stopDrawing(state, pip);
     if (!pip.closed) pip.close();
@@ -210,12 +276,13 @@ async function openMiniwindow(state) {
   let pip;
   try {
     // This call stays in the user's click handler: no Python round trip or rerun.
-    pip = await state.ownerWindow.documentPictureInPicture.requestWindow({ width: 280, height: 190 });
+    pip = await state.ownerWindow.documentPictureInPicture.requestWindow({ width: 300, height: 220 });
     if (state.disposed) {
       pip.close();
       return;
     }
     state.pipWindow = pip;
+    state.lap = newLap();
     const doc = pip.document;
     doc.title = "現在セッション｜PROLOAG";
     doc.documentElement.lang = "ja";
@@ -226,13 +293,20 @@ async function openMiniwindow(state) {
       .miniwindow-display { text-align: center; padding: 10px 12px; box-sizing: border-box; width: 100%; }
       .miniwindow-label { color: var(--mini-muted); font-size: 12px; margin: 0 0 2px; }
       .miniwindow-time { font-family: ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; font-size: clamp(24px, 14vw, 42px); line-height: 1.25; }
-      .miniwindow-status { color: var(--mini-muted); font-size: 12px; margin-top: 4px; }
+      .miniwindow-status { color: var(--mini-muted); font-size: 12px; }
+      .miniwindow-session { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+      .miniwindow-lap-panel { margin-top: 9px; padding-top: 9px; border-top: 1px solid color-mix(in srgb, var(--mini-muted) 35%, transparent); }
       .miniwindow-status[data-running="true"] { color: var(--mini-green); }
       .miniwindow-status[data-stale="true"] { color: var(--mini-amber); }
-      .miniwindow-toggle { margin-top: 10px; min-height: 34px; padding: 5px 22px; border: 1px solid var(--mini-muted); border-radius: 7px; background: var(--mini-card); color: var(--mini-ink); font: inherit; font-size: 13px; cursor: pointer; }
-      .miniwindow-toggle:hover:not(:disabled) { border-color: var(--mini-green); }
-      .miniwindow-toggle:focus-visible { outline: 2px solid var(--mini-green); outline-offset: 3px; }
-      .miniwindow-toggle:disabled { cursor: default; opacity: .5; }
+      .miniwindow-laps { display: flex; justify-content: center; gap: 4px 16px; flex-wrap: wrap; color: var(--mini-muted); font-size: 12px; }
+      .miniwindow-laps > span { white-space: nowrap; }
+      .miniwindow-laps .miniwindow-lap-value { color: var(--mini-ink); font: 13px ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+      .miniwindow-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+      .miniwindow-display button { min-height: 36px; min-width: 72px; padding: 5px 12px; border: 1px solid var(--mini-muted); border-radius: 7px; background: var(--mini-card); color: var(--mini-ink); font: inherit; font-size: 13px; cursor: pointer; }
+      .miniwindow-display button:hover:not(:disabled) { border-color: var(--mini-green); }
+      .miniwindow-display button:focus-visible { outline: 2px solid var(--mini-ink); outline-offset: 2px; }
+      .miniwindow-actions .miniwindow-lap { font-weight: 600; }
+      .miniwindow-display button:disabled { cursor: default; opacity: .5; }
     `;
     doc.head.appendChild(style);
     const content = doc.createElement("div");
@@ -248,19 +322,57 @@ async function openMiniwindow(state) {
     status.className = "miniwindow-status";
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
+    const laps = doc.createElement("div");
+    laps.className = "miniwindow-laps";
+    for (const [kind, caption] of [["current", "区間"], ["previous", "前回"]]) {
+      const item = doc.createElement("span");
+      item.textContent = caption + " ";
+      const value = doc.createElement("span");
+      value.className = "miniwindow-lap-value miniwindow-lap-" + kind;
+      value.setAttribute("aria-label", caption + "の時間");
+      if (kind === "current") {
+        value.setAttribute("role", "timer");
+      } else {
+        value.setAttribute("aria-live", "polite");
+      }
+      item.appendChild(value);
+      laps.appendChild(item);
+    }
+    const actions = doc.createElement("div");
+    actions.className = "miniwindow-actions";
+    const lapButton = doc.createElement("button");
+    lapButton.className = "miniwindow-lap";
+    lapButton.setAttribute("type", "button");
+    lapButton.textContent = "ラップ";
+    lapButton.onclick = () => recordLap(state);
+    const lapSwitch = doc.createElement("button");
+    lapSwitch.className = "miniwindow-lap-switch";
+    lapSwitch.setAttribute("type", "button");
+    lapSwitch.onclick = () => toggleLap(state);
     const control = doc.createElement("button");
     control.className = "miniwindow-toggle";
     control.setAttribute("type", "button");
     control.onclick = () => requestControl(state);
     content.appendChild(label);
     content.appendChild(time);
-    content.appendChild(status);
-    content.appendChild(control);
+    const session = doc.createElement("div");
+    session.className = "miniwindow-session";
+    session.appendChild(status);
+    session.appendChild(control);
+    content.appendChild(session);
+    const lapPanel = doc.createElement("div");
+    lapPanel.className = "miniwindow-lap-panel";
+    lapPanel.appendChild(laps);
+    actions.appendChild(lapButton);
+    actions.appendChild(lapSwitch);
+    lapPanel.appendChild(actions);
+    content.appendChild(lapPanel);
     doc.body.appendChild(content);
     pip.addEventListener("pagehide", () => {
       if (state.pipWindow !== pip) return;
       stopDrawing(state, pip);
       state.pipWindow = null;
+      state.lap = null;
       state.pending = null;
       reportOpen(state, false);
       if (state.mount) {
@@ -274,10 +386,11 @@ async function openMiniwindow(state) {
     draw(state);
     state.interval = pip.setInterval(() => draw(state), 200);
     reportOpen(state, true);
-    setMessage(state, "小窓から一時停止・再開できます。時間の補正と保存は本体で行ってください。");
+    setMessage(state, "小窓でラップ・一時停止・再開ができます。時間の補正と保存は本体で行ってください。");
   } catch (_error) {
     if (pip && !pip.closed) pip.close();
     state.pipWindow = null;
+    state.lap = null;
     if (!state.disposed) {
       setMessage(state, "小窓を開けませんでした。ChromeまたはEdgeで開き直し、「時間を小窓で表示」をもう一度押してください。", true);
     }
@@ -321,13 +434,18 @@ export default function(component) {
   };
   state.mount = mount;
   const revision = Number.isSafeInteger(data?.control_revision) && data.control_revision >= 0 ? data.control_revision : 0;
-  if (state.snapshot && state.snapshot.controlRevision !== revision) state.pending = null;
+  const previous = state.snapshot;
+  if (previous && previous.controlRevision !== revision) state.pending = null;
   state.snapshot = {
     elapsedSeconds: Number.isFinite(data?.elapsed_seconds) ? Math.max(data.elapsed_seconds, 0) : 0,
     running: data?.running === true,
     controlRevision: revision,
     canResume: data?.can_resume === true,
+    sessionStartedAt: typeof data?.session_started_at === "string" ? data.session_started_at : null,
   };
+  if (state.lap && previous?.sessionStartedAt !== state.snapshot.sessionStartedAt) {
+    state.lap = newLap();
+  }
   state.receivedAt = ownerWindow.performance.now();
   button.onclick = () => openMiniwindow(state);
   if (state.embedded) {
@@ -380,6 +498,7 @@ def render_timer_miniwindow(
     control_revision: int = 0,
     can_resume: bool = False,
     bridge: bool = False,
+    session_started_at: str | None = None,
 ) -> dict | None:
     """Update the snapshot and return an explicit mini-window control request."""
     try:
@@ -396,6 +515,8 @@ def render_timer_miniwindow(
     data = {"elapsed_seconds": max(elapsed, 0.0), "running": bool(running),
             "control_revision": revision, "can_resume": bool(can_resume),
             "heartbeat": str(time.perf_counter_ns())}
+    if session_started_at is not None:
+        data["session_started_at"] = session_started_at
     if bridge:
         data["bridge"] = True
     scope = st.session_state.get(SCOPE_KEY)

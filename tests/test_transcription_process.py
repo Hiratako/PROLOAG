@@ -149,6 +149,7 @@ class TranscriptionProcessTests(unittest.TestCase):
             "transcription.py",
             "transcription_worker.py",
             "media_conversion.py",
+            "worker_runtime.py",
         ):
             shutil.copy2(Path(tr.__file__).parent / name, code / name)
         deps = tr.dependency_dir(self.root)

@@ -549,11 +549,15 @@ class TimerAdjustmentTests(unittest.TestCase):
             self.scope["ticking_realtime"]()
         self.assertEqual(self.ui.rerun_count, 1)
         self.assertFalse(self.state.running)
-        renderer.assert_called_once_with(60.0, True, control_revision=revision, can_resume=False)
+        session_started_at = self.state.start_at.isoformat()
+        renderer.assert_called_once_with(
+            60.0, True, control_revision=revision, can_resume=False, session_started_at=session_started_at,
+        )
         renderer.return_value = None
         self.scope["ticking_realtime"]()
         self.assertEqual(self.ui.rerun_count, 1)
         self.assertTrue(renderer.call_args.kwargs["can_resume"])
+        self.assertEqual(renderer.call_args.kwargs["session_started_at"], session_started_at)
 
     def test_adjustment_and_rerender_without_save_do_not_write_json(self) -> None:
         self.start_and_run()

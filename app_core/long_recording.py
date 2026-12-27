@@ -19,8 +19,8 @@ import threading
 import time
 from uuid import uuid4
 
-from app_core.media_conversion import MediaError, _process_options
-from app_core.transcription import atomic_json, file_lock, read_json
+from app_core.media_conversion import MediaError
+from app_core.worker_runtime import atomic_json, file_lock, process_options, read_json
 
 
 RATE = 16000
@@ -254,7 +254,7 @@ class LongRecordingStore:
             result = subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("recording_worker.py")), "devices"],
                                     env=worker_env(self.root), cwd=self.root, stdin=subprocess.DEVNULL,
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20,
-                                    encoding="utf-8", **_process_options())
+                                    encoding="utf-8", **process_options())
             rows = json.loads(result.stdout) if result.returncode == 0 else None
             if not isinstance(rows, list) or any(not isinstance(row, dict) or type(row.get("id")) is not int
                                                 or not isinstance(row.get("name"), str) for row in rows):
@@ -313,7 +313,7 @@ class LongRecordingStore:
                 with (folder / "worker.log").open("xb") as log:
                     process = subprocess.Popen([sys.executable, "-B", str(Path(__file__).with_name("recording_worker.py")), str(folder)],
                                                env=worker_env(self.root), cwd=self.root, stdin=subprocess.DEVNULL,
-                                               stdout=log, stderr=log, **_process_options())
+                                               stdout=log, stderr=log, **process_options())
                 threading.Thread(target=process.wait, daemon=True).start()
             except OSError as exc:
                 state.update(status="failed", error="録音プロセスを起動できません。保存先・実行環境を確認してください。")

@@ -28,7 +28,7 @@ if __package__ in {None, ""}:
 from app_core.long_recording import (ACTIVE, CHANNELS, MAX_SECONDS, RATE, RESERVE_BYTES, SAMPLE_WIDTH,
     TERMINAL, LongRecordingStore, WindowsProcess, not_link, now_text, process_identity)
 from app_core.media_conversion import MediaError
-from app_core.transcription import atomic_json, read_json
+from app_core.worker_runtime import atomic_json, read_json
 
 
 CHUNK_SECONDS = 60

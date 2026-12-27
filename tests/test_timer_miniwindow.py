@@ -99,7 +99,7 @@ const pip = new Window();
 let requests = 0;
 owner.documentPictureInPicture = { requestWindow: async options => {
   requests++;
-  assert.deepEqual(options, {width: 280, height: 190});
+  assert.deepEqual(options, {width: 300, height: 220});
   return pip;
 } };
 const data = Object.freeze({elapsed_seconds: 33037.25, running: true});
@@ -205,6 +205,112 @@ navToggle.onclick();
 assert.deepEqual(returned.events, [{event: "control", value: {action: "pause", revision: 7}}]);
 navOwner.dispatch("pagehide");
 assert.equal(navPip.closed, true);
+
+// Laps belong to the PiP window, including when no Streamlit component is mounted.
+const lapOwner = new Window();
+let lapPip;
+lapOwner.documentPictureInPicture = {requestWindow: async () => (lapPip = new Window())};
+const lapPage = mounted(lapOwner, "lap-page", {
+  elapsed_seconds: 120, running: true, session_started_at: "first",
+});
+await lapPage.button.onclick();
+const lapNode = selector => lapPip.document.querySelector(selector);
+const currentLap = () => lapNode(".miniwindow-lap-current").textContent;
+const previousLap = () => lapNode(".miniwindow-lap-previous").textContent;
+const lapButton = () => lapNode(".miniwindow-lap");
+const lapSwitch = () => lapNode(".miniwindow-lap-switch");
+assert.equal(currentLap(), "—");
+assert.equal(lapSwitch().textContent, "ラップ開始");
+assert.equal(lapButton().hidden, true);
+lapOwner.now = 3000;
+lapPip.tick();
+assert.equal(currentLap(), "—", "opening the PiP never starts laps automatically");
+lapSwitch().onclick();
+assert.equal(lapSwitch().textContent, "ラップ停止");
+assert.equal(lapButton().hidden, false);
+assert.equal(currentLap(), "00:00:00");
+assert.equal(previousLap(), "—");
+lapOwner.now = 8200;
+lapButton().onclick();
+assert.equal(previousLap(), "00:00:05");
+assert.equal(currentLap(), "00:00:00");
+assert.equal(lapNode(".miniwindow-time").textContent, "00:02:08");
+lapPage.cleanup();
+lapOwner.now = 26200; // Beyond the heartbeat, with no bridge mounted yet.
+assert.equal(lapButton().disabled, false);
+lapButton().onclick();
+assert.equal(previousLap(), "00:00:18");
+assert.equal(currentLap(), "00:00:00");
+assert.deepEqual(lapPage.events, [], "laps never send commands to Streamlit");
+
+const lapBridge = mounted(lapOwner, "lap-bridge", {
+  elapsed_seconds: 146.2, running: true, session_started_at: "first", bridge: true,
+});
+lapOwner.now = 30200;
+lapBridge.component.data = {
+  elapsed_seconds: 150.2, running: false, can_resume: true, session_started_at: "first", bridge: true,
+};
+render(lapBridge.component);
+assert.equal(currentLap(), "00:00:04");
+assert.equal(lapButton().disabled, true);
+assert.equal(lapSwitch().disabled, false, "laps can be stopped even while the main timer is paused");
+lapOwner.now = 35200;
+lapButton().onclick();
+assert.equal(currentLap(), "00:00:04");
+assert.equal(previousLap(), "00:00:18");
+lapBridge.component.data = {
+  elapsed_seconds: 210.2, running: true, session_started_at: "first", bridge: true,
+};
+render(lapBridge.component);
+lapOwner.now = 38200;
+lapButton().onclick();
+assert.equal(previousLap(), "00:00:07", "pause and total-time correction do not add time to the lap");
+assert.deepEqual(lapBridge.events, []);
+
+// Stopping and starting are also local when navigation leaves the PiP detached.
+render(lapBridge.component)();
+lapSwitch().onclick();
+assert.equal(lapSwitch().textContent, "ラップ開始");
+assert.equal(lapButton().hidden, true);
+assert.equal(previousLap(), "00:00:07");
+lapOwner.now = 39200;
+lapPip.tick();
+assert.equal(currentLap(), "—");
+assert.equal(lapNode(".miniwindow-status").textContent, "計測中");
+assert.equal(previousLap(), "00:00:07");
+lapSwitch().onclick();
+assert.equal(currentLap(), "00:00:00");
+assert.equal(previousLap(), "—", "starting again clears the old lap");
+assert.deepEqual(lapBridge.events, []);
+
+lapBridge.component.data = {elapsed_seconds: 1, running: true, session_started_at: "second", bridge: true};
+render(lapBridge.component);
+assert.equal(previousLap(), "—", "a new session clears the previous lap");
+assert.equal(currentLap(), "—");
+lapSwitch().onclick();
+lapOwner.now = 41200;
+lapButton().onclick();
+assert.equal(previousLap(), "00:00:02");
+lapBridge.component.data = {elapsed_seconds: 0, running: false, bridge: true};
+render(lapBridge.component);
+assert.equal(previousLap(), "—", "reset clears the previous lap");
+assert.equal(currentLap(), "—");
+assert.equal(lapButton().disabled, true);
+assert.equal(lapSwitch().disabled, true);
+
+lapBridge.component.data = {elapsed_seconds: 40, running: true, session_started_at: "third", bridge: true};
+render(lapBridge.component);
+lapSwitch().onclick();
+lapOwner.now = 44200;
+lapButton().onclick();
+assert.equal(previousLap(), "00:00:03");
+lapPip.close();
+await lapBridge.button.onclick();
+assert.equal(previousLap(), "—");
+assert.equal(currentLap(), "—");
+assert.equal(lapSwitch().textContent, "ラップ開始");
+assert.equal(lapPip.intervals.size, 1);
+lapOwner.dispatch("pagehide");
 
 // Explicit control requests wait for authoritative snapshots, never toggling locally.
 const controlOwner = new Window();

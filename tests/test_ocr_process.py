@@ -141,8 +141,8 @@ class OCRProcessTests(unittest.TestCase):
         for name in (
             "ocr_service.py",
             "ocr_worker.py",
-            "transcription.py",
             "media_conversion.py",
+            "worker_runtime.py",
         ):
             shutil.copy2(Path(ocr.__file__).parent / name, code / name)
 

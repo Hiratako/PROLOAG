@@ -14,19 +14,25 @@ import warnings
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app_core.ocr_service import OCRError, transform
-from app_core.transcription import atomic_json, read_json, file_lock
+from app_core.ocr_service import OCR_DEVICES, OCRError, transform
+from app_core.worker_runtime import atomic_json, file_lock, read_json
 
 MAX_PIXELS = 40_000_000
 PROFILES = {
     "standard": {"dpi": 200, "max_side": 2400},
     "accurate": {"dpi": 320, "max_side": 3200},
+    "best": {"dpi": 400, "max_side": 4000, "det_max_side": 2880},
 }
+CUDA_PROVIDER = "CUDAExecutionProvider"
+CUDA_ERROR = (
+    "NVIDIA GPUでOCRを初期化できません。OCRエンジン・保存場所の導入手順と"
+    "NVIDIAドライバーを確認するか、処理デバイスをCPUに切り替えてください。"
+)
 
 
 def profile_options(profile="standard"):
     if not isinstance(profile, str) or profile not in PROFILES:
-        raise OCRError("読み取り品質を標準または高精度から選び直してください。")
+        raise OCRError("読み取り精度を標準・高精度・最高精度から選び直してください。")
     return PROFILES[profile]
 
 
@@ -347,13 +353,24 @@ def _mask_native(image, native, region):
     return masked
 
 
-def make_engine(root, profile="standard"):
+def make_engine(root, profile="standard", device="cpu"):
     from rapidocr import EngineType, ModelType, OCRVersion, RapidOCR
 
     options = profile_options(profile)
-    model = ModelType.MEDIUM if profile == "accurate" else ModelType.SMALL
+    rec_model = ModelType.SMALL if profile == "standard" else ModelType.MEDIUM
+    det_model = ModelType.MEDIUM if profile == "best" else ModelType.SMALL
+    use_cuda = device == "cuda"
+    if use_cuda:
+        try:
+            import onnxruntime as ort
 
-    return RapidOCR(
+            if CUDA_PROVIDER not in ort.get_available_providers():
+                raise OCRError(CUDA_ERROR)
+            ort.preload_dlls(directory="")
+        except (ImportError, OSError, RuntimeError) as exc:
+            raise OCRError(CUDA_ERROR) from exc
+
+    engine = RapidOCR(
         params={
             "Global.model_root_dir": str(Path(root) / "tools/ocr-models"),
             "Global.text_score": 0.0,
@@ -361,20 +378,31 @@ def make_engine(root, profile="standard"):
             "Global.max_side_len": options["max_side"],
             "Det.engine_type": EngineType.ONNXRUNTIME,
             "Det.ocr_version": OCRVersion.PPOCRV6,
-            # Keep page-wide detection practical on CPU. Accurate mode raises
-            # image resolution and uses the medium recognizer for glyphs;
-            # it does not require the much slower medium detector weights.
-            "Det.model_type": ModelType.SMALL,
+            "Det.model_type": det_model,
             "Det.limit_type": "max",
-            "Det.limit_side_len": options["max_side"],
+            # Limit page-wide detection memory while keeping the larger
+            # source pixels for the recognizer's cropped text lines.
+            "Det.limit_side_len": options.get("det_max_side", options["max_side"]),
             "Rec.engine_type": EngineType.ONNXRUNTIME,
             "Rec.ocr_version": OCRVersion.PPOCRV6,
-            "Rec.model_type": model,
-            "EngineConfig.onnxruntime.use_cuda": False,
+            "Rec.model_type": rec_model,
+            "EngineConfig.onnxruntime.use_cuda": use_cuda,
+            "EngineConfig.onnxruntime.cuda_ep_cfg.cudnn_conv_algo_search": "HEURISTIC",
+            "EngineConfig.onnxruntime.cuda_ep_cfg.cudnn_conv_use_max_workspace": "0",
+            "EngineConfig.onnxruntime.cuda_ep_cfg.arena_extend_strategy": "kSameAsRequested",
             "EngineConfig.onnxruntime.intra_op_num_threads": 4,
             "EngineConfig.onnxruntime.inter_op_num_threads": 1,
         }
     )
+    if use_cuda:
+        # RapidOCR 3.10 loads its stages lazily. Check each ONNX session
+        # before inference because a missing CUDA DLL can leave a CPU session.
+        for load_model in (engine._load_det_model, engine._load_cls_model, engine._load_rec_model):
+            session = load_model().session.session
+            if session.get_providers()[0] != CUDA_PROVIDER:
+                raise OCRError(CUDA_ERROR)
+            session.disable_fallback()
+    return engine
 
 
 def recognize(engine, image):
@@ -508,12 +536,16 @@ def run(request_path):
             engine = None
             profile = request.get("profile", "standard")
             profile_options(profile)
+            device = request.get("device", "cpu")
+            if device not in OCR_DEVICES:
+                raise OCRError("処理デバイスをCPUまたはNVIDIA GPUから選び直してください。")
 
             def get_engine():
                 nonlocal engine
                 if engine is None:
                     update(status="loading", message="認識モデルを準備しています（初回はダウンロード）")
-                    engine = make_engine(request["root"], profile)
+                    engine = make_engine(request["root"], profile, device)
+                    update(device=device)
                 return engine
 
             completed = []

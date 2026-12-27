@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
 import importlib.util
 import hashlib
@@ -28,9 +27,9 @@ from app_core.media_conversion import (
     _finite_duration,
     _identity,
     _probe,
-    _process_options,
     discover_tools,
 )
+from app_core.worker_runtime import atomic_json, file_lock, process_options, read_json
 
 ACTIVE = {"starting", "preparing", "loading", "transcribing", "cancelling"}
 BLOCKING = ACTIVE | {"unavailable"}
@@ -178,68 +177,6 @@ def copy_checkpoint(previous, current, request):
         checkpoint = {**checkpoint, "job_id": current.name, "copied_from": previous.name}
         atomic_json(current / "checkpoint.json", checkpoint)
         return checkpoint
-
-
-def atomic_json(path, data):
-    path = Path(path)
-    temp = path.with_name(path.name + "." + uuid4().hex + ".tmp")
-    try:
-        with temp.open("x", encoding="utf-8", newline="\n") as output:
-            json.dump(data, output, ensure_ascii=False, allow_nan=False)
-            output.flush()
-            os.fsync(output.fileno())
-        # Windows readers can briefly prevent replacement of an open file.
-        for attempt in range(20):
-            try:
-                os.replace(temp, path)
-                break
-            except PermissionError:
-                if attempt == 19:
-                    raise
-                time.sleep(0.025)
-    finally:
-        temp.unlink(missing_ok=True)
-
-
-def read_json(path, default=None):
-    for attempt in range(3):
-        try:
-            return json.loads(Path(path).read_text(encoding="utf-8"))
-        except FileNotFoundError:
-            return default
-        except PermissionError:
-            if attempt == 2:
-                raise
-            time.sleep(0.025)
-
-
-@contextmanager
-def file_lock(path, blocking=True):
-    """Separate byte locks, never app_core.json_store / global record locks."""
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+b") as handle:
-        handle.seek(0, 2)
-        if not handle.tell():
-            handle.write(b"0")
-            handle.flush()
-        handle.seek(0)
-        if os.name == "nt":
-            import msvcrt
-
-            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-
-            fcntl.flock(handle, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
-        try:
-            yield
-        finally:
-            handle.seek(0)
-            if os.name == "nt":
-                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
-            else:
-                fcntl.flock(handle, fcntl.LOCK_UN)
 
 
 class TranscriptionSources(MediaManager):
@@ -668,7 +605,7 @@ class TranscriptionStore:
                             stderr=log,
                             env=env,
                             cwd=self.root,
-                            **_process_options(),
+                            **process_options(),
                         )
                     # Retain handles only until exit; do not wait or terminate at app shutdown.
                     threading.Thread(target=process.wait, daemon=True).start()
@@ -782,7 +719,7 @@ class TranscriptionStore:
         ]
         try:
             output = subprocess.run(
-                command, capture_output=True, timeout=30, **_process_options()
+                command, capture_output=True, timeout=30, **process_options()
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise MediaError(

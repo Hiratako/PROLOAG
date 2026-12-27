@@ -16,8 +16,7 @@ from app_core.article_english import (
     Article, ArticleEnglishError, ArticleLibrary, FORMATS, PROVIDER_VERSION,
     audio_name,
 )
-from app_core.media_conversion import _process_options
-from app_core.transcription import atomic_json, file_lock, read_json
+from app_core.worker_runtime import atomic_json, file_lock, process_options, read_json
 
 
 NOTEBOOK_TITLE = "PROLOAG｜記事で英語"
@@ -82,7 +81,7 @@ def connect(library: ArticleLibrary, job: dict) -> None:
                     [sys.executable, "-B", "-m", "pip", "install", "--disable-pip-version-check",
                      "--no-input", "--no-cache-dir", "--target", str(target),
                      f"notebooklm-py[browser]=={PROVIDER_VERSION}"],
-                    cwd=library.base, env=env, check=True, timeout=600, **_process_options(),
+                    cwd=library.base, env=env, check=True, timeout=600, **process_options(),
                 )
                 target.rename(library.dependencies)
         except (OSError, subprocess.SubprocessError) as exc:
@@ -97,7 +96,7 @@ def connect(library: ArticleLibrary, job: dict) -> None:
             command.append("--fresh")
         subprocess.run(
             command, cwd=library.base, env=env, check=True,
-            timeout=660 if browser == "chromium" else 450, **_process_options(),
+            timeout=660 if browser == "chromium" else 450, **process_options(),
         )
     except (OSError, subprocess.SubprocessError) as exc:
         raise ArticleEnglishError("ログインを完了できませんでした。開くブラウザーを選んで再接続してください。") from exc

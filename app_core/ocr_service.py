@@ -19,17 +19,24 @@ import threading
 import time
 from uuid import uuid4
 
-from app_core.transcription import (
+from app_core.media_conversion import _identity as _media_identity
+from app_core.worker_runtime import (
     atomic_json,
-    read_json as _shared_read_json,
     file_lock,
+    process_options,
+    read_json as _shared_read_json,
 )
-from app_core.media_conversion import _identity as _media_identity, _process_options
 
 ACTIVE = {"starting", "loading", "reading", "cancelling"}
 UPLOAD_LIMIT = 200 * 1024**2
 LOCAL_LIMIT = 1024**3
 MAX_PAGES = 100
+OCR_PROFILES = {
+    "standard": "標準",
+    "accurate": "高精度（細かい文字向け）",
+    "best": "最高精度（小さい文字・かすれ向け）",
+}
+OCR_DEVICES = {"cpu": "CPU", "cuda": "NVIDIA GPU"}
 _lock = threading.RLock()
 
 
@@ -57,8 +64,16 @@ def _identity(path):
         ) from exc
 
 
-def dependency_dir(root):
-    return Path(root) / f".deps-ocr{sys.version_info.major}{sys.version_info.minor}"
+def dependency_dir(root, device="cpu"):
+    name = ".deps-ocr-gpu" if device == "cuda" else ".deps-ocr"
+    return Path(root) / f"{name}{sys.version_info.major}{sys.version_info.minor}"
+
+
+def gpu_engine_installed(root):
+    folder = dependency_dir(root, "cuda")
+    return (folder / "onnxruntime" / "__init__.py").is_file() and any(
+        folder.glob("onnxruntime_gpu-*.dist-info")
+    )
 
 
 def engine_available(root):
@@ -70,9 +85,11 @@ def engine_available(root):
     )
 
 
-def worker_env(root):
+def worker_env(root, device="cpu"):
     env = os.environ.copy()
     paths = [str(dependency_dir(root)), str(root)]
+    if device == "cuda":
+        paths.insert(0, str(dependency_dir(root, "cuda")))
     if env.get("PYTHONPATH"):
         paths.append(env["PYTHONPATH"])
     env.update(
@@ -189,7 +206,7 @@ class OCRSources:
                 timeout=45,
                 env=worker_env(self.root),
                 cwd=self.root,
-                **_process_options(),
+                **process_options(),
             )
             data = read_json(output_path)
             if result.returncode or not isinstance(data, dict) or data.get("error"):
@@ -368,7 +385,7 @@ class OCRStore:
 
     def start(
         self, source, pages, transforms=None, strategy="auto", operation_id=None, *,
-        profile="standard",
+        profile="standard", device="cpu",
     ):
         if (
             not isinstance(pages, list)
@@ -377,7 +394,8 @@ class OCRStore:
             or any(type(p) is not int or not 1 <= p <= source.pages for p in pages)
             or len(set(pages)) != len(pages)
             or strategy not in {"auto", "ocr"}
-            or profile not in ("standard", "accurate")
+            or not isinstance(profile, str) or profile not in OCR_PROFILES
+            or not isinstance(device, str) or device not in OCR_DEVICES
         ):
             raise OCRError("読み取りページ・方法を確認してください。")
         pages = sorted(pages)
@@ -395,6 +413,8 @@ class OCRStore:
         # Old standard jobs used the same fingerprint without a profile.
         if profile != "standard":
             fingerprint.append(profile)
+        if device != "cpu":
+            fingerprint.append(device)
         try:
             with _lock, file_lock(self.base / ".catalog.lock"):
                 history = self.history()
@@ -443,6 +463,7 @@ class OCRStore:
                         "transforms": settings,
                         "strategy": strategy,
                         "profile": profile,
+                        "device": device,
                         "languages": ["ja", "en"],
                     }
                     state = {
@@ -458,6 +479,7 @@ class OCRStore:
                         "error": "",
                         "operation_id": operation_id,
                         "fingerprint": fingerprint,
+                        "requested_device": device,
                     }
                     atomic_json(folder / "request.json", request)
                     atomic_json(folder / "state.json", state)
@@ -467,9 +489,9 @@ class OCRStore:
                             stdin=subprocess.DEVNULL,
                             stdout=log,
                             stderr=log,
-                            env=worker_env(self.root),
+                            env=worker_env(self.root, device),
                             cwd=self.root,
-                            **_process_options(),
+                            **process_options(),
                         )
                     threading.Thread(target=process.wait, daemon=True).start()
                 except Exception:

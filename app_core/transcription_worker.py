@@ -17,9 +17,9 @@ import wave
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app_core.transcription import (MODELS, atomic_json, file_lock, read_json, file_sha256,
-                                    load_checkpoint, checkpoint_prefix, checkpoint_signature)
-from app_core.media_conversion import _identity, _process_options
+from app_core.media_conversion import _identity
+from app_core.transcription import MODELS, checkpoint_prefix, checkpoint_signature, file_sha256, load_checkpoint
+from app_core.worker_runtime import atomic_json, file_lock, process_options, read_json
 
 CHUNK_SECONDS = 300
 OVERLAP_SECONDS = 2
@@ -376,7 +376,7 @@ def run(folder):
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                     stderr=log,
-                    **_process_options(),
+                    **process_options(),
                 )
                 try:
                     while process.poll() is None:

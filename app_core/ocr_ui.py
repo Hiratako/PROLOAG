@@ -10,12 +10,15 @@ import prolog_ui.components as ab
 from prolog_ui.ocr_viewer import render_ocr_viewer
 from app_core.ocr_service import (
     ACTIVE,
+    OCR_DEVICES,
+    OCR_PROFILES,
     OCRSources,
     OCRStore,
     OCRError,
     dependency_dir,
     engine_available,
     export_result,
+    gpu_engine_installed,
     parse_pages,
     transform,
 )
@@ -49,6 +52,14 @@ def _setup(root):
             f'& "{sys.executable}" -B "{root / "app_core/setup_ocr.py"}"',
             language="powershell",
         )
+        if gpu_engine_installed(root):
+            st.caption("NVIDIA GPU用ランタイムを検出しました。")
+        else:
+            st.caption("NVIDIA GPUで読み取る場合は、CPU用に加えてGPU用ランタイムを導入します。")
+            st.code(
+                f'& "{sys.executable}" -B "{root / "app_core/setup_ocr.py"}" --gpu',
+                language="powershell",
+            )
         st.caption("専用ライブラリ：" + str(dependency_dir(root)))
         st.caption("原本コピー・履歴・修正：" + str(root / "ocr_data"))
         st.caption("モデル：" + str(root / "tools/ocr-models"))
@@ -255,14 +266,25 @@ def _input(root, store, busy):
         disabled=busy,
     )
     prefs["strategy"] = strategy
-    profiles = {"standard": "標準", "accurate": "高精度（細かい文字向け）"}
-    if "ocr_profile" not in st.session_state:
-        st.session_state["ocr_profile"] = prefs.get("profile", "standard")
-    profile = st.selectbox(
-        "読み取り精度", list(profiles), format_func=profiles.get, key="ocr_profile",
-        disabled=busy, help="高精度は画像領域を高解像度で処理するため時間がかかります。",
-    )
+    quality_column, device_column = st.columns(2)
+    with quality_column:
+        if "ocr_profile" not in st.session_state:
+            st.session_state["ocr_profile"] = prefs.get("profile", "standard")
+        profile = st.selectbox(
+            "読み取り精度", list(OCR_PROFILES), format_func=OCR_PROFILES.get, key="ocr_profile",
+            disabled=busy, help="最高精度は文字の検出モデルも強化し、PDFの画像を高い解像度で読み取ります。",
+        )
     prefs["profile"] = profile
+    with device_column:
+        if "ocr_device" not in st.session_state:
+            st.session_state["ocr_device"] = prefs.get("device", "cpu")
+        device = st.selectbox(
+            "処理デバイス", list(OCR_DEVICES), format_func=OCR_DEVICES.get, key="ocr_device",
+            disabled=busy, help="CPUとGPUは同じ認識モデルを使います。GPUは画像の読み取りを高速化します。",
+        )
+    prefs["device"] = device
+    if device == "cuda" and not gpu_engine_installed(root):
+        st.info("GPUで画像を読み取るには、下の「OCRエンジン・保存場所」からGPU用ランタイムを導入してください。")
     st.caption("回転や範囲指定をしたページは、指定した領域を画像として読み取ります。")
     configured = [
         {
@@ -294,6 +316,7 @@ def _input(root, store, busy):
                     strategy,
                     st.session_state.setdefault("ocr_operation", uuid4().hex),
                     profile=profile,
+                    device=device,
                 )
             st.session_state["ocr_selected"] = job_id
             st.session_state["ocr_operation"] = uuid4().hex
@@ -518,6 +541,11 @@ def render_ocr(root):
             if state["status"] == "done":
                 ab.queue_success("画像・PDFの読み取りが完了しました。")
             st.rerun()
+        device_label = OCR_DEVICES.get(state.get("device"))
+        if device_label:
+            st.caption(f"OCRの処理デバイス　{device_label}")
+        elif state["status"] == "done" and state.get("requested_device"):
+            st.caption("PDFの既存文字を抽出しました（OCRの実行なし）。")
         if state["status"] in ACTIVE:
             st.progress(
                 max(0.0, min(1.0, state.get("progress", 0.0))),

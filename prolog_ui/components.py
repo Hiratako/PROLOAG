@@ -6,9 +6,16 @@ from pathlib import Path
 from typing import Any
 
 import streamlit as st
+from streamlit.runtime.scriptrunner import get_script_run_ctx
 
 from app_core.branding import BRAND_EXPANSION, BRAND_NAME
-from app_core.navigation import NAV_GROUPS, hidden_sidebar_pages, visible_nav_groups
+from app_core.navigation import (
+    NAV_GROUPS,
+    STUDY_MANAGEMENT_TITLE,
+    hidden_sidebar_pages,
+    study_sidebar_sections,
+    visible_nav_groups,
+)
 from app_core.plot_style import configure_plot_theme
 from app_core.settings_service import load_user_settings, save_user_settings
 from prolog_ui.theme import THEME_DARK, get_theme_palette, normalize_theme_mode
@@ -16,6 +23,7 @@ from prolog_ui.theme import THEME_DARK, get_theme_palette, normalize_theme_mode
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = PACKAGE_DIR.parent
+DEFAULT_SIDEBAR_WIDTH = 360
 WORKSPACE_PAGE_PATH = "pages/00_左右表示.py"
 FLASH_MESSAGE_KEY = "_proloag_flash_message"
 TOAST_MESSAGE_KEY = "_proloag_toast_messages"
@@ -194,7 +202,14 @@ def _theme_css() -> str:
     """
 
 
-def inject_css(*, settings: dict[str, Any] | None = None) -> None:
+def inject_css(
+    *, settings: dict[str, Any] | None = None, sidebar_width: int | None = DEFAULT_SIDEBAR_WIDTH,
+) -> None:
+    workspace_pane = in_workspace_pane()
+    if workspace_pane:
+        st.set_page_config(initial_sidebar_state="collapsed")
+    elif sidebar_width is not None:
+        st.set_page_config(initial_sidebar_state=sidebar_width)
     if settings is not None and THEME_MODE_STATE_KEY not in st.session_state:
         display = settings.get("display", {})
         saved = display.get("theme_mode", "standard") if isinstance(display, dict) else "standard"
@@ -203,8 +218,7 @@ def inject_css(*, settings: dict[str, Any] | None = None) -> None:
     if css_path.exists():
         st.markdown(f"<style>{css_path.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
     st.markdown(_theme_css(), unsafe_allow_html=True)
-    if in_workspace_pane():
-        st.set_page_config(initial_sidebar_state="collapsed")
+    if workspace_pane:
         st.markdown(
             """<style>
             .stMainBlockContainer { padding-inline: clamp(.55rem, 1.6vw, 1rem); }
@@ -363,6 +377,37 @@ def workspace_link() -> None:
         st.page_link(WORKSPACE_PAGE_PATH, label="左右表示")
 
 
+def _sidebar_links(items: list[dict[str, str]], *, current_script: str | None = None) -> None:
+    for item in items:
+        path = item.get("path", "")
+        if path and (PROJECT_ROOT / path).exists():
+            if current_script == str(PROJECT_ROOT / path):
+                st.container(key="study_current_link", gap=None).page_link(path, label=item["title"])
+            else:
+                st.page_link(path, label=item["title"])
+        else:
+            st.caption(f"{item['title']}（準備中）")
+
+
+def _study_sidebar(items: list[dict[str, str]]) -> None:
+    ctx = get_script_run_ctx(suppress_warning=True)
+    page = ctx.pages_manager.get_pages().get(ctx.page_script_hash, {}) if ctx else {}
+    active_script = page.get("script_path")
+    for section in study_sidebar_sections(items):
+        section_key = section["key"]
+        links = section["items"]
+        if section["collapsible"]:
+            expanded = section_key == "routine" or any(
+                active_script == str(PROJECT_ROOT / item["path"]) for item in links
+            )
+            with st.expander(section["title"], expanded=expanded, key=f"study_foldout_{section_key}"):
+                with st.container(key=f"study_link_list_{section_key}", gap=None):
+                    _sidebar_links(links, current_script=active_script)
+        else:
+            st.markdown(f"**{section['title']}**")
+            _sidebar_links(links)
+
+
 def sidemenu(
     help_text: str = "", *, settings: dict[str, Any] | None = None, timer_page: bool = False,
 ) -> dict[str, Any]:
@@ -391,12 +436,10 @@ def sidemenu(
         st.divider()
         for group in visible_nav_groups(settings):
             st.markdown(f'<div class="ab-sidebar-group">{escape(str(group["title"]))}</div>', unsafe_allow_html=True)
-            for item in group["items"]:
-                path = item.get("path", "")
-                if path and (PROJECT_ROOT / path).exists():
-                    st.page_link(path, label=item["title"])
-                else:
-                    st.caption(f"{item['title']}（準備中）")
+            if group["title"] == STUDY_MANAGEMENT_TITLE:
+                _study_sidebar(group["items"])
+            else:
+                _sidebar_links(group["items"])
             st.divider()
         if not timer_page:
             from app_core.timer_workspace import render_background_miniwindow

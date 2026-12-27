@@ -34,6 +34,7 @@ class OCRWorkerQualityTests(unittest.TestCase):
         with patch.dict(sys.modules, {"rapidocr": fake}):
             normal = worker.make_engine(Path("unused"))
             accurate = worker.make_engine(Path("unused"), "accurate")
+            best = worker.make_engine(Path("unused"), "best")
         self.assertEqual(normal["Rec.model_type"], ModelType.SMALL)
         self.assertEqual(normal["Det.model_type"], ModelType.SMALL)
         self.assertEqual(accurate["Det.model_type"], ModelType.SMALL)
@@ -42,9 +43,36 @@ class OCRWorkerQualityTests(unittest.TestCase):
         self.assertEqual(accurate["Det.limit_type"], "max")
         self.assertEqual(accurate["Det.limit_side_len"], 3200)
         self.assertFalse(accurate["EngineConfig.onnxruntime.use_cuda"])
-        for invalid in ("best", "cuda", None, {}):
+        self.assertEqual(best["Det.model_type"], ModelType.MEDIUM)
+        self.assertEqual(best["Rec.model_type"], ModelType.MEDIUM)
+        self.assertEqual(best["Global.max_side_len"], 4000)
+        self.assertEqual(best["Det.limit_side_len"], 2880)
+        for invalid in ("unknown", "cuda", None, {}):
             with self.subTest(invalid=invalid), self.assertRaises(worker.OCRError):
                 worker.profile_options(invalid)
+
+    def test_gpu_rejects_an_onnx_session_that_fell_back_to_cpu(self):
+        from unittest.mock import Mock
+
+        cuda = worker.CUDA_PROVIDER
+        first = Mock()
+        first.get_providers.return_value = [cuda, "CPUExecutionProvider"]
+        second = Mock()
+        second.get_providers.return_value = ["CPUExecutionProvider"]
+        engine = Mock()
+        engine._load_det_model.return_value.session.session = first
+        engine._load_cls_model.return_value.session.session = second
+        rapid = SimpleNamespace(
+            ModelType=Mock(), EngineType=Mock(), OCRVersion=Mock(),
+            RapidOCR=Mock(return_value=engine),
+        )
+        ort = SimpleNamespace(get_available_providers=lambda: [cuda], preload_dlls=Mock())
+        with patch.dict(sys.modules, {"rapidocr": rapid, "onnxruntime": ort}):
+            with self.assertRaisesRegex(worker.OCRError, "NVIDIA GPU"):
+                worker.make_engine(Path("unused"), "best", "cuda")
+        first.disable_fallback.assert_called_once_with()
+        second.disable_fallback.assert_not_called()
+        self.assertTrue(rapid.RapidOCR.call_args.kwargs["params"]["EngineConfig.onnxruntime.use_cuda"])
 
     def test_crop_first_image_keeps_region_pixels_and_source_unchanged(self):
         with tempfile.TemporaryDirectory(prefix="proloag_ocr_crop_") as folder:

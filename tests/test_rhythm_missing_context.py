@@ -19,6 +19,7 @@ from app_core.caffeine_timing_service import build_session_timing_frame, parse_r
 from app_core.daily_analysis_service import analysis_context_window
 from app_core.json_store import load_json_safe
 from app_core.performance_analysis_service import _exercise_summary, _health_summary, _plan_summary, factor_groups, summarize_study_records, load_study_analysis_context, build_daily_feature_frame, caffeine_daily_measurement
+from app_core.rhythm_daily_table import display_table
 from app_core.rough_study_service import save_rough_study_batch
 from app_core.study_log_service import get_study_log_path
 from app_core.study_record_reader import unpack_study_document
@@ -26,10 +27,10 @@ from app_core.study_record_reader import unpack_study_document
 
 PAGE = Path(__file__).resolve().parents[1] / "pages" / "16_カフェイン・運動分析.py"
 FUNCTIONS = {
-    "date_range", "num", "seconds_label", "minutes_label", "caffeine_band", "daily_path",
+    "date_range", "num", "caffeine_band", "daily_path",
     "load_study_context", "load_running_summary", "load_plan_summary", "caffeine_timing_summary",
     "load_daily_row", "build_dashboard_frame", "build_caffeine_event_frame", "grouped_metric_summary",
-    "render_group_table", "render_condition_group_table", "render_lag_table", "display_table", "measured_label",
+    "render_group_table", "render_condition_group_table", "render_lag_table",
     "build_comments", "observed_mean_label", "correlation_text",
 }
 
@@ -274,7 +275,7 @@ class RhythmMissingContextTests(unittest.TestCase):
         self.write("diary_entries", self.target, {"caffeine_mg": 100})
         self.write("exercise_logs", self.target, {"records": [{"type": "running"}]})
         frame = self.frame()
-        table = self.page["display_table"](frame)
+        table = display_table(frame)
         self.assertEqual(table.iloc[0]["勉強時間"], "未記録")
         self.assertEqual(table.iloc[0]["ラン距離"], "未記録")
         self.assertNotIn("nan", " ".join(self.page["build_comments"](frame)))

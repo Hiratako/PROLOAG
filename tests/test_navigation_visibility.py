@@ -1,14 +1,20 @@
 from __future__ import annotations
 
-import ast
 from contextlib import nullcontext
 from copy import deepcopy
-from pathlib import Path
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from app_core.navigation import NAV_GROUPS, SETTINGS_PAGE_PATH, hidden_sidebar_pages, visible_nav_groups
+from app_core.navigation import (
+    NAV_GROUPS,
+    SETTINGS_PAGE_PATH,
+    STUDY_MANAGEMENT_TITLE,
+    hidden_sidebar_pages,
+    portal_feature_groups,
+    study_sidebar_sections,
+    visible_nav_groups,
+)
 from app_core.json_store import JsonReadError
 from prolog_ui import components
 
@@ -86,23 +92,25 @@ class NavigationVisibilityTests(unittest.TestCase):
         self.assertIn(SETTINGS_PAGE_PATH, visible)
 
     def test_portal_administration_matches_navigation_order(self):
-        source = Path(__file__).resolve().parents[1] / "main.py"
-        tree = ast.parse(source.read_text(encoding="utf-8-sig"))
-        feature_groups = next(ast.literal_eval(node.value) for node in tree.body
-                              if isinstance(node, ast.Assign) and any(
-                                  isinstance(target, ast.Name) and target.id == "FEATURE_GROUPS"
-                                  for target in node.targets))
-        portal = next(group for group in feature_groups if group["title"] == "Administration")
+        portal = next(group for group in portal_feature_groups() if group["title"] == "Administration")
         navigation = next(group for group in NAV_GROUPS if group["title"] == "Administration")
         self.assertEqual([{key: item[key] for key in ("title", "path")} for item in portal["items"]],
                          navigation["items"])
+
+    def test_medication_keeps_its_sidebar_link_without_a_portal_card(self):
+        path = "pages/18_カフェイン記録.py"
+        self.assertIn(path, all_paths())
+        cards = [item for group in portal_feature_groups() for item in group["items"]]
+        self.assertNotIn(path, [item["path"] for item in cards])
+        self.assertTrue(all(item["description"] for item in cards))
 
 
 class SidebarRenderingTests(unittest.TestCase):
     def setUp(self):
         self.ui = SimpleNamespace(
-            sidebar=nullcontext(), session_state={}, query_params={}, markdown=Mock(), caption=Mock(),
-            toggle=Mock(), divider=Mock(), page_link=Mock(),
+            sidebar=nullcontext(), session_state={}, markdown=Mock(), caption=Mock(),
+            toggle=Mock(), divider=Mock(), page_link=Mock(), query_params={},
+            expander=Mock(return_value=nullcontext()), container=Mock(return_value=nullcontext()),
         )
 
     def render(self, settings):
@@ -129,7 +137,43 @@ class SidebarRenderingTests(unittest.TestCase):
         self.assertNotIn(chosen, [call.args[0] for call in self.ui.page_link.call_args_list])
         self.ui.page_link.reset_mock()
         self.render({"display": {"hidden_sidebar_pages": []}})
-        self.assertEqual([call.args[0] for call in self.ui.page_link.call_args_list], ["main.py", components.WORKSPACE_PAGE_PATH, *all_paths()])
+        paths = []
+        for group in NAV_GROUPS:
+            if group["title"] == STUDY_MANAGEMENT_TITLE:
+                paths.extend(item["path"] for section in study_sidebar_sections(group["items"])
+                             for item in section["items"])
+            else:
+                paths.extend(item["path"] for item in group["items"])
+        self.assertEqual([call.args[0] for call in self.ui.page_link.call_args_list],
+                         ["main.py", components.WORKSPACE_PAGE_PATH, *paths])
+
+    def test_study_management_routine_and_default_sections(self):
+        self.render({})
+        labels = [call.kwargs["label"] for call in self.ui.page_link.call_args_list]
+        self.assertEqual(labels[2:6], [
+            "今日の記録・計画", "カレンダー", "秒給カウンター", "勉強ログ",
+        ])
+        self.assertEqual(
+            [call.kwargs for call in self.ui.container.call_args_list],
+            [{"key": f"study_link_list_{key}", "gap": None}
+             for key in ("routine", "planning", "analysis", "practice")],
+        )
+        self.assertEqual(
+            [(call.args[0], call.kwargs["expanded"]) for call in self.ui.expander.call_args_list],
+            [("いつものルーティン", True), ("予定・長期計画", False),
+             ("振り返り・分析", False), ("教材・演習", False)],
+        )
+        self.assertIn("ただの時計ページ", labels)
+        self.assertIn("マスタ管理", labels)
+
+    def test_hidden_study_links_remove_empty_sections_and_keep_routine_in_order(self):
+        self.render({"display": {"hidden_sidebar_pages": [
+            "pages/27_学士編入カレンダー.py", "pages/19_学習ロードマップ.py",
+        ]}})
+        labels = [call.kwargs["label"] for call in self.ui.page_link.call_args_list]
+        self.assertEqual(labels[2:5], ["今日の記録・計画", "秒給カウンター", "勉強ログ"])
+        self.assertEqual([call.args[0] for call in self.ui.expander.call_args_list],
+                         ["いつものルーティン", "振り返り・分析", "教材・演習"])
 
     def test_actual_sidebar_tolerates_invalid_display_without_writing(self):
         self.render({"display": None})

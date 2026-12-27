@@ -16,6 +16,8 @@ import threading
 import time
 from uuid import uuid4
 
+from app_core.worker_runtime import process_options as _process_options
+
 UPLOAD_LIMIT = 200 * 1024 * 1024
 PREVIEW_LIMIT = 64 * 1024 * 1024
 BITRATES = (128, 192, 320)
@@ -65,10 +67,6 @@ def discover_tools(root: Path) -> Tools:
     raise MediaError(
         "FFmpegとFFprobeが見つかりません。ページ下部のセットアップ案内を確認してください。"
     )
-
-
-def _process_options():
-    return {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
 
 
 def _finite_duration(value):
