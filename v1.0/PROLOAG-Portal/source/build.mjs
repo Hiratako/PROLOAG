@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +8,8 @@ import { crosslinks, graphLanes, searchAliases, workflows } from "./catalog.mjs"
 const source = path.dirname(fileURLToPath(import.meta.url));
 const portal = path.dirname(source);
 const library = path.dirname(portal);
+const transitionAtlasHref = "../../transition-atlas/index.html";
+const transitionAtlasPath = path.resolve(portal, transitionAtlasHref);
 const read = (file) => readFile(file, "utf8").then((value) => value.replace(/^\uFEFF/, ""));
 const json = (book, file) => read(path.join(library, book, "source", "data", file + ".json")).then(JSON.parse);
 const erBook = "PROLOAG-ER";
@@ -210,6 +213,7 @@ function renderBooks(data) {
 }
 
 function renderPage(data, css, js) {
+  const transitionAtlasLink = existsSync(transitionAtlasPath) ? itemLink(transitionAtlasHref, "全体遷移図を開く") : "";
   return `<!doctype html>
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -231,7 +235,7 @@ ${css}
     <div><span class="version">v1.0 · Windowsローカル版</span>
       <h1>PROLOAG<br>設計図ポータル</h1>
       <p class="lede">学習・生活の記録から、復習、分析、音声、外部共有まで。画面や操作を起点に、保存先と処理のつながりをたどれます。</p>
-      <div class="hero-links"><a href="#workflows">代表操作を追う</a><a href="#screens">画面を探す</a></div>
+      <div class="hero-links">${transitionAtlasLink}<a href="#workflows">代表操作を追う</a><a href="#screens">画面を探す</a></div>
     </div>
     <dl class="hero-data">
       <div><dt>画面の対応</dt><dd>31<span>＋ホーム</span></dd></div>
@@ -266,7 +270,7 @@ async function verifyPortalLinks(html, output) {
   for (const href of hrefs) {
     const [file, hash] = href.split("#", 2);
     const destination = file ? path.resolve(path.dirname(output), file) : output;
-    requireThat(destination.startsWith(library + path.sep), "図集フォルダー外への参照 " + href);
+    requireThat(destination.startsWith(library + path.sep) || destination === transitionAtlasPath, "図集フォルダー外への参照 " + href);
     if (!files.has(destination)) {
       try {
         files.set(destination, await read(destination));

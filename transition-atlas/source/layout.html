@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PROLOAGの全画面と状態遷移を一枚の地図でたどれる設計図。">
+  <meta name="theme-color" content="#f3f1e9">
+  <title>PROLOAG 全体遷移図</title>
+  <style>
+<!--ATLAS_CSS-->
+  </style>
+</head>
+<body>
+  <a class="skip" href="#map">地図へ移動</a>
+  <main class="shell">
+    <header class="mast">
+      <div class="identity">
+        <div class="identity-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span>PROLOAG</span>
+      </div>
+      <div class="source-nav">
+        <a href="https://hiratako.github.io/PROLOAG/v1.0/PROLOAG-Portal/index.html">既存の設計図集 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="mast-copy">
+        <h1>全体遷移図</h1>
+        <p>画面の移動から、操作・保存・復旧まで。</p>
+      </div>
+      <dl class="metrics" aria-label="収録範囲">
+        <div><dt>画面</dt><dd id="count-screens"></dd></div>
+        <div><dt>状態図</dt><dd id="count-machines"></dd></div>
+        <div><dt>状態</dt><dd id="count-states"></dd></div>
+        <div><dt>遷移</dt><dd id="count-transitions"></dd></div>
+      </dl>
+    </header>
+
+    <section class="workspace" aria-label="遷移図">
+      <div class="toolbar">
+        <div class="switcher" role="group" aria-label="図の種類">
+          <button type="button" data-mode="state" aria-pressed="true">状態遷移</button>
+          <button type="button" data-mode="screen" aria-pressed="false">画面遷移</button>
+        </div>
+        <form id="search-form" class="lookup" role="search">
+          <label for="query">検索</label>
+          <input id="query" type="search" placeholder="画面・状態・操作" autocomplete="off" maxlength="140">
+        </form>
+        <label class="field" for="domain">
+          <span>領域</span><select id="domain"></select>
+        </label>
+        <label class="field" for="workflow">
+          <span>操作の流れ</span><select id="workflow"></select>
+        </label>
+      </div>
+
+      <div class="workspace-layout">
+        <section class="map-card" aria-label="全体図">
+          <div class="map-header">
+            <div id="map-key" class="map-key" aria-label="凡例"></div>
+            <p id="map-status" class="map-status" aria-live="polite"></p>
+            <button id="inspect-on-mobile" class="small-action" type="button" aria-controls="inspector">詳細・索引へ ↓</button>
+          </div>
+          <div id="map-frame" class="map-frame">
+            <canvas id="map" tabindex="0" aria-label="遷移マップ。方向キーで移動、プラス・マイナスで拡大縮小、0で全体表示。画面や状態図は検索からも選べます。"></canvas>
+            <canvas id="minimap" class="minimap" aria-hidden="true"></canvas>
+          </div>
+          <div class="map-footer">
+            <p>選ぶと詳細を表示 · ドラッグで移動 · ホイールで拡大・縮小</p>
+            <div class="zoom-tools" role="group" aria-label="地図の倍率">
+              <button type="button" id="zoom-out" title="縮小" aria-label="縮小">−</button>
+              <output id="zoom-level" aria-label="表示倍率">100%</output>
+              <button type="button" id="zoom-in" title="拡大" aria-label="拡大">+</button>
+              <button type="button" id="fit">全体表示</button>
+            </div>
+          </div>
+        </section>
+
+        <aside id="inspector" class="inspector" aria-label="選択した図の詳細" tabindex="-1">
+          <div class="inspector-head">
+            <button type="button" id="details-tab" aria-pressed="true">詳細</button>
+            <button type="button" id="index-tab" aria-pressed="false">索引</button>
+            <button type="button" id="close-detail" aria-label="選択を解除" title="選択を解除" hidden>×</button>
+          </div>
+          <div id="inspector-content" class="inspector-content"></div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p id="provenance"></p>
+      <div class="reference-links">
+        <a href="https://hiratako.github.io/PROLOAG/v1.0/PROLOAG-DFD/index.html">データフロー図 ↗</a>
+        <a href="https://hiratako.github.io/PROLOAG/v1.0/PROLOAG-ER/index.html">ER図 ↗</a>
+        <a id="public-source" href="https://github.com/Hiratako/PROLOAG">実装 ↗</a>
+      </div>
+    </footer>
+  </main>
+  <noscript><p class="shell">図の拡大・検索にはJavaScriptが必要です。<a href="https://hiratako.github.io/PROLOAG/v1.0/PROLOAG-State/index.html">既存の状態遷移図集を開く</a></p></noscript>
+  <script id="atlas-data" type="application/json"><!--ATLAS_DATA--></script>
+  <script>
+<!--ATLAS_JS-->
+  </script>
+</body>
+</html>
