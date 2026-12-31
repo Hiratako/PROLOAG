@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import json
 from pathlib import Path
+from shutil import copytree
 import tempfile
 import time
 import unittest
@@ -102,6 +103,25 @@ class AudioMemoServiceTests(unittest.TestCase):
         self.assertNotIn("device", self.store.get(item["id"])["start_settings"])
         with self.assertRaises(MediaError):
             self.store.start(item["id"], device="auto")
+
+    def test_moved_memo_can_open_its_existing_transcription_only_if_audio_matches(self):
+        item = self.capture()
+        job_id, _ = self.start(item)
+        request_path = self.store.transcriptions.folder(job_id) / "request.json"
+        request = read_json(request_path)
+        request["source_sha256"] = memo.file_sha256(self.store.audio_path(item["id"]))
+        atomic_json(request_path, request)
+        with tempfile.TemporaryDirectory(prefix="am_move_") as folder:
+            moved_root = Path(folder)
+            copytree(self.root / "transcription_data", moved_root / "transcription_data")
+            moved = memo.AudioMemoStore(moved_root)
+            self.assertEqual(moved.sync(item["id"])["text"], "認識した原文")
+            self.assertIn("認識した原文", moved.timed_text(item["id"]).decode("utf-8-sig"))
+            moved.audio_path(item["id"]).write_bytes(recording(value=b"\x01\0"))
+            with self.assertRaises(MediaError):
+                moved.sync(item["id"])
+            with self.assertRaises(MediaError):
+                moved.timed_text(item["id"])
 
     def test_device_or_model_change_requires_retry_and_preserves_edited_text(self):
         item = self.capture()

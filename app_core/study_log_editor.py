@@ -26,7 +26,7 @@ from app_core.json_store import (
     JsonConflictError, JsonReadError, JsonStoreError, json_transaction, load_json_safe,
     observed_json_revision, record_json_files, save_json_safe, _reject_constant, _unique_pairs,
 )
-from app_core.json_operations import operation_guard
+from app_core.json_operations import archive_finished_journal, operation_guard, read_active_journal
 from app_core.study_log_service import (
     calculate_session_money, get_study_log_path, reserve_study_session_ids,
     study_id_registry_path, study_trash_path,
@@ -549,7 +549,9 @@ def pending_session_changes(root: Path | None = None) -> list[dict[str, Any]]:
     root = _root(root)
     pending = []
     for path in _journal_directory(root).glob("*/transaction.json"):
-        entry = load_json_safe(path, {})
+        entry = read_active_journal(root, path)
+        if entry is None:
+            continue
         if (not isinstance(entry, dict) or entry.get("operation_id") != path.parent.name
                 or not re.fullmatch(r"[0-9a-f]{32}", path.parent.name)
                 or not isinstance(entry.get("status"), str)
@@ -664,7 +666,7 @@ def commit_session_change(plan: dict[str, Any], root: Path | None = None) -> dic
     for document in documents:
         _path(root, document["path"], writable=True)
         json.dumps(document["after"], allow_nan=False)
-    with operation_guard(root), json_transaction(_journal_directory(root) / "operations"):
+    with operation_guard(root, archive_finished=True), json_transaction(_journal_directory(root) / "operations"):
         if pending_session_changes(root):
             raise JsonStoreError("未完了の勉強ログ更新があります。先に画面の復旧操作で取り消してください。")
         with ExitStack() as locks:
@@ -702,7 +704,9 @@ def commit_session_change(plan: dict[str, Any], root: Path | None = None) -> dic
                     # The durable 'prepared' journal is sufficient even when a
                     # disk error prevents recording a more specific state.
                     raise JsonStoreError(f"保存を完了できませんでした。未完了の更新を画面から取り消してください。操作バックアップ: {journal_path.parent}") from exc
+                archive_finished_journal(root, journal_path, journal["status"])
                 raise JsonStoreError("保存に失敗したため、変更前の状態へ戻しました。入力を再確認してやり直してください。") from exc
+            journal_path = archive_finished_journal(root, journal_path, journal["status"])
     return {"backup_path": str(journal_path.parent), "changed_files": plan["changed_files"], "kind": plan["kind"]}
 
 
@@ -726,3 +730,4 @@ def rollback_pending_session_change(operation_id: str, root: Path | None = None)
             journal["status"] = "rolled_back"
             journal["rolled_back_at"] = _now()
             save_json_safe(path, journal, keep_generation=False)
+            archive_finished_journal(root, path, journal["status"])

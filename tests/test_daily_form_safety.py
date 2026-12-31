@@ -172,7 +172,8 @@ from app_core.form_snapshot import form_snapshot, discard_form_snapshot
 from app_core.daily_save_service import save_daily_records
 from app_core.diary_service import get_diary_entry_path, investment_total, load_diary_entry, save_diary_entry, upsert_daily_hub_cost
 from app_core.exercise_service import calculate_running_pace, get_exercise_log_path, load_exercise_log
-from app_core.health_service import ALCOHOL_YESTERDAY_CHOICES, calculate_sleep_duration_minutes, get_health_log_path, load_health_log
+from app_core.health_service import (ALCOHOL_YESTERDAY_CHOICES, calculate_sleep_duration_minutes, get_health_log_path,
+    load_recorded_health_log, normalize_health_log)
 from app_core.settings_service import DEFAULT_USER_SETTINGS
 ab=SimpleNamespace(metric_block=lambda *a, **k:None, queue_success=lambda *a, **k:None,
                    show_action_error=lambda message, **k:st.error(message))
@@ -302,6 +303,7 @@ SUBSTANCE_PROFILES_PATH=Path({str(substance.SUBSTANCE_PROFILES_PATH)!r})
         self.assertEqual(next(w for w in app.selectbox if w.label == "前日の飲酒").value, "")
         for selection in ("あり", "なし", ""):
             with self.subTest(selection=selection):
+                next(w for w in app.checkbox if w.label == "睡眠・体調も保存する").check()
                 next(w for w in app.selectbox if w.label == "前日の飲酒").set_value(selection)
                 next(w for w in app.button if w.label == "今日の主要記録を保存").click().run()
                 self.assertFalse(app.exception)
@@ -323,6 +325,39 @@ SUBSTANCE_PROFILES_PATH=Path({str(substance.SUBSTANCE_PROFILES_PATH)!r})
         self.assertEqual(next(w for w in app.number_input if w.label == "中途覚醒回数").value, 4)
         self.assertFalse(path.exists())
         self.assertEqual(self.live_bytes(), before)
+
+    def test_hub_saves_a_memo_without_turning_health_defaults_into_a_record(self):
+        app = self.app(self.hub_app_source())
+        next(w for w in app.text_area if w.label == "今日のメモ").input("メモだけ保存")
+        next(w for w in app.button if w.label == "今日の主要記録を保存").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(diary.load_diary_entry(self.target)["body"], "メモだけ保存")
+        self.assertFalse(health.get_health_log_path(self.target).exists())
+
+    def test_hub_saves_a_memo_without_filling_missing_values_in_an_existing_health_log(self):
+        path = health.get_health_log_path(self.target)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        existing = b'{"condition": {"focus_score": 4}}'
+        path.write_bytes(existing)
+
+        app = self.app(self.hub_app_source())
+        next(w for w in app.text_area if w.label == "今日のメモ").input("メモだけ更新")
+        next(w for w in app.button if w.label == "今日の主要記録を保存").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(diary.load_diary_entry(self.target)["body"], "メモだけ更新")
+        self.assertEqual(path.read_bytes(), existing)
+
+    def test_hub_keeps_edited_health_fields_until_the_user_selects_save(self):
+        app = self.app(self.hub_app_source())
+        next(w for w in app.slider if w.label == "睡眠の質").set_value(5)
+        next(w for w in app.button if w.label == "今日の主要記録を保存").click().run()
+        self.assertTrue(any("睡眠・体調を変更" in w.value for w in app.warning))
+        self.assertEqual(next(w for w in app.slider if w.label == "睡眠の質").value, 5)
+        self.assertFalse(health.get_health_log_path(self.target).exists())
+        next(w for w in app.checkbox if w.label == "睡眠・体調も保存する").check()
+        next(w for w in app.button if w.label == "今日の主要記録を保存").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(health.load_health_log(self.target)["sleep"]["sleep_quality"], 5)
 
     def test_diary_costs_are_never_truncated_by_body_only_save(self):
         for count in (0, 20, 21, 50):

@@ -156,7 +156,9 @@ with st.sidebar:
         self.assertEqual({path: path.read_bytes() for path in self.original_bytes}, self.original_bytes)
         self.assertFalse(self.created.exists())
         self.assertEqual(pending_json_operations(self.root), [])
-        self.assertEqual(json.loads(self.journal.read_text(encoding="utf-8"))["status"], "rolled_back")
+        archived = self.root / "backups/json_history" / self.operation_id / "transaction.json"
+        self.assertFalse(self.journal.exists())
+        self.assertEqual(json.loads(archived.read_text(encoding="utf-8"))["status"], "rolled_back")
         self.assertFalse(app.warning)
         self.assertFalse(app.checkbox)
         self.assertFalse(app.button)

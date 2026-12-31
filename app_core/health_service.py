@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
 from app_core.app_clock import app_today
+from math import isfinite
 from pathlib import Path
+from statistics import fmean
 from typing import Any
 
 from config import DAILY_PLANS_DIR, FLASHCARDS_PATH, HEALTH_LOGS_DIR, NOTES_DATA_DIR, STUDY_LOGS_DIR
@@ -120,18 +122,36 @@ def load_health_log(target: date | datetime | str | None = None) -> dict[str, An
     return normalize_health_log(load_json_safe(path, default_health_log(target)), target)
 
 
+def _recorded_health_log(data: Any, target: date | datetime | str | None = None) -> dict[str, Any]:
+    normalized = normalize_health_log(data, target)
+    data = data if isinstance(data, dict) else {}
+    for section in ("sleep", "condition"):
+        source = data.get(section)
+        source = source if isinstance(source, dict) else {}
+        normalized[section] = {
+            key: value for key, value in normalized[section].items()
+            if source.get(key) is not None
+            and (source[key] != "" or key in {"memo", "alcohol_yesterday"})
+        }
+    return normalized
+
+
+def load_recorded_health_log(target: date | datetime | str | None = None) -> dict[str, Any]:
+    return _recorded_health_log(load_json_safe(get_health_log_path(target), {}), target)
+
+
 @json_transaction_for(lambda target, data, **_kwargs: get_health_log_path(target))
 def save_health_log(target: date | datetime | str | None, data: dict[str, Any], *, expected_revision: Any = _UNSET) -> None:
     target_date = _parse_date(target)
     if expected_revision is _UNSET:
         expected_revision = observed_json_revision(get_health_log_path(target_date))
-    existing = load_health_log(target_date) if get_health_log_path(target_date).exists() else default_health_log(target_date)
-    payload = normalize_health_log({**existing, **data}, target_date)
-    # Other health forms do not include this daily condition. An explicit empty
-    # selection from the daily form still clears the stored value.
-    condition = data.get("condition")
-    if not isinstance(condition, dict) or "alcohol_yesterday" not in condition:
-        payload["condition"]["alcohol_yesterday"] = existing["condition"]["alcohol_yesterday"]
+    existing = load_recorded_health_log(target_date)
+    updated = {**existing, **data}
+    for section in ("sleep", "condition"):
+        values = data.get(section)
+        if isinstance(values, dict):
+            updated[section] = {**existing[section], **values}
+    payload = _recorded_health_log(updated, target_date)
     payload["date"] = target_date.isoformat()
     payload["created_at"] = existing.get("created_at") or _now_text()
     payload["updated_at"] = _now_text()
@@ -279,6 +299,8 @@ def build_health_summary(
     end_date = end_date or app_today()
     start_date = start_date or (end_date - timedelta(days=30))
     targets = _date_range(start_date, end_date)
+    if not targets:
+        return []
     rough_totals = (load_rough_study_seconds_by_date(STUDY_LOGS_DIR.parent, start=targets[0], end=targets[-1])
                     if study_summaries is None else {})
     rows: list[dict[str, Any]] = []
@@ -287,7 +309,7 @@ def build_health_summary(
         if health_logs_by_date is not None and target.isoformat() in health_logs_by_date:
             log = health_logs_by_date[target.isoformat()]
         else:
-            log = load_health_log(target) if has_health_log else default_health_log(target)
+            log = load_recorded_health_log(target) if has_health_log else {}
         sleep = log.get("sleep", {})
         condition = log.get("condition", {})
         study_sec = (
@@ -300,16 +322,16 @@ def build_health_summary(
                 "date": target.isoformat(),
                 "bed_time": sleep.get("bed_time", ""),
                 "wake_time": sleep.get("wake_time", ""),
-                "sleep_duration_min": int(_num(sleep.get("sleep_duration_min"))) if has_health_log else 0,
-                "sleep_quality": int(_num(sleep.get("sleep_quality"))) if has_health_log else 0,
-                "morning_sleepiness": int(_num(sleep.get("morning_sleepiness"))) if has_health_log else 0,
-                "midnight_awakenings": int(_num(sleep.get("midnight_awakenings"))) if has_health_log else 0,
-                "nap_minutes": int(_num(sleep.get("nap_minutes"))) if has_health_log else 0,
-                "physical_score": int(_num(condition.get("physical_score"))) if has_health_log else 0,
-                "fatigue": int(_num(condition.get("fatigue"))) if has_health_log else 0,
-                "stress": int(_num(condition.get("stress"))) if has_health_log else 0,
-                "focus_score": int(_num(condition.get("focus_score"))) if has_health_log else 0,
-                "mood_score": int(_num(condition.get("mood_score"))) if has_health_log else 0,
+                "sleep_duration_min": sleep.get("sleep_duration_min") if has_health_log else None,
+                "sleep_quality": sleep.get("sleep_quality") if has_health_log else None,
+                "morning_sleepiness": sleep.get("morning_sleepiness") if has_health_log else None,
+                "midnight_awakenings": sleep.get("midnight_awakenings") if has_health_log else None,
+                "nap_minutes": sleep.get("nap_minutes") if has_health_log else None,
+                "physical_score": condition.get("physical_score") if has_health_log else None,
+                "fatigue": condition.get("fatigue") if has_health_log else None,
+                "stress": condition.get("stress") if has_health_log else None,
+                "focus_score": condition.get("focus_score") if has_health_log else None,
+                "mood_score": condition.get("mood_score") if has_health_log else None,
                 "memo": condition.get("memo", "") if has_health_log else "",
                 "study_duration_sec": study_sec,
                 "study_hours": round(study_sec / 3600, 3),
@@ -351,20 +373,27 @@ def build_health_study_joined_summary(
     return rows
 
 
+def average_recorded_health_value(rows: list[dict[str, Any]], key: str) -> float | None:
+    values = [row.get(key) for row in rows]
+    measured = [value for value in values if isinstance(value, (int, float)) and isfinite(value)]
+    return fmean(measured) if measured else None
+
+
 def calculate_health_study_indicators(joined_rows: Any) -> dict[str, Any]:
     rows = joined_rows.to_dict("records") if hasattr(joined_rows, "to_dict") else list(joined_rows or [])
     health_rows = [row for row in rows if row.get("has_health_log")]
     if not health_rows:
         return {
             "record_days": 0,
-            "average_sleep_hours": 0.0,
+            "average_sleep_hours": None,
             "average_study_hours": 0.0,
             "average_task_completion_rate": None,
         }
     task_rows = [row for row in health_rows if _num(row.get("task_count")) > 0]
+    sleep_minutes = average_recorded_health_value(health_rows, "sleep_duration_min")
     return {
         "record_days": len(health_rows),
-        "average_sleep_hours": round(sum(_num(row.get("sleep_duration_min")) for row in health_rows) / len(health_rows) / 60, 2),
+        "average_sleep_hours": None if sleep_minutes is None else round(sleep_minutes / 60, 2),
         "average_study_hours": round(sum(_num(row.get("study_duration_sec")) for row in health_rows) / len(health_rows) / 3600, 2),
         "average_task_completion_rate": (
             round(sum(_num(row.get("task_completion_rate")) for row in task_rows) / len(task_rows), 1)
@@ -381,7 +410,7 @@ def build_health_commentary(joined_rows: Any, include_task_metrics: bool = True)
     if len(rows) < 5:
         return ["まだデータが少ないため、傾向を見るには継続的な記録が必要です。"]
 
-    short_sleep = [row for row in rows if _num(row.get("sleep_duration_min")) and _num(row.get("sleep_duration_min")) < 360]
+    short_sleep = [row for row in rows if row.get("sleep_duration_min") is not None and _num(row["sleep_duration_min"]) < 360]
     enough_sleep = [row for row in rows if _num(row.get("sleep_duration_min")) >= 420]
     if short_sleep and enough_sleep:
         short_avg = sum(_num(row.get("study_duration_sec")) for row in short_sleep) / len(short_sleep)

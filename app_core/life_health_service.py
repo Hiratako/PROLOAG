@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from app_core.exercise_service import build_exercise_summary, load_exercise_logs_range
-from app_core.health_service import build_health_study_joined_summary
+from app_core.health_service import average_recorded_health_value, build_health_study_joined_summary
 
 
 EXERCISE_TYPE_LABELS = {
@@ -104,14 +104,14 @@ def build_life_health_dashboard_summary(start_date: date, end_date: date) -> lis
             {
                 "date": key,
                 "has_health_log": bool(health.get("has_health_log")),
-                "sleep_duration_min": int(_num(health.get("sleep_duration_min"))),
-                "sleep_quality": int(_num(health.get("sleep_quality"))),
-                "morning_sleepiness": int(_num(health.get("morning_sleepiness"))),
-                "fatigue": int(_num(health.get("fatigue"))),
-                "stress": int(_num(health.get("stress"))),
-                "focus_score": int(_num(health.get("focus_score"))),
-                "mood_score": int(_num(health.get("mood_score"))),
-                "physical_score": int(_num(health.get("physical_score"))),
+                "sleep_duration_min": health.get("sleep_duration_min"),
+                "sleep_quality": health.get("sleep_quality"),
+                "morning_sleepiness": health.get("morning_sleepiness"),
+                "fatigue": health.get("fatigue"),
+                "stress": health.get("stress"),
+                "focus_score": health.get("focus_score"),
+                "mood_score": health.get("mood_score"),
+                "physical_score": health.get("physical_score"),
                 "study_duration_sec": _num(health.get("study_duration_sec")),
                 "study_hours": round(_num(health.get("study_duration_sec")) / 3600, 3),
                 "study_session_count": int(_num(health.get("study_session_count"))),
@@ -145,18 +145,18 @@ def calculate_life_health_kpis(rows: list[dict[str, Any]]) -> dict[str, Any]:
     completed_total = sum(int(_num(row.get("completed_task_count"))) for row in rows)
     study_sec = sum(_num(row.get("study_duration_sec")) for row in rows)
 
-    def average(key: str, source: list[dict[str, Any]]) -> float:
-        values = [_num(row.get(key)) for row in source if _num(row.get(key)) > 0]
-        return round(sum(values) / len(values), 2) if values else 0.0
+    def average(key: str, divisor: int = 1) -> float | None:
+        value = average_recorded_health_value(health_rows, key)
+        return None if value is None else round(value / divisor, 2)
 
     return {
         "health_record_days": len(health_rows),
-        "average_sleep_hours": round(average("sleep_duration_min", health_rows) / 60, 2),
-        "average_sleep_quality": average("sleep_quality", health_rows),
-        "average_physical_score": average("physical_score", health_rows),
-        "average_fatigue": average("fatigue", health_rows),
-        "average_stress": average("stress", health_rows),
-        "average_focus_score": average("focus_score", health_rows),
+        "average_sleep_hours": average("sleep_duration_min", 60),
+        "average_sleep_quality": average("sleep_quality"),
+        "average_physical_score": average("physical_score"),
+        "average_fatigue": average("fatigue"),
+        "average_stress": average("stress"),
+        "average_focus_score": average("focus_score"),
         "total_study_sec": study_sec,
         "average_study_sec_per_day": int(study_sec / period_days),
         "study_session_count": sum(int(_num(row.get("study_session_count"))) for row in rows),

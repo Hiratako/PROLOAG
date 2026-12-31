@@ -86,6 +86,17 @@ class NoteEditorSafetyTests(unittest.TestCase):
         self.assertEqual(note["id"], "legacy_alias")
         self.assertEqual(note["unknown"], {"preserve": [1, 2]})
 
+    def test_unrelated_save_keeps_the_original_draft_and_both_edits(self):
+        original = self.snapshot("n1")
+        editor.save_note_edits(self.snapshot("n2"), {"title": "second edited"}, root=self.root)
+        workspace = editor.load_note_workspace(self.root)
+        self.assertTrue(editor.note_edit_matches(original, workspace))
+        editor.save_note_edits(original, {"body": "first edited"}, root=self.root)
+        pages = self.get(editor.NOTE_PATH)["notebooks"][0]["sections"][0]["pages"]
+        self.assertEqual(pages[0]["body"], "first edited")
+        self.assertEqual(pages[1]["title"], "second edited")
+        self.assertFalse(editor.note_edit_matches(original, editor.load_note_workspace(self.root)))
+
     def test_delete_and_restore_keep_entities_unknown_fields_and_ids(self):
         original = self.get(editor.NOTE_PATH)
         plan = editor.prepare_note_delete(self.snapshot(), root=self.root)

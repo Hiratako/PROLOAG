@@ -13,6 +13,7 @@ from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
 from app_core import json_store as store
+from app_core.app_clock import app_today
 from app_core.ids import new_daily_task_id
 from app_core.json_operations import atomic_json_operation
 from app_core.roadmap_service import (
@@ -581,6 +582,11 @@ def build_distribution_preview(
     return distribution_preview(data, requests, start, end, plans, revisions)
 
 
+def _distributed_task_content(task: dict) -> str:
+    fields = ("title", "planned_minutes", *CLASS_KEYS)
+    return content_hash({key: task.get(key, "") for key in fields})
+
+
 def apply_distribution_preview(
     root: Path,
     preview: dict,
@@ -673,12 +679,98 @@ def apply_distribution_preview(
                     "created_at": now,
                     "source": "roadmap_distribution",
                     "distribution_id": operation_id,
+                    "initial_task_content": _distributed_task_content(task),
                 }
             )
         validate_roadmap(data)
         op.stage(path, data)
         for day in sorted(changed_days):
             save_daily_plan(root, plans[day])
+    return True
+
+
+def build_distribution_undo_preview(root: Path, data: dict, distribution_id: str) -> dict:
+    from data_utils import daily_plan_path
+
+    allocations = [
+        row for row in data["allocations"]
+        if row.get("source") == "roadmap_distribution"
+        and row.get("distribution_id") == distribution_id and row["is_active"]
+    ]
+    if not allocations:
+        raise ValueError("有効な保存済み配分が見つかりません。")
+    today = app_today()
+    plans = {}
+    revisions = {}
+    removed, kept = [], []
+    for allocation in allocations:
+        day = parse_day(allocation["task_date"])
+        task_id = allocation["task_id"]
+        shown = {"date": day.isoformat(), "task_id": task_id, "title": task_id, "minutes": None}
+        if day < today:
+            kept.append({**shown, "reason": "過去日の予定"})
+            continue
+        if day not in plans:
+            path = store.resolved_json_path(daily_plan_path(root, day))
+            plans[day] = {task["task_id"]: task for task in load_target_plan(root, day).get("tasks", [])}
+            revisions[path.relative_to(Path(root).resolve()).as_posix()] = store.observed_json_revision(path)
+        task = plans[day].get(task_id)
+        if task is None or task.get("roadmap_allocation_id") != allocation["id"]:
+            kept.append({**shown, "reason": "対象のタスクを確認できない"})
+            continue
+        shown.update(title=task.get("title") or task_id, minutes=task.get("planned_minutes"))
+        linked = task.get("linked_session_ids") or task.get("linked_note_ids")
+        carried = any(
+            (owner["date"], owner["task_id"]) != (day.isoformat(), task_id)
+            for owner in allocation.get("task_keys", [])
+        )
+        original = allocation.get("initial_task_content")
+        if task.get("status") != "not_started" or linked or carried:
+            kept.append({**shown, "reason": "着手済み・記録と連携済み・繰り越し済み"})
+        elif original and original != _distributed_task_content(task):
+            kept.append({**shown, "reason": "配分後に編集済み"})
+        else:
+            removed.append({**shown, "allocation_id": allocation["id"]})
+    return _seal({
+        "kind": "distribution_undo", "distribution_id": distribution_id, "base_hash": content_hash(data),
+        "plan_revisions": revisions, "remove": removed, "keep": kept,
+    })
+
+
+def apply_distribution_undo(
+    root: Path, preview: dict, *, expected_revision, operation_id: str,
+) -> bool:
+    from data_utils import save_daily_plan
+
+    _check_seal(preview, "distribution_undo")
+    if not preview["remove"]:
+        raise ValueError("取り消せる未着手のタスクはありません。")
+    path = roadmap_path(root)
+    expected = {Path(root) / name: revision for name, revision in preview["plan_revisions"].items()}
+    expected[path] = expected_revision
+    with atomic_json_operation(
+        root=root, kind="roadmap_distribution_undo", operation_id=operation_id,
+        expected_revisions=expected, request_fingerprint=preview["digest"],
+    ) as op:
+        if op.already_committed:
+            return False
+        data = validate_roadmap(op.read(path, empty_roadmap()))
+        fresh = build_distribution_undo_preview(root, data, preview["distribution_id"])
+        if fresh != preview:
+            raise store.JsonConflictError("確認後に配分または日別タスクが変わりました。内容を確認し直してください。")
+        remove_by_day = defaultdict(set)
+        removed_allocations = set()
+        for row in preview["remove"]:
+            remove_by_day[parse_day(row["date"])].add(row["task_id"])
+            removed_allocations.add(row["allocation_id"])
+        for day, task_ids in remove_by_day.items():
+            plan = load_target_plan(root, day)
+            plan["tasks"] = [task for task in plan.get("tasks", []) if task["task_id"] not in task_ids]
+            save_daily_plan(root, plan)
+        for allocation in data["allocations"]:
+            if allocation["id"] in removed_allocations:
+                allocation["is_active"] = False
+        op.stage(path, validate_roadmap(data))
     return True
 
 

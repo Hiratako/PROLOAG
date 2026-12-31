@@ -315,7 +315,7 @@ def complete_review(
             reminder["schedule_status"] = "active"
         else:
             intervals = normalize_intervals(reminder.get("intervals_days"))
-            step = int(reminder.get("current_step", 0) or 0)
+            step = 0 if result == "forgot" else int(reminder.get("current_step", 0) or 0)
             if step >= len(intervals):
                 reminder["status"] = "done"
                 reminder["schedule_status"] = "completed"
@@ -392,13 +392,18 @@ def skip_review(
     return None
 
 
-@json_transaction_for(lambda reminder_id, days=1, root=None: _root(root) / "reminders.json")
-def defer_reminder(reminder_id: str, days: int = 1, root: Path | None = None) -> bool:
-    """現在の予定日を指定日数だけ延期します。"""
-    reminder = find_reminder_by_id(reminder_id, root)
+@json_transaction_for(lambda reminder_id, days=1, root=None, **_options: _root(root) / "reminders.json")
+def defer_reminder(reminder_id: str, days: int = 1, root: Path | None = None, *,
+                   expected_cycle: ReviewCycle | None = None) -> bool:
+    """予定日が過去なら、操作日から指定日数だけ延期します。"""
+    reminders = load_reminders(root)
+    reminder = next((item for item in reminders if item.get("reminder_id") == reminder_id), None)
     if not reminder:
         return False
-    next_date = _date(reminder.get("scheduled_date")) + timedelta(days=max(int(days), 1))
+    today = app_today()
+    _check_review_cycle(reminders, reminder, expected_cycle, today)
+    scheduled = _date(reminder.get("scheduled_date"), today)
+    next_date = max(today, scheduled) + timedelta(days=max(int(days), 1))
     return update_reminder(reminder_id, {"scheduled_date": next_date.isoformat(), "next_review_date": next_date.isoformat(), "status": "pending"}, root)
 
 

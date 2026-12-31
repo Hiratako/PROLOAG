@@ -304,7 +304,10 @@ def render_review_actions(item: dict[str, Any], context: str) -> None:
     action_cols = st.columns(4)
     with action_cols[0]:
         if st.button("明日に延期", key=f"defer_{context}_{reminder_id}", width="stretch"):
-            save_reminder_action(lambda: defer_reminder(reminder_id, 1, ROOT), "復習予定を明日に延期しました。")
+            save_reminder_action(
+                lambda: defer_reminder(reminder_id, 1, ROOT, expected_cycle=expected_cycle),
+                "復習予定を明日に延期しました。",
+            )
     with action_cols[1]:
         if st.button("一時停止", key=f"pause_{context}_{reminder_id}", width="stretch"):
             save_reminder_action(lambda: set_schedule_status(reminder_id, "paused", ROOT), "復習予定を一時停止しました。")

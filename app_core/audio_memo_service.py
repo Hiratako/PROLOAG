@@ -8,6 +8,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from copy import deepcopy
 from datetime import datetime
+from functools import lru_cache
 import hashlib
 import io
 import json
@@ -139,6 +140,14 @@ def _not_link(path):
         return
     if stat.S_ISLNK(value.st_mode) or getattr(value, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 1024):
         raise MediaError("録音メモの保存先にリンクは使用できません。")
+
+
+@lru_cache(maxsize=32)
+def _relocated_audio_hash(path: Path, identity: tuple) -> str:
+    digest = file_sha256(path)
+    if _identity(path) != identity:
+        raise MediaError("確認中に保存済みの原音が変更されました。")
+    return digest
 
 
 def _atomic_bytes(path, data):
@@ -358,6 +367,20 @@ class AudioMemoStore:
         self._read(memo_id)
         return self._folder(memo_id) / "audio.wav"
 
+    def _matches_audio(self, meta, request):
+        if not isinstance(request, dict) or request.get("audio_memo_id") != meta["id"]:
+            return False
+        source_path = request.get("source_path")
+        source_hash = request.get("source_sha256")
+        if not isinstance(source_path, str) or not source_path:
+            return False
+        if source_hash is not None and source_hash != meta["audio_sha256"]:
+            return False
+        audio = self._folder(meta["id"]) / "audio.wav"
+        if Path(source_path) == audio:
+            return True
+        return source_hash is not None and _relocated_audio_hash(audio, _identity(audio)) == source_hash
+
     def _recording_manifest(self, recording_id):
         if not isinstance(recording_id, str) or not _ID.fullmatch(recording_id):
             raise MediaError("長時間録音IDが不正です。")
@@ -531,8 +554,7 @@ class AudioMemoStore:
         for name in ("request.json", "state.json", "segments.jsonl", "edits.json"):
             _not_link(folder / name)
         request = read_json(folder / "request.json", {})
-        if (request.get("audio_memo_id") != memo_id
-                or Path(request.get("source_path", "")).resolve() != self.audio_path(memo_id).resolve()):
+        if not self._matches_audio(meta, request):
             raise MediaError("認識原文と録音の対応を確認できません。")
         rows = self.transcriptions.result(job_id)["segments"]
         if not rows:
@@ -594,11 +616,11 @@ class AudioMemoStore:
             state = self.transcriptions._state(job_id)
             request = read_json(folder / "request.json", {})
             if (not isinstance(state, dict) or not isinstance(request, dict)
-                    or state.get("audio_memo_id") != meta["id"] or request.get("audio_memo_id") != meta["id"]
+                    or state.get("audio_memo_id") != meta["id"]
                     or state.get("id") != job_id or request.get("id") != job_id
                     or state.get("status") not in ACTIVE | {"done", "failed", "cancelled", "interrupted"}
                     or state.get("operation_id") != meta.get("start_operation_id")
-                    or Path(request.get("source_path", "")).resolve() != (self._folder(meta["id"]) / "audio.wav").resolve()):
+                    or not self._matches_audio(meta, request)):
                 raise ValueError("different memo operation")
             return state, request
         except (OSError, ValueError, TypeError) as exc:
@@ -630,8 +652,7 @@ class AudioMemoStore:
             for name in ("request.json", "checkpoint.json", "segments.jsonl"):
                 _not_link(folder / name)
             request = read_json(folder / "request.json", {})
-            if (not isinstance(request, dict) or request.get("audio_memo_id") != meta["id"] or request.get("source_sha256") != meta["audio_sha256"]
-                    or Path(request.get("source_path", "")).resolve() != self.audio_path(meta["id"]).resolve()):
+            if not self._matches_audio(meta, request) or request.get("source_sha256") is None:
                 raise MediaError("different recording")
             settings = _start_settings(meta.get("start_settings") or {})
             if not isinstance(settings, dict):

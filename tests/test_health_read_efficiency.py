@@ -103,14 +103,14 @@ class HealthReadEfficiencyTests(unittest.TestCase):
         for day, duration, count in ((1, 3690.5, 3), (2, 1800, 2), (3, 120.7, 2)):
             present = day != 2
             row = {
-                "date": f"2026-09-0{day}", "bed_time": "23:30", "wake_time": "06:30",
-                "sleep_duration_min": (390 if day == 1 else 420) if present else 0,
-                "sleep_quality": (4 if day == 1 else 3) if present else 0,
-                "morning_sleepiness": 3 if present else 0, "midnight_awakenings": 0,
-                "nap_minutes": 0, "physical_score": (5 if day == 1 else 3) if present else 0,
-                "fatigue": (2 if day == 1 else 3) if present else 0,
-                "stress": 3 if present else 0, "focus_score": 3 if present else 0,
-                "mood_score": 3 if present else 0, "memo": "fixture" if day == 1 else "",
+                "date": f"2026-09-0{day}", "bed_time": "", "wake_time": "",
+                "sleep_duration_min": 390 if day == 1 else None,
+                "sleep_quality": 4 if day == 1 else None,
+                "morning_sleepiness": None, "midnight_awakenings": None,
+                "nap_minutes": None, "physical_score": 5 if day == 1 else None,
+                "fatigue": 2 if day == 1 else None,
+                "stress": None, "focus_score": None,
+                "mood_score": None, "memo": "fixture" if day == 1 else "",
                 "study_duration_sec": duration, "study_hours": round(duration / 3600, 3),
                 "has_health_log": present, "study_session_count": count,
                 "completed_task_count": {1: 1, 2: 0, 3: 2}[day],
@@ -120,6 +120,13 @@ class HealthReadEfficiencyTests(unittest.TestCase):
             }
             rows.append(row)
         return rows
+
+    def test_average_preserves_explicit_zero_and_excludes_missing_sleep(self):
+        summary = health.build_health_summary(self.start, self.end, study_summaries={})
+        self.assertEqual(health.calculate_health_study_indicators(summary)["average_sleep_hours"], 6.5)
+        explicit_zero = [{**row, "sleep_duration_min": 0} if index == 2 else row
+                         for index, row in enumerate(summary)]
+        self.assertEqual(health.calculate_health_study_indicators(explicit_zero)["average_sleep_hours"], 3.25)
 
     def test_joined_values_and_daily_reads_include_missing_and_legacy_data(self):
         self.assertEqual(health.build_health_study_joined_summary(self.start, self.end), self.expected_health_rows())
@@ -180,8 +187,8 @@ class HealthReadEfficiencyTests(unittest.TestCase):
         self.assertEqual(self.reads[self.root / "cards.json"], 1)
         expected = {
             "date": "2026-09-01", "has_health_log": True, "sleep_duration_min": 390,
-            "sleep_quality": 4, "morning_sleepiness": 3, "fatigue": 2, "stress": 3,
-            "focus_score": 3, "mood_score": 3, "physical_score": 5,
+            "sleep_quality": 4, "morning_sleepiness": None, "fatigue": 2, "stress": None,
+            "focus_score": None, "mood_score": None, "physical_score": 5,
             "study_duration_sec": 3690.5, "study_hours": 1.025, "study_session_count": 3,
             "completed_task_count": 1, "task_count": 2, "task_completion_rate": 50.0,
             "note_count": 1, "card_count": 1, "has_exercise_log": True,

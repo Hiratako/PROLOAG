@@ -362,6 +362,35 @@ class PlanningTests(unittest.TestCase):
         self.assertFalse(self.commit(preview, revision=revision, operation_id=opid))
         self.assertEqual(before, self.fixture.snapshot())
 
+    def test_undo_distribution_preserves_edited_tasks_and_rejects_a_stale_preview(self):
+        from data_utils import daily_plan_path
+
+        item = self.add(end="2026-11-04")
+        self.calendar()
+        distribution = uuid4().hex
+        preview = self.preview({item["id"]: 180}, end=date(2026, 11, 4))
+        self.assertTrue(self.commit(preview, operation_id=distribution))
+        with patch.object(planner, "app_today", return_value=date(2026, 11, 1)):
+            undo = planner.build_distribution_undo_preview(self.root, self.data(), distribution)
+            self.assertEqual(len(undo["remove"]), 3)
+            day = date.fromisoformat(undo["remove"][0]["date"])
+            plan = service.load_target_plan(self.root, day)
+            plan["tasks"][0]["title"] = "本人が編集した予定"
+            edited_path = daily_plan_path(self.root, day)
+            json_store.save_json_safe(edited_path, plan)
+            with self.assertRaises(json_store.JsonConflictError):
+                planner.apply_distribution_undo(self.root, undo, expected_revision=self.revision(), operation_id=uuid4().hex)
+            undo = planner.build_distribution_undo_preview(self.root, self.data(), distribution)
+            self.assertEqual(len(undo["remove"]), 2)
+            self.assertEqual(undo["keep"][0]["reason"], "配分後に編集済み")
+            revision, cancel = self.revision(), uuid4().hex
+            self.assertTrue(planner.apply_distribution_undo(self.root, undo, expected_revision=revision, operation_id=cancel))
+            self.assertFalse(planner.apply_distribution_undo(self.root, undo, expected_revision=revision, operation_id=cancel))
+            self.assertEqual(service.load_target_plan(self.root, day)["tasks"][0]["title"], "本人が編集した予定")
+            self.assertEqual(sum(row["is_active"] for row in self.data()["allocations"]), 1)
+            for row in undo["remove"]:
+                self.assertFalse(service.load_target_plan(self.root, date.fromisoformat(row["date"]))["tasks"])
+
     def test_partial_commit_requires_explicit_confirmation(self):
         a = self.add()
         self.calendar()

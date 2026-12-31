@@ -148,10 +148,13 @@ def worker(root: Path, output: Path, *, improved: bool) -> None:
     if Path(config.PROJECT_ROOT).resolve() != root:
         raise RuntimeError("Source imports escaped timer test isolation")
     import streamlit as st
+    from streamlit.delta_generator import DeltaGenerator
     from app_core import json_store
+    from app_core.timer_workspace import CLOCK_KEY
     import prolog_ui.components as ab
     logging.disable(logging.WARNING)
     st.page_link = lambda *args, **kwargs: None
+    DeltaGenerator.page_link = st.page_link
     reads: Counter[str] = Counter()
     metrics: dict[str, str] = {}
     original_read, original_metric = json_store._read, ab.metric_block
@@ -249,11 +252,12 @@ def worker(root: Path, output: Path, *, improved: bool) -> None:
 
     # Set a paused, unsaved session in the isolated test's memory only.
     state = driver.app.session_state
-    state["running"] = False
-    state["start_perf"] = None
-    state["start_at"] = datetime.combine(ANCHOR, datetime.min.time()).replace(hour=15)
-    state["accumulated_sec"] = 600.0
-    state["pending_session"] = {"start_at": f"{ANCHOR}T15:00:00", "end_at": f"{ANCHOR}T15:10:00",
+    clock = state[CLOCK_KEY]
+    clock["running"] = False
+    clock["start_perf"] = None
+    clock["start_at"] = datetime.combine(ANCHOR, datetime.min.time()).replace(hour=15)
+    clock["accumulated_sec"] = 600.0
+    clock["pending_session"] = {"start_at": f"{ANCHOR}T15:00:00", "end_at": f"{ANCHOR}T15:10:00",
                                 "duration_sec": 600, "hourly_rate": 2000}
     run("paused_pending")
     set_value("text_area", "pending_memo", "保持するメモ", "memo")
@@ -264,7 +268,7 @@ def worker(root: Path, output: Path, *, improved: bool) -> None:
     assert result["full_runs"] == 0 and result["groups"].get("study_logs", 0) == 1
     set_value("checkbox", "pending_create_note", True, "new_note")
     set_value("text_input", "pending_new_note_title", "保持する新規ノート", "new_note_title")
-    before_duration = state["pending_session"]["duration_sec"]
+    before_duration = clock["pending_session"]["duration_sec"]
     for label in ("開始", "一時停止", "+60秒", "-60秒"):
         button = by_label("button", label)
         button.click()
@@ -273,7 +277,7 @@ def worker(root: Path, output: Path, *, improved: bool) -> None:
         assert state["pending_notes"] == [selected_note]
         assert state["pending_create_note"] is True
         assert state["pending_new_note_title"] == "保持する新規ノート"
-    assert abs(state["pending_session"]["duration_sec"] - before_duration) < 3
+    assert abs(clock["pending_session"]["duration_sec"] - before_duration) < 3
     results["checks"]["draft_controls"] = True
 
     # Setting edits must refresh the paused quote in the same partial run.
@@ -281,8 +285,8 @@ def worker(root: Path, output: Path, *, improved: bool) -> None:
     assert result["full_runs"] == 0
     result = set_value("number_input", "overtime_multiplier", 2.0, "pending_multiplier")
     assert result["full_runs"] == 0
-    expected_money = round(state["pending_session"]["duration_sec"] / 3600 * 2000 * 2)
-    assert state["pending_session"]["money"] == expected_money
+    expected_money = round(clock["pending_session"]["duration_sec"] / 3600 * 2000 * 2)
+    assert clock["pending_session"]["money"] == expected_money
     assert result["metrics"]["保存予定時間:caption"] == f"換算金額 {expected_money:,}円"
     assert state["pending_memo"] == "保持するメモ" and state["pending_notes"] == [selected_note]
     assert state["pending_new_note_title"] == "保持する新規ノート"
@@ -313,7 +317,7 @@ def worker(root: Path, output: Path, *, improved: bool) -> None:
     result = run("save_failure", button, writes=True)
     assert result["full_runs"] == 0
     assert driver.app.error and "入力は保持しています" in driver.app.error[-1].value
-    assert state["pending_session"] is not None
+    assert clock["pending_session"] is not None
     assert state["pending_memo"] == "保持するメモ" and state["pending_notes"] == [selected_note]
     assert state["pending_new_note_title"] == "保持する新規ノート"
     assert study_path.read_bytes() == study_before_failure
@@ -325,7 +329,7 @@ def worker(root: Path, output: Path, *, improved: bool) -> None:
     run("latest_task", task_widget)
     set_value("selectbox", "condition_category", "IT", "latest_category")
     set_value("selectbox", "condition_environment", "図書館", "latest_environment")
-    duration = state["pending_session"]["duration_sec"]
+    duration = clock["pending_session"]["duration_sec"]
     total_before = sum(float(item.get("duration_sec", 0)) for path in (root / "study_logs").rglob("*.json")
                        for item in json.loads(path.read_text(encoding="utf-8")))
     button = by_label("button", "保存する")
@@ -337,9 +341,11 @@ def worker(root: Path, output: Path, *, improved: bool) -> None:
         "project_id": "p2", "subject_id": "s2", "material_id": "m2", "unit_id": "u2"}
     assert saved["linked_task_id"] == "task_b" and saved["linked_task_date"] == ANCHOR.isoformat()
     assert saved["condition"]["category"] == "IT" and saved["condition"]["environment"] == "図書館"
+    assert "effort" not in saved["condition"]
+    assert saved["condition"]["sleep_hours"] == 6.0
     assert saved["memo"] == "保持するメモ" and saved["duration_sec"] == duration
     assert len(saved["linked_note_ids"]) == 2 and "n0" in saved["linked_note_ids"]
-    assert state["pending_session"] is None
+    assert clock["pending_session"] is None
     total_after = sum(float(item.get("duration_sec", 0)) for path in (root / "study_logs").rglob("*.json")
                       for item in json.loads(path.read_text(encoding="utf-8")))
     assert total_after == total_before + duration
@@ -371,12 +377,21 @@ def worker(root: Path, output: Path, *, improved: bool) -> None:
 
     # Keep the selected task's owning day after the demo date advances.
     write_json(root / "settings/demo_mode.json", {"enabled": True, "fixed_today": (ANCHOR + timedelta(days=1)).isoformat()})
-    task_day = state["selected_plan_task_date"]
+    task_day = clock["selected_plan_task_date"]
     set_value("selectbox", "condition_mood", "4", "midnight_context")
-    assert state["selected_plan_task_id"] == "task_b"
-    assert state["selected_plan_task_date"] == task_day == ANCHOR.isoformat()
+    assert clock["selected_plan_task_id"] == "task_b"
+    assert clock["selected_plan_task_date"] == task_day == ANCHOR.isoformat()
     assert any(ANCHOR.isoformat() in item.value for item in driver.app.caption)
     results["checks"]["task_owner_day"] = True
+    assert driver.app.select_slider(key="condition_effort").value is None
+    assert driver.app.number_input(key="condition_sleep_hours").value == 0.0
+
+    # A partial health log must not supply the form's example sleep duration.
+    write_json(daily_path(root, "health_logs", ANCHOR + timedelta(days=1)), {"condition": {"focus_score": 4}})
+    result = run("no_recorded_sleep")
+    assert driver.app.number_input(key="condition_sleep_hours").value is None
+    assert result["groups"].get("health_logs") == 1
+    results["checks"]["condition_defaults_are_optional"] = True
     output.write_text(json.dumps(results, ensure_ascii=False), encoding="utf-8")
 
 

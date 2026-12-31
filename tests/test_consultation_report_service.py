@@ -115,7 +115,7 @@ class ConsultationReportTests(unittest.TestCase):
                   for day, duration in ((2, 3600), (9, 9000), (13, None), (14, 1800), (16, 27000), (17, 3600))],
         )
         report = self.build(include_study_memo=True)
-        self.assertEqual(report["source_snapshot_id"], prior["source_snapshot_id"])
+        self.assertNotEqual(report["source_snapshot_id"], prior["source_snapshot_id"])
         self.assertNotEqual(report["snapshot_id"], prior["snapshot_id"])
         self.assertEqual(report["counts"], {"study_sessions": 2, "study_days": 3})
         text = report["text"]

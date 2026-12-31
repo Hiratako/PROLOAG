@@ -266,7 +266,7 @@ def render_legacy_study_import(root: Path) -> None:
     if state.get("result"):
         result = state["result"]
         st.success(f"{result.get('added_count', 0):,}件の反映が完了しています。同じ操作の再送では二重追加しません。")
-        st.caption(f"操作番号：{result['operation_id']}。変更前のバックアップは backups/json_operations/ 内に保存されます。")
+        st.caption(f"操作番号：{result['operation_id']}。変更前のバックアップは backups/ 内に保存します。")
     can_commit = current and totals.get("ready_count", 0) > 0 and not totals.get("error_count", 0) and not state.get("result")
     confirm = st.checkbox("取り込み候補と保留行を確認し、候補だけを現在の勉強ログに追加する",
                           key=f"{scope_key}_{preview['operation_id']}_confirm")

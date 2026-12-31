@@ -13,6 +13,7 @@ from app_core.exercise_service import (
 )
 from app_core.health_service import get_health_log_path, save_health_log
 from app_core.json_operations import atomic_json_operation
+from app_core.json_store import resolved_json_path
 
 
 def save_daily_records(
@@ -28,9 +29,13 @@ def save_daily_records(
 ) -> None:
     if exercise_mode not in {"unchanged", "hub", "delete_hub", "diary_running"}:
         raise ValueError("運動記録の保存方法が無効です。")
+    revisions = dict(expected_revisions)
+    if health_data is None:
+        health_path = resolved_json_path(get_health_log_path(target))
+        revisions = {path: revision for path, revision in revisions.items() if resolved_json_path(path) != health_path}
     with atomic_json_operation(
         root=root, kind="daily_save", operation_id=operation_id,
-        expected_revisions=dict(expected_revisions),
+        expected_revisions=revisions,
     ) as operation:
         if operation.already_committed:
             return

@@ -12,6 +12,7 @@ from unittest.mock import patch
 from app_core import google_share_snapshot as share
 from app_core import json_store
 from app_core.json_operations import atomic_json_operation
+from app_core.rough_study_service import save_rough_study_batch
 
 
 class GoogleShareSnapshotTests(unittest.TestCase):
@@ -100,7 +101,7 @@ class GoogleShareSnapshotTests(unittest.TestCase):
         self.assertEqual(self.details(snapshot)[0]["セッションID"], "existing")
         self.assertEqual(self.details(snapshot)[0]["科目"], "生命科学")
         paths = [Path(call.args[0]).relative_to(self.root).as_posix() for call in json_store._read.call_args_list]
-        self.assertEqual(set(paths), {"study_logs/2026/09/20260916.json", "master_data/master.json", "settings/study_categories.json"})
+        self.assertEqual(set(paths), {"study_logs/2026/09/20260916.json", "master_data/master.json", "settings/study_categories.json", "rough_study_logs/batches.json"})
         self.assertEqual(set(snapshot["tables"]), {"overview", "daily_summary", "subjects", "materials", "categories", "study_sessions"})
 
     def test_content_is_explicit_and_formula_strings_are_not_rewritten(self):
@@ -157,10 +158,24 @@ class GoogleShareSnapshotTests(unittest.TestCase):
         self.log(self.day, {"sessions": [], "outer": "SECRET_OUTER"})
         snapshot = self.build(end=self.day + timedelta(days=1))
         self.assertEqual(snapshot["counts"], {"study_sessions": 0, "study_days": 0})
-        self.assertEqual(snapshot["tables"]["daily_summary"][1:], [["2026-09-17", 0, 0, False], ["2026-09-16", 0, 0, False]])
+        self.assertEqual(snapshot["tables"]["daily_summary"][1:], [["2026-09-17", 0, 0, False, 0, False], ["2026-09-16", 0, 0, False, 0, False]])
         self.assertEqual(len(snapshot["tables"]["subjects"]), 1)
         self.assertIn("理解度・正答率", self.overview(snapshot)["注意"])
         self.assertNotIn("SECRET", json.dumps(snapshot))
+
+    def test_rough_time_is_in_current_and_previous_totals_without_sharing_its_memo(self):
+        self.log(self.day, [self.session()])
+        save_rough_study_batch(self.root, kind="week", operation_id="7" * 32, rows=[
+            {"study_date": "2026-09-14", "duration_sec": 1800, "memo": "SECRET_ROUGH_NOTE"},
+            {"study_date": "2026-09-17", "duration_sec": 7200},
+        ])
+        snapshot = self.build(end=self.day + timedelta(days=1), include_details=True, include_content=True)
+        overview = self.overview(snapshot)
+        self.assertEqual(overview["総学習時間（秒）"], 10800)
+        self.assertEqual(overview["前期間総学習時間（秒）"], 1800)
+        self.assertEqual(snapshot["counts"], {"study_sessions": 1, "study_days": 2})
+        self.assertEqual(snapshot["tables"]["daily_summary"][1], ["2026-09-17", 7200, 0, False, 7200, True])
+        self.assertNotIn("SECRET_ROUGH_NOTE", json.dumps(snapshot, ensure_ascii=False))
 
     def test_no_records_or_master_is_a_valid_empty_snapshot(self):
         (self.root / "master_data/master.json").unlink()
@@ -389,7 +404,7 @@ class GoogleShareSnapshotTests(unittest.TestCase):
         self.put("study_logs/2026/09/20260916_backup_1.json", {"bad": "backup"})
         self.build()
         self.assertEqual({Path(call.args[0]).relative_to(self.root).as_posix() for call in json_store._read.call_args_list},
-                         {"study_logs/2026/09/20260916.json", "master_data/master.json", "settings/study_categories.json"})
+                         {"study_logs/2026/09/20260916.json", "master_data/master.json", "settings/study_categories.json", "rough_study_logs/batches.json"})
 
     def test_no_source_root_or_input_values_escape_the_json_cell_contract(self):
         self.log(self.day, [self.session()])

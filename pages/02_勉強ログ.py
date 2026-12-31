@@ -433,7 +433,7 @@ def render_manual_log_add() -> None:
         st.caption("科目を選択すると、教材と単元の候補をその科目に絞り込みます。")
         with st.form("manual_log_form"):
             col1, col2, col3 = st.columns(3)
-            target_date = col1.date_input("日付", value=app_today())
+            target_date = col1.date_input("日付", value=app_today(), key="manual_study_date")
             start_time = col2.time_input("開始時刻", value=time(9, 0))
             end_time = col3.time_input("終了時刻", value=time(10, 0))
             memo = st.text_input("勉強内容")
@@ -441,9 +441,14 @@ def render_manual_log_add() -> None:
             if overtime_enabled():
                 st.caption(f"残業計算: その日の累計{overtime_threshold_hours():g}時間超を{overtime_multiplier():g}倍で換算します。")
             with st.expander("コンディション入力", expanded=False):
-                effort = st.slider("頑張り度", 1, 10, 7)
+                effort = st.select_slider(
+                    "頑張り度", options=[None, *range(1, 11)],
+                    format_func=lambda value: "未記録" if value is None else str(value),
+                )
                 environment = st.selectbox("勉強環境", ["", "自宅", "カフェ", "図書館", "ワーキングスペース", "職場", "移動中"])
-                sleep_hours = st.number_input("睡眠時間", min_value=0.0, max_value=24.0, value=7.0, step=0.5)
+                sleep_hours = st.number_input(
+                    "睡眠時間", min_value=0.0, max_value=24.0, value=None, step=0.5, placeholder="未記録",
+                )
                 alcohol_yesterday = st.selectbox("前日の飲酒", ["", "なし", "あり"])
                 mood = st.selectbox("気分", ["", "1", "2", "3", "4", "5"])
                 category = st.selectbox("勉強カテゴリ", study_category_options(ROOT, current=str(st.session_state.get("manual_study_category") or "")), key="manual_study_category")
@@ -491,7 +496,10 @@ def render_manual_log_add() -> None:
                     ab.show_action_error(f"手動ログを保存できませんでした。入力は保持しています。{exc}")
                     return
                 st.session_state.last_saved_path = str(saved)
-                ab.queue_success("この手動ログは保存済みです。二重追加は行いませんでした。" if replayed else "手動ログを追加しました。")
+                ab.queue_success(
+                    f"{target_date.isoformat()} の手動ログは保存済みです。" if replayed
+                    else f"{target_date.isoformat()} の手動ログを追加しました。"
+                )
                 st.rerun()
 
 

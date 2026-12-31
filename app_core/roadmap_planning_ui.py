@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from uuid import uuid4
 import math
 import re
@@ -17,8 +18,10 @@ from app_core.json_store import observed_json_revision
 from app_core.roadmap_service import parse_day, roadmap_path
 from app_core.roadmap_planning import (
     apply_distribution_preview,
+    apply_distribution_undo,
     apply_schedule_preview,
     build_distribution_preview,
+    build_distribution_undo_preview,
     calendar_settings,
     content_hash,
     load_planning_context,
@@ -450,6 +453,9 @@ def render_distribution_confirmation(root, data, scope, advance):
                 advance(root, {"revisions": revisions})
             st.session_state.pop(scope + "distribution_pending", None)
             st.session_state.pop(scope + "load_context", None)
+            st.session_state.get(scope + "distribution_draft", {})["values"] = {}
+            version_key = scope + "distribution_form_version"
+            st.session_state[version_key] = st.session_state.get(version_key, 0) + 1
             ab.queue_success(
                 "日別タスクに配分しました。"
                 if committed
@@ -462,7 +468,71 @@ def render_distribution_confirmation(root, data, scope, advance):
     return True
 
 
+def render_distribution_undo(root, data, scope, advance):
+    today = app_today().isoformat()
+    grouped = {}
+    for row in data["allocations"]:
+        if (row.get("source") == "roadmap_distribution" and row.get("distribution_id")
+                and row["is_active"] and row["task_date"] >= today):
+            grouped.setdefault(row["distribution_id"], []).append(row)
+    if not grouped:
+        return
+    identifiers = sorted(grouped, key=lambda key: grouped[key][0].get("created_at", ""), reverse=True)
+
+    def distribution_label(key):
+        rows = grouped[key]
+        days = [row["task_date"] for row in rows]
+        created = str(rows[0].get("created_at", "")).replace("T", " ")[:19]
+        return f"{created} に保存 / {min(days)}〜{max(days)} / {len(rows)}件"
+
+    pending_key = scope + "distribution_undo_pending"
+    with st.expander("保存済みの自動配分を取り消す"):
+        selected = st.selectbox("自動配分", identifiers, format_func=distribution_label, key=scope + "distribution_to_undo")
+        if st.button("取り消し内容を確認", key=scope + "preview_distribution_undo"):
+            try:
+                preview = build_distribution_undo_preview(root, data, selected)
+            except (OSError, ValueError) as exc:
+                ab.show_action_error(f"取り消し内容を確認できませんでした。{exc}")
+            else:
+                st.session_state[pending_key] = {
+                    "preview": preview, "revision": observed_json_revision(roadmap_path(root)),
+                    "operation_id": uuid4().hex,
+                }
+        pending = st.session_state.get(pending_key)
+        if not pending or pending["preview"]["distribution_id"] != selected:
+            return
+        preview = pending["preview"]
+        for label, rows in (("取り消すタスク", preview["remove"]), ("保持するタスク", preview["keep"])):
+            if not rows:
+                continue
+            st.write(f"{label} {len(rows)}件")
+            table = pd.DataFrame(rows).drop(columns=["task_id", "allocation_id"], errors="ignore")
+            st.dataframe(table.rename(columns={"date": "日付", "title": "タスク", "minutes": "予定（分）", "reason": "理由"}),
+                         hide_index=True, width="stretch")
+        if not preview["remove"]:
+            st.info("取り消せる未着手のタスクはありません。")
+            return
+        confirm = st.checkbox("取り消すタスクを確認しました", key=pending["operation_id"] + "_undo_confirm")
+        if st.button("確認した配分を取り消す", key=scope + "commit_distribution_undo", disabled=not confirm):
+            try:
+                changed = apply_distribution_undo(
+                    root, preview, expected_revision=pending["revision"], operation_id=pending["operation_id"],
+                )
+            except (OSError, ValueError) as exc:
+                ab.show_action_error(f"配分を取り消せませんでした。{exc}")
+            else:
+                if changed:
+                    revisions = {Path(root) / key: revision for key, revision in preview["plan_revisions"].items()}
+                    revisions[roadmap_path(root)] = pending["revision"]
+                    advance(root, {"revisions": revisions})
+                st.session_state.pop(pending_key, None)
+                st.session_state.pop(scope + "load_context", None)
+                ab.queue_success("確認した自動配分を取り消しました。")
+                st.rerun()
+
+
 def render_capacity_tools(root, data, scope, advance):
+    render_distribution_undo(root, data, scope, advance)
     with st.expander(
         "曜日・例外日の学習可能時間",
         expanded=not any(calendar_settings(data)["weekly_minutes"]),
@@ -523,7 +593,8 @@ def render_capacity_tools(root, data, scope, advance):
     )
     if not selected:
         return
-    with st.form(scope + "distribution_form_" + content_hash(selected)[:12]):
+    version = st.session_state.get(scope + "distribution_form_version", 0)
+    with st.form(f"{scope}distribution_form_{content_hash(selected)[:12]}_{version}"):
         requests = st.data_editor(
             pd.DataFrame(
                 [

@@ -49,6 +49,9 @@ class TimerPartialUpdateTests(unittest.TestCase):
     def test_selected_task_keeps_its_owning_day_after_midnight(self):
         self.assertTrue(self.result["checks"]["task_owner_day"])
 
+    def test_unentered_condition_is_optional_and_recorded_sleep_is_preserved(self):
+        self.assertTrue(self.result["checks"]["condition_defaults_are_optional"])
+
 
 if __name__ == "__main__":
     unittest.main()

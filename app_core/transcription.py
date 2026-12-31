@@ -174,7 +174,7 @@ def copy_checkpoint(previous, current, request):
             checkpoint_prefix(previous / "segments.jsonl", checkpoint, output)
             output.flush()
             os.fsync(output.fileno())
-        checkpoint = {**checkpoint, "job_id": current.name, "copied_from": previous.name}
+        checkpoint = {**checkpoint, "job_id": request["id"], "copied_from": previous.name}
         atomic_json(current / "checkpoint.json", checkpoint)
         return checkpoint
 
@@ -419,6 +419,18 @@ class TranscriptionStore:
                 )
         return state
 
+    @staticmethod
+    def _is_unstarted_folder(path):
+        if (path.is_symlink() or path.resolve() != path
+                or (path / "state.json").exists() or (path / "state.json").is_symlink()):
+            return False
+        # Previous versions made the folder before copying the input or writing the state.
+        return all(
+            item.is_file() and not item.is_symlink()
+            and (item.name == "request.json" or item.stem == "input")
+            for item in path.iterdir()
+        )
+
     def history(self):
         parent = self.base / "jobs"
         if not parent.exists():
@@ -429,6 +441,11 @@ class TranscriptionStore:
                 try:
                     values.append(self._state(path.name))
                 except (OSError, ValueError):
+                    try:
+                        if self._is_unstarted_folder(path):
+                            continue
+                    except OSError:
+                        pass
                     values.append(
                         {
                             "id": path.name,
@@ -517,11 +534,13 @@ class TranscriptionStore:
                     raise MediaError("作業用ディスクの空き容量が不足しています。")
                 job_id = uuid4().hex
                 folder = self.folder(job_id)
-                folder.mkdir(parents=True)
+                staged = folder.with_name(f".starting-{job_id}")
+                staged.mkdir(parents=True)
+                published = False
                 try:
                     input_path = source.path
                     if source.mode == "upload":
-                        input_path = folder / (
+                        input_path = staged / (
                             "input" + Path(source.name).suffix.lower()
                         )
                         with (
@@ -537,7 +556,7 @@ class TranscriptionStore:
                         "schema_version": 1,
                         "id": job_id,
                         "source_name": source.name,
-                        "source_path": str(input_path),
+                        "source_path": str(folder / input_path.name if source.mode == "upload" else input_path),
                         "identity": list(_identity(input_path)),
                         "duration": source.duration,
                         "track": asdict(track),
@@ -572,11 +591,13 @@ class TranscriptionStore:
                         state["audio_memo_id"] = audio_memo_id
                     if resume_from is not None:
                         request["resume_from"] = resume_from
-                        checkpoint = copy_checkpoint(self.folder(resume_from), folder, request)
+                        checkpoint = copy_checkpoint(self.folder(resume_from), staged, request)
                         state.update(resume_from=resume_from, resumed_seconds=checkpoint["completed_seconds"],
                                      segments=checkpoint["segments_count"])
-                    atomic_json(folder / "request.json", request)
-                    atomic_json(folder / "state.json", state)
+                    atomic_json(staged / "request.json", request)
+                    atomic_json(staged / "state.json", state)
+                    staged.rename(folder)
+                    published = True
                     env = os.environ.copy()
                     paths = [str(self.root)]
                     if dependency_dir(self.root).is_dir():
@@ -607,11 +628,11 @@ class TranscriptionStore:
                             cwd=self.root,
                             **process_options(),
                         )
-                    # Retain handles only until exit; do not wait or terminate at app shutdown.
-                    threading.Thread(target=process.wait, daemon=True).start()
                 except Exception:
-                    shutil.rmtree(folder)
+                    shutil.rmtree(folder if published else staged, ignore_errors=True)
                     raise
+                # Retain handles only until exit.
+                threading.Thread(target=process.wait, daemon=True).start()
                 return job_id
         except OSError as exc:
             raise MediaError(

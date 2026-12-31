@@ -84,8 +84,12 @@ def minutes_label(minutes: int | float) -> str:
     return f"{hours}時間{mins:02d}分" if hours else f"{mins}分"
 
 
-def sleep_label(minutes: int | float) -> str:
-    return minutes_label(minutes)
+def sleep_label(minutes: int | float | None) -> str:
+    return "" if pd.isna(minutes) else minutes_label(minutes)
+
+
+def recorded_metric(value: float | None, unit: str) -> str:
+    return "未記録" if value is None else f"{value:.2f}{unit}"
 
 
 def pace_label(pace: Any) -> str:
@@ -163,7 +167,7 @@ def render_condition_chart(df: pd.DataFrame) -> None:
             else pd.Series(float("nan"), index=chart.index, dtype=float)
         )
         chart.loc[~chart["has_health_log"], column] = None
-    chart["sleep_hours"] = chart["sleep_duration_min"] / 60
+    chart["sleep_hours"] = pd.to_numeric(chart["sleep_duration_min"], errors="coerce") / 60
 
     fig = plt.figure(figsize=(12, 10.5), constrained_layout=True)
     grid = fig.add_gridspec(4, 6, height_ratios=[1.1, 1.5, 1, 1])
@@ -586,17 +590,17 @@ kpis = calculate_life_health_kpis(rows)
 st.subheader("KPIサマリ")
 kpi_rows = [st.columns(4), st.columns(4), st.columns(5 if SHOW_TASK_METRICS else 4)]
 with kpi_rows[0][0]:
-    ab.metric_block("平均睡眠時間", f"{kpis['average_sleep_hours']:.2f}時間", f"記録日 {kpis['health_record_days']}日")
+    ab.metric_block("平均睡眠時間", recorded_metric(kpis["average_sleep_hours"], "時間"), f"記録日 {kpis['health_record_days']}日")
 with kpi_rows[0][1]:
-    ab.metric_block("平均睡眠の質", f"{kpis['average_sleep_quality']:.2f} / 5", "睡眠・体調ログより")
+    ab.metric_block("平均睡眠の質", recorded_metric(kpis["average_sleep_quality"], " / 5"), "睡眠・体調ログより")
 with kpi_rows[0][2]:
-    ab.metric_block("平均体調スコア", f"{kpis['average_physical_score']:.2f} / 5", "睡眠・体調ログより")
+    ab.metric_block("平均体調スコア", recorded_metric(kpis["average_physical_score"], " / 5"), "睡眠・体調ログより")
 with kpi_rows[0][3]:
-    ab.metric_block("平均疲労感", f"{kpis['average_fatigue']:.2f} / 5", "睡眠・体調ログより")
+    ab.metric_block("平均疲労感", recorded_metric(kpis["average_fatigue"], " / 5"), "睡眠・体調ログより")
 with kpi_rows[1][0]:
-    ab.metric_block("平均ストレス", f"{kpis['average_stress']:.2f} / 5", "睡眠・体調ログより")
+    ab.metric_block("平均ストレス", recorded_metric(kpis["average_stress"], " / 5"), "睡眠・体調ログより")
 with kpi_rows[1][1]:
-    ab.metric_block("平均集中しやすさ", f"{kpis['average_focus_score']:.2f} / 5", "睡眠・体調ログより")
+    ab.metric_block("平均集中しやすさ", recorded_metric(kpis["average_focus_score"], " / 5"), "睡眠・体調ログより")
 with kpi_rows[1][2]:
     ab.metric_block("総勉強時間", seconds_label(kpis["total_study_sec"]), "選択期間の合計")
 with kpi_rows[1][3]:

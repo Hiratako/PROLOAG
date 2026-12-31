@@ -23,7 +23,8 @@ from app_core.exercise_service import (
     load_exercise_log,
 )
 from app_core.health_service import (
-    ALCOHOL_YESTERDAY_CHOICES, calculate_sleep_duration_minutes, get_health_log_path, load_health_log,
+    ALCOHOL_YESTERDAY_CHOICES, calculate_sleep_duration_minutes, get_health_log_path,
+    load_recorded_health_log, normalize_health_log,
 )
 from app_core.settings_service import load_user_settings, should_show_task_metrics
 from app_core.master_snapshot import MasterSnapshot
@@ -264,7 +265,8 @@ def render_daily_quick_log(target: date, *, settings: dict[str, Any] | None = No
 
     diary = load_diary_entry(target)
     health_exists = get_health_log_path(target).exists()
-    health = load_health_log(target)
+    recorded_health = load_recorded_health_log(target)
+    health = normalize_health_log(recorded_health, target)
     if not health_exists:
         health["sleep"].update(
             {
@@ -288,12 +290,16 @@ def render_daily_quick_log(target: date, *, settings: dict[str, Any] | None = No
     exercise_log = load_exercise_log(target)
     edit_key = f"daily_quick:{target.isoformat()}"
     edit = form_snapshot(st.session_state, edit_key, [get_diary_entry_path(target), get_health_log_path(target), get_exercise_log_path(target)],
-                         {"diary": diary, "health": health, "health_exists": health_exists, "exercise_log": exercise_log})
+                         {"diary": diary, "health": health, "recorded_health": recorded_health,
+                          "health_exists": health_exists, "exercise_log": exercise_log})
     if st.button("入力を破棄して最新の主要記録を再読込", key=f"reload_{edit_key}"):
         discard_form_snapshot(st.session_state, edit_key)
         rerun_requested = True
     diary, health, exercise_log = (edit["data"][name] for name in ("diary", "health", "exercise_log"))
     health_exists = edit["data"]["health_exists"]
+    recorded_health = edit["data"]["recorded_health"]
+    recorded_sleep = recorded_health["sleep"].get("sleep_duration_min")
+    recorded_focus = recorded_health["condition"].get("focus_score")
     widget_prefix = f"hub_{target.isoformat()}_{edit['version']}"
     exercise_records = [item for item in exercise_log.get("records", []) if isinstance(item, dict)]
     hub_exercise = find_daily_hub_exercise_record(exercise_records)
@@ -308,13 +314,13 @@ def render_daily_quick_log(target: date, *, settings: dict[str, Any] | None = No
                 f"カフェイン {diary.get('caffeine_mg', 0)} mg / 時刻付き {caffeine_record_count}件",
             )
         with summary_cols[1]:
-            ab.metric_block("睡眠", minutes_label(health.get("sleep", {}).get("sleep_duration_min", 0) if health_exists else 0), "睡眠・体調ログに保存")
+            ab.metric_block("睡眠", "未記録" if recorded_sleep is None else minutes_label(recorded_sleep), "睡眠・体調ログに保存")
         with summary_cols[2]:
             exercise_duration = sum(float(item.get("duration_min", 0) or 0) for item in exercise_records)
             exercise_distance = sum(float(item.get("distance_km", 0) or 0) for item in exercise_records)
             ab.metric_block("運動", minutes_label(exercise_duration), f"{exercise_distance:.2f} km")
         with summary_cols[3]:
-            ab.metric_block("集中しやすさ", f"{health.get('condition', {}).get('focus_score', 0) if health_exists else 0} / 5", "体調ログの簡易指標")
+            ab.metric_block("集中しやすさ", "未記録" if recorded_focus is None else f"{recorded_focus} / 5", "体調ログの簡易指標")
 
         st.page_link("pages/18_カフェイン記録.py", label="服薬ログを開く")
 
@@ -350,6 +356,10 @@ def render_daily_quick_log(target: date, *, settings: dict[str, Any] | None = No
             investment_amount = c5.number_input("自己投資額", min_value=0.0, value=float(cost_source.get("amount", 0) or 0), step=100.0, key=f"{widget_prefix}_investment_amount")
 
             st.markdown("##### 睡眠・体調")
+            record_health = st.checkbox(
+                "睡眠・体調も保存する", value=health_exists, key=f"{widget_prefix}_record_health",
+                help="表示されている睡眠・体調の値を記録します。",
+            )
             sleep = health.get("sleep", {})
             condition = health.get("condition", {})
             c6, c7, c8 = st.columns(3)
@@ -451,6 +461,24 @@ def render_daily_quick_log(target: date, *, settings: dict[str, Any] | None = No
                         "memo": str(condition.get("memo", "")),
                     },
                 }
+            sleep_changes = {
+                key: value for key, value in health_payload["sleep"].items()
+                if key != "sleep_duration_min" and value != sleep.get(key)
+            }
+            condition_changes = {
+                key: value for key, value in health_payload["condition"].items() if value != condition.get(key)
+            }
+            health_changed = bool(sleep_changes or condition_changes)
+            if health_exists and health_changed:
+                if sleep_changes.keys() & {"bed_time", "wake_time"}:
+                    times = {**recorded_health["sleep"], **sleep_changes}
+                    sleep_changes["sleep_duration_min"] = (
+                        sleep_duration if times.get("bed_time") and times.get("wake_time") else None
+                    )
+                health_payload = {"sleep": sleep_changes, "condition": condition_changes}
+            if health_changed and not record_health:
+                st.warning("睡眠・体調を変更しています。「睡眠・体調も保存する」を選んでから保存してください。入力は保持しています。")
+                return False
             exercise_payload = None
             if record_exercise:
                 exercise_payload = {
@@ -466,13 +494,14 @@ def render_daily_quick_log(target: date, *, settings: dict[str, Any] | None = No
             try:
                 save_daily_records(
                     target, diary_payload, root=ROOT, operation_id=edit["operation_id"], expected_revisions=edit["revisions"],
-                    health_data=health_payload, exercise_mode="hub" if record_exercise else "delete_hub", exercise_data=exercise_payload,
+                    health_data=health_payload if record_health and (health_changed or not health_exists) else None,
+                    exercise_mode="hub" if record_exercise else "delete_hub", exercise_data=exercise_payload,
                 )
             except (ValueError, OSError) as exc:
                 ab.show_action_error(f"保存できませんでした。入力は保持しています。{exc}")
             else:
                 discard_form_snapshot(st.session_state, edit_key)
-                ab.queue_success("今日の主要記録を保存しました。")
+                ab.queue_success(f"{target.isoformat()} の主要記録を保存しました。")
                 rerun_requested = True
 
     if rerun_requested and not defer_rerun:
@@ -485,7 +514,9 @@ def render_daily_inputs(target_date: date, initial_context: dict[str, Any],
                         session_display_rows: dict[str, dict[str, Any]]) -> None:
     global MASTER_SNAPSHOT
     if app_today() != target_date:
-        st.rerun()
+        st.info(f"開いていた {target_date.isoformat()} の記録を表示しています。保存すると、この日付の記録に反映されます。")
+        if st.button("未保存の入力を破棄して今日に切り替える", key="p09_switch_to_today"):
+            st.rerun()
     context = initial_context.pop("context", None)
     if context is None:
         current_plan = load_daily_plan(ROOT, target_date)
@@ -553,24 +584,32 @@ def render_daily_inputs(target_date: date, initial_context: dict[str, Any],
                     ab.queue_success("基本計画を保存しました。")
                     plan_action_rerun = True
 
-    previous_plan = load_daily_plan(ROOT, target_date - timedelta(days=1), write_back=False)
-    carryover_candidates = [
-        task
-        for task in previous_plan.get("tasks", [])
-        if task.get("status") in ("not_started", "in_progress", "pending")
-    ]
-    already_carried = {task.get("carried_from_task_id") for task in plan.get("tasks", []) if task.get("carried_from_task_id")}
-    new_carryover_candidates = [task for task in carryover_candidates if task.get("task_id") not in already_carried]
     with st.expander("未完了タスクの繰越", expanded=False):
-        if not new_carryover_candidates:
+        include_older = st.checkbox("直近14日を対象にする", key=f"p09_carry_older_{target_date.isoformat()}")
+        source_days = [target_date - timedelta(days=offset) for offset in range(1, 15 if include_older else 2)]
+        source_tasks = [
+            (day, task) for day in source_days if daily_plan_path(ROOT, day).exists()
+            for task in load_daily_plan(ROOT, day, write_back=False).get("tasks", [])
+        ]
+        already_carried = {
+            task["carried_from_task_id"]
+            for task in [*plan.get("tasks", []), *(task for _, task in source_tasks)]
+            if task.get("carried_from_task_id")
+        }
+        candidates = [
+            (day, task) for day, task in source_tasks
+            if task.get("status") in ("not_started", "in_progress", "pending")
+            and task.get("task_id") not in already_carried
+        ]
+        if not candidates:
             st.info("繰り越し対象の未完了タスクはありません。")
         else:
-            st.write(f"{len(new_carryover_candidates)}件の未完了タスクを前日から繰り越せます。")
-            for task in new_carryover_candidates:
-                st.caption(f"{task.get('title', '無題のタスク')} / {STATUS_LABELS.get(task.get('status'), '未着手')}")
+            st.write(f"{len(candidates)}件の未完了タスクを繰り越せます。")
+            for day, task in candidates:
+                st.caption(f"{day.isoformat()} / {task.get('title', '無題のタスク')} / {STATUS_LABELS.get(task.get('status'), '未着手')}")
             if st.button("未完了タスクを今日に繰り越す", type="primary"):
                 plan_before_action = deepcopy(plan)
-                for task in new_carryover_candidates:
+                for _, task in candidates:
                     plan.setdefault("tasks", []).append(
                         {
                             "task_id": new_daily_task_id(target_date),

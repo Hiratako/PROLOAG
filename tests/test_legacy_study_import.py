@@ -85,7 +85,7 @@ class LegacyStudyImportTests(unittest.TestCase):
         self.assertNotEqual(saved["created_at"][:10], "2025-01-01")
         self.assertEqual(self.read("backups/study_session_ids.json"), [saved["session_id"]])
         self.assertIn(row["fingerprint"], self.read(migration.LEDGER_PATH)["records"])
-        journal = self.read(f"backups/json_operations/{result['operation_id']}/transaction.json")
+        journal = self.read(f"backups/json_history/{result['operation_id']}/transaction.json")
         self.assertEqual(journal["status"], "committed")
         self.assertEqual(len(journal["documents"]), 3)
 
@@ -322,7 +322,7 @@ class LegacyStudyImportTests(unittest.TestCase):
         self.assertFalse((self.root / "study_logs/2025/01/20250102.json").exists())
         self.assertFalse((self.root / migration.LEDGER_PATH).exists())
         self.assertFalse((self.root / "backups/study_session_ids.json").exists())
-        journal = self.read(f"backups/json_operations/{preview['operation_id']}/transaction.json")
+        journal = self.read(f"backups/json_history/{preview['operation_id']}/transaction.json")
         self.assertEqual(journal["status"], "rolled_back")
 
     def test_unsupported_or_malformed_existing_documents_are_not_emptied(self):

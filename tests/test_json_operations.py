@@ -107,6 +107,25 @@ class JsonOperationTests(unittest.TestCase):
             with self.operation(request_fingerprint="1" * 64):
                 self.fail("Unknown old request must not be acknowledged as a match")
 
+    def test_finished_journals_leave_pending_scan_and_replay_still_works(self):
+        folder = self.root / "backups/json_operations"
+        for number in range(16):
+            operation_id = f"{number:032x}"
+            self.write(folder / operation_id / "transaction.json", {
+                "schema_version": 1, "operation_id": operation_id, "status": "committed", "kind": "previous",
+            })
+        with self.operation() as op:
+            op.stage(self.a, {"value": "once"})
+        self.assertEqual(list(folder.glob("*/transaction.json")), [])
+        self.assertEqual(len(list((self.root / "backups/json_history").glob("*/transaction.json"))), 17)
+        with patch.object(store, "load_json_safe", side_effect=AssertionError("completed logs must not be scanned")):
+            self.assertEqual(pending_json_operations(self.root), [])
+        with self.operation() as op:
+            self.assertTrue(op.already_committed)
+            with self.assertRaises(store.JsonStoreError):
+                op.stage(self.a, {"value": "not repeated"})
+        self.assertEqual(json.loads(self.a.read_text("utf-8")), {"value": "once"})
+
     def test_invalid_request_fingerprint_does_not_create_a_journal(self):
         for fingerprint in ("", "x" * 64, "1" * 63, 1):
             with self.subTest(fingerprint=fingerprint), self.assertRaises(store.JsonStoreError):
@@ -325,7 +344,8 @@ class JsonOperationTests(unittest.TestCase):
         with self.operation():
             store.save_json_safe(self.a, {"value": "after"})
         path = self.root / f"backups/json_operations/{self.operation_id}/transaction.json"
-        original = json.loads(path.read_text(encoding="utf-8"))
+        archived = self.root / "backups/json_history" / self.operation_id / "transaction.json"
+        original = json.loads(archived.read_text(encoding="utf-8"))
         for updates in ({"status": "unknown"}, {"schema_version": 99}):
             self.write(path, {**original, **updates})
             with self.assertRaises(store.JsonReadError):
@@ -338,7 +358,8 @@ class JsonOperationTests(unittest.TestCase):
         with self.operation():
             store.save_json_safe(self.a, {"value": "after"})
         path = self.root / f"backups/json_operations/{self.operation_id}/transaction.json"
-        original = json.loads(path.read_text(encoding="utf-8"))
+        archived = self.root / "backups/json_history" / self.operation_id / "transaction.json"
+        original = json.loads(archived.read_text(encoding="utf-8"))
         for status in ([], {}, ["prepared"], None, True):
             with self.subTest(status=status):
                 self.write(path, {**original, "status": status})

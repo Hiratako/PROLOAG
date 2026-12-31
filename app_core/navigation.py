@@ -34,6 +34,12 @@ _PAGE_GROUPS = [
                 "description": "医学部学士編入に向けた勉強や出願の予定を、月間カレンダーに書き込めます。",
             },
             {
+                "title": "カレンダー②",
+                "path": "pages/30_カレンダー②.py",
+                "sidebar_section": "planning",
+                "description": "Googleスプレッドシートの学習ガントチャートを確認します。",
+            },
+            {
                 "title": "記事で英語",
                 "path": "pages/25_記事で英語.py",
                 "sidebar_section": "practice",

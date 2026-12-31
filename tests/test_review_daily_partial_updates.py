@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 import json
 from pathlib import Path
 import sys
@@ -67,7 +67,12 @@ class ReviewDailyPartialUpdateTests(unittest.TestCase):
             (app_clock, "DEMO_MODE_PATH", self.root / "settings/demo_mode.json"),
             (diary_service, "DIARY_ENTRIES_DIR", self.root / "diary_entries"),
             (health_service, "HEALTH_LOGS_DIR", self.root / "health_logs"),
+            (health_service, "STUDY_LOGS_DIR", self.root / "study_logs"),
+            (health_service, "DAILY_PLANS_DIR", self.root / "daily_plans"),
+            (health_service, "NOTES_DATA_DIR", self.root / "notes_data"),
+            (health_service, "FLASHCARDS_PATH", self.root / "flashcards.json"),
             (exercise_service, "EXERCISE_LOGS_DIR", self.root / "exercise_logs"),
+            (exercise_service, "STUDY_LOGS_DIR", self.root / "study_logs"),
             (substance_service, "SUBSTANCE_PROFILES_PATH", self.root / "settings/substance_profiles.json"),
         )
         for module, name, value in paths:
@@ -127,9 +132,11 @@ class ReviewDailyPartialUpdateTests(unittest.TestCase):
     def driver(self, number):
         original = next((PROJECT / "pages").glob(f"{number}_*.py"))
         source = original.read_text(encoding="utf-8-sig")
-        marker = "ROOT = Path(__file__).resolve().parents[1]"
+        marker = "ROOT = Path(__file__).resolve().parents[1]" if number != "13" else "today = app_today()"
         self.assertEqual(source.count(marker), 1)
-        source = source.replace(marker, f"ROOT = Path({str(self.root)!r})\nst.session_state[{FULL_COUNTER!r}] = st.session_state.get({FULL_COUNTER!r}, 0) + 1")
+        counter = f"st.session_state[{FULL_COUNTER!r}] = st.session_state.get({FULL_COUNTER!r}, 0) + 1"
+        init = f"ROOT = Path({str(self.root)!r})" if number != "13" else marker
+        source = source.replace(marker, f"{init}\n{counter}")
         path = self.root / "pages" / original.name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(source, encoding="utf-8")
@@ -309,6 +316,102 @@ class ReviewDailyPartialUpdateTests(unittest.TestCase):
         self.assertEqual(next(item for item in driver.app.text_input if str(item.key).startswith("title_") and "_t2_" in item.key).value, "残す兄弟タスク")
         self.assertEqual(next(item for item in driver.app.text_input if item.label == "今日の重点科目（カンマ区切り）").value, "未保存科目")
         self.assertEqual(next(item for item in driver.app.text_input if item.label == "タスク名" and item.key is None).value, "未追加タスク")
+
+    def test_daily_record_saves_to_the_open_date_after_midnight(self):
+        driver = self.driver("09")
+        next(item for item in driver.app.text_area if item.label == "今日のメモ").input("日付またぎの記録")
+        tomorrow = TODAY + timedelta(days=1)
+        self.write("settings/demo_mode.json", {"enabled": True, "fixed_today": tomorrow.isoformat()})
+        button = next(item for item in driver.app.button if item.label == "今日の主要記録を保存")
+        driver.run(button.click())
+        self.assertEqual(self.read_value(self.daily("diary_entries"))["body"], "日付またぎの記録")
+        self.assertFalse((self.root / self.daily("diary_entries", tomorrow)).exists())
+        self.assertFalse((self.root / self.daily("health_logs")).exists())
+
+    def test_health_log_keeps_the_open_date_when_submitted_after_midnight(self):
+        driver = self.driver("12")
+        next(item for item in driver.app.text_area if item.label == "メモ").input("表示日の体調")
+        tomorrow = TODAY + timedelta(days=1)
+        self.write("settings/demo_mode.json", {"enabled": True, "fixed_today": tomorrow.isoformat()})
+        button = next(item for item in driver.app.button if item.label == "保存する")
+        driver.run(button.click())
+        stored = self.read_value(self.daily("health_logs"))
+        self.assertEqual(stored["sleep"], {})
+        self.assertEqual(stored["condition"], {"memo": "表示日の体調"})
+        self.assertFalse((self.root / self.daily("health_logs", tomorrow)).exists())
+
+    def test_manual_study_log_keeps_the_date_and_omits_unentered_condition(self):
+        driver = self.driver("02")
+        next(item for item in driver.app.text_input if item.label == "勉強内容").input("架空の手動記録")
+        next(item for item in driver.app.time_input if item.label == "開始時刻").set_value(time(11))
+        next(item for item in driver.app.time_input if item.label == "終了時刻").set_value(time(12))
+        tomorrow = TODAY + timedelta(days=1)
+        self.write("settings/demo_mode.json", {"enabled": True, "fixed_today": tomorrow.isoformat()})
+        button = next(item for item in driver.app.button if item.label == "追加する")
+        driver.run(button.click())
+        self.assertFalse(driver.app.exception)
+        self.assertFalse(driver.app.error)
+        record = self.read_value(self.daily("study_logs"))[-1]
+        self.assertEqual(record["memo"], "架空の手動記録")
+        self.assertNotIn("effort", record.get("condition", {}))
+        self.assertNotIn("sleep_hours", record.get("condition", {}))
+        self.assertFalse((self.root / self.daily("study_logs", tomorrow)).exists())
+
+    def test_exercise_log_keeps_the_open_date_when_submitted_after_midnight(self):
+        driver = self.driver("13")
+        next(item for item in driver.app.text_area if item.label == "メモ").input("表示日の運動")
+        tomorrow = TODAY + timedelta(days=1)
+        self.write("settings/demo_mode.json", {"enabled": True, "fixed_today": tomorrow.isoformat()})
+        button = next(item for item in driver.app.button if item.label == "運動記録を保存する")
+        driver.run(button.click())
+        self.assertFalse(driver.app.exception)
+        self.assertEqual(self.read_value(self.daily("exercise_logs"))["records"][0]["memo"], "表示日の運動")
+        self.assertFalse((self.root / self.daily("exercise_logs", tomorrow)).exists())
+
+    def test_forgot_restarts_a_fixed_schedule_even_at_its_last_step(self):
+        self.write("reminders.json", [{**self.reminders[0], "schedule_mode": "standard",
+                                       "intervals_days": [1, 3, 7], "current_step": 3}])
+        result = reminder_service.complete_review("r", "forgot", reviewed_on=TODAY, root=self.root)
+        self.assertEqual((result["status"], result["current_step"]), ("pending", 1))
+        tomorrow = TODAY + timedelta(days=1)
+        self.assertEqual(result["scheduled_date"], tomorrow.isoformat())
+        self.assertEqual(result["review_history"][-1]["result"], "forgot")
+        following = reminder_service.complete_review("r", "normal", reviewed_on=tomorrow, root=self.root)
+        self.assertEqual(following["scheduled_date"], (tomorrow + timedelta(days=3)).isoformat())
+
+    def test_recent_carryover_uses_latest_unfinished_copy_and_avoids_duplicates(self):
+        older, moved = TODAY - timedelta(days=4), TODAY - timedelta(days=2)
+        self.write(self.daily("daily_plans", older), {"date": older.isoformat(), "tasks": [
+            {"task_id": "source", "status": "not_started", "title": "繰越元"},
+            {"task_id": "missed", "status": "not_started", "title": "数日前のタスク"},
+        ]})
+        self.write(self.daily("daily_plans", moved), {"date": moved.isoformat(), "tasks": [
+            {"task_id": "child", "status": "done", "title": "完了した繰越先", "carried_from_task_id": "source"},
+        ]})
+        driver = self.driver("09")
+        checkbox = next(item for item in driver.app.checkbox if item.label == "直近14日を対象にする")
+        self.partial(driver, checkbox.check())
+        button = next(item for item in driver.app.button if item.label == "未完了タスクを今日に繰り越す")
+        driver.run(button.click())
+        tasks = self.read_value(self.daily("daily_plans"))["tasks"]
+        self.assertEqual([task["carried_from_task_id"] for task in tasks if task["carried_from_task_id"]], ["missed"])
+        driver.run()
+        self.assertFalse(any(item.label == "未完了タスクを今日に繰り越す" for item in driver.app.button))
+
+    def test_overdue_review_postpones_from_today_and_rejects_stale_repeat(self):
+        self.write("reminders.json", [
+            {**self.reminders[0], "scheduled_date": (TODAY - timedelta(days=5)).isoformat()},
+        ])
+        driver = self.driver("08")
+        stale = reminder_service.review_cycle(self.read_value("reminders.json")[0])
+        button = next(item for item in driver.app.button if item.label == "明日に延期")
+        driver.run(button.click())
+        saved = self.read_value("reminders.json")[0]
+        self.assertEqual(saved["scheduled_date"], (TODAY + timedelta(days=1)).isoformat())
+        self.assertEqual(saved["next_review_date"], saved["scheduled_date"])
+        with self.assertRaises(reminder_service.StaleReviewError):
+            reminder_service.defer_reminder("r", 1, self.root, expected_cycle=stale)
+        self.assertEqual(self.read_value("reminders.json")[0], saved)
 
     def test_integrity_is_explicit_and_own_save_discards_the_dated_result(self):
         driver = self.driver("09")

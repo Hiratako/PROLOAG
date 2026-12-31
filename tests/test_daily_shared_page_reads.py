@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import timedelta
+import csv
+from io import StringIO
 import hashlib
 import json
 import os
@@ -27,12 +29,6 @@ BASELINE_OUTPUT_HASHES = {
     "10/initial": "da3369e1783c6e109947d5145dcd36c45cca51cd170782e52b502b87d66b8338",
     "10/repeat": "da3369e1783c6e109947d5145dcd36c45cca51cd170782e52b502b87d66b8338",
     "10/external-master": "e887df53c0f3b20000d4a50d50fc455c81313bec26250bf59da4d836fe9831af",
-    "12/initial": "11b58c1abf4ed0a0e9314e81752f1233ac2a45a0e2e4681df140eae3fe891837",
-    "12/repeat": "11b58c1abf4ed0a0e9314e81752f1233ac2a45a0e2e4681df140eae3fe891837",
-    "12/date-switch": "5fbfff192d04bb5650f81bd93e921d8f7267901ce10646225a39e7b1f9606850",
-    "12/external-log": "25ca1062c2f3cd458fb83f5945782a8dd379f5e4f9c0c6d546a5f386cb2eaeca",
-    "12/external-settings": "e14b06fa1ea6f0d7eff6bd0f4aefb12640a2bee824f10798304bd277552f8ca9",
-    "12/outside-period": "7ab96536947e18b164703489de05361e61715a3cc6af5451599c6b55c035e766",
     "13/initial": "54f5c7c95ee75577211a7677f41e9792742c5a2e54c0caaf89c9e0940f4f7221",
     "13/repeat": "54f5c7c95ee75577211a7677f41e9792742c5a2e54c0caaf89c9e0940f4f7221",
     "13/date-switch": "9e1ab25019d8fad1212ffd858a332bb3d265cad21cad285345903f612b0e2750",
@@ -215,11 +211,27 @@ class DailySharedPageReadTests(unittest.TestCase):
                     relative = f"{folder}/{selected:%Y}/{selected:%m}/{selected:%Y%m%d}.json"
                     self.assertEqual(state["reads"].get(relative, 0), 1)
 
-    def test_tables_csv_metrics_and_graph_values_match_prechange_pages(self):
-        self.assertEqual(set(self.result), set(BASELINE_OUTPUT_HASHES))
-        for key, state in self.result.items():
+    def test_master_and_exercise_outputs_match_the_baseline(self):
+        unaffected = {key for key in self.result if not key.startswith("12/")}
+        self.assertEqual(unaffected, set(BASELINE_OUTPUT_HASHES))
+        for key in unaffected:
             with self.subTest(state=key):
-                self.assertEqual(output_hash(state["output"]), BASELINE_OUTPUT_HASHES[key])
+                self.assertEqual(output_hash(self.result[key]["output"]), BASELINE_OUTPUT_HASHES[key])
+
+    def test_health_csv_keeps_measured_values_and_leaves_missing_measurements_blank(self):
+        initial = self.result["12/initial"]["output"]
+        exported = bytes.fromhex(initial["csv"][0]["bytes"]).decode("utf-8-sig")
+        records = {row["date"]: row for row in csv.DictReader(StringIO(exported))}
+        self.assertEqual(float(records[ANCHOR.isoformat()]["sleep_duration_min"]), 360)
+        self.assertEqual(records[ANCHOR.isoformat()]["nap_minutes"], "")
+        earlier = (ANCHOR - timedelta(days=1)).isoformat()
+        self.assertEqual(float(records[earlier]["sleep_duration_min"]), 390)
+        updated = self.result["12/external-log"]["output"]
+        records = {row["date"]: row for row in csv.DictReader(
+            StringIO(bytes.fromhex(updated["csv"][0]["bytes"]).decode("utf-8-sig"))
+        )}
+        self.assertEqual(float(records[earlier]["sleep_duration_min"]), 222)
+        self.assertEqual(float(records[earlier]["focus_score"]), 5)
 
     def test_external_changes_are_visible_and_downloads_do_not_trigger_reruns(self):
         master = self.result["10/external-master"]["output"]

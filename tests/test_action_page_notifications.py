@@ -143,7 +143,8 @@ class SaveActionNotificationTests(unittest.TestCase):
             isinstance(child, ast.Call) and isinstance(child.func, ast.Name) and child.func.id == action_name
             for child in ast.walk(node)
         )]
-        branch = min(candidates, key=lambda node: node.end_lineno - node.lineno)
+        submitted = [node for node in candidates if isinstance(node.test, ast.Name) and node.test.id == "submitted"]
+        branch = min(submitted or candidates, key=lambda node: node.end_lineno - node.lineno)
         return compile(ast.Module(body=[branch], type_ignores=[]), str(page), "exec")
 
     def scope(self, action_name, action):

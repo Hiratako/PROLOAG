@@ -25,6 +25,7 @@ from app_core import json_store as store
 
 
 ACTIVE_STATES = {"prepared", "needs_recovery"}
+FINISHED_STATES = {"committed", "rolled_back"}
 _ID = re.compile(r"[0-9a-f]{32}")
 _FOLDERS = {"study_logs", "daily_plans", "notes_data", "master_data",
             "diary_entries", "health_logs", "exercise_logs", "statistics_practice", "settings"}
@@ -76,46 +77,102 @@ def _lock_sort(relative: str) -> tuple[int, str]:
     return group, relative
 
 
-def pending_json_operations(root: Path | None = None) -> list[dict[str, Any]]:
+def _archived_journal_path(root: Path, path: Path) -> Path:
+    relative = path.relative_to(root)
+    parts = relative.parts
+    if (len(parts) != 4 or parts[0] != "backups" or parts[1] not in {"json_operations", "study_log_edits"}
+            or not _ID.fullmatch(parts[2]) or parts[3] != "transaction.json"):
+        raise store.JsonStoreError("操作バックアップの保存先が不正です。")
+    history = "json_history" if parts[1] == "json_operations" else "study_history"
+    archived = Path("backups", history, *parts[2:])
+    if _relative(root, archived) != archived.as_posix():
+        raise store.JsonStoreError("完了済み操作の保存先が不正です。")
+    return root / archived
+
+
+def read_active_journal(root: Path, path: Path) -> Any:
+    entry = store.load_json_safe(path, {})
+    # Recovery screens do not take the write lock. A writer may archive an entry
+    # between listing its old path and reading it.
+    if entry == {} and not path.exists() and _archived_journal_path(root, path).is_file():
+        return None
+    return {} if entry is None else entry
+
+
+def archive_finished_journal(root: Path, path: Path, status: str) -> Path:
+    """Move a durable terminal journal while holding the operation lock."""
+    if status not in FINISHED_STATES:
+        return path
+    try:
+        archived = _archived_journal_path(root, path)
+        archived.parent.parent.mkdir(parents=True, exist_ok=True)
+        if not archived.parent.exists():
+            path.parent.rename(archived.parent)
+        else:
+            # A rolled-back operation can be retried using the same ID.
+            previous = store.load_json_safe(archived, {})
+            if not isinstance(previous, dict) or previous.get("status") != "rolled_back":
+                return path
+            os.replace(path, archived)
+            try:
+                path.with_name(".transaction.json.lock").unlink(missing_ok=True)
+                path.parent.rmdir()
+            except OSError:
+                pass
+    except (OSError, store.JsonStoreError):
+        # A sharing violation can delay housekeeping without affecting the commit.
+        return path
+    return archived
+
+
+def pending_json_operations(root: Path | None = None, *, archive_finished: bool = False) -> list[dict[str, Any]]:
     root = _root(root)
     result = []
     for path in sorted((root / "backups/json_operations").glob("*/transaction.json")):
         expected = _journal_path(root, path.parent.name)
-        entry = store.load_json_safe(expected, {})
+        entry = read_active_journal(root, expected)
+        if entry is None:
+            continue
         if (not isinstance(entry, dict) or entry.get("operation_id") != path.parent.name
                 or entry.get("schema_version") != 1
                 or not isinstance(entry.get("status"), str)
-                or entry.get("status") not in ACTIVE_STATES | {"committed", "rolled_back"}):
+                or entry.get("status") not in ACTIVE_STATES | FINISHED_STATES):
             raise store.JsonReadError("保存操作の復旧情報が不正です。バックアップを確認してください。")
-        if entry.get("status") in ACTIVE_STATES:
+        if entry["status"] in ACTIVE_STATES:
             result.append({key: entry.get(key) for key in ("operation_id", "kind", "created_at", "status")})
+        elif archive_finished:
+            archive_finished_journal(root, expected, entry["status"])
     return result
 
 
-def assert_no_pending_operations(root: Path | None = None) -> None:
+def assert_no_pending_operations(root: Path | None = None, *, archive_finished: bool = False) -> None:
     root = _root(root)
-    if pending_json_operations(root):
+    if pending_json_operations(root, archive_finished=archive_finished):
         raise store.JsonStoreError("未完了の保存操作があります。サイドバーの保存操作の復旧を先に実行してください。")
     # Old study-edit journals remain compatible and use their existing recovery UI.
     for path in (root / "backups/study_log_edits").glob("*/transaction.json"):
         _relative(root, path)
-        entry = store.load_json_safe(path, {})
+        entry = read_active_journal(root, path)
+        if entry is None:
+            continue
         if (not isinstance(entry, dict) or not isinstance(entry.get("status"), str)
-                or entry.get("status") not in ACTIVE_STATES | {"committed", "rolled_back"}):
+                or entry.get("status") not in ACTIVE_STATES | FINISHED_STATES):
             raise store.JsonReadError("勉強ログの復旧情報が不正です。")
-        if entry.get("status") in ACTIVE_STATES:
+        if entry["status"] in ACTIVE_STATES:
             raise store.JsonStoreError("未完了の勉強ログ更新があります。勉強ログ画面で先に復旧してください。")
+        if archive_finished:
+            archive_finished_journal(root, path, entry["status"])
 
 
 @contextmanager
-def operation_guard(root: Path | None = None, *, allow_pending: bool = False):
+def operation_guard(root: Path | None = None, *, allow_pending: bool = False, archive_finished: bool = False):
     root = _root(root)
     relative = "backups/json_operations/operations"
     if _relative(root, relative) != relative:
         raise store.JsonStoreError("操作ロックの保存先が不正です。")
     with store.json_transaction(root / relative):
         if not allow_pending:
-            assert_no_pending_operations(root)
+            assert_no_pending_operations(root, archive_finished=archive_finished)
         yield
 
 
@@ -234,7 +291,10 @@ class JsonOperation:
                     store.save_json_safe(journal_path, journal, keep_generation=False)
                 except Exception:
                     raise store.JsonStoreError("保存が中断されました。入力は保持しています。サイドバーの保存操作の復旧を確認してください。") from exc
+                archive_finished_journal(self.root, journal_path, journal["status"])
                 raise store.JsonStoreError("保存できなかったため変更前へ戻しました。入力は保持しています。内容を確認して再試行してください。") from exc
+            else:
+                archive_finished_journal(self.root, journal_path, journal["status"])
             finally:
                 store._committing_operation.reset(commit_token)
 
@@ -313,8 +373,12 @@ def atomic_json_operation(*, root: Path | None = None, kind: str,
         raise store.JsonStoreError("保存操作の内容識別子が不正です。")
     operation_id = operation_id or uuid4().hex
     path = _journal_path(root, operation_id)
-    with operation_guard(root):
+    with operation_guard(root, archive_finished=True):
         previous = store.load_json_safe(path, None)
+        if previous is None:
+            archived = _archived_journal_path(root, path)
+            if archived.is_file():
+                previous = store.load_json_safe(archived, None)
         if previous is not None and (not isinstance(previous, dict) or previous.get("kind") != kind or previous.get("operation_id") != operation_id):
             raise store.JsonConflictError("操作IDが別の保存に使われています。")
         if previous is not None and (not isinstance(previous.get("status"), str)
@@ -350,3 +414,4 @@ def rollback_json_operation(operation_id: str, root: Path | None = None) -> None
             _rollback(root, documents)
             journal.update(status="rolled_back", rolled_back_at=_now())
             store.save_json_safe(path, journal, keep_generation=False)
+            archive_finished_journal(root, path, journal["status"])

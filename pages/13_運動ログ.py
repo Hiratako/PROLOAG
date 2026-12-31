@@ -229,7 +229,7 @@ ab.sidemenu("ランニングや運動の記録を日付ごとに残します。"
 today = app_today()
 with st.sidebar:
     st.subheader("記録条件")
-    target_date = st.date_input("記録日", value=today)
+    target_date = st.date_input("記録日", value=today, key="exercise_record_date")
     period_options = ["直近7日", "直近14日", "直近30日", "今月"]
     default_period = DISPLAY_DEFAULTS.get("period_label", "直近30日")
     period_label = st.selectbox("過去データ表示期間", period_options, index=period_options.index(default_period) if default_period in period_options else 2)
@@ -269,7 +269,7 @@ st.caption("このページは生活記録と傾向把握のためのセルフ�
 selected_records = selected_log.get("records", [])
 
 st.subheader("選択日の運動記録")
-with st.form("exercise_log_form"):
+with st.form(f"exercise_log_form_{target_date.isoformat()}"):
     left, right = st.columns(2)
     with left:
         default_type = EXERCISE_DEFAULTS.get("type", "running")
@@ -310,7 +310,7 @@ with st.form("exercise_log_form"):
         except (ValueError, OSError) as exc:
             ab.show_action_error(f"運動ログを保存できませんでした。入力は保持しています。{exc}")
         else:
-            ab.queue_success("運動ログを保存しました。")
+            ab.queue_success(f"{target_date.isoformat()} の運動ログを保存しました。")
             st.rerun()
 
 st.subheader("選択日の運動記録一覧")

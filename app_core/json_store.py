@@ -274,7 +274,7 @@ def save_json_safe(
         if root is not None and _committing_operation.get() is None:
             from app_core.json_operations import pending_json_operations
             from app_core.note_reference_guard import validate_note_references
-            if pending_json_operations(root):
+            if pending_json_operations(root, archive_finished=True):
                 raise JsonStoreError("未完了の保存操作があります。サイドバーの保存操作の復旧を先に実行してください。")
             validate_note_references(root, path, data)
         if raw is not None and json.dumps(existing, sort_keys=True, allow_nan=False) == canonical:

@@ -55,7 +55,7 @@ DEFAULT_PROFILE_SPECS = (
     {"column": "planned_hours", "label": "予定学習時間", "unit": "時間"},
     {"column": "previous_fatigue", "label": "前日の疲労感", "unit": "/ 5"},
     {"column": "previous_study_hours", "label": "前日の学習時間", "unit": "時間"},
-    {"column": "avg_effort", "label": "平均頑張り度", "unit": "/ 5"},
+    {"column": "avg_effort", "label": "平均頑張り度", "unit": "/ 10"},
     {"column": "output_ratio", "label": "アウトプット比率", "unit": "%"},
     {"column": "night_study_hours", "label": "夜間学習時間", "unit": "時間"},
     {"column": "running_recorded", "label": "ランニング記録率", "unit": "pt", "multiplier": 100.0, "statistic": "rate"},

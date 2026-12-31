@@ -55,6 +55,20 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.store.history(), [])
         self.assertFalse(self.store.base.exists())
 
+    def test_old_unstarted_folders_and_unpublished_jobs_do_not_block_the_catalog(self):
+        unfinished = self.store.folder("b" * 32)
+        unfinished.mkdir(parents=True)
+        (unfinished / "input.wav").write_bytes(b"synthetic incomplete upload")
+        self.store.folder("c" * 32).mkdir()
+        (unfinished.parent / (".starting-" + "d" * 32)).mkdir()
+
+        damaged = self.store.folder("e" * 32)
+        damaged.mkdir()
+        (damaged / "segments.jsonl").write_bytes(b"synthetic existing result")
+        self.assertEqual([(row["id"], row["status"]) for row in self.store.history()],
+                         [("e" * 32, "unavailable")])
+        self.assertTrue((unfinished / "input.wav").exists())
+
     def test_restarted_store_preserves_history(self):
         self.seed()
         result = tr.TranscriptionStore(self.root).result(self.job_id)

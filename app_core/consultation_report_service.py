@@ -15,7 +15,6 @@ from app_core import json_store
 from app_core.google_share_service import payload_hash
 from app_core.google_share_snapshot import build_share_snapshot
 from app_core.json_operations import operation_guard
-from app_core.rough_study_service import load_rough_study_seconds_by_date
 from config import PROJECT_ROOT
 
 
@@ -120,23 +119,16 @@ def build_consultation_report(root: Path, end_date: date, kind: str = "weekly", 
                                         include_content=include_study_memo, generated_at=generated_at)
         tables = snapshot["tables"]
         overview = dict(tables["overview"][1:])
-        rough_totals = load_rough_study_seconds_by_date(
-            root, start=date.fromisoformat(overview["前期間開始"]), end=end_date,
-        )
         context = load_learning_context(root) if selected else {"materials": {}}
         materials = {row["material_id"]: row for row in list_materials(root)} if selected else {}
         for identifier in selected:
             if identifier not in materials:
                 raise ReportError("選択した教材が削除されています。共有する教材を選び直してください。")
         context = deepcopy(context)
-    current_seconds = overview["総学習時間（秒）"] + sum(seconds for day, seconds in rough_totals.items() if day >= start)
-    previous_seconds = overview["前期間総学習時間（秒）"] + sum(seconds for day, seconds in rough_totals.items() if day < start)
+    current_seconds = overview["総学習時間（秒）"]
+    previous_seconds = overview["前期間総学習時間（秒）"]
     daily = _rows(tables["daily_summary"])
-    for row in daily:
-        rough_seconds = rough_totals.get(date.fromisoformat(row["日付"]), 0)
-        row["学習時間（秒）"] += rough_seconds
-        row["学習記録あり"] = bool(row["学習セッションあり"] or rough_seconds)
-    counts = {**snapshot["counts"], "study_days": sum(row["学習記録あり"] for row in daily)}
+    counts = snapshot["counts"]
     title = f"PROLOAG {label}学習レポート"
     lines = [title, f"対象期間: {start.isoformat()} ～ {end_date.isoformat()}",
              f"学習データID: {snapshot['snapshot_id']}", ""]

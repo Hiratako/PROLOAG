@@ -516,7 +516,7 @@ def build_comments(month_rows: list[dict[str, Any]], subject_rows: list[dict[str
     reminder_count = sum(int(row.get("reminder_count", 0) or 0) for row in month_rows)
     if subject_rows:
         top = subject_rows[0]
-        comments.append(f"今月は{top.get('subject_name', '未設定')}の学習時間が最も多くなっています。")
+        comments.append(f"選択期間では{top.get('subject_name', '未設定')}の学習時間が最も多くなっています。")
     if learning_days >= 20:
         comments.append("学習日数は安定しており、習慣として定着しつつあります。")
     elif learning_days > 0:
@@ -669,7 +669,7 @@ with right:
 st.subheader("勉強カテゴリ×インプット/アウトプット")
 render_category_io_summary(category_io_rows)
 
-st.subheader("今月の蓄積コメント")
+st.subheader("蓄積コメント")
 for comment in build_comments(month_rows, subject_rows):
     st.info(comment)
 

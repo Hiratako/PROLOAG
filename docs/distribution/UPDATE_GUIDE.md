@@ -35,7 +35,9 @@ PROLOAG {{VERSION}}
 - 主な記録：`app/study_logs/`、`daily_plans/`、`diary_entries/`、`health_logs/`、`exercise_logs/`、`notes_data/`、`master_data/`、`statistics_practice/`、`flashcards.json`、`reminders.json`。
 - 「ざっくり記録」を使った場合は、`app/rough_study_logs/batches.json` に保存済みの記録、`app/rough_study_logs/drafts.json` に下書きがあります。必要なファイルを選び、移行先に同名ファイルがあれば上書きする前に確認してください。
 - 設定やロードマップ：`app/settings/` 内の各設定。内容と用途を確認して選び、Demoの固定日設定を通常版へ移さないでください。
-- 文字起こし・OCRを利用した場合：`app/transcription_data/`、`app/ocr_data/` の原本コピーと履歴。
+- カレンダーの予定・完了状態・未割り当てメモ：`app/data/medical_transfer_calendar/`。
+- ごみ箱と勉強ログのID台帳：`app/backups/note_trash.json`、`app/backups/study_log_trash.json`、`app/backups/study_session_ids.json`。
+- 文字起こし・OCRを利用した場合：`app/transcription_data/`、`app/ocr_data/` の原本コピーと履歴。 録音メモを使っていた場合は、音声・文字起こし本文・時刻付きTXTを移行先で開けるか確認してください。
 
 設定や認証情報を一括コピーしてよいとは限りません。別PC・別WindowsユーザーではGoogle認証をやり直す必要がある場合があります。判断できないファイルは旧版に残し、元の記録を削除せずに確認してください。
 

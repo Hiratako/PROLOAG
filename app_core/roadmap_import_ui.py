@@ -298,7 +298,7 @@ def _show_preview(state, selection, scope):
     if state.get("result"):
         result = state["result"]
         st.success(f"学習工程 {result['items']}件、試験・節目 {result['milestones']}件を追加しました。")
-        st.caption(f"操作番号：{result['operation_id']}。変更前のバックアップは backups/json_operations/ に保存されています。")
+        st.caption(f"操作番号：{result['operation_id']}。変更前のバックアップは backups/ 内に保存します。")
     st.caption("既存の工程・日別タスク・勉強ログは変更しません。反映時に変更前の計画をバックアップします。")
     enabled = current and preview.get("can_commit", False) and not state.get("result")
     if st.button("この計画を追加する", type="primary", disabled=not enabled, key=scope + "commit"):

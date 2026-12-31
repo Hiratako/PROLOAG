@@ -16,7 +16,7 @@ from app_core.settings_service import load_user_settings
 from app_core.reference_snapshot import ReferenceSnapshot
 from app_core.note_editor import (
     capture_note_snapshot, commit_note_plan, create_note_linked_record,
-    list_deleted_notes, load_note_workspace, prepare_note_delete,
+    list_deleted_notes, load_note_workspace, note_edit_matches, prepare_note_delete,
     prepare_note_restore, reserved_note_ids, save_note_edits, save_note_workspace,
 )
 from master_ui import render_master_quick_add
@@ -523,8 +523,8 @@ def render_note_editor(note_id: str) -> None:
             restore_note_inputs(note_id)
             latest_page = page
             page = deepcopy(snapshot["note"])
-            if snapshot["revision"] != workspace["revision"]:
-                st.warning("編集開始後にノートストアが更新されています。入力は保持されています。保存は競合として停止します。")
+            if not note_edit_matches(snapshot, workspace):
+                st.warning("編集開始後にこのノートが変更されています。入力は保持されています。保存は競合として停止します。")
                 with st.expander("保存済みの最新内容を確認"):
                     st.write(latest_page.get("title", ""))
                     st.text(latest_page.get("body") or latest_page.get("content", ""))

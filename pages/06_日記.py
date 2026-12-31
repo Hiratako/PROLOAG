@@ -14,7 +14,7 @@ from app_core.daily_save_service import save_daily_records
 from app_core.form_snapshot import discard_form_snapshot, form_snapshot
 from app_core.diary_service import get_diary_entry_path, latest_caffeine_record, load_diary_entry
 from app_core.exercise_service import get_exercise_log_path, load_exercise_log
-from app_core.health_service import get_health_log_path, load_health_log
+from app_core.health_service import get_health_log_path, load_recorded_health_log
 from app_core.settings_service import load_user_settings
 from app_core.substance_service import format_mg, substance_profile_map
 
@@ -103,15 +103,18 @@ def health_summary(target: date, *, log: dict[str, Any] | None = None) -> dict[s
     if log is None:
         if not get_health_log_path(target).exists():
             return {}
-        log = load_health_log(target)
+        log = load_recorded_health_log(target)
     sleep = log.get("sleep", {})
     condition = log.get("condition", {})
-    return {
-        "睡眠時間": minutes_label(sleep.get("sleep_duration_min", 0)),
-        "睡眠の質": f"{sleep.get('sleep_quality', 0)} / 5",
-        "疲労感": f"{condition.get('fatigue', 0)} / 5",
-        "集中しやすさ": f"{condition.get('focus_score', 0)} / 5",
-    }
+    summary = {}
+    if sleep.get("sleep_duration_min") is not None:
+        summary["睡眠時間"] = minutes_label(sleep["sleep_duration_min"])
+    for label, key, values in (
+        ("睡眠の質", "sleep_quality", sleep), ("疲労感", "fatigue", condition), ("集中しやすさ", "focus_score", condition),
+    ):
+        if values.get(key) is not None:
+            summary[label] = f"{values[key]} / 5"
+    return summary
 
 
 def exercise_summary(target: date, *, log: dict[str, Any] | None = None) -> dict[str, Any]:

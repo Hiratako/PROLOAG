@@ -22,6 +22,9 @@ showSidebarNavigation = false
 showErrorDetails = "none"
 toolbarMode = "viewer"
 
+[browser]
+gatherUsageStats = false
+
 [server]
 address = "localhost"
 port = 8502

@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from app_core import json_store, study_log_service
+from app_core.health_service import ALCOHOL_YESTERDAY_CHOICES
 from app_core.timer_study_summary import add_study_seconds, timed_study_groups
 import data_utils
 
@@ -141,6 +142,7 @@ class TimerAdjustmentTests(unittest.TestCase):
             "ROOT": self.root,
             "STUDY_LOGS_DIR": self.root / "study_logs",
             "app_today": lambda: self.target,
+            "ALCOHOL_YESTERDAY_CHOICES": ALCOHOL_YESTERDAY_CHOICES,
             "calculate_session_money_with_daily_total": study_log_service.calculate_session_money_with_daily_total,
             "load_study_sessions_file": data_utils.load_study_sessions_file,
             "reserved_study_session_ids": study_log_service.reserved_study_session_ids,

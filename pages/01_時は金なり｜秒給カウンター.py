@@ -10,10 +10,10 @@ from typing import Any
 import streamlit as st
 
 import prolog_ui.components as ab
-from app_core.health_service import ALCOHOL_YESTERDAY_CHOICES, get_health_log_path, load_health_log
+from app_core.health_service import ALCOHOL_YESTERDAY_CHOICES, get_health_log_path
 from app_core.master_snapshot import MasterSnapshot
 from app_core.rough_study_service import rough_study_path
-from app_core.json_store import record_json_files
+from app_core.json_store import load_json_safe, record_json_files
 from app_core.settings_service import load_user_settings
 from app_core.timer_workspace import attach_timer_workspace, remember_timer_inputs, restore_timer_inputs, timer_operation
 from app_core.study_log_service import append_study_session, calculate_session_money_with_daily_total, reserved_study_session_ids
@@ -125,15 +125,22 @@ def load_day_totals(target: date, *, sessions: list[dict[str, Any]] | None = Non
 
 
 def get_daily_health(target: date) -> dict[str, Any]:
-    return load_health_log(target) if get_health_log_path(target).exists() else {}
+    path = get_health_log_path(target)
+    # Read only stored values. Health form defaults are not recorded measurements.
+    health = load_json_safe(path, {}) if path.exists() else {}
+    return health if isinstance(health, dict) else {}
 
 
 def get_daily_sleep_hours(health: dict[str, Any]) -> float | None:
+    sleep = health.get("sleep")
+    recorded = sleep.get("sleep_duration_min") if isinstance(sleep, dict) else None
+    if recorded is None or isinstance(recorded, bool):
+        return None
     try:
-        minutes = float(health.get("sleep", {}).get("sleep_duration_min", 0) or 0)
+        minutes = float(recorded)
     except (TypeError, ValueError):
         return None
-    if minutes <= 0:
+    if not 0 <= minutes <= 24 * 60:
         return None
     return round(minutes / 60, 2)
 
@@ -268,22 +275,6 @@ def init_timer_settings(settings: dict[str, Any]) -> None:
 
 def init_daily_condition_defaults() -> tuple[float | None, date, bool]:
     today = app_today()
-    today_key = today.isoformat()
-    health = get_daily_health(today)
-    source_value = get_daily_sleep_hours(health)
-    previous_source_value = timer_clock().get("condition_sleep_hours_source_value")
-    should_apply = (
-        timer_clock().get("condition_sleep_hours_source_date") != today_key
-        or "condition_sleep_hours" not in st.session_state
-        or st.session_state.get("condition_sleep_hours") == previous_source_value
-    )
-    if source_value is not None and should_apply:
-        st.session_state.condition_sleep_hours = source_value
-    elif source_value is None:
-        st.session_state.setdefault("condition_sleep_hours", 7.0)
-    timer_clock().condition_sleep_hours_source_date = today_key
-    timer_clock().condition_sleep_hours_source_value = source_value
-
     # Use the date of an ongoing or unsaved session even when midnight passes.
     if timer_clock().start_at is not None or timer_clock().pending_session:
         alcohol_day = timer_clock().condition_alcohol_session_day or today
@@ -291,8 +282,23 @@ def init_daily_condition_defaults() -> tuple[float | None, date, bool]:
     else:
         alcohol_day = today
         timer_clock().condition_alcohol_session_day = None
-    alcohol_health = health if alcohol_day == today else get_daily_health(alcohol_day)
-    default_alcohol = alcohol_health.get("condition", {}).get("alcohol_yesterday", "")
+    health = get_daily_health(alcohol_day)
+    sleep_day = alcohol_day.isoformat()
+    source_value = get_daily_sleep_hours(health)
+    previous_source_value = timer_clock().get("condition_sleep_hours_source_value")
+    if (
+        timer_clock().get("condition_sleep_hours_source_date") != sleep_day
+        or "condition_sleep_hours" not in st.session_state
+        or st.session_state.get("condition_sleep_hours") == previous_source_value
+    ):
+        st.session_state.condition_sleep_hours = source_value
+    timer_clock().condition_sleep_hours_source_date = sleep_day
+    timer_clock().condition_sleep_hours_source_value = source_value
+
+    condition = health.get("condition")
+    default_alcohol = condition.get("alcohol_yesterday", "") if isinstance(condition, dict) else ""
+    if default_alcohol not in ALCOHOL_YESTERDAY_CHOICES:
+        default_alcohol = ""
     override_day, override = st.session_state.get("condition_alcohol_override", (None, ""))
     uses_default = override_day != alcohol_day
     selection = default_alcohol if uses_default else override
@@ -303,6 +309,14 @@ def init_daily_condition_defaults() -> tuple[float | None, date, bool]:
 
 def remember_alcohol_override(target: date) -> None:
     st.session_state.condition_alcohol_override = (target, st.session_state.condition_alcohol)
+
+
+def clear_session_effort_and_sleep() -> None:
+    scope = st.session_state.get("_proloag_timer_workspace")
+    for key in ("condition_effort", "condition_sleep_hours"):
+        st.session_state.pop(key, None)
+        if scope is not None:
+            scope.inputs.pop(key, None)
 
 
 def current_elapsed() -> float:
@@ -629,10 +643,15 @@ def render_session_context(
 
         st.markdown("##### コンディション")
         c1, c2, c3, c4 = st.columns(4)
-        st.session_state.setdefault("condition_effort", 7)
-        effort = c1.slider("頑張り度", 1, 10, key="condition_effort")
+        effort = c1.select_slider(
+            "頑張り度", options=[None, *range(1, 11)], key="condition_effort",
+            format_func=lambda value: "未記録" if value is None else str(value),
+        )
         environment = c2.selectbox("勉強環境", ["", "自宅", "カフェ", "図書館", "ワーキングスペース", "職場", "移動中"], key="condition_environment")
-        sleep_hours = c3.number_input("睡眠時間", min_value=0.0, max_value=24.0, step=0.25, key="condition_sleep_hours")
+        sleep_hours = c3.number_input(
+            "睡眠時間", min_value=0.0, max_value=24.0, value=None, step=0.25,
+            placeholder="未記録", key="condition_sleep_hours",
+        )
         if daily_sleep is not None:
             c3.caption("睡眠・体調ログから初期入力")
         else:
@@ -835,6 +854,7 @@ def render_pending_save(master_values: dict[str, str], condition: dict[str, Any]
             timer_clock().display_adjust_sec = 0
             timer_clock().start_at = None
             st.session_state.pop("condition_alcohol_override", None)
+            clear_session_effort_and_sleep()
             st.session_state.last_saved_path = str(saved_path)
             advance_timer_control_revision()
             ab.queue_success("セッションを保存しました。")
@@ -849,6 +869,7 @@ def render_pending_save(master_values: dict[str, str], condition: dict[str, Any]
             timer_clock().display_adjust_sec = 0
             timer_clock().start_at = None
             st.session_state.pop("condition_alcohol_override", None)
+            clear_session_effort_and_sleep()
             advance_timer_control_revision()
             st.rerun()
 

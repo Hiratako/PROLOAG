@@ -86,13 +86,40 @@ def capture_note_snapshot(workspace: dict[str, Any], note_id: str) -> dict[str, 
     }
 
 
-def _source(snapshot: dict[str, Any], root: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+def _unchanged_note_location(snapshot: dict[str, Any], raw_store: Any) -> tuple[int, int, int] | None:
+    original = snapshot.get("raw_note")
+    if original is None or raw_store is None:
+        return None
+    note_id = str(original.get("note_id") or original.get("id") or "")
+    if not note_id:
+        return None
+    matches = [
+        (location, notebook, section, page) for location, notebook, section, page in _pages(raw_store)
+        if str(page.get("note_id") or page.get("id") or "") == note_id
+    ]
+    if len(matches) != 1:
+        return None
+    location, notebook, section, page = matches[0]
+    if page != original or notebook.get("id") != snapshot["notebook_id"] or section.get("id") != snapshot["section_id"]:
+        return None
+    return location
+
+
+def note_edit_matches(snapshot: dict[str, Any], workspace: dict[str, Any]) -> bool:
+    return snapshot["revision"] == workspace["revision"] or _unchanged_note_location(snapshot, workspace["raw"]) is not None
+
+
+def _source(snapshot: dict[str, Any], root: Path, *,
+            allow_unrelated_edits: bool = False) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     document = _document(root, NOTE_PATH)
+    location = tuple(snapshot["location"])
     if document["revision"] != snapshot["revision"]:
-        raise JsonConflictError("別の操作でノートが更新されています。入力は保持しています。内容を確認して明示的に再読込してください。")
+        current_location = _unchanged_note_location(snapshot, document["before"]) if allow_unrelated_edits else None
+        if current_location is None:
+            raise JsonConflictError("別の操作でノートが更新されています。入力は保持しています。内容を確認して明示的に再読込してください。")
+        location = current_location
     if snapshot.get("initial_store") is not None:
         document["after"] = deepcopy(snapshot["initial_store"])
-    location = tuple(snapshot["location"])
     matches = [item for item in _pages(document["after"]) if item[0] == location]
     if len(matches) != 1:
         raise JsonConflictError("ノートが削除・移動されています。再読込してください。")
@@ -117,13 +144,13 @@ def save_note_edits(snapshot: dict[str, Any], updates: dict[str, Any], *, root: 
     if set(updates) - EDITABLE_KEYS:
         raise ValueError("ノートのID・関連付けなどの保護項目は変更できません。")
     base = _root(root)
-    with atomic_json_operation(root=base, kind="note_edit", expected_revisions={base / NOTE_PATH: snapshot["revision"]}):
-        document, _, page = _source(snapshot, base)
+    with atomic_json_operation(root=base, kind="note_edit"):
+        document, _, page = _source(snapshot, base, allow_unrelated_edits=True)
         page.update(deepcopy(updates))
         page.setdefault("note_id", snapshot["note"]["note_id"])
         page.setdefault("id", page["note_id"])
         page["updated_at"] = _now()
-        save_json_safe(base / NOTE_PATH, document["after"], expected_revision=snapshot["revision"])
+        save_json_safe(base / NOTE_PATH, document["after"], expected_revision=document["revision"])
         saved = _saved_snapshot(document["after"], page["note_id"],
                                 revision=document["revision"] if document["before"] == document["after"] else None)
     return saved

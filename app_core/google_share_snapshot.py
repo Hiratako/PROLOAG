@@ -19,6 +19,7 @@ from typing import Any
 from app_core.analysis_dates import parse_analysis_datetime
 from app_core import json_store
 from app_core.json_operations import operation_guard
+from app_core.rough_study_service import load_rough_study_seconds_by_date
 from app_core.study_record_reader import unpack_study_document
 from app_core.study_category_service import default_category_catalog, validate_category_catalog, resolve_study_category, other_category_name
 
@@ -107,7 +108,7 @@ def _revision(root: Path, path: Path) -> str | None:
         raise json_store.JsonReadError("共有前の読取確認に失敗しました。共有を中止しました。") from exc
 
 
-def _capture(root: Path, start: date, end: date) -> tuple[list[Any], Any, dict[str, Any]]:
+def _capture(root: Path, start: date, end: date) -> tuple[list[Any], Any, dict[str, Any], dict[date, int]]:
     """Make a detached committed-source snapshot, rejecting concurrent changes."""
     if json_store._active_operation.get() is not None:
         raise ShareSnapshotError("保存操作中は共有データを作成できません。保存完了後に再実行してください。")
@@ -125,6 +126,9 @@ def _capture(root: Path, start: date, end: date) -> tuple[list[Any], Any, dict[s
                 raise json_store.JsonConflictError("読取中に勉強ログが削除されました。再実行してください。")
             copies.append(default_category_catalog() if path == category_path and raw is None else {} if path == master_path and raw is None else data)
             revisions[path] = revision
+        rough_path = _inside(root, root / "rough_study_logs/batches.json")
+        rough = load_rough_study_seconds_by_date(root, start=start, end=end)
+        revisions[rough_path] = json_store.observed_json_revision(rough_path)
         if _inventory(root, start, end) != paths:
             raise json_store.JsonConflictError("読取中に勉強ログ一覧が変わりました。再実行してください。")
         for path, revision in revisions.items():
@@ -134,7 +138,7 @@ def _capture(root: Path, start: date, end: date) -> tuple[list[Any], Any, dict[s
         catalog = validate_category_catalog(copies[-1])
     except ValueError as exc:
         raise ShareSnapshotError("勉強カテゴリ設定を確認できません。共有を中止しました。") from exc
-    return copies[:-2], copies[-2], catalog
+    return copies[:-2], copies[-2], catalog, rough
 
 
 def _text(value: Any, field: str) -> str:
@@ -268,7 +272,7 @@ def build_share_snapshot(
     except OverflowError as exc:
         raise ShareSnapshotError("共有期間が日時の有効範囲を超えています。") from exc
     root = json_store.resolved_json_path(root)
-    documents, master, category_catalog = _capture(root, read_start, read_end)
+    documents, master, category_catalog, rough = _capture(root, read_start, read_end)
     rows = []
     for raw in documents:
         document = unpack_study_document(raw)
@@ -286,33 +290,42 @@ def build_share_snapshot(
     def name(key: str, identifier: str) -> str:
         return names[key].get(identifier, "不明") if identifier else "未設定"
 
-    total, old_total = _total(current), _total(previous)
-    counts = {"study_sessions": len(current), "study_days": len({row["date"] for row in current})}
+    current_rough = {day.isoformat(): seconds for day, seconds in rough.items() if start_date <= day <= end_date}
+    previous_rough = {day.isoformat(): seconds for day, seconds in rough.items() if previous_start <= day <= previous_end}
+    rough_seconds, old_rough_seconds = sum(current_rough.values()), sum(previous_rough.values())
+    total, old_total = _total(current) + rough_seconds, _total(previous) + old_rough_seconds
+    current_days = {row["date"] for row in current} | current_rough.keys()
+    previous_days = {row["date"] for row in previous} | previous_rough.keys()
+    counts = {"study_sessions": len(current), "study_days": len(current_days)}
     overview = [
         ["項目", "値"], ["対象", "保存済み学習記録（学習時間は理解度・正答率ではありません）"],
         ["期間開始", start_date.isoformat()], ["期間終了", end_date.isoformat()],
         ["総学習時間（秒）", total], ["総学習時間（時間）", total / 3600],
+        ["うちざっくり記録（秒）", rough_seconds],
         ["学習セッション数", counts["study_sessions"]],
         ["学習記録のある日数", counts["study_days"]], ["期間日数", span],
         ["1日平均学習時間（秒）", total / span],
         ["前期間開始", previous_start.isoformat()], ["前期間終了", previous_end.isoformat()],
         ["前期間総学習時間（秒）", old_total], ["前期間総学習時間（時間）", old_total / 3600],
+        ["前期間うちざっくり記録（秒）", old_rough_seconds],
         ["前期間学習セッション数", len(previous)],
-        ["前期間学習記録のある日数", len({row["date"] for row in previous})],
+        ["前期間学習記録のある日数", len(previous_days)],
         ["前期間との差（秒）", total - old_total],
-        ["日付基準", "PCのローカル開始日（開始日時がない旧記録は終了日）"],
+        ["日付基準", "PCのローカル開始日（開始日時がない旧記録は終了日、ざっくり記録は記録日）"],
+        ["内訳", "科目・教材・カテゴリ別の表は学習セッションの内訳です。"],
         ["注意", "記録がないことは未学習を意味しません。理解度・正答率・教材消化率は推定していません。"],
     ]
     if consultation_note:
         overview.append(["相談事項", consultation_note])
-    daily = [["日付", "学習時間（秒）", "セッション数", "学習セッションあり"]]
+    daily = [["日付", "学習時間（秒）", "セッション数", "学習セッションあり", "うちざっくり記録（秒）", "学習記録あり"]]
     by_day: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in current:
         by_day[row["date"]].append(row)
     for offset in range(span - 1, -1, -1):
         day = (start_date + timedelta(days=offset)).isoformat()
         records = by_day[day]
-        daily.append([day, _total(records), len(records), bool(records)])
+        estimate = current_rough.get(day, 0)
+        daily.append([day, _total(records) + estimate, len(records), bool(records), estimate, day in current_days])
     tables = {"overview": overview, "daily_summary": daily}
     for table_key, key, label in (("subjects", "subject_id", "科目"), ("materials", "material_id", "教材")):
         groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
