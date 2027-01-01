@@ -168,7 +168,7 @@ class SidebarRenderingTests(unittest.TestCase):
 
     def test_hidden_study_links_remove_empty_sections_and_keep_routine_in_order(self):
         self.render({"display": {"hidden_sidebar_pages": [
-            "pages/27_学士編入カレンダー.py", "pages/19_学習ロードマップ.py",
+            "pages/27_学士編入カレンダー.py", "pages/19_学習ロードマップ.py", "pages/30_カレンダー②.py",
         ]}})
         labels = [call.kwargs["label"] for call in self.ui.page_link.call_args_list]
         self.assertEqual(labels[2:5], ["今日の記録・計画", "秒給カウンター", "勉強ログ"])

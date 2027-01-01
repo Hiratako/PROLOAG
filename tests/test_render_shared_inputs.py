@@ -21,7 +21,7 @@ class SharedDayDisplayTests(unittest.TestCase):
     def test_health_editor_and_summary_share_selected_day_without_changing_rows(self):
         expected = health.build_health_summary(self.start, self.end, study_summaries={})
         self.reads.clear()
-        selected = health.load_health_log(self.start)
+        selected = health.load_recorded_health_log(self.start)
         snapshot = deepcopy(selected)
         actual = health.build_health_summary(
             self.start, self.end, study_summaries={},

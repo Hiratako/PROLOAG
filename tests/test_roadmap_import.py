@@ -240,7 +240,7 @@ class RoadmapImportTests(unittest.TestCase):
         history = service.import_history(self.root)
         self.assertEqual(history[0]["operation_id"], preview["operation_id"])
         self.assertEqual(history[0]["planned_minutes"], 420)
-        journal = self.root/"backups"/"json_operations"/preview["operation_id"]/"transaction.json"
+        journal = self.root/"backups"/"json_history"/preview["operation_id"]/"transaction.json"
         self.assertEqual(json.loads(journal.read_text(encoding="utf-8"))["status"], "committed")
 
     def test_append_preserves_existing_data_unknown_fields_and_other_records(self):
