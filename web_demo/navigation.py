@@ -4,6 +4,7 @@ import streamlit as st
 from web_demo.catalog import PRODUCT_VIEWS
 
 PAGES_STATE_KEY = "_web_experience_pages"
+PAGE_PATHS_STATE_KEY = "_web_experience_page_paths"
 
 
 def page_for(path):
@@ -12,7 +13,11 @@ def page_for(path):
         return path
     if path == "main.py":
         return pages.get("welcome")
-    name = PurePosixPath(path.replace("\\", "/")).name
+    registered = st.session_state.get(PAGE_PATHS_STATE_KEY, {})
+    normalized = path.replace("\\", "/")
+    if normalized in registered:
+        return registered[normalized]
+    name = PurePosixPath(normalized).name
     route = next((key for key, value in PRODUCT_VIEWS.items() if value == name), None)
     return pages.get(route) if route else None
 

@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from web_demo.runtime import fragment as demo_fragment
+from web_demo.data import PERIOD_START, REFERENCE_DATE
 from app_core.json_store import record_json_files
 
 from datetime import date, datetime
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -25,10 +25,6 @@ from config import get_data_root
 
 ROOT = get_data_root()
 DIARY_DIR = ROOT / "diary_entries"
-
-
-def diary_path(target: date) -> Path:
-    return get_diary_entry_path(target)
 
 
 def clean_costs(costs: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -143,7 +139,6 @@ def render_diary_editor(
     settings = load_user_settings() if shared is None else shared["settings"]
     diary_settings = settings.get("diary", {})
     profile_lookup = substance_profile_map(include_inactive=True) if shared is None else shared["profiles"]
-    path = diary_path(target)
     live_entry = load_diary_record(target, profiles=profile_lookup)
     existing = live_entry
     exercise_log = load_exercise_log(target)
@@ -180,8 +175,6 @@ def render_diary_editor(
     with summary_cols[3]:
         ab.metric_block("運動", exercise.get("運動時間", "未記録"), exercise.get("距離", "専用ページで詳細記録"))
 
-    ab.product_page_link("pages/18_カフェイン記録.py", label="服薬ログを開く")
-
     with st.form(f"diary_form_{widget_prefix}"):
         title = st.text_input("タイトル", value=existing.get("title", ""), key=f"{widget_prefix}_title")
         body = st.text_area("本文", value=existing.get("body", ""), height=180, key=f"{widget_prefix}_body")
@@ -197,7 +190,7 @@ def render_diary_editor(
         col4, col5 = st.columns(2)
         running_distance = col4.number_input("ランニング距離（km）", min_value=0.0, value=float(existing.get("running_distance_km", 0) or 0), step=0.1, key=f"{widget_prefix}_distance")
         running_time = col5.number_input("ランニング時間（分）", min_value=0.0, value=float(existing.get("running_time_min", 0) or 0), step=1.0, key=f"{widget_prefix}_duration")
-        sync_exercise = st.checkbox("ランニングの簡易記録を運動ログへ同期する", value=bool(running_distance or running_time), key=f"{widget_prefix}_sync")
+        sync_exercise = st.checkbox("ランニングの簡易記録を運動ログへ同期する", key=f"{widget_prefix}_sync")
 
         st.subheader("自己投資費用")
         cost_records = []
@@ -260,8 +253,6 @@ def render_diary_editor(
             "\n".join([f"{key}: {value}" for key, value in exercise.items()]) or "当日の運動ログはまだありません。",
         )
 
-    with st.expander("保存先", expanded=False):
-        st.caption(str(path))
     return live_entry
 
 
@@ -272,11 +263,11 @@ settings = load_user_settings()
 ab.inject_css(settings=settings)
 sidebar_settings = ab.sidemenu("日記、簡易ライフログ、当日の関連記録を確認します。", settings=settings)
 ab.topbar("日記・ライフログ", "日々の出来事、気分、自己投資を簡易に記録します。")
+ab.product_page_link("pages/14_生活・健康ダッシュボード.py", label="生活・健康ダッシュボードを開く")
 
 with st.sidebar:
-    target = st.date_input("記録日", value=app_today())
+    target = st.date_input("記録日", value=app_today(), min_value=PERIOD_START, max_value=REFERENCE_DATE)
     st.caption("詳細な睡眠・運動記録は専用ページで管理できます。このページでは当日の簡易入力とサマリー確認を行います。")
-    ab.sidebar_page_link("pages/18_カフェイン記録.py", label="服薬ログを開く", settings=sidebar_settings)
     ab.sidebar_page_link("pages/12_睡眠・体調ログ.py", label="睡眠・体調ログを開く", settings=sidebar_settings)
     ab.sidebar_page_link("pages/13_運動ログ.py", label="運動ログを開く", settings=sidebar_settings)
 

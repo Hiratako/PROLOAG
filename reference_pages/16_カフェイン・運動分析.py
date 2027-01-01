@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from web_demo.data import PERIOD_START, REFERENCE_DATE
 from web_demo.runtime import fragment as demo_fragment
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -14,7 +15,7 @@ import pandas as pd
 import streamlit as st
 
 import prolog_ui.components as ab
-from app_core.app_clock import app_now, app_today
+from app_core.app_clock import app_today
 from app_core.daily_analysis_service import analysis_context_window
 from app_core.caffeine_timing_service import (
     build_session_timing_frame,
@@ -418,11 +419,8 @@ def dark_axes(ax: Any) -> None:
 
 @demo_fragment
 def render_substance_residual(analysis_day: date) -> None:
-    # Re-read time and profiles on every local interaction; never freeze the
-    # current-time marker in the arguments of a fragment rerun.
-    reference_time = app_now().replace(microsecond=0)
-    if reference_time.date() != analysis_day:
-        st.rerun()
+    # Use the same point in the synthetic day regardless of server timezone.
+    reference_time = datetime.combine(analysis_day, time(20))
     all_profiles = load_substance_profiles(include_inactive=True)
     profile_lookup = {str(item["substance_id"]): item for item in all_profiles}
     active_ids = [str(item["substance_id"]) for item in all_profiles if item.get("is_active", True)]
@@ -430,7 +428,8 @@ def render_substance_residual(analysis_day: date) -> None:
     st.subheader("成分別・推定残存量")
     st.caption(
         "設定した単純半減期モデルで、各成分の残存推移を同じ時間軸に表示します。"
-        "各グラフの面塗りと色はユーザー設定、計算条件は各摂取記録に保存されたモデル値を使います。"
+        "計算条件は各摂取記録に保存されたモデル値を使います。"
+        f"表示の基準はデモ日 {reference_time:%Y/%m/%d %H:%M} です。"
     )
 
     control_cols = st.columns([2.1, 1.2, 1, 1])
@@ -481,14 +480,14 @@ def render_substance_residual(analysis_day: date) -> None:
     )
     slider_reference = reference_time.replace(second=0, microsecond=0)
     view_offset_hours = st.slider(
-        "グラフ表示位置（現在からの時間）",
+        "グラフ表示位置（基準時刻からの時間）",
         min_value=-6 * 24,
         max_value=0,
         value=0,
         step=1,
         format="%d時間",
         key="substance_residual_view_offset_hours",
-        help="右端の0時間が現在です。左へ動かすと過去6日間を確認できます。",
+        help="右端の0時間が基準時刻です。左へ動かすと過去6日間を確認できます。",
     )
     view_center = slider_reference + timedelta(hours=view_offset_hours)
     half_span = timedelta(hours=int(display_hours) / 2)
@@ -581,7 +580,7 @@ def render_substance_residual(analysis_day: date) -> None:
                 marker="v",
             )
     if window_start <= reference_time <= window_end:
-        ax.axvline(reference_time, color=AMBER, linewidth=1.6, linestyle="--", label="現在", zorder=2)
+        ax.axvline(reference_time, color=AMBER, linewidth=1.6, linestyle="--", label="デモ基準時刻", zorder=2)
     ax.set_xlim(window_start, window_end)
     ax.set_ylim(bottom=0)
     ax.set_xlabel("日時")
@@ -1520,13 +1519,13 @@ def to_csv_bytes(df: pd.DataFrame) -> bytes:
 inject_dark_css()
 page_settings = ab.sidemenu("成分の推定残存量と、カフェイン、学習、睡眠・体調、ランニングの関係を確認します。", settings=PAGE_SETTINGS)
 
-today = app_today()
+today = REFERENCE_DATE
 with st.sidebar:
     st.subheader("分析条件")
     period_label = st.selectbox("期間", ["直近7日", "直近14日", "直近30日", "直近90日", "今月", "任意期間"], index=2)
     if period_label == "任意期間":
-        start_date = st.date_input("開始日", value=today - timedelta(days=29))
-        end_date = st.date_input("終了日", value=today)
+        start_date = st.date_input("開始日", value=today - timedelta(days=29), min_value=PERIOD_START, max_value=today)
+        end_date = st.date_input("終了日", value=today, min_value=PERIOD_START, max_value=today)
     else:
         start_date, end_date = period_range(period_label, today)
         st.caption(f"{start_date.isoformat()} から {end_date.isoformat()} まで")
@@ -1541,6 +1540,7 @@ ab.topbar(
     "成分リズム・コンディション分析",
     "設定した成分の推定残存量を比較し、カフェインについては摂取タイミング、勉強時間、睡眠・集中、運動との記録上の傾向も確認します。",
 )
+st.caption("架空データの記録を振り返るための分析です。残存量は設定モデルによる推定で、医療上の判断には使えません。")
 
 diary_context: dict[date, dict[str, Any]] = {}
 study_context: dict[date, list[dict[str, Any]]] = {}

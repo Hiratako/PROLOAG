@@ -165,14 +165,16 @@ class ExhibitionViewTests(unittest.TestCase):
         self.apps.append(app)
         app.run()
         self.assert_healthy(app)
-        self.assertEqual([element.proto.page for element in app.get("page_link")],
-                         ["today", "timer", "notes", "study", "roadmap", "cards", "growth"])
+        linked_routes = {element.proto.page for element in app.get("page_link")}
+        self.assertTrue(
+            {"today", "timer", "notes", "study", "roadmap", "cards", "growth",
+             "diary", "sleep", "exercise", "life", "condition", "hobby"}.issubset(linked_routes),
+        )
         self.assertTrue(all(element.proto.page_script_hash
                             for element in app.get("page_link")))
-        text = "\n".join(element.value for element in app.markdown)
+        text = "\n".join(element.value for element in app.info)
         self.assertIn("180", text)
-        self.assertIn("2026/05/10", text)
-        self.assertIn("2026/11/05", text)
+        self.assertIn("2026年11月05日", text)
 
     def test_about_explains_the_isolated_temporary_and_synthetic_scope(self):
         app = AppTest.from_function(_render_about, default_timeout=60).run()

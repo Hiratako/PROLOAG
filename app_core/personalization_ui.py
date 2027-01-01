@@ -7,6 +7,7 @@ import streamlit as st
 
 import prolog_ui.components as ab
 from web_demo.catalog import PRODUCT_VIEWS
+from web_demo.navigation import PAGE_PATHS_STATE_KEY
 
 from app_core.navigation import NAV_GROUPS, SETTINGS_PAGE_PATH, hidden_sidebar_pages
 from app_core.form_snapshot import discard_form_snapshot, form_snapshot
@@ -69,7 +70,7 @@ def render_personalization_settings(settings: dict[str, Any]) -> bool:
         discard_form_snapshot(st.session_state, "sidebar_visibility_form")
         rerun_requested = True
     with st.form(f"sidebar_visibility_form_{visibility_edit['version']}"):
-        registered = {f"pages/{name}" for name in PRODUCT_VIEWS.values()}
+        registered = st.session_state.get(PAGE_PATHS_STATE_KEY) or {f"pages/{name}" for name in PRODUCT_VIEWS.values()}
         for group in NAV_GROUPS:
             items = [item for item in group["items"] if item["path"] in registered]
             if not items:

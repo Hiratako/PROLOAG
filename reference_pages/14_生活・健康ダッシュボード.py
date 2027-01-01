@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from web_demo.data import PERIOD_START, REFERENCE_DATE
+from web_demo.lifelog import render_lifelog_day
 
 from datetime import date, timedelta
 from app_core.app_clock import app_today
@@ -589,11 +590,18 @@ if end_date < start_date:
 ab.topbar("生活・健康ダッシュボード", "睡眠・体調、運動、学習状況を日付軸で統合し、直近のコンディションを俯瞰します。")
 st.caption("この画面はセルフモニタリングと傾向把握のための生活記録です。")
 
+with st.container(border=True):
+    st.subheader("今日のライフログ")
+    st.caption(f"{today:%Y年%m月%d日}に保存された記録")
+    render_lifelog_day(today)
+    ab.product_page_link("pages/16_カフェイン・運動分析.py", label="成分リズム・コンディション分析を開く")
+
 rows = build_life_health_dashboard_summary(start_date, end_date)
 df = rows_to_frame(rows)
 kpis = calculate_life_health_kpis(rows)
 
-st.subheader("KPIサマリ")
+st.subheader("選択期間の集計")
+st.caption(f"{start_date:%Y/%m/%d} 〜 {end_date:%Y/%m/%d}")
 kpi_rows = [st.columns(4), st.columns(4), st.columns(5 if SHOW_TASK_METRICS else 4)]
 with kpi_rows[0][0]:
     ab.metric_block("平均睡眠時間", f"{kpis['average_sleep_hours']:.2f}時間", f"記録日 {kpis['health_record_days']}日")

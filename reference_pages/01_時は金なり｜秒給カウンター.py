@@ -661,6 +661,7 @@ with st.sidebar:
     st.metric("全期間の総勉強時間", sec_to_hms(total_sec))
     st.metric("全期間の総換算金額", yen(total_money))
     ab.sidebar_page_link("pages/09_今日の学習プラン.py", label="今日の記録・計画を開く", settings=sidebar_settings)
+    ab.sidebar_page_link("pages/02_勉強ログ.py", label="勉強ログを開く", settings=sidebar_settings)
 
 ab.topbar("秒給カウンター", "勉強セッション中の時間、価値換算、分類、コンディションを記録します。")
 

@@ -1,4 +1,4 @@
-"""Explicit product routes for the isolated, non-Hobby web experience."""
+"""Explicit product routes for the isolated Web experiences."""
 import builtins
 from pathlib import Path
 import threading
@@ -23,6 +23,13 @@ PRODUCT_VIEWS = {
     "legacy-import": "94_旧版ログ移行.py",
     "settings": "98_ユーザー設定.py",
     "integrity": "99_データ整合性チェック.py",
+}
+LIFELOG_VIEWS = {
+    "diary": "06_日記.py",
+    "sleep": "12_睡眠・体調ログ.py",
+    "exercise": "13_運動ログ.py",
+    "life": "14_生活・健康ダッシュボード.py",
+    "condition": "16_カフェイン・運動分析.py",
 }
 # Compatibility subset retained for existing analysis-view regression checks.
 READ_ONLY_VIEWS = {
@@ -59,11 +66,14 @@ def _execute_view(path: Path) -> dict[str, Any]:
     return namespace
 
 
-def render_product_view(route: str) -> None:
-    if route not in PRODUCT_VIEWS:
+def render_product_view(route: str, *, include_lifelog: bool = False) -> None:
+    filename = PRODUCT_VIEWS.get(route)
+    if filename is None and include_lifelog:
+        filename = LIFELOG_VIEWS.get(route)
+    if filename is None:
         raise ValueError("This page is not part of the web experience.")
     from web_demo.sandbox import ensure_session_sandbox, sandbox_context
     handle = ensure_session_sandbox()
-    path = ROOT / "reference_pages" / PRODUCT_VIEWS[route]
+    path = ROOT / "reference_pages" / filename
     with sandbox_context(handle):
         _execute_view(path)

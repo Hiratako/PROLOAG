@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from web_demo.data import PERIOD_START, REFERENCE_DATE
+
 from datetime import date, time, timedelta
 from app_core.app_clock import app_today
 from typing import Any
@@ -26,7 +28,6 @@ from app_core.exercise_service import (
     build_exercise_study_joined_summary,
     calculate_running_pace,
     delete_exercise_record,
-    get_exercise_log_path,
     load_exercise_log,
     load_exercise_logs_range,
 )
@@ -229,7 +230,7 @@ ab.sidemenu("ランニングや運動の記録を日付ごとに残します。"
 today = app_today()
 with st.sidebar:
     st.subheader("記録条件")
-    target_date = st.date_input("記録日", value=today)
+    target_date = st.date_input("記録日", value=today, min_value=PERIOD_START, max_value=REFERENCE_DATE)
     period_options = ["直近7日", "直近14日", "直近30日", "今月"]
     default_period = DISPLAY_DEFAULTS.get("period_label", "直近30日")
     period_label = st.selectbox("過去データ表示期間", period_options, index=period_options.index(default_period) if default_period in period_options else 2)
@@ -265,6 +266,7 @@ ab.topbar(
     "ランニングや運動の記録を残し、体調や学習パフォーマンスとの関係を振り返ります。",
 )
 st.caption("このページは生活記録と傾向把握のためのセルフモニタリングです。")
+ab.product_page_link("pages/14_生活・健康ダッシュボード.py", label="生活・健康ダッシュボードを開く")
 
 selected_records = selected_log.get("records", [])
 
@@ -385,6 +387,3 @@ if not summary_df.empty:
     st.dataframe(display_df, width="stretch", hide_index=True)
 else:
     st.info("表示できる過去データはまだありません。")
-
-with st.expander("保存先", expanded=False):
-    st.caption(str(get_exercise_log_path(target_date)))

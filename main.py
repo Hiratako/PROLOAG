@@ -1,4 +1,4 @@
-"""Read-only Community Cloud exhibition entrypoint."""
-from web_demo.app import run
+"""Community Cloud entrypoint for the PROLOAG Web experience."""
+from web_demo.full_preview import run
 
 run()

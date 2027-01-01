@@ -125,16 +125,22 @@ def welcome() -> None:
     st.caption("入力には架空の内容をお使いください。睡眠・体調などの生活記録はWindows版で利用できます。Googleへの接続・送信は行いません。")
 
 
-def about() -> None:
+def about(*, lifelog_available: bool = False) -> None:
     ui.topbar("このDemoについて", "PROLOAGの主要機能を、一時データで操作できるWeb体験版。")
-    st.markdown("""PROLOAGは、学習計画・時間計測・ノート・復習と、睡眠・体調・運動などの生活記録をまとめる個人開発アプリです。
+    st.write("PROLOAGは、学習計画・時間計測・ノート・復習と、睡眠・体調・運動などの生活記録をまとめる個人開発アプリです。")
 
-このWeb版は、**学習計画・時間計測・ノート・復習**を体験できます。学習記録を追加・編集し、振り返りに反映できます。表示基準日は **2026年11月5日**、初期データは架空の180日分です。""")
+    features = "学習計画・時間計測・ノート・復習"
+    if lifelog_available:
+        features += "・日記・睡眠・体調・運動"
+    st.markdown(f"このWeb版では**{features}**を体験できます。"
+                f"表示基準日は **{REFERENCE_DATE:%Y年%m月%d日}**、初期データは架空の180日分です。")
     st.subheader("データの扱い")
-    st.write("体験データはブラウザのセッションごとに分かれています。共通サンプルやほかの人のデータは変更しません。メニューを移動しても、このタブの操作内容を引き継ぎます。")
+    st.write("追加・編集した体験データはブラウザのセッションごとに分かれています。共通サンプルやほかの人のデータは変更しません。メニューを移動しても、このタブの操作内容を引き継ぎます。")
     st.write("永続保存は行いません。ページの再読み込み・接続切れ・Cloudの再起動等で初期状態に戻る場合があります。サイドバーの『体験をリセット』でも初期状態に戻せます。接続が終了した一時データは自動的に削除します。")
-    st.subheader("ローカル版との違い")
-    st.write("Google連携は説明のみです。生活・健康の記録、メディア変換・文字起こし・OCRなどのHobby & ToolsはWindows版で利用できます。インポート・エクスポートも体験用のサンプルでお試しください。")
+    st.subheader("データ連携とWindows版")
+    st.write("Google連携は説明を参照できます。インポート・エクスポートには体験用のサンプルを使えます。")
+    if not lifelog_available:
+        st.caption("生活・健康の記録やHobby & ToolsはWindows版で利用できます。")
     st.link_button(
         "Windows版の最新版をダウンロード",
         "https://github.com/Hiratako/PROLOAG/releases/latest",
