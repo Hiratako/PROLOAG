@@ -134,18 +134,23 @@ def current_root() -> Path | None:
 
 def _inventory(root: Path) -> tuple[int, int]:
     size = files = 0
-    for folder, dirs, names in os.walk(root, followlinks=False):
-        directory = Path(folder)
+    pending = [root]
+    while pending:
+        directory = pending.pop()
         _not_link(directory)
-        for name in dirs:
-            _not_link(directory / name)
-        for name in names:
-            path = directory / name
-            _not_link(path)
-            if not path.is_file():
-                raise SandboxAccessError("体験データの形式を確認できません。")
-            size += path.stat().st_size
-            files += 1
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                info = entry.stat(follow_symlinks=False)
+                if (stat.S_ISLNK(info.st_mode)
+                        or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+                    raise SandboxAccessError("体験データの保存先を確認できません。体験をリセットしてください。")
+                if stat.S_ISDIR(info.st_mode):
+                    pending.append(Path(entry.path))
+                elif stat.S_ISREG(info.st_mode):
+                    size += info.st_size
+                    files += 1
+                else:
+                    raise SandboxAccessError("体験データの形式を確認できません。")
     return size, files
 
 

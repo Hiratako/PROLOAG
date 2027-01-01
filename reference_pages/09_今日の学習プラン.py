@@ -3,7 +3,7 @@ from __future__ import annotations
 from web_demo.runtime import fragment as demo_fragment
 
 from copy import deepcopy
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 from app_core.app_clock import app_today
 from pathlib import Path
 from typing import Any
@@ -13,19 +13,11 @@ import streamlit as st
 
 import prolog_ui.components as ab
 from app_core.countdown_service import get_countdown
-from app_core.daily_save_service import save_daily_records
 from app_core.daily_task_service import save_task_edit
 from app_core.form_snapshot import advance_form_snapshots_after_own_patch, discard_form_snapshot, form_snapshot
 from app_core.ids import new_daily_task_id
 from app_core.json_store import observed_json_revision, resolved_json_path
-from app_core.diary_service import get_diary_entry_path, investment_total, load_diary_entry, upsert_daily_hub_cost
-from app_core.exercise_service import (
-    calculate_running_pace,
-    get_exercise_log_path,
-    load_exercise_log,
-)
-from app_core.health_service import calculate_sleep_duration_minutes, get_health_log_path, load_health_log
-from app_core.settings_service import load_user_settings, should_show_task_metrics
+from app_core.settings_service import should_show_task_metrics
 from app_core.master_snapshot import MasterSnapshot
 from master_ui import render_master_quick_add
 from data_utils import (
@@ -212,36 +204,6 @@ def master_selects(prefix: str, record: dict[str, Any]) -> dict[str, str]:
     return {"project_id": project_id, "subject_id": subject_id, "material_id": material_id, "unit_id": unit_options[unit_label]}
 
 
-def safe_index(options: list[Any], value: Any, default: int = 0) -> int:
-    try:
-        return options.index(value)
-    except ValueError:
-        return default
-
-
-def parse_time_value(value: Any, fallback: str = "07:00") -> time:
-    if isinstance(value, time):
-        return value
-    text = str(value or fallback)[:5]
-    try:
-        return datetime.strptime(text, "%H:%M").time()
-    except ValueError:
-        return datetime.strptime(fallback, "%H:%M").time()
-
-
-def minutes_label(minutes: int | float) -> str:
-    total = max(int(minutes or 0), 0)
-    hours, mins = divmod(total, 60)
-    return f"{hours}時間{mins:02d}分" if hours else f"{mins}分"
-
-
-def find_daily_hub_exercise_record(records: list[dict[str, Any]]) -> dict[str, Any]:
-    for record in records:
-        if record.get("source") == "daily_hub" or str(record.get("exercise_id", "")).endswith("_daily_hub"):
-            return record
-    return {}
-
-
 def render_countdown(settings: dict[str, Any], today: date) -> None:
     countdown = get_countdown(settings, today)
     if countdown is not None:
@@ -250,222 +212,6 @@ def render_countdown(settings: dict[str, Any], today: date) -> None:
             countdown["value"],
             f"目標日 {countdown['target_date']} / ユーザー設定で変更できます",
         )
-
-
-def render_daily_quick_log(target: date, *, settings: dict[str, Any] | None = None,
-                           defer_rerun: bool = False) -> bool:
-    rerun_requested = False
-    if settings is None:
-        settings = load_user_settings()
-    health_settings = settings.get("health", {})
-    exercise_settings = settings.get("exercise", {})
-
-    diary = load_diary_entry(target)
-    health_exists = get_health_log_path(target).exists()
-    health = load_health_log(target)
-    if not health_exists:
-        health["sleep"].update(
-            {
-                "bed_time": health_settings.get("bed_time", health["sleep"].get("bed_time", "23:30")),
-                "wake_time": health_settings.get("wake_time", health["sleep"].get("wake_time", "06:30")),
-                "sleep_quality": int(health_settings.get("sleep_quality", health["sleep"].get("sleep_quality", 3))),
-                "morning_sleepiness": int(health_settings.get("morning_sleepiness", health["sleep"].get("morning_sleepiness", 3))),
-                "midnight_awakenings": int(health_settings.get("midnight_awakenings", health["sleep"].get("midnight_awakenings", 0))),
-                "nap_minutes": int(health_settings.get("nap_minutes", health["sleep"].get("nap_minutes", 0))),
-            }
-        )
-        health["condition"].update(
-            {
-                "physical_score": int(health_settings.get("physical_score", health["condition"].get("physical_score", 3))),
-                "fatigue": int(health_settings.get("fatigue", health["condition"].get("fatigue", 3))),
-                "stress": int(health_settings.get("stress", health["condition"].get("stress", 3))),
-                "focus_score": int(health_settings.get("focus_score", health["condition"].get("focus_score", 3))),
-                "mood_score": int(health_settings.get("mood_score", health["condition"].get("mood_score", 3))),
-            }
-        )
-    exercise_log = load_exercise_log(target)
-    edit_key = f"daily_quick:{target.isoformat()}"
-    edit = form_snapshot(st.session_state, edit_key, [get_diary_entry_path(target), get_health_log_path(target), get_exercise_log_path(target)],
-                         {"diary": diary, "health": health, "health_exists": health_exists, "exercise_log": exercise_log})
-    if st.button("入力を破棄して最新の主要記録を再読込", key=f"reload_{edit_key}"):
-        discard_form_snapshot(st.session_state, edit_key)
-        rerun_requested = True
-    diary, health, exercise_log = (edit["data"][name] for name in ("diary", "health", "exercise_log"))
-    health_exists = edit["data"]["health_exists"]
-    widget_prefix = f"hub_{target.isoformat()}_{edit['version']}"
-    exercise_records = [item for item in exercise_log.get("records", []) if isinstance(item, dict)]
-    hub_exercise = find_daily_hub_exercise_record(exercise_records)
-
-    with st.expander("今日の主要記録", expanded=True):
-        summary_cols = st.columns(4)
-        with summary_cols[0]:
-            caffeine_record_count = len([item for item in diary.get("caffeine_records", []) if isinstance(item, dict)])
-            ab.metric_block(
-                "日記・自己投資",
-                yen(investment_total(diary)),
-                f"カフェイン {diary.get('caffeine_mg', 0)} mg / 時刻付き {caffeine_record_count}件",
-            )
-        with summary_cols[1]:
-            ab.metric_block("睡眠", minutes_label(health.get("sleep", {}).get("sleep_duration_min", 0) if health_exists else 0), "睡眠・体調ログに保存")
-        with summary_cols[2]:
-            exercise_duration = sum(float(item.get("duration_min", 0) or 0) for item in exercise_records)
-            exercise_distance = sum(float(item.get("distance_km", 0) or 0) for item in exercise_records)
-            ab.metric_block("運動", minutes_label(exercise_duration), f"{exercise_distance:.2f} km")
-        with summary_cols[3]:
-            ab.metric_block("集中しやすさ", f"{health.get('condition', {}).get('focus_score', 0) if health_exists else 0} / 5", "体調ログの簡易指標")
-
-        ab.product_page_link("pages/18_カフェイン記録.py", label="服薬ログを開く")
-
-        record_exercise = st.checkbox(
-            "運動の簡易記録を保存する",
-            value=bool(hub_exercise),
-            key=f"{widget_prefix}_record_exercise",
-        )
-        if exercise_records and not hub_exercise:
-            st.caption("詳細な運動ログが既にあります。必要な場合のみ、この画面から簡易記録を追加してください。")
-
-        with st.form(f"daily_quick_log_form_{widget_prefix}"):
-            st.markdown("##### 日記・ライフログ")
-            mood_options = ["未記録", "良好", "普通", "低調", "集中", "安定"]
-            weather_options = ["未記録", "晴れ", "曇り", "雨", "雪"]
-            seat_options = ["未記録", "Yes", "So-so", "No"]
-            seat_label_by_status = {"yes": "Yes", "so_so": "So-so", "no": "No"}
-            seat_label = seat_label_by_status.get(diary.get("good_seat_status"), "未記録")
-            c1, c2, c3 = st.columns(3)
-            mood = c1.selectbox("気分", mood_options, index=safe_index(mood_options, diary.get("mood", "未記録")), key=f"{widget_prefix}_mood")
-            weather = c2.selectbox("天気", weather_options, index=safe_index(weather_options, diary.get("weather", "未記録")), key=f"{widget_prefix}_weather")
-            good_seat_label = c3.selectbox(
-                "よい席を取れたか",
-                seat_options,
-                index=safe_index(seat_options, seat_label),
-                key=f"{widget_prefix}_good_seat_status",
-            )
-            diary_title = st.text_input("日記タイトル", value=str(diary.get("title", "")), key=f"{widget_prefix}_diary_title")
-            diary_body = st.text_area("今日のメモ", value=str(diary.get("body", "")), height=100, key=f"{widget_prefix}_diary_body")
-            cost_source = next((item for item in diary.get("cost_records", []) if isinstance(item, dict) and item.get("source") == "daily_hub"), {})
-            c4, c5 = st.columns([2, 1])
-            investment_name = c4.text_input("自己投資項目", value=str(cost_source.get("name", "")), key=f"{widget_prefix}_investment_name")
-            investment_amount = c5.number_input("自己投資額", min_value=0.0, value=float(cost_source.get("amount", 0) or 0), step=100.0, key=f"{widget_prefix}_investment_amount")
-
-            st.markdown("##### 睡眠・体調")
-            sleep = health.get("sleep", {})
-            condition = health.get("condition", {})
-            c6, c7, c8 = st.columns(3)
-            bed_time = c6.time_input("就寝時刻", value=parse_time_value(sleep.get("bed_time"), "23:30"), key=f"{widget_prefix}_bed_time")
-            wake_time = c7.time_input("起床時刻", value=parse_time_value(sleep.get("wake_time"), "06:30"), key=f"{widget_prefix}_wake_time")
-            sleep_duration = calculate_sleep_duration_minutes(bed_time, wake_time)
-            c8.metric("睡眠時間", minutes_label(sleep_duration))
-            sleep_cols = st.columns(3)
-            sleep_quality = sleep_cols[0].slider("睡眠の質", 1, 5, int(sleep.get("sleep_quality", 3)), help="1: 低い / 5: 高い", key=f"{widget_prefix}_sleep_quality")
-            morning_sleepiness = sleep_cols[1].slider("起床時の眠気", 1, 5, int(sleep.get("morning_sleepiness", 3)), help="1: 低い / 5: 高い", key=f"{widget_prefix}_morning_sleepiness")
-            midnight_awakenings = sleep_cols[2].number_input("中途覚醒回数", min_value=0, value=int(sleep.get("midnight_awakenings", 0)), step=1, key=f"{widget_prefix}_midnight_awakenings")
-            c10, c11, c12, c13 = st.columns(4)
-            fatigue = c10.slider("疲労感", 1, 5, int(condition.get("fatigue", 3)), key=f"{widget_prefix}_fatigue")
-            stress = c11.slider("ストレス", 1, 5, int(condition.get("stress", 3)), key=f"{widget_prefix}_stress")
-            focus_score = c12.slider("集中しやすさ", 1, 5, int(condition.get("focus_score", 3)), key=f"{widget_prefix}_focus")
-            physical_score = c13.slider("体調スコア", 1, 5, int(condition.get("physical_score", 3)), key=f"{widget_prefix}_physical")
-
-            st.markdown("##### 運動")
-            type_options = {
-                "ランニング": "running",
-                "ウォーキング": "walking",
-                "筋トレ": "strength",
-                "ストレッチ": "stretch",
-                "その他": "other",
-            }
-            if record_exercise:
-                type_label_by_value = {value: label for label, value in type_options.items()}
-                c14, c15, c16, c17 = st.columns(4)
-                exercise_type_label = c14.selectbox(
-                    "運動種目",
-                    list(type_options.keys()),
-                    index=safe_index(list(type_options.keys()), type_label_by_value.get(hub_exercise.get("type") or exercise_settings.get("type", "running"), "ランニング")),
-                    key=f"{widget_prefix}_exercise_type",
-                )
-                exercise_title = c15.text_input("タイトル", value=str(hub_exercise.get("title", "")), key=f"{widget_prefix}_exercise_title")
-                exercise_duration_min = c16.number_input(
-                    "運動時間（分）",
-                    min_value=0,
-                    value=int(hub_exercise.get("duration_min", 0) or 0),
-                    step=5,
-                    key=f"{widget_prefix}_exercise_duration",
-                )
-                exercise_distance_km = c17.number_input(
-                    "距離（km）",
-                    min_value=0.0,
-                    value=float(hub_exercise.get("distance_km", 0.0) or 0),
-                    step=0.1,
-                    key=f"{widget_prefix}_exercise_distance",
-                )
-                c18, c19, c20 = st.columns(3)
-                exercise_intensity = c18.slider("主観的きつさ", 1, 10, int(hub_exercise.get("intensity", exercise_settings.get("intensity", 5)) or 5), key=f"{widget_prefix}_exercise_intensity")
-                exercise_fatigue_after = c19.slider("運動後疲労感", 1, 5, int(hub_exercise.get("fatigue_after", exercise_settings.get("fatigue_after", 3)) or 3), key=f"{widget_prefix}_exercise_fatigue")
-                pace = calculate_running_pace(exercise_distance_km, exercise_duration_min)
-                c20.metric("ペース", f"{pace:.2f} 分/km" if pace else "未計算")
-                exercise_memo = st.text_input("運動メモ", value=str(hub_exercise.get("memo", "")), key=f"{widget_prefix}_exercise_memo")
-            else:
-                st.caption("運動しない日や未入力の日は、運動ログへ書き込みません。")
-
-            submitted = st.form_submit_button("今日の主要記録を保存", type="primary")
-
-        if submitted:
-            diary_payload = dict(diary)
-            diary_payload.update(
-                {
-                    "title": diary_title,
-                    "body": diary_body,
-                    "mood": mood,
-                    "weather": weather,
-                    "good_seat_status": {"Yes": "yes", "So-so": "so_so", "No": "no"}.get(good_seat_label),
-                }
-            )
-            diary_payload = upsert_daily_hub_cost(diary_payload, investment_name, investment_amount)
-            health_payload = {
-                    "sleep": {
-                        "bed_time": bed_time.strftime("%H:%M"),
-                        "wake_time": wake_time.strftime("%H:%M"),
-                        "sleep_duration_min": sleep_duration,
-                        "sleep_quality": int(sleep_quality),
-                        "morning_sleepiness": int(morning_sleepiness),
-                        "midnight_awakenings": int(midnight_awakenings),
-                        "nap_minutes": int(sleep.get("nap_minutes", 0)),
-                    },
-                    "condition": {
-                        "physical_score": int(physical_score),
-                        "fatigue": int(fatigue),
-                        "stress": int(stress),
-                        "focus_score": int(focus_score),
-                        "mood_score": int(condition.get("mood_score", 3)),
-                        "memo": str(condition.get("memo", "")),
-                    },
-                }
-            exercise_payload = None
-            if record_exercise:
-                exercise_payload = {
-                        "type": type_options[exercise_type_label],
-                        "title": exercise_title,
-                        "duration_min": int(exercise_duration_min),
-                        "distance_km": float(exercise_distance_km),
-                        "pace_min_per_km": pace,
-                        "intensity": int(exercise_intensity),
-                        "fatigue_after": int(exercise_fatigue_after),
-                        "memo": exercise_memo,
-                    }
-            try:
-                save_daily_records(
-                    target, diary_payload, root=ROOT, operation_id=edit["operation_id"], expected_revisions=edit["revisions"],
-                    health_data=health_payload, exercise_mode="hub" if record_exercise else "delete_hub", exercise_data=exercise_payload,
-                )
-            except (ValueError, OSError) as exc:
-                ab.show_action_error(f"保存できませんでした。入力は保持しています。{exc}")
-            else:
-                discard_form_snapshot(st.session_state, edit_key)
-                ab.queue_success("今日の主要記録を保存しました。")
-                rerun_requested = True
-
-    if rerun_requested and not defer_rerun:
-        st.rerun()
-    return rerun_requested
 
 
 @demo_fragment
@@ -480,9 +226,9 @@ def render_daily_inputs(target_date: date, initial_context: dict[str, Any],
         context = {"plan": current_plan,
                    "plan_revision": observed_json_revision(daily_plan_path(ROOT, target_date)),
                    "notes": load_all_notes(ROOT), "cards": load_all_flashcards(ROOT),
-                   "master": MasterSnapshot.load(ROOT), "settings": load_user_settings()}
+                   "master": MasterSnapshot.load(ROOT)}
     plan, plan_revision = context["plan"], context["plan_revision"]
-    MASTER_SNAPSHOT, user_settings = context["master"], context["settings"]
+    MASTER_SNAPSHOT = context["master"]
     notes, flashcards = context["notes"], context["cards"]
     notes_by_id = note_title_map(notes)
     note_options = {f"{note['title']} [{note['note_id']}]": note["note_id"] for note in notes}
@@ -491,7 +237,7 @@ def render_daily_inputs(target_date: date, initial_context: dict[str, Any],
                     for card in flashcards if card.get("flashcard_id")}
     card_label_by_id = {value: label for label, value in card_options.items()}
     target_minutes = int(plan.get("target_total_minutes", 0) or 0)
-    plan_action_rerun = render_daily_quick_log(target_date, settings=user_settings, defer_rerun=True)
+    plan_action_rerun = False
 
     if st.checkbox("次はここから（教材の引き継ぎを表示）", key="daily_show_learning_resume"):
         from app_core.learning_context_ui import render_resume_cards
@@ -815,7 +561,7 @@ def check_daily_integrity(plan: dict[str, Any], notes_by_id: dict[str, str],
 
 
 st.set_page_config(page_title="今日の記録・計画", layout="wide")
-user_settings = ab.sidemenu("今日の計画、主要記録、タスク、復習対象を管理します。")
+user_settings = ab.sidemenu("今日の計画、タスク、復習対象を管理します。")
 ab.inject_css(settings=user_settings)
 
 target_date = app_today()
@@ -837,7 +583,7 @@ card_options = {
 }
 card_label_by_id = {value: label for label, value in card_options.items()}
 
-ab.topbar("今日の記録・計画", "学習計画と主要な生活記録をまとめ、日々の運用入口として使います。")
+ab.topbar("今日の記録・計画", "今日の学習計画とタスクを管理し、学習の実績を確認できます。")
 render_countdown(user_settings, target_date)
 
 total_planned = sum(int(task.get("planned_minutes", 0) or 0) for task in plan.get("tasks", []))
@@ -879,8 +625,7 @@ session_display_rows = {
     for task in visible_task_drafts(target_date, plan)
 }
 render_daily_inputs(target_date, {"context": {"plan": plan, "plan_revision": plan_revision,
-                    "notes": notes, "cards": flashcards, "master": MASTER_SNAPSHOT,
-                    "settings": user_settings}}, session_display_rows)
+                    "notes": notes, "cards": flashcards, "master": MASTER_SNAPSHOT}}, session_display_rows)
 
 with st.expander("データ整合性チェック", expanded=False):
     st.caption("保存済み記録の参照を確認します。確認ボタンを押した時だけ全計画を読み込みます。")

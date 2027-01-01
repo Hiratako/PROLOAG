@@ -78,8 +78,8 @@ class ExhibitionViewTests(unittest.TestCase):
                                  for word in ("保存", "削除", "取り込", "送信", "接続")),
                              f"Mutation control is visible: {button.label}")
 
-    def test_four_product_views_initially_render_without_mutation_controls(self):
-        for route in ("study", "growth", "city", "health"):
+    def test_read_only_product_views_initially_render_without_mutation_controls(self):
+        for route in ("study", "growth", "city"):
             with self.subTest(route=route):
                 app = self.render(route)
                 self.assertGreater(len(app.markdown), 0)
@@ -160,38 +160,13 @@ class ExhibitionViewTests(unittest.TestCase):
         self.assertGreater(len(rows), 0)
         self.assertEqual(set(rows["科目"]), {selected})
 
-    def test_two_health_visitors_keep_independent_periods(self):
-        visitor_a = self.render("health")
-        visitor_b = self.render("health")
-        self.assertEqual(len(visitor_a.dataframe[0].value), 30)
-        self.assertEqual(len(visitor_b.dataframe[0].value), 30)
-        _widget(visitor_a.selectbox, "期間").set_value("直近7日").run(timeout=60)
-        self.assert_healthy(visitor_a)
-        self.assertEqual(len(visitor_a.dataframe[0].value), 7)
-        visitor_b.run(timeout=60)
-        self.assert_healthy(visitor_b)
-        self.assertEqual(_widget(visitor_b.selectbox, "期間").value, "直近30日")
-        self.assertEqual(len(visitor_b.dataframe[0].value), 30)
-        self.assertEqual(len(visitor_a.dataframe[0].value), 7)
-
-    def test_health_custom_period_is_operable_inside_the_sample_window(self):
-        app = self.render("health")
-        _widget(app.selectbox, "期間").set_value("任意期間").run(timeout=60)
-        self.assert_healthy(app)
-        _widget(app.date_input, "開始日").set_value(PERIOD_START).run(timeout=60)
-        self.assert_healthy(app)
-        _widget(app.date_input, "終了日").set_value(
-            PERIOD_START + timedelta(days=13)).run(timeout=60)
-        self.assert_healthy(app)
-        self.assertEqual(len(app.dataframe[0].value), 14)
-
     def test_home_has_working_journey_and_feature_destinations(self):
         app = AppTest.from_file(DATA_ROOT / "main.py", default_timeout=60)
         self.apps.append(app)
         app.run()
         self.assert_healthy(app)
         self.assertEqual([element.proto.page for element in app.get("page_link")],
-                         ["today", "timer", "notes", "study", "roadmap", "cards", "health"])
+                         ["today", "timer", "notes", "study", "roadmap", "cards", "growth"])
         self.assertTrue(all(element.proto.page_script_hash
                             for element in app.get("page_link")))
         text = "\n".join(element.value for element in app.markdown)
@@ -208,6 +183,8 @@ class ExhibitionViewTests(unittest.TestCase):
         self.assertIn("セッションごと", text)
         self.assertIn("永続保存は行いません", text)
         self.assertIn("Google", text)
+        self.assertEqual([element.proto.url for element in app.get("link_button")],
+                         ["https://github.com/Hiratako/PROLOAG/releases/latest"])
         self.assertIn("Hobby & Tools", text)
         self.assertIn("利用・改変・無料再配布可／販売・有料提供禁止", text)
         self.assertIn("個人・企業の内部業務", text)

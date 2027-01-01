@@ -11,6 +11,7 @@ class ExperienceRouteBoundaryTests(unittest.TestCase):
     def test_unknown_or_path_shaped_routes_never_execute_a_file(self):
         rejected = (
             "", None, "admin", "upload", "google", "hobby", "media", "transcription", "ocr",
+            "performance", "statistics", "diary", "substances", "sleep", "exercise", "health", "condition",
             "../main.py", "../../config.py", "/etc/passwd", "C:\\Windows\\win.ini",
             "reference_pages/01_時は金なり｜秒給カウンター.py",
             "reference_pages/98_ユーザー設定.py", "%2e%2e%2fmain.py", "study/../settings",
@@ -45,13 +46,13 @@ class ExperienceRouteBoundaryTests(unittest.TestCase):
         # Otherwise unregistered Hobby pages could bypass the explicit catalog.
         self.assertFalse((catalog.ROOT / "pages").exists())
 
-    def test_all_non_hobby_pages_are_reachable_and_route_names_are_unique(self):
+    def test_public_routes_are_unique_and_match_the_catalog(self):
         self.assertEqual(len(catalog.DEMO_ROUTES), len(set(catalog.DEMO_ROUTES)))
         self.assertTrue(set(catalog.PRODUCT_VIEWS).issubset(catalog.DEMO_ROUTES))
-        self.assertEqual(len(catalog.PRODUCT_VIEWS), 25)
-        self.assertEqual(len(catalog.DEMO_ROUTES), 27)
+        self.assertEqual(len(catalog.PRODUCT_VIEWS), 17)
+        self.assertEqual(len(catalog.DEMO_ROUTES), 19)
         expected = {page.name for page in (catalog.ROOT / "reference_pages").glob("*.py")
-                    if not page.name.startswith(("20_", "21_", "22_"))}
+                    if not page.name.startswith(("05_", "06_", "12_", "13_", "14_", "16_", "17_", "18_", "20_", "21_", "22_"))}
         self.assertEqual(set(catalog.PRODUCT_VIEWS.values()), expected)
         self.assertTrue({"timer", "notes", "settings", "roadmap", "legacy-import"}
                         .issubset(catalog.PRODUCT_VIEWS))

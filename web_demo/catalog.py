@@ -11,20 +11,12 @@ PRODUCT_VIEWS = {
     "timer": "01_時は金なり｜秒給カウンター.py",
     "logs": "02_勉強ログ.py",
     "study": "03_可視化_ダッシュボード.py",
-    "performance": "17_学習パフォーマンス・条件分析.py",
-    "statistics": "05_高度AI分析.py",
     "growth": "11_学習蓄積ビジュアライザー.py",
     "masters": "10_マスタ管理.py",
     "notes": "04_ノート・知識ベース.py",
     "city": "15_知識都市ビュー.py",
     "cards": "07_記憶フラッシュ.py",
     "review": "08_忘却曲線リマインダー.py",
-    "diary": "06_日記.py",
-    "substances": "18_カフェイン記録.py",
-    "sleep": "12_睡眠・体調ログ.py",
-    "exercise": "13_運動ログ.py",
-    "health": "14_生活・健康ダッシュボード.py",
-    "condition": "16_カフェイン・運動分析.py",
     "guide": "95_使い方ガイド.py",
     "google-guide": "96_Google連携ガイド.py",
     "export": "97_データエクスポート.py",
@@ -37,7 +29,6 @@ READ_ONLY_VIEWS = {
     "study": "03_可視化_ダッシュボード.py",
     "growth": "11_学習蓄積ビジュアライザー.py",
     "city": "15_知識都市ビュー.py",
-    "health": "14_生活・健康ダッシュボード.py",
 }
 DEMO_ROUTES = ("welcome", *PRODUCT_VIEWS, "about")
 VIEW_RENDER_LOCK = threading.RLock()

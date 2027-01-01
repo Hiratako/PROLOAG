@@ -21,8 +21,6 @@ NAV_SECTIONS = {
         ("timer", "秒給カウンター", "timer"),
         ("logs", "勉強ログ", "history"),
         ("study", "学習の分析", "monitoring"),
-        ("performance", "学習パフォーマンス・条件分析", "query_stats"),
-        ("statistics", "マイデータ統計演習", "calculate"),
         ("growth", "学習の蓄積", "auto_awesome"),
         ("masters", "マスタ管理", "category"),
     ],
@@ -31,14 +29,6 @@ NAV_SECTIONS = {
         ("city", "知識都市ビュー", "location_city"),
         ("cards", "記憶フラッシュ", "style"),
         ("review", "復習リマインダー", "event_repeat"),
-    ],
-    "生活・健康": [
-        ("diary", "日記・ライフログ", "book"),
-        ("substances", "服薬ログ", "medication"),
-        ("sleep", "睡眠・体調ログ", "bedtime"),
-        ("exercise", "運動ログ", "directions_run"),
-        ("health", "生活・健康の分析", "favorite"),
-        ("condition", "成分リズム・コンディション分析", "vital_signs"),
     ],
     "使い方・データ管理": [
         ("guide", "使い方ガイド", "help"),
@@ -68,10 +58,6 @@ def growth():
 
 def city():
     render_product_view("city")
-
-
-def health():
-    render_product_view("health")
 
 
 def make_pages() -> dict:
@@ -105,7 +91,7 @@ def _summary():
 
 def welcome() -> None:
     ui.topbar("PROLOAG", "今日の記録を、次の物語へ。", eyebrow="PROGRESS & REFLECTION OS FOR LEARNING, ORGANIZATION, AND GROWTH")
-    st.info("元のDemo版に近い機能を、あなた専用の一時データで試せます。追加・編集・削除した内容は、他の人や元のサンプルには反映されません。")
+    st.info("学習計画・時間計測・ノート・復習を、あなた専用の一時データで試せます。追加・編集・削除した内容は、他の人や元のサンプルには反映されません。")
     summary = _summary()
     values = [
         ("学習の記録", f"{summary['hours']:,.1f} 時間", f"{summary['sessions']:,} セッション"),
@@ -119,10 +105,10 @@ def welcome() -> None:
     st.subheader("まずは、この順番で")
     pages = st.session_state.get(PAGES_STATE_KEY) or make_pages()
     steps = [
-        ("01", "today", "今日の計画を立てる", "用意されたタスクを確認し、追加・完了を試します。睡眠や体調も同じ画面から記録できます。"),
+        ("01", "today", "今日の計画を立てる", "用意されたタスクを確認し、追加・完了を試します。"),
         ("02", "timer", "勉強時間を記録する", "タイマーを開始・一時停止し、短いセッションを保存。勉強ログで内容を確認できます。"),
         ("03", "notes", "ノートと復習につなげる", "サンプルのノートを開いて編集。カードやリマインダーも体験できます。"),
-        ("04", "study", "記録を振り返る", "追加した記録を含めて、学習・生活の分析や知識の蓄積を眺めます。"),
+        ("04", "study", "記録を振り返る", "追加した記録を含めて、学習の分析や知識の蓄積を眺めます。"),
     ]
     for column, (number, route, title, description) in zip(st.columns(4), steps):
         with column, st.container(border=True):
@@ -132,26 +118,26 @@ def welcome() -> None:
             st.page_link(pages[route], label="体験する", icon=":material/arrow_forward:")
     with st.container(border=True):
         st.markdown("**全体の計画から、日々の記録まで**")
-        st.write("ロードマップの工程作成・編集、日別の計画、ノート、復習、日記、服薬、睡眠・体調、運動まで、左のメニューから開けます。Hobby & Toolsは含みません。")
-        for column, route, label in zip(st.columns(3), ("roadmap", "cards", "health"), ("学習ロードマップ", "記憶フラッシュ", "生活・健康の分析")):
+        st.write("ロードマップ、日別の計画、ノート、復習、知識の蓄積を左のメニューから開けます。")
+        for column, route, label in zip(st.columns(3), ("roadmap", "cards", "growth"), ("学習ロードマップ", "記憶フラッシュ", "学習の蓄積")):
             with column:
                 st.page_link(pages[route], label=label)
-    st.caption("体験用のサンプル入力をご利用ください。個人情報や実際の健康記録の保存先には使わないでください。Googleへの接続・送信は行いません。")
+    st.caption("入力には架空の内容をお使いください。睡眠・体調などの生活記録はWindows版で利用できます。Googleへの接続・送信は行いません。")
 
 
 def about() -> None:
     ui.topbar("このDemoについて", "PROLOAGの主要機能を、一時データで操作できるWeb体験版。")
     st.markdown("""PROLOAGは、学習計画・時間計測・ノート・復習と、睡眠・体調・運動などの生活記録をまとめる個人開発アプリです。
 
-このWeb版は、**Hobby & Toolsを除く主要機能**を体験できる構成です。学習・知識・生活の記録を追加・編集し、分析への反映まで試せます。表示基準日は **2026年11月5日**、初期データは架空の180日分です。""")
+このWeb版は、**学習計画・時間計測・ノート・復習**を体験できます。学習記録を追加・編集し、振り返りに反映できます。表示基準日は **2026年11月5日**、初期データは架空の180日分です。""")
     st.subheader("データの扱い")
     st.write("体験データはブラウザのセッションごとに分かれています。共通サンプルやほかの人のデータは変更しません。メニューを移動しても、このタブの操作内容を引き継ぎます。")
     st.write("永続保存は行いません。ページの再読み込み・接続切れ・Cloudの再起動等で初期状態に戻る場合があります。サイドバーの『体験をリセット』でも初期状態に戻せます。接続が終了した一時データは自動的に削除します。")
     st.subheader("ローカル版との違い")
-    st.write("Google連携は説明のみで、認証・外部送信は実行しません。Hobby & Toolsのメディア変換・文字起こし・OCRはこのWeb版には含みません。インポート・エクスポートも体験用のサンプルでお試しください。")
+    st.write("Google連携は説明のみです。生活・健康の記録、メディア変換・文字起こし・OCRなどのHobby & ToolsはWindows版で利用できます。インポート・エクスポートも体験用のサンプルでお試しください。")
     st.link_button(
-        "Windows版をダウンロード（v1.0）",
-        "https://github.com/Hiratako/PROLOAG/releases/tag/v1.0",
+        "Windows版の最新版をダウンロード",
+        "https://github.com/Hiratako/PROLOAG/releases/latest",
         icon=":material/download:",
     )
     st.subheader("利用条件と検証")

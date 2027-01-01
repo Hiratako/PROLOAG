@@ -20,9 +20,9 @@ from web_demo.data import data_fingerprint
 
 DAY = date(2026, 11, 5)
 PRODUCT_ROUTES = {
-    "today", "roadmap", "timer", "logs", "study", "performance", "statistics",
-    "growth", "masters", "notes", "city", "cards", "review", "diary",
-    "substances", "sleep", "exercise", "health", "condition", "guide",
+    "today", "roadmap", "timer", "logs", "study",
+    "growth", "masters", "notes", "city", "cards", "review",
+    "guide",
     "google-guide", "export", "legacy-import", "settings", "integrity",
 }
 
@@ -95,7 +95,7 @@ class ExperienceWorkflowTests(unittest.TestCase):
         with sandbox_context(visitor):
             return load_all_study_sessions()
 
-    def test_every_non_hobby_product_page_is_registered_and_renders(self):
+    def test_every_public_product_page_is_registered_and_renders(self):
         from web_demo import catalog
         self.assertEqual(set(catalog.PRODUCT_VIEWS), PRODUCT_ROUTES)
         self.assertTrue(all(not name.startswith(("20_", "21_", "22_"))
@@ -118,6 +118,7 @@ class ExperienceWorkflowTests(unittest.TestCase):
         added = [row for row in self.sessions(self.a)
                  if row.get("memo") == "Private visitor A manual log"]
         self.assertEqual(len(added), 1)
+        self.assertFalse({"sleep_hours", "alcohol_yesterday", "mood"} & added[0].get("condition", {}).keys())
         self.assertEqual(len(self.sessions(self.a)), len(before_a) + 1)
         self.assertEqual(self.sessions(self.b), before_b)
         # AppTest retains fragment deltas after an explicit st.rerun; ask for a
@@ -167,6 +168,7 @@ class ExperienceWorkflowTests(unittest.TestCase):
         saved = [s for s in self.sessions(self.a)
                  if s.get("memo") == "Private A timer"]
         self.assertEqual(len(saved), 1)
+        self.assertFalse({"sleep_hours", "alcohol_yesterday", "mood"} & saved[0].get("condition", {}).keys())
         self.assertEqual(saved[0]["start_at"][:10], DAY.isoformat(),
                          "A demo timer must join the fixed demo-day reports")
 
@@ -264,49 +266,22 @@ class ExperienceWorkflowTests(unittest.TestCase):
             self.assertEqual(load_all_notes(), notes_b)
             self.assertEqual(load_flashcards(), cards_b)
 
-    def test_diary_and_health_forms_do_not_write_other_visitors(self):
-        from app_core.diary_service import load_diary_entry
-        from app_core.health_service import load_health_log
-        from web_demo.sandbox import sandbox_context
-
-        with sandbox_context(self.b):
-            diary_b, health_b = load_diary_entry(DAY), load_health_log(DAY)
-        diary = self.render("diary")
-        widget(diary.text_input, "タイトル").set_value("Private A diary")
-        widget(diary.text_area, "本文").set_value("Synthetic-only private test note")
-        widget(diary.button, "保存する").click().run(timeout=90)
-        self.healthy(diary)
-        sleep = self.render("sleep")
-        widget(sleep.text_area, "メモ").set_value("Private A sleep memo")
-        widget(sleep.button, "保存する").click().run(timeout=90)
-        self.healthy(sleep)
-        with sandbox_context(self.a):
-            self.assertEqual(load_diary_entry(DAY)["title"], "Private A diary")
-            self.assertEqual(load_health_log(DAY)["condition"]["memo"], "Private A sleep memo")
-        with sandbox_context(self.b):
-            self.assertEqual(load_diary_entry(DAY), diary_b)
-            self.assertEqual(load_health_log(DAY), health_b)
-
-    def test_exercise_form_and_settings_service_use_the_active_root(self):
-        from app_core.exercise_service import load_exercise_log
-        from app_core.settings_service import load_user_settings, update_user_settings
-        from web_demo.sandbox import sandbox_context
-
-        with sandbox_context(self.b):
-            exercise_b, settings_b = load_exercise_log(DAY), load_user_settings()
-        app = self.render("exercise")
-        widget(app.text_input, "タイトル").set_value("Private A exercise")
-        widget(app.number_input, "運動時間（分）").set_value(15)
-        widget(app.button, "運動記録を保存する").click().run(timeout=90)
-        self.healthy(app)
-        with sandbox_context(self.a):
-            self.assertEqual(len([r for r in load_exercise_log(DAY)["records"]
-                                  if r.get("title") == "Private A exercise"]), 1)
-            update_user_settings({"timer": {"hourly_rate": 3456}})
-            self.assertEqual(load_user_settings()["timer"]["hourly_rate"], 3456)
-        with sandbox_context(self.b):
-            self.assertEqual(load_exercise_log(DAY), exercise_b)
-            self.assertEqual(load_user_settings(), settings_b)
+    def test_learning_forms_do_not_offer_health_fields(self):
+        forbidden = {
+            "気分", "睡眠時間", "前日の飲酒", "就寝時刻", "起床時刻", "日記タイトル",
+            "睡眠の質", "体調スコア", "運動時間（分）", "成分名", "初期摂取量（mg）",
+            "初期就寝時刻", "初期起床時刻", "初期運動種目",
+        }
+        for route in ("today", "timer", "logs", "settings"):
+            with self.subTest(route=route):
+                app = self.render(route)
+                labels = {
+                    item.label for items in (
+                        app.slider, app.selectbox, app.number_input, app.time_input,
+                        app.text_input, app.text_area,
+                    ) for item in items
+                }
+                self.assertFalse(labels & forbidden)
 
     def test_roadmap_preview_import_and_export_remain_visitor_scoped(self):
         from app_core import roadmap_import

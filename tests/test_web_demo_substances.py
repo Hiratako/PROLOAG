@@ -9,9 +9,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import datetime
 import hashlib
-import io
 import json
-import logging
 import os
 from pathlib import Path
 import tempfile
@@ -44,20 +42,6 @@ def seed_documents():
             for name in source_manifest()["record_sha256"]}
 
 
-def _render_product(route, visitor):
-    import streamlit as st
-    from web_demo.app import make_pages
-    from web_demo.catalog import render_product_view
-    from web_demo.navigation import PAGES_STATE_KEY
-    from web_demo.sandbox import SESSION_KEY, sandbox_context
-    st.session_state[SESSION_KEY] = visitor
-    with sandbox_context(visitor):
-        pages = make_pages()
-        st.session_state[PAGES_STATE_KEY] = pages
-        st.navigation(list(pages.values()))
-        render_product_view(route)
-
-
 class WebSubstanceDemoTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -80,22 +64,10 @@ class WebSubstanceDemoTests(unittest.TestCase):
         self.assertEqual(after, self.before, "Tests must not edit the shipped seed")
 
     def visitor(self):
-        from web_demo.sandbox import create_sandbox
-        return create_sandbox(base_dir=self.retained)
-
-    def render(self, route, visitor, state=None):
-        from streamlit import config as streamlit_config
-        from streamlit.testing.v1 import AppTest
-        streamlit_config.get_config_options(
-            force_reparse=True,
-            options_from_flags={"global.developmentMode": False},
-        )
-        app = AppTest.from_function(_render_product, args=(route, visitor), default_timeout=90)
-        for name, value in (state or {}).items():
-            app.session_state[name] = value
-        app.run()
-        self.healthy(app)
-        return app
+        from web_demo.sandbox import create_sandbox, destroy_sandbox
+        handle = create_sandbox(base_dir=self.retained)
+        self.addCleanup(destroy_sandbox, handle)
+        return handle
 
     def healthy(self, app):
         self.assertEqual(len(app.exception), 0, [x.message for x in app.exception])
@@ -105,18 +77,6 @@ class WebSubstanceDemoTests(unittest.TestCase):
         matches = [item for item in elements if item.label == label]
         self.assertEqual(len(matches), 1, label)
         return matches[0]
-
-    def assert_no_legacy_text(self, app):
-        rendered = []
-        for kind in ("markdown", "caption", "info", "warning", "error", "expander",
-                     "selectbox", "multiselect", "text_input", "number_input"):
-            for item in app.get(kind):
-                rendered.extend(str(getattr(item, key, ""))
-                                for key in ("value", "label", "options"))
-        text = "\n".join(rendered)
-        from web_demo.substances import LEGACY_DEMO_SUBSTANCE_IDS
-        for legacy in {*LEGACY_DEMO_SUBSTANCE_IDS, *LEGACY_NAMES}:
-            self.assertNotIn(legacy, text)
 
     def test_all_seed_records_are_valid_and_contain_only_two_sample_substances(self):
         from web_demo.data import verify_demo_dataset
@@ -212,89 +172,10 @@ class WebSubstanceDemoTests(unittest.TestCase):
                 self.assertEqual(original, EXPECTED_IDS)
             self.assertFalse(missing.exists(), "Reading a missing profile must not write defaults")
 
-    def test_fresh_display_record_and_profile_editor_show_only_two_defaults(self):
-        visitor = self.visitor()
-        condition = self.render("condition", visitor)
-        self.assertEqual(set(self.widget(condition.multiselect, "表示成分").options), EXPECTED_NAMES)
-        self.assert_no_legacy_text(condition)
-        records = self.render("substances", visitor)
-        self.assertEqual(set(self.widget(records.selectbox, "記録・編集する項目").options), EXPECTED_NAMES)
-        self.assert_no_legacy_text(records)
-        settings = self.render("settings", visitor)
-        profile_names = {item.value for item in settings.text_input
-                         if str(item.key or "").startswith("substance_name_")}
-        self.assertEqual(profile_names, EXPECTED_NAMES)
-        self.assert_no_legacy_text(settings)
-        today = self.render("today", visitor)
-        self.assert_no_legacy_text(today)
-
-    def test_existing_visitor_keeps_custom_data_and_old_widget_choices_are_sanitized(self):
-        from app_core import json_store, substance_service as service
-        from web_demo.sandbox import SESSION_KEY, sandbox_context
-        from web_demo.substances import default_web_substance_profiles
-        visitor = self.visitor()
-        caffeine = default_web_substance_profiles()[0]
-        old_rows = [deepcopy(caffeine)]
-        for identifier, name in zip(("eszopiclone", "trazodone", "melatonin"),
-                                    ("エスゾピクロン", "トラゾドン", "メラトニン")):
-            old_rows.append({**deepcopy(caffeine), "substance_id": identifier, "name": name})
-        custom = {**deepcopy(caffeine), "substance_id": "custom_demo", "name": "独自の体験用成分"}
-        old_rows.append(custom)
-        with sandbox_context(visitor):
-            path = visitor.root / "settings/substance_profiles.json"
-            json_store.save_json_safe(path, {"schema_version": 1, "profiles": old_rows})
-            probe = visitor.root / "settings/visitor_probe.json"
-            json_store.save_json_safe(probe, {"note": "keep my trial change"})
-            profiles_before = path.read_bytes()
-            probe_before = probe.read_bytes()
-            self.assertEqual({p["substance_id"] for p in service.load_substance_profiles()},
-                             EXPECTED_IDS | {"custom_demo"})
-            legacy_records = [
-                {"substance_record_id": "visitor_" + row["substance_id"],
-                 "substance_id": row["substance_id"], "taken_at": "2026-11-05T10:00:00",
-                 "amount_mg": 25.0, "memo": "keep stored visitor data"}
-                for row in old_rows
-            ]
-            stored_before = deepcopy(legacy_records)
-            lookup = {row["substance_id"]: row for row in old_rows}
-            normalized = service.normalize_substance_records(legacy_records, profiles=lookup)
-            self.assertEqual({row["substance_id"] for row in normalized}, {"caffeine", "custom_demo"})
-            self.assertEqual(legacy_records, stored_before)
-            import config
-            with patch.object(config, "WEB_DEMO_EXPERIENCE", False):
-                local_rows = service.normalize_substance_records(legacy_records, profiles=lookup)
-                self.assertEqual({row["substance_id"] for row in local_rows}, set(lookup))
-        records = self.render("substances", visitor,
-                              {"substance_record_selected_id": "melatonin"})
-        self.assertEqual(self.widget(records.selectbox, "記録・編集する項目").value, "caffeine")
-        self.assertEqual(set(self.widget(records.selectbox, "記録・編集する項目").options),
-                         EXPECTED_NAMES | {custom["name"]})
-        self.assertIs(records.session_state[SESSION_KEY], visitor)
-        widget_log = io.StringIO()
-        handler = logging.StreamHandler(widget_log)
-        logger = logging.getLogger("streamlit.elements.lib.policies")
-        logger.addHandler(handler)
-        from streamlit.elements.lib import policies
-        try:
-            with patch.object(policies, "_shown_default_value_warning", False):
-                condition = self.render("condition", visitor,
-                                        {"substance_residual_selected_ids": ["caffeine", "melatonin"]})
-        finally:
-            logger.removeHandler(handler)
-        warnings = widget_log.getvalue() + "\n".join(x.value for x in condition.warning)
-        self.assertNotIn("created with a default value", warnings)
-        self.assertNotIn("Session State API", warnings)
-        selected = self.widget(condition.multiselect, "表示成分")
-        self.assertEqual(selected.value, ["caffeine"])
-        self.assertEqual(set(selected.options), EXPECTED_NAMES | {custom["name"]})
-        self.assert_no_legacy_text(condition)
-        self.assertEqual(path.read_bytes(), profiles_before, "Do not migrate existing private JSON")
-        self.assertEqual(probe.read_bytes(), probe_before, "Do not reset unrelated visitor changes")
-
     def test_reset_restores_two_defaults_without_changing_the_shared_seed(self):
         from streamlit.testing.v1 import AppTest
         from app_core import json_store, substance_service as service
-        from web_demo.sandbox import SESSION_KEY, sandbox_context
+        from web_demo.sandbox import SESSION_KEY, destroy_sandbox, sandbox_context
         from web_demo.substances import default_web_substance_profiles
         app = AppTest.from_file(ROOT / "main.py", default_timeout=90).run()
         self.healthy(app)
@@ -308,11 +189,10 @@ class WebSubstanceDemoTests(unittest.TestCase):
         self.widget(app.button, "体験をリセット").click().run(timeout=90)
         self.healthy(app)
         fresh = app.session_state[SESSION_KEY]
+        self.addCleanup(destroy_sandbox, fresh)
         self.assertIsNot(fresh, previous)
         with sandbox_context(fresh):
             self.assertEqual({p["substance_id"] for p in service.load_substance_profiles()}, EXPECTED_IDS)
-        self.assertEqual(set(self.widget(self.render("substances", fresh).selectbox,
-                                         "記録・編集する項目").options), EXPECTED_NAMES)
 
 
 if __name__ == "__main__":

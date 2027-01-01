@@ -169,26 +169,22 @@ def _condition_inputs(session: dict[str, Any], prefix: str, *, disabled: bool, r
     original = session.get("condition")
     current = original if isinstance(original, dict) else {}
     updated = deepcopy(current)
-    with st.expander("コンディションを修正", expanded=False):
+    with st.expander("学習の補足を修正", expanded=False):
         st.caption("空欄は未記録です。画面にない独自の条件項目はそのまま保持します。")
-        for key, minimum, maximum, step in (("effort", 1.0, 10.0, 1.0), ("sleep_hours", 0.0, 24.0, 0.5), ("mood", 1.0, 5.0, 1.0)):
-            number = _number(current.get(key))
-            initial = number if number is not None and minimum <= number <= maximum else None
-            widget_key = f"{prefix}_condition_{key}"
-            if widget_key not in st.session_state:
-                st.session_state[widget_key] = initial
-            value = st.number_input(
-                CONDITION_LABELS[key], min_value=minimum, max_value=maximum,
-                value=None, step=step, key=widget_key, disabled=disabled,
-            )
-            if value != initial:
-                if value is None:
-                    updated[key] = None
-                else:
-                    updated[key] = int(value) if key != "sleep_hours" and float(value).is_integer() else value
+        effort = _number(current.get("effort"))
+        if effort is not None and not 1.0 <= effort <= 10.0:
+            effort = None
+        effort_key = f"{prefix}_condition_effort"
+        if effort_key not in st.session_state:
+            st.session_state[effort_key] = effort
+        value = st.number_input(
+            CONDITION_LABELS["effort"], min_value=1.0, max_value=10.0,
+            value=None, step=1.0, key=effort_key, disabled=disabled,
+        )
+        if value != effort:
+            updated["effort"] = int(value) if value is not None and float(value).is_integer() else value
         for key, choices in (
             ("environment", ["", "自宅", "カフェ", "図書館", "ワーキングスペース", "職場", "移動中"]),
-            ("alcohol_yesterday", ["", "なし", "あり"]),
             ("category", study_category_options(root, current=str(current.get("category") or ""))),
             ("io_type", ["", "インプット", "アウトプット", "両方"]),
         ):

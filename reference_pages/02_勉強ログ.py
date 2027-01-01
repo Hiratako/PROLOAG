@@ -347,9 +347,6 @@ def render_manual_log_add() -> None:
             with st.expander("コンディション入力", expanded=False):
                 effort = st.slider("頑張り度", 1, 10, 7)
                 environment = st.selectbox("勉強環境", ["", "自宅", "カフェ", "図書館", "ワーキングスペース", "職場", "移動中"])
-                sleep_hours = st.number_input("睡眠時間", min_value=0.0, max_value=24.0, value=7.0, step=0.5)
-                alcohol_yesterday = st.selectbox("前日の飲酒", ["", "なし", "あり"])
-                mood = st.selectbox("気分", ["", "1", "2", "3", "4", "5"])
                 category = st.selectbox("勉強カテゴリ", study_category_options(ROOT, current=str(st.session_state.get("manual_study_category") or "")), key="manual_study_category")
                 io_type = st.selectbox("インプット/アウトプット", ["", "インプット", "アウトプット", "両方"])
             submitted = st.form_submit_button("追加する", type="primary")
@@ -366,9 +363,6 @@ def render_manual_log_add() -> None:
                     {
                         "effort": effort,
                         "environment": environment,
-                        "sleep_hours": sleep_hours,
-                        "alcohol_yesterday": alcohol_yesterday,
-                        "mood": mood,
                         "category": category,
                         "io_type": io_type,
                     }

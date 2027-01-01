@@ -11,7 +11,6 @@ from typing import Any
 import streamlit as st
 
 import prolog_ui.components as ab
-from app_core.health_service import get_health_log_path, load_health_log
 from app_core.master_snapshot import MasterSnapshot
 from app_core.json_store import record_json_files
 from app_core.settings_service import load_user_settings
@@ -103,19 +102,6 @@ def load_day_totals(target: date, *, sessions: list[dict[str, Any]] | None = Non
     total_sec = sum(float(item.get("duration_sec", 0) or 0) for item in sessions if isinstance(item, dict))
     total_money = sum(float(item.get("money", 0) or 0) for item in sessions if isinstance(item, dict))
     return total_sec, total_money, len(sessions)
-
-
-def get_daily_sleep_hours(target: date) -> float | None:
-    if not get_health_log_path(target).exists():
-        return None
-    health = load_health_log(target)
-    try:
-        minutes = float(health.get("sleep", {}).get("sleep_duration_min", 0) or 0)
-    except (TypeError, ValueError):
-        return None
-    if minutes <= 0:
-        return None
-    return round(minutes / 60, 2)
 
 
 def load_all_totals() -> tuple[float, float]:
@@ -218,8 +204,6 @@ def init_state() -> None:
         "last_interleaving_index": 0,
         "selected_plan_task_id": "",
         "selected_plan_task_date": "",
-        "condition_sleep_hours_source_date": None,
-        "condition_sleep_hours_source_value": None,
     }
     for key, value in defaults.items():
         st.session_state.setdefault(key, value)
@@ -238,24 +222,6 @@ def init_timer_settings(settings: dict[str, Any]) -> None:
     }
     for key, value in defaults.items():
         st.session_state.setdefault(key, value)
-
-
-def init_daily_condition_defaults() -> float | None:
-    today_key = app_today().isoformat()
-    source_value = get_daily_sleep_hours(app_today())
-    previous_source_value = st.session_state.get("condition_sleep_hours_source_value")
-    should_apply = (
-        st.session_state.get("condition_sleep_hours_source_date") != today_key
-        or "condition_sleep_hours" not in st.session_state
-        or st.session_state.get("condition_sleep_hours") == previous_source_value
-    )
-    if source_value is not None and should_apply:
-        st.session_state.condition_sleep_hours = source_value
-    elif source_value is None:
-        st.session_state.setdefault("condition_sleep_hours", 7.0)
-    st.session_state.condition_sleep_hours_source_date = today_key
-    st.session_state.condition_sleep_hours_source_value = source_value
-    return source_value
 
 
 def current_elapsed() -> float:
@@ -456,7 +422,6 @@ def render_plan_task_selection() -> dict[str, Any]:
 
 
 def render_session_context(snapshot: MasterSnapshot) -> tuple[dict[str, Any], dict[str, str], dict[str, Any]]:
-    daily_sleep = init_daily_condition_defaults()
     with st.expander("このセッションの記録内容", expanded=True):
         selected_task = render_plan_task_selection()
         if selected_task:
@@ -468,28 +433,18 @@ def render_session_context(snapshot: MasterSnapshot) -> tuple[dict[str, Any], di
         render_master_quick_add(ROOT, "timer_master_quick_add", snapshot=snapshot)
         master_values = master_selects(f"timer_master_{st.session_state.selected_plan_task_id or 'none'}", selected_task or {}, snapshot)
 
-        st.markdown("##### コンディション")
-        c1, c2, c3, c4 = st.columns(4)
+        st.markdown("##### 学習の補足")
+        c1, c2 = st.columns(2)
         effort = c1.slider("頑張り度", 1, 10, 7, key="condition_effort")
         environment = c2.selectbox("勉強環境", ["", "自宅", "カフェ", "図書館", "ワーキングスペース", "職場", "移動中"], key="condition_environment")
-        sleep_hours = c3.number_input("睡眠時間", min_value=0.0, max_value=24.0, step=0.25, key="condition_sleep_hours")
-        if daily_sleep is not None:
-            c3.caption("睡眠・体調ログから初期入力")
-        else:
-            c3.caption("睡眠・体調ログ未記録時は手入力")
-        alcohol_yesterday = c4.selectbox("前日の飲酒", ["", "なし", "あり"], key="condition_alcohol")
-        c5, c6, c7 = st.columns(3)
-        mood = c5.selectbox("気分", ["", "1", "2", "3", "4", "5"], key="condition_mood")
-        category = c6.selectbox("勉強カテゴリ", study_category_options(ROOT, current=str(st.session_state.get("condition_category") or "")), key="condition_category")
-        io_type = c7.selectbox("インプット/アウトプット", ["", "インプット", "アウトプット", "両方"], key="condition_io_type")
+        c3, c4 = st.columns(2)
+        category = c3.selectbox("勉強カテゴリ", study_category_options(ROOT, current=str(st.session_state.get("condition_category") or "")), key="condition_category")
+        io_type = c4.selectbox("インプット/アウトプット", ["", "インプット", "アウトプット", "両方"], key="condition_io_type")
 
     condition = clean_dict(
         {
             "effort": effort,
             "environment": environment,
-            "sleep_hours": sleep_hours,
-            "alcohol_yesterday": alcohol_yesterday,
-            "mood": mood,
             "category": category,
             "io_type": io_type,
         }

@@ -1,8 +1,8 @@
 # PROLOAG Web体験版
 
-学習計画・時間計測・ノート・復習と、生活記録まで試せる個人開発アプリのWeb Demoです。
+学習計画・時間計測・ノート・復習を試せる個人開発アプリのWeb体験版です。
 
-**[Web体験版を開く](https://proloag-demo.streamlit.app/)** · [ソースコード（GitHub）](https://github.com/Hiratako/PROLOAG) · [Windows版 v1.0（通常版・Demo版）](https://github.com/Hiratako/PROLOAG/releases/tag/v1.0)
+**[Web体験版を開く](https://proloag-demo.streamlit.app/)** · [ソースコード（GitHub）](https://github.com/Hiratako/PROLOAG) · [Windows版の最新版（通常版・Demo版）](https://github.com/Hiratako/PROLOAG/releases/latest)
 
 このブランチは `codex/web-demo` です。ローカル版の公開用ソースは `main` にあります。独自の[利用条件](LICENSE)でソース公開しています。利用・複製・改変・無料再配布は可能ですが、ソフトウェアまたは利用権への対価を伴う提供は禁止します。
 
@@ -10,25 +10,20 @@
 
 - 今日の記録・計画、学習ロードマップの作成・編集、タイマー、手動勉強ログ。
 - ノート、カード、復習リマインダー、知識都市、学習蓄積の可視化。
-- 日記、服薬、睡眠・体調、運動の記録と分析。
-- マスタ・設定、統計演習、サンプルの取り込み・CSV/ZIP出力、整合性チェック。
+- マスタ・設定、サンプルの取り込み・CSV/ZIP出力、整合性チェック。
 
-元の25個の非Hobbyページに、はじめに・紹介ページを加えた27画面です。Hobby & Toolsのメディア変換・文字起こし・OCRは搭載しません。Google連携は手順説明のみで、認証・外部送信は実行しません。
+案内を含む19画面です。生活・健康の記録や条件分析、統計演習、メディア変換・文字起こし・OCRはWindows版で利用できます。Google連携は手順説明のみで、認証・外部送信は実行しません。
 
 ## 試す順番
 
 1. 「今日の記録・計画」でタスクを追加・完了します。
 2. 「秒給カウンター」で短い時間を計測して保存し、「勉強ログ」で確認します。
 3. 「ノート・知識ベース」「記憶フラッシュ」で知識を整理します。
-4. 「学習の分析」「生活・健康の分析」で記録を振り返ります。
+4. 「学習の分析」「学習の蓄積」で記録を振り返ります。
 
 ## 一時データについて
 
 初期サンプルは、2026年11月5日を基準にした架空180日分です。実ユーザーの記録・認証情報は含みません。
-
-Web体験版の初期成分は「カフェイン」「アセトアミノフェン」の2種類です。元のDemo ZIPの架空データを基に、Web展示用に成分だけを調整しています。元の3種類の薬の例は初期記録から除き、ほかの学習・生活記録とカフェイン記録は保持しています。体験中に独自の成分を追加する機能は利用できます。
-
-公開用の main とWindows版も、同じ2種類を初期例にしています。Windows通常版・Demo版のZIPには独自の利用条件を同梱しています。このWeb版の共通715 JSONは旧Windows Demo ZIPの架空データに由来します。`scripts/prepare_web_substance_demo.py` は、この旧ZIP専用の変換手順です。
 
 訪問者ごとに一時データを作成します。追加・編集・削除はこのセッションだけに反映し、共通サンプルや他の訪問者へ反映しません。メニュー移動中は操作内容を引き継ぎます。サイドバーの「体験をリセット」で初期状態へ戻せます。
 
@@ -41,7 +36,7 @@ Python 3.11 / Streamlit 1.57.0。既存ページと保存サービスを活用�
 - [構成と境界](docs/web-demo-experience.md)
 - [配置方法](docs/web-demo-deploy.md)
 - [検証記録](docs/web-demo-verification.md)
-- [Web版の成分サンプルと今回の検証](docs/web-demo-substances-verification.md)
+- [架空データの作成履歴](docs/web-demo-substances-verification.md)
 - [元のローカル版の説明](docs/local-source-readme.md)
 
 Windowsでの起動例：

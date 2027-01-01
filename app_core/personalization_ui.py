@@ -6,6 +6,8 @@ from typing import Any
 import streamlit as st
 
 import prolog_ui.components as ab
+from web_demo.catalog import PRODUCT_VIEWS
+
 from app_core.navigation import NAV_GROUPS, SETTINGS_PAGE_PATH, hidden_sidebar_pages
 from app_core.form_snapshot import discard_form_snapshot, form_snapshot
 from app_core.settings_edit_service import save_settings_form_patch
@@ -67,10 +69,14 @@ def render_personalization_settings(settings: dict[str, Any]) -> bool:
         discard_form_snapshot(st.session_state, "sidebar_visibility_form")
         rerun_requested = True
     with st.form(f"sidebar_visibility_form_{visibility_edit['version']}"):
+        registered = {f"pages/{name}" for name in PRODUCT_VIEWS.values()}
         for group in NAV_GROUPS:
+            items = [item for item in group["items"] if item["path"] in registered]
+            if not items:
+                continue
             st.markdown(f"#### {group['title']}")
             columns = st.columns(2)
-            for index, item in enumerate(group["items"]):
+            for index, item in enumerate(items):
                 path = item["path"]
                 fixed = path == SETTINGS_PAGE_PATH
                 visible = columns[index % 2].checkbox(
